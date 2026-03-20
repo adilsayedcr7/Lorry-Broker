@@ -19,6 +19,7 @@ const TicketLayout = ({ children, ticketData, allVerified = false, onBack }) => 
           gap: 'var(--island-gap)', 
           minWidth: 0, 
           overflowY: 'auto',
+          paddingBottom: '4px',
         }}>
           <CompanyDetails />
           <Notes />
