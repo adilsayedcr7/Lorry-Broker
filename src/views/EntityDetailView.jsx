@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Users, Building, Filter, Search, X, Trash2, ChevronLeft, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown, Eye, Edit3 } from 'lucide-react';
+import { Users, Building, Filter, Search, X, Trash2, ChevronLeft, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown, Eye, Edit3, Truck } from 'lucide-react';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -91,7 +91,7 @@ const EntityDetailView = ({ entityData, onBack }) => {
   const hasFilters = fromMonth || toMonth || searchQuery;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', flex: 1, minHeight: 0, paddingBottom: '20px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', flex: 1, minHeight: 0 }}>
       
       {/* 1. Header Island */}
       <div style={{
@@ -132,25 +132,33 @@ const EntityDetailView = ({ entityData, onBack }) => {
         {/* Right Side: Stats & Toggle */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '32px' }}>
           
-          {/* Employee Stat */}
+          {/* Employee / Fleet Stat */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Users size={18} color="var(--text-main)" />
+              {entityData?.type === 'Heavy Vehicle Driver' ? <Users size={18} color="var(--text-main)" /> : (entityData?.type === 'Logistics Partner' ? <Truck size={18} color="var(--text-main)" /> : <Users size={18} color="var(--text-main)" />)}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>No. of Employees</span>
-              <span style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-main)' }}>20</span>
+              <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                {entityData?.type === 'Heavy Vehicle Driver' ? 'License Type' : (entityData?.type === 'Logistics Partner' ? 'Fleet Size' : 'No. of Employees')}
+              </span>
+              <span style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-main)' }}>
+                {entityData?.type === 'Heavy Vehicle Driver' ? (entityData.licenseType || 'Heavy M.V') : (entityData?.type === 'Logistics Partner' ? `${entityData.fleetSize || 25} Trucks` : '20')}
+              </span>
             </div>
           </div>
 
-          {/* Inc Date Stat */}
+          {/* Inc Date / Experience Stat */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Building size={18} color="var(--text-main)" />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Year of Incorporation</span>
-              <span style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-main)' }}>1998</span>
+              <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                {entityData?.type === 'Heavy Vehicle Driver' ? 'Experience' : 'Year of Incorporation'}
+              </span>
+              <span style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-main)' }}>
+                {entityData?.type === 'Heavy Vehicle Driver' ? (entityData.experience || '5 Years') : '1998'}
+              </span>
             </div>
           </div>
 
@@ -184,11 +192,13 @@ const EntityDetailView = ({ entityData, onBack }) => {
       }}>
         {/* Left Col */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          <h3 style={{ fontSize: '14px', fontWeight: '500', color: 'var(--text-main)', margin: 0, marginBottom: '4px' }}>Company details</h3>
+          <h3 style={{ fontSize: '14px', fontWeight: '500', color: 'var(--text-main)', margin: 0, marginBottom: '4px' }}>
+            {entityData?.type === 'Heavy Vehicle Driver' ? 'Driver details' : (entityData?.type === 'Logistics Partner' ? 'Transporter details' : 'Company details')}
+          </h3>
           <DetailRow label="GSTIN" value="ANOSG6782F" />
           <DetailRow label="PAN" value="ANOSG6782F" />
-          <DetailRow label="CIN" value="ANOSG6782F" />
-          <DetailRow label="TIN" value="ANOSG6782F" />
+          <DetailRow label={entityData?.type === 'Heavy Vehicle Driver' ? 'License Number' : 'CIN'} value="ANOSG6782F" />
+          <DetailRow label={entityData?.type === 'Heavy Vehicle Driver' ? 'Vehicle Number' : 'TIN'} value="ANOSG6782F" />
         </div>
         
         {/* Right Col */}

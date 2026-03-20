@@ -20,7 +20,7 @@ const Layout = ({ children, activePage, onNavigate }) => {
         gap: 'var(--island-gap)',
         minWidth: 0
       }}>
-        <TopNavbar />
+        <TopNavbar onNavigate={onNavigate} />
         <main style={{ 
           flex: 1,
           display: 'flex',

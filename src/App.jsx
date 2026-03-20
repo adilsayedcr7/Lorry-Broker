@@ -7,6 +7,9 @@ import FundReleaseTicketView from './views/FundReleaseTicketView';
 import RefundTicketView from './views/RefundTicketView';
 import TicketListingPage from './views/TicketListingPage';
 import CompanyListingPage from './views/CompanyListingPage';
+import TransporterListingPage from './views/TransporterListingPage';
+import DriverListingPage from './views/DriverListingPage';
+import NotificationListingPage from './views/NotificationListingPage';
 import EntityDetailView from './views/EntityDetailView';
 
 function App() {
@@ -48,8 +51,10 @@ function App() {
   };
   
   const handleBackToEntityList = () => {
-    // Determine where to go back based on entity type? For now just go to companies.
-    setActivePage('companies');
+    if (selectedEntity?.type === 'Heavy Vehicle Driver') setActivePage('drivers');
+    else if (selectedEntity?.type === 'Logistics Partner') setActivePage('transporters');
+    else setActivePage('companies');
+    
     setSelectedEntity(null);
   };
 
@@ -77,7 +82,12 @@ function App() {
   };
 
   // Determine sidebar active page (map detail views back to list views for sidebar highlight)
-  const sidebarPage = activePage === 'ticketDetail' ? 'tickets' : (activePage === 'entityDetail' ? 'companies' : activePage);
+  const sidebarPage = activePage === 'ticketDetail' ? 'tickets' : (
+    activePage === 'entityDetail' ? (
+      selectedEntity?.type === 'Heavy Vehicle Driver' ? 'drivers' : 
+      (selectedEntity?.type === 'Logistics Partner' ? 'transporters' : 'companies')
+    ) : activePage
+  );
 
   const renderPage = () => {
     switch (activePage) {
@@ -91,6 +101,12 @@ function App() {
         );
       case 'companies':
         return <CompanyListingPage onOpenCompany={handleOpenEntity} />;
+      case 'transporters':
+        return <TransporterListingPage onOpenTransporter={handleOpenEntity} />;
+      case 'drivers':
+        return <DriverListingPage onOpenDriver={handleOpenEntity} />;
+      case 'notifications':
+        return <NotificationListingPage />;
       case 'entityDetail':
         return <EntityDetailView entityData={selectedEntity} onBack={handleBackToEntityList} />;
       default:

@@ -1,7 +1,26 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Search, Bell, ChevronDown } from 'lucide-react';
 
-const TopNavbar = () => {
+const MOCK_NOTIFICATIONS = [
+  { id: 1, text: "Hi ABClog123, your account has been created and pending approval.", time: "2m ago", read: false },
+  { id: 2, text: "Ticket #12483982 has been moved to Finance Review.", time: "1h ago", read: false },
+  { id: 3, text: "New Transporter 'FastFreight' uploaded their KYC documents.", time: "3h ago", read: true },
+];
+
+const TopNavbar = ({ onNavigate }) => {
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const notifRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (notifRef.current && !notifRef.current.contains(e.target)) {
+        setIsNotifOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   return (
     <header style={{
       padding: '16px 24px',
@@ -81,34 +100,105 @@ const TopNavbar = () => {
         </div>
 
         {/* Notifications */}
-        <button style={{
-          width: '44px',
-          height: '44px',
-          borderRadius: '50%',
-          backgroundColor: '#f8fafc',
-          border: '1px solid var(--border-medium)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          position: 'relative',
-          transition: 'background-color 0.2s, border-color 0.2s'
-        }}
-        onMouseOver={(e) => e.currentTarget.style.borderColor = 'var(--text-lighter)'}
-        onMouseOut={(e) => e.currentTarget.style.borderColor = 'var(--border-medium)'}
-        >
-          <Bell size={20} color="var(--text-main)" />
-          {/* Badge */}
-          <div style={{
-            position: 'absolute',
-            top: '12px',
-            right: '12px',
-            width: '8px',
-            height: '8px',
-            backgroundColor: 'var(--accent-red-text)',
+        <div ref={notifRef} style={{ position: 'relative' }}>
+          <button style={{
+            width: '44px',
+            height: '44px',
             borderRadius: '50%',
-            border: '2px solid white'
-          }} />
-        </button>
+            backgroundColor: isNotifOpen ? 'white' : '#f8fafc',
+            border: isNotifOpen ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            position: 'relative',
+            cursor: 'pointer',
+            transition: 'all 0.2s',
+            boxShadow: isNotifOpen ? '0 0 0 3px var(--primary-light)' : 'none'
+          }}
+          onClick={() => setIsNotifOpen(!isNotifOpen)}
+          onMouseOver={(e) => { if (!isNotifOpen) e.currentTarget.style.borderColor = 'var(--text-lighter)'; }}
+          onMouseOut={(e) => { if (!isNotifOpen) e.currentTarget.style.borderColor = 'var(--border-medium)'; }}
+          >
+            <Bell size={20} color={isNotifOpen ? 'var(--primary-blue)' : 'var(--text-main)'} />
+            {/* Badge */}
+            <div style={{
+              position: 'absolute',
+              top: '12px',
+              right: '12px',
+              width: '8px',
+              height: '8px',
+              backgroundColor: 'var(--accent-red-text)',
+              borderRadius: '50%',
+              border: '2px solid white'
+            }} />
+          </button>
+
+          {isNotifOpen && (
+            <div style={{
+              position: 'absolute',
+              top: '56px',
+              right: '0',
+              width: '380px',
+              backgroundColor: 'white',
+              borderRadius: '20px',
+              boxShadow: '0 10px 40px rgba(0,0,0,0.1)',
+              border: '1px solid var(--border-medium)',
+              zIndex: 50,
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden'
+            }}>
+              {/* Header */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 20px 12px 20px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)' }}>Notifications</span>
+                  <span style={{ backgroundColor: '#ef4444', color: 'white', borderRadius: '10px', padding: '2px 6px', fontSize: '10px', fontWeight: '600' }}>02</span>
+                </div>
+                <button style={{ color: 'var(--text-main)', textDecoration: 'underline', fontSize: '12px', background: 'none', border: 'none', cursor: 'pointer', outline: 'none' }}>
+                  Mark all as Read
+                </button>
+              </div>
+
+              {/* List */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '8px 16px' }}>
+                {MOCK_NOTIFICATIONS.map((notif) => (
+                  <div key={notif.id} style={{ 
+                    backgroundColor: notif.read ? 'transparent' : '#f0fdf4',
+                    borderRadius: '12px', padding: '12px 16px', display: 'flex', alignItems: 'flex-start', gap: '12px',
+                    border: '1px solid transparent', cursor: 'pointer', transition: 'all 0.2s', position: 'relative'
+                  }}
+                  onMouseOver={(e) => { e.currentTarget.style.backgroundColor = '#f8fafc'; e.currentTarget.style.borderColor = 'var(--border-light)' }}
+                  onMouseOut={(e) => { e.currentTarget.style.backgroundColor = notif.read ? 'transparent' : '#f0fdf4'; e.currentTarget.style.borderColor = 'transparent' }}
+                  onClick={() => setIsNotifOpen(false)}
+                  >
+                    {!notif.read && (
+                      <div style={{ position: 'absolute', top: '27px', left: '6px', width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'var(--primary-blue)' }} />
+                    )}
+                    <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: 'white', flexShrink: 0, boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <Bell size={14} color={notif.read ? "var(--text-lighter)" : "var(--primary-blue)"} />
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <span style={{ fontSize: '13px', color: notif.read ? 'var(--text-muted)' : 'var(--text-main)', lineHeight: '1.4', fontWeight: notif.read ? '400' : '500' }}>
+                        {notif.text}
+                      </span>
+                      <span style={{ fontSize: '11px', color: 'var(--text-lighter)' }}>{notif.time}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Footer */}
+              <div style={{ padding: '16px 20px 24px 20px', textAlign: 'center' }}>
+                <button 
+                  onClick={() => { setIsNotifOpen(false); if(onNavigate) onNavigate('notifications'); }}
+                  style={{ fontSize: '13px', fontWeight: '500', color: 'var(--primary-blue)', background: 'none', border: 'none', cursor: 'pointer', outline: 'none' }}
+                >
+                  View all notifications
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
 
         {/* Profile */}
         <div style={{
