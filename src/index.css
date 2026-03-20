@@ -1,0 +1,120 @@
+:root {
+  /* Brand colors from Variables New.json */
+  --bg-color: #f1f5f9;
+  --card-bg: #ffffff;
+  --sidebar-bg: #ffffff;
+  
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --text-lighter: #94a3b8;
+  
+  --primary-blue: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-light: #eff6ff;
+  
+  --accent-red-text: #ef4444;
+  --accent-red-hover: #b91c1c;
+  --accent-red-bg: #fee2e2;
+  
+  --border-light: #f1f5f9;
+  --border-medium: #e2e8f0;
+  
+  --overlay-bg: rgba(15, 23, 42, 0.6);
+  --disabled-bg: #f1f5f9;
+  --disabled-text: #94a3b8;
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.04);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  
+  /* Typography from Text Styles.json */
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  
+  --heading-xl: 22px;
+  --heading-lg: 18px;
+  --heading-md: 16px;
+  --heading-sm: 15px;
+  
+  --body-lg: 14px;
+  --body-md: 13px;
+  --body-sm: 12px;
+
+  /* Spacing tokens */
+  --card-padding: 20px 24px;
+  --card-radius: 20px;
+  --island-gap: 16px;
+  --outer-padding: 20px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: 13px;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  transition: all 0.2s ease;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+input, textarea, select {
+  font-family: inherit;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Hide scrollbars globally while keeping scroll functionality */
+*::-webkit-scrollbar {
+  display: none;
+}
+* {
+  scrollbar-width: none;
+}
+
+/* Responsive: smaller screens */
+@media (max-width: 1440px) {
+  :root {
+    --heading-xl: 20px;
+    --heading-lg: 16px;
+    --heading-md: 15px;
+    --heading-sm: 14px;
+    --body-lg: 13px;
+    --body-md: 12px;
+    --body-sm: 11px;
+    --outer-padding: 16px;
+    --island-gap: 12px;
+  }
+}
+
+@media (max-width: 1280px) {
+  :root {
+    --heading-xl: 18px;
+    --heading-lg: 15px;
+    --heading-md: 14px;
+    --heading-sm: 13px;
+    --body-lg: 12px;
+    --body-md: 11px;
+    --body-sm: 10px;
+    --outer-padding: 12px;
+    --island-gap: 10px;
+  }
+}

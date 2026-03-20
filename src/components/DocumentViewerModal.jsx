@@ -1,0 +1,166 @@
+import React, { useState } from 'react';
+import { ChevronLeft, ChevronRight, Download, X } from 'lucide-react';
+
+const DocumentViewerModal = ({ document, onClose }) => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const totalPages = 3; // Mock total pages
+
+  if (!document) return null;
+
+  return (
+    <div style={{
+      position: 'fixed',
+      top: 0, left: 0,
+      width: '100vw', height: '100vh',
+      backgroundColor: 'var(--overlay-bg)',
+      zIndex: 50,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: '40px',
+      backdropFilter: 'blur(4px)'
+    }}>
+      <div style={{
+        width: '100%',
+        maxWidth: '800px',
+        height: '100%',
+        maxHeight: '700px',
+        backgroundColor: 'var(--card-bg)',
+        borderRadius: '20px',
+        boxShadow: 'var(--shadow-lg)',
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden',
+        border: '1px solid var(--border-medium)'
+      }}>
+        
+        {/* Header */}
+        <div style={{
+          padding: '16px 24px',
+          borderBottom: '1px solid var(--border-medium)',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          backgroundColor: '#f8fafc',
+          flexShrink: 0
+        }}>
+          <div>
+            <h2 style={{ fontSize: 'var(--heading-lg)', fontWeight: '700', color: 'var(--text-main)' }}>
+              {document.name}
+            </h2>
+            <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', marginTop: '2px' }}>
+              {document.size || 'Document Preview'}
+            </p>
+          </div>
+
+          <button 
+            onClick={onClose}
+            style={{ 
+              width: '36px', height: '36px', borderRadius: '50%',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              backgroundColor: '#e2e8f0', color: 'var(--text-main)',
+              border: 'none', cursor: 'pointer', transition: 'background-color 0.2s'
+            }}
+            onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#cbd5e1'}
+            onMouseOut={(e) => e.currentTarget.style.backgroundColor = '#e2e8f0'}
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        {/* Document Content */}
+        <div style={{
+          flex: 1,
+          padding: '24px',
+          backgroundColor: '#f8fafc',
+          overflowY: 'auto'
+        }}>
+          <div style={{
+            height: '100%',
+            backgroundColor: 'white',
+            border: '1px solid var(--border-medium)',
+            borderRadius: '12px',
+            boxShadow: 'var(--shadow-sm)',
+            padding: '48px 56px',
+            overflowY: 'auto',
+          }}>
+            <h3 style={{ textAlign: 'center', textDecoration: 'underline', marginBottom: '32px', fontWeight: '700', fontSize: 'var(--heading-sm)' }}>
+              {document.name}
+            </h3>
+            <p style={{ fontSize: 'var(--body-sm)', lineHeight: '2', color: 'var(--text-muted)' }}>
+              This is a mock placeholder for <strong>{document.name}</strong>. In production, a PDF viewer or image renderer would be embedded here.
+              <br /><br />
+              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam in dui mauris.
+              Vivamus hendrerit arcu sed erat molestie vehicula. Sed auctor neque eu tellus rhoncus ut eleifend nibh porttitor.
+              Ut in nulla enim. Phasellus molestie magna non est bibendum non venenatis nisl tempor.
+              <br /><br />
+              Suspendisse dictum feugiat nisl ut dapibus. Mauris iaculis porttitor posuere. 
+              Praesent id metus massa, ut blandit odio. Proin quis tortor orci. Etiam at risus et justo dignissim congue.
+            </p>
+          </div>
+        </div>
+
+        {/* Footer with page pagination */}
+        <div style={{
+          padding: '16px 24px',
+          borderTop: '1px solid var(--border-medium)',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          backgroundColor: 'white',
+          flexShrink: 0
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <button 
+              disabled={currentPage === 1}
+              onClick={() => setCurrentPage(p => p - 1)}
+              style={{
+                width: '34px', height: '34px', borderRadius: '8px',
+                border: '1px solid var(--border-medium)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                backgroundColor: 'white',
+                color: currentPage === 1 ? 'var(--disabled-text)' : 'var(--text-main)',
+                cursor: currentPage === 1 ? 'not-allowed' : 'pointer'
+              }}
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '500' }}>
+              Page {currentPage} of {totalPages}
+            </span>
+            <button 
+              disabled={currentPage === totalPages}
+              onClick={() => setCurrentPage(p => p + 1)}
+              style={{
+                width: '34px', height: '34px', borderRadius: '8px',
+                border: '1px solid var(--border-medium)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                backgroundColor: 'white',
+                color: currentPage === totalPages ? 'var(--disabled-text)' : 'var(--text-main)',
+                cursor: currentPage === totalPages ? 'not-allowed' : 'pointer'
+              }}
+            >
+              <ChevronRight size={16} />
+            </button>
+          </div>
+
+          <button style={{
+            display: 'flex', alignItems: 'center', gap: '8px',
+            padding: '8px 16px', borderRadius: '8px',
+            border: '1px solid var(--border-medium)',
+            color: 'var(--text-main)', fontSize: 'var(--body-sm)',
+            fontWeight: '500', backgroundColor: 'white',
+            cursor: 'pointer', transition: 'background-color 0.2s'
+          }}
+          onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#f8fafc'}
+          onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'white'}
+          >
+            <Download size={14} /> Download
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default DocumentViewerModal;
