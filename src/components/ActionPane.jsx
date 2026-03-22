@@ -1,6 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 
-const ActionPane = ({ allVerified = false }) => {
+const ROLE_GROUPS = ['Admin', 'Operations', 'Finance', 'Compliance', 'Support'];
+
+const ActionPane = ({ allVerified = false, assignedGroup = 'Support', onReassign }) => {
+  const [selectedGroup, setSelectedGroup] = useState(assignedGroup);
+
   return (
     <div style={{
       backgroundColor: 'var(--card-bg)',
@@ -19,6 +23,27 @@ const ActionPane = ({ allVerified = false }) => {
       }}>
         Actions
       </h2>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '8px' }}>
+        <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>Assigned Group</span>
+        <select 
+          value={selectedGroup}
+          onChange={(e) => {
+            setSelectedGroup(e.target.value);
+            if(onReassign) onReassign(e.target.value);
+          }}
+          style={{ 
+            width: '100%', padding: '10px 12px', borderRadius: '8px', 
+            border: '1px solid var(--border-medium)', fontSize: 'var(--body-md)', 
+            outline: 'none', backgroundColor: '#fafbfc', color: 'var(--text-main)', 
+            cursor: 'pointer', fontFamily: 'inherit'
+          }}
+        >
+          {ROLE_GROUPS.map(grp => (
+            <option key={grp} value={grp}>{grp}</option>
+          ))}
+        </select>
+      </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
         <button style={{

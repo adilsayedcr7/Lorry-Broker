@@ -28,6 +28,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const generateTickets = () => {
   const names = ['Dinesh Kumar', 'Ramesh Patel', 'Suresh Gupta', 'Priya Sharma', 'Anil Verma', 'Kavita Singh', 'Rajesh Nair', 'Meena Das', 'Vikram Rao', 'Sunita Devi', 'Mohan Lal', 'Geeta Kumari', 'Prakash Jha', 'Neha Mishra', 'Sanjay Thakur', 'Deepika Yadav'];
   const roles = ['Company', 'Transporter', 'Driver'];
+  const groups = ['Operations', 'Support', 'Finance', 'Compliance', 'Admin'];
   const tickets = [];
   for (let i = 0; i < 84; i++) {
     const ticketType = TICKET_TYPES[i % TICKET_TYPES.length];
@@ -48,7 +49,8 @@ const generateTickets = () => {
       createdDate: dateObj,
       createdMonth: MONTHS[monthIdx],
       status: STATUSES[i % STATUSES.length],
-      role: roles[i % roles.length]
+      role: roles[i % roles.length],
+      assignedGroup: groups[i % groups.length]
     });
   }
   return tickets;
@@ -65,6 +67,7 @@ const TicketListingPage = ({ onOpenTicket }) => {
   const [activeTab, setActiveTab] = useState('All');
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
+  const [groupFilter, setGroupFilter] = useState('');
   const [hoveredRow, setHoveredRow] = useState(null);
   const [sortField, setSortField] = useState(null); // 'id' | 'status'
   const [sortDir, setSortDir] = useState('asc');
@@ -88,6 +91,7 @@ const TicketListingPage = ({ onOpenTicket }) => {
       if (activeTab !== 'All' && t.role !== activeTab) return false;
       if (typeFilter && t.type !== typeFilter) return false;
       if (statusFilter && t.status !== statusFilter) return false;
+      if (groupFilter && t.assignedGroup !== groupFilter) return false;
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
         if (!t.id.toLowerCase().includes(q) && !t.callerName.toLowerCase().includes(q) && !t.type.toLowerCase().includes(q)) return false;
@@ -111,7 +115,7 @@ const TicketListingPage = ({ onOpenTicket }) => {
       result.sort((a, b) => sortDir === 'asc' ? order[a.status] - order[b.status] : order[b.status] - order[a.status]);
     }
     return result;
-  }, [activeTab, searchQuery, fromMonth, toMonth, sortField, sortDir]);
+  }, [activeTab, searchQuery, fromMonth, toMonth, sortField, sortDir, typeFilter, statusFilter, groupFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filteredTickets.length / perPage));
   const paginatedTickets = filteredTickets.slice((currentPage - 1) * perPage, currentPage * perPage);
@@ -137,11 +141,12 @@ const TicketListingPage = ({ onOpenTicket }) => {
     setToMonth('');
     setTypeFilter('');
     setStatusFilter('');
+    setGroupFilter('');
     setSearchQuery('');
     setCurrentPage(1);
   };
 
-  const hasFilters = fromMonth || toMonth || typeFilter || statusFilter || searchQuery;
+  const hasFilters = fromMonth || toMonth || typeFilter || statusFilter || groupFilter || searchQuery;
 
   const handleStatChange = (index, newLabel) => {
     const newStats = [...stats];
@@ -160,7 +165,7 @@ const TicketListingPage = ({ onOpenTicket }) => {
   }), []);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', flex: 1, minHeight: 0 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)' }}>
       
       {/* Page Header */}
       <div style={{
@@ -267,11 +272,8 @@ const TicketListingPage = ({ onOpenTicket }) => {
         borderRadius: 'var(--card-radius)',
         boxShadow: 'var(--shadow-sm)',
         border: '1px solid var(--border-medium)',
-        flex: 1,
         display: 'flex',
-        flexDirection: 'column',
-        minHeight: 0,
-        overflow: 'hidden'
+        flexDirection: 'column'
       }}>
         {/* Tabs block removed from here */}
 
@@ -293,6 +295,7 @@ const TicketListingPage = ({ onOpenTicket }) => {
             <div style={{ width: '1px', height: '24px', backgroundColor: 'var(--border-medium)', margin: '0 4px' }} />
             
             <FilterDropdown label="Ticket Type" options={Array.from(new Set(allTickets.map(t => t.type)))} value={typeFilter} onChange={(v) => { setTypeFilter(v); setCurrentPage(1); }} />
+            <FilterDropdown label="Assigned Group" options={['Operations', 'Support', 'Finance', 'Compliance', 'Admin']} value={groupFilter} onChange={(v) => { setGroupFilter(v); setCurrentPage(1); }} />
             <FilterDropdown label="Status" options={STATUSES} value={statusFilter} onChange={(v) => { setStatusFilter(v); setCurrentPage(1); }} />
 
             <button 
@@ -368,7 +371,7 @@ const TicketListingPage = ({ onOpenTicket }) => {
         </div>
 
         {/* Table Body */}
-        <div style={{ flex: 1, overflowY: 'auto' }}>
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
           {paginatedTickets.length === 0 ? (
             <div style={{ padding: '60px 24px', textAlign: 'center' }}>
               <p style={{ fontSize: 'var(--heading-md)', color: 'var(--text-lighter)', fontWeight: '500', marginBottom: '8px' }}>

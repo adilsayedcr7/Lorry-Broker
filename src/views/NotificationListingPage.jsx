@@ -118,7 +118,7 @@ const NotificationListingPage = () => {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', flex: 1, minHeight: 0 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)' }}>
       
       {/* Page Header */}
       <div style={{
@@ -172,7 +172,7 @@ const NotificationListingPage = () => {
       <div style={{
         backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
         boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
-        flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden'
+        display: 'flex', flexDirection: 'column'
       }}>
         
         {/* Filter Bar */}
@@ -227,7 +227,7 @@ const NotificationListingPage = () => {
         </div>
 
         {/* Table Body */}
-        <div style={{ flex: 1, overflowY: 'auto' }}>
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
           {paginatedNotifications.map((notif) => (
             <div 
               key={notif.id}
