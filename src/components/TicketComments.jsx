@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Send, User } from 'lucide-react';
 
 const mockComments = [
@@ -23,22 +23,6 @@ const mockComments = [
 const TicketComments = () => {
   const [comments, setComments] = useState(mockComments);
   const [newComment, setNewComment] = useState('');
-
-  useEffect(() => {
-    const handleAddAudit = (e) => {
-      const newEntry = {
-        id: Date.now(),
-        author: 'System Audit',
-        role: 'Compliance',
-        content: e.detail.message,
-        timestamp: 'Just now',
-        isSystem: true
-      };
-      setComments((prev) => [newEntry, ...prev]);
-    };
-    window.addEventListener('addTicketAudit', handleAddAudit);
-    return () => window.removeEventListener('addTicketAudit', handleAddAudit);
-  }, []);
 
   const handleAddComment = () => {
     if (!newComment.trim()) return;

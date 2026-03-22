@@ -1,11 +1,23 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 
 const ActivityLog = () => {
-  const logs = [
-    { label: 'Ticket submitted by applicant', time: '4:27 pm' },
-    { label: 'Reviewed by John (Admin)', time: '4:50 pm' },
-    { label: 'Documents pending verification', time: '5:12 pm' },
-  ];
+  const [logs, setLogs] = useState([
+    { id: 3, label: 'Documents pending verification', time: '5:12 pm' },
+    { id: 2, label: 'Reviewed by John (Admin)', time: '4:50 pm' },
+    { id: 1, label: 'Ticket submitted by applicant', time: '4:27 pm' },
+  ]);
+
+  useEffect(() => {
+    const handleAddAudit = (e) => {
+      const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }).toLowerCase();
+      setLogs((prev) => [
+        { id: Date.now(), label: e.detail.message, time: ts },
+        ...prev
+      ]);
+    };
+    window.addEventListener('addTicketAudit', handleAddAudit);
+    return () => window.removeEventListener('addTicketAudit', handleAddAudit);
+  }, []);
 
   return (
     <div style={{
@@ -62,7 +74,7 @@ const ActivityLog = () => {
         }} />
 
         {logs.map((log, index) => (
-          <div key={index} style={{ display: 'flex', alignItems: 'flex-start', position: 'relative', zIndex: 1 }}>
+          <div key={log.id} style={{ display: 'flex', alignItems: 'flex-start', position: 'relative', zIndex: 1, marginBottom: '20px' }}>
             <div style={{
               width: '14px',
               height: '14px',
@@ -73,9 +85,9 @@ const ActivityLog = () => {
               marginRight: '12px',
               flexShrink: 0
             }} />
-            <div style={{ display: 'flex', flex: 1, justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '500' }}>{log.label}</span>
-              <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-lighter)' }}>{log.time}</span>
+            <div style={{ display: 'flex', flex: 1, flexDirection: 'column' }}>
+              <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '500', lineHeight: '1.4' }}>{log.label}</span>
+              <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-lighter)', marginTop: '2px' }}>{log.time}</span>
             </div>
           </div>
         ))}
