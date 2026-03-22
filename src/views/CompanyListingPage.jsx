@@ -185,6 +185,7 @@ const CompanyListingPage = ({ onOpenCompany }) => {
             value={stat.value} 
             icon={stat.icon} 
             onChangeLabel={(newLabel) => handleStatChange(idx, newLabel)} 
+            activeStats={stats.map(s => s.label)}
           />
         ))}
       </div>
@@ -501,7 +502,7 @@ const getPageNumbers = (current, total) => {
   return pages;
 };
 
-const StatCard = ({ label, value, icon, onChangeLabel }) => {
+const StatCard = ({ label, value, icon, onChangeLabel, activeStats = [] }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const dropdownRef = useRef(null);
@@ -564,7 +565,7 @@ const StatCard = ({ label, value, icon, onChangeLabel }) => {
           zIndex: 20,
           padding: '4px',
         }}>
-          {STAT_OPTIONS.map(opt => (
+          {STAT_OPTIONS.filter(opt => !activeStats.includes(opt)).map(opt => (
             <button
               key={opt}
               onClick={() => { onChangeLabel(opt); setIsDropdownOpen(false); }}

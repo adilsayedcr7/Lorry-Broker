@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { Plus, Filter, Search, ChevronLeft, ChevronRight, ChevronDown, Pencil, Edit3, Trash2, ArrowUpDown, ArrowUp, ArrowDown, X } from 'lucide-react';
+import { Plus, Filter, Search, ChevronLeft, ChevronRight, ChevronDown, Pencil, Edit3, Trash2, ArrowUpDown, ArrowUp, ArrowDown, X, PieChart as PieChartIcon, BarChart2 } from 'lucide-react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 
 const TICKET_TYPES = [
   { prefix: 'CON', type: 'Company Onboarding', label: 'Offline Doc' },
@@ -61,7 +62,7 @@ const daySuffix = (d) => {
 const allTickets = generateTickets();
 
 const TicketListingPage = ({ onOpenTicket }) => {
-  const [activeTab, setActiveTab] = useState('Company');
+  const [activeTab, setActiveTab] = useState('All');
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
   const [hoveredRow, setHoveredRow] = useState(null);
@@ -69,6 +70,8 @@ const TicketListingPage = ({ onOpenTicket }) => {
   const [sortDir, setSortDir] = useState('asc');
   const [fromMonth, setFromMonth] = useState('');
   const [toMonth, setToMonth] = useState('');
+  const [typeFilter, setTypeFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
   const [stats, setStats] = useState([
     { label: 'Total Tickets', value: 84, icon: '📋' },
     { label: 'Open Tickets', value: 12, icon: '📂' },
@@ -76,13 +79,15 @@ const TicketListingPage = ({ onOpenTicket }) => {
     { label: 'On Hold', value: 5, icon: '⏸️' },
   ]);
 
-  const tabs = ['Company', 'Transporter', 'Driver'];
+  const tabs = ['All', 'Company', 'Transporter', 'Driver'];
   const perPage = 10;
 
   // Filtering logic
   const filteredTickets = useMemo(() => {
     let result = allTickets.filter(t => {
-      if (t.role !== activeTab) return false;
+      if (activeTab !== 'All' && t.role !== activeTab) return false;
+      if (typeFilter && t.type !== typeFilter) return false;
+      if (statusFilter && t.status !== statusFilter) return false;
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
         if (!t.id.toLowerCase().includes(q) && !t.callerName.toLowerCase().includes(q) && !t.type.toLowerCase().includes(q)) return false;
@@ -130,11 +135,13 @@ const TicketListingPage = ({ onOpenTicket }) => {
   const clearFilters = () => {
     setFromMonth('');
     setToMonth('');
+    setTypeFilter('');
+    setStatusFilter('');
     setSearchQuery('');
     setCurrentPage(1);
   };
 
-  const hasFilters = fromMonth || toMonth || searchQuery;
+  const hasFilters = fromMonth || toMonth || typeFilter || statusFilter || searchQuery;
 
   const handleStatChange = (index, newLabel) => {
     const newStats = [...stats];
@@ -146,6 +153,7 @@ const TicketListingPage = ({ onOpenTicket }) => {
 
   // Tab counts
   const tabCounts = useMemo(() => ({
+    All: allTickets.length,
     Company: allTickets.filter(t => t.role === 'Company').length,
     Transporter: allTickets.filter(t => t.role === 'Transporter').length,
     Driver: allTickets.filter(t => t.role === 'Driver').length,
@@ -174,22 +182,66 @@ const TicketListingPage = ({ onOpenTicket }) => {
             Manage and resolve all incoming requests
           </p>
         </div>
-        <button style={{
-          display: 'flex', alignItems: 'center', gap: '8px',
-          padding: '10px 20px',
-          backgroundColor: 'var(--primary-blue)',
-          color: 'white',
-          borderRadius: '10px',
-          fontWeight: '600',
-          fontSize: 'var(--body-md)',
-          boxShadow: '0 2px 8px rgba(37,99,235,0.25)',
-          transition: 'all 0.2s'
-        }}
-        onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--primary-hover)'}
-        onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'var(--primary-blue)'}
-        >
-          Add new Ticket <Plus size={16} />
-        </button>
+        {/* Tabs moved to Top Header */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+          <div style={{
+            display: 'flex',
+            backgroundColor: '#f1f5f9',
+            padding: '4px',
+            borderRadius: '12px',
+            border: '1px solid var(--border-medium)'
+          }}>
+            {tabs.map(tab => (
+              <button
+                key={tab}
+                onClick={() => { setActiveTab(tab); setCurrentPage(1); }}
+                style={{
+                  padding: '8px 16px',
+                  fontSize: 'var(--body-md)',
+                  fontWeight: activeTab === tab ? '600' : '500',
+                  color: activeTab === tab ? 'var(--text-main)' : 'var(--text-muted)',
+                  backgroundColor: activeTab === tab ? 'white' : 'transparent',
+                  borderRadius: '8px',
+                  boxShadow: activeTab === tab ? 'var(--shadow-sm)' : 'none',
+                  border: 'none',
+                  transition: 'all 0.2s',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px'
+                }}
+              >
+                {tab}
+                <span style={{
+                  fontSize: '11px',
+                  fontWeight: '600',
+                  backgroundColor: activeTab === tab ? 'var(--primary-light)' : '#e2e8f0',
+                  color: activeTab === tab ? 'var(--primary-blue)' : 'var(--text-muted)',
+                  padding: '2px 6px',
+                  borderRadius: '10px',
+                }}>
+                  {tabCounts[tab]}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <button style={{
+            display: 'flex', alignItems: 'center', gap: '8px',
+            padding: '10px 20px',
+            backgroundColor: 'var(--primary-blue)',
+            color: 'white',
+            borderRadius: '10px',
+            fontWeight: '600',
+            fontSize: 'var(--body-md)',
+            boxShadow: '0 2px 8px rgba(37,99,235,0.25)',
+            transition: 'all 0.2s'
+          }}
+          onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--primary-hover)'}
+          onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'var(--primary-blue)'}
+          >
+            Add Ticket <Plus size={16} />
+          </button>
+        </div>
       </div>
 
       {/* Stat Cards */}
@@ -201,9 +253,13 @@ const TicketListingPage = ({ onOpenTicket }) => {
             value={stat.value}
             icon={stat.icon}
             onChangeLabel={(newLabel) => handleStatChange(idx, newLabel)}
+            activeStats={stats.map(s => s.label)}
           />
         ))}
       </div>
+
+      {/* Analytics Charts */}
+      <TicketCharts activeTab={activeTab} tickets={allTickets} />
 
       {/* Main Table Island */}
       <div style={{
@@ -217,54 +273,14 @@ const TicketListingPage = ({ onOpenTicket }) => {
         minHeight: 0,
         overflow: 'hidden'
       }}>
-        {/* Tabs */}
-        <div style={{
-          display: 'flex',
-          borderBottom: '1px solid var(--border-medium)',
-          padding: '0 24px',
-          flexShrink: 0
-        }}>
-          {tabs.map(tab => (
-            <button
-              key={tab}
-              onClick={() => { setActiveTab(tab); setCurrentPage(1); }}
-              style={{
-                padding: '14px 20px',
-                fontSize: 'var(--body-md)',
-                fontWeight: activeTab === tab ? '600' : '400',
-                color: activeTab === tab ? 'var(--text-main)' : 'var(--text-muted)',
-                borderBottom: activeTab === tab ? '2px solid var(--primary-blue)' : '2px solid transparent',
-                transition: 'all 0.2s',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px'
-              }}
-              onMouseOver={(e) => { if (activeTab !== tab) e.currentTarget.style.color = 'var(--text-main)'; }}
-              onMouseOut={(e) => { if (activeTab !== tab) e.currentTarget.style.color = 'var(--text-muted)'; }}
-            >
-              {tab}
-              <span style={{
-                fontSize: '11px',
-                fontWeight: '600',
-                backgroundColor: activeTab === tab ? 'var(--primary-light)' : '#f1f5f9',
-                color: activeTab === tab ? 'var(--primary-blue)' : 'var(--text-lighter)',
-                padding: '2px 8px',
-                borderRadius: '10px',
-                transition: 'all 0.2s'
-              }}>
-                {tabCounts[tab]}
-              </span>
-            </button>
-          ))}
-        </div>
+        {/* Tabs block removed from here */}
 
         {/* Filters */}
         <div style={{
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          padding: '10px 24px',
+          padding: '16px 24px',
           borderBottom: '1px solid var(--border-light)',
           flexShrink: 0,
           backgroundColor: '#fafbfc'
@@ -273,10 +289,16 @@ const TicketListingPage = ({ onOpenTicket }) => {
             <Filter size={15} color="var(--text-lighter)" />
             <MonthPicker label="From" value={fromMonth} onChange={(v) => { setFromMonth(v); setCurrentPage(1); }} />
             <MonthPicker label="To" value={toMonth} onChange={(v) => { setToMonth(v); setCurrentPage(1); }} />
+            
+            <div style={{ width: '1px', height: '24px', backgroundColor: 'var(--border-medium)', margin: '0 4px' }} />
+            
+            <FilterDropdown label="Ticket Type" options={Array.from(new Set(allTickets.map(t => t.type)))} value={typeFilter} onChange={(v) => { setTypeFilter(v); setCurrentPage(1); }} />
+            <FilterDropdown label="Status" options={STATUSES} value={statusFilter} onChange={(v) => { setStatusFilter(v); setCurrentPage(1); }} />
+
             <button 
               onClick={clearFilters}
               style={{
-                padding: '6px 14px',
+                padding: '8px 14px',
                 borderRadius: '6px',
                 border: hasFilters ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
                 fontSize: 'var(--body-sm)',
@@ -480,105 +502,7 @@ const TicketListingPage = ({ onOpenTicket }) => {
 
 /* -------- Sub Components -------- */
 
-const StatCard = ({ label, value, icon, onChangeLabel }) => {
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
-  const dropdownRef = useRef(null);
 
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) setIsDropdownOpen(false);
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  return (
-    <div 
-      ref={dropdownRef}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      style={{
-        flex: 1,
-        backgroundColor: 'var(--card-bg)',
-        borderRadius: 'var(--card-radius)',
-        padding: '16px 20px',
-        boxShadow: 'var(--shadow-sm)',
-        border: isHovered ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-        position: 'relative',
-        transition: 'all 0.2s',
-        cursor: 'default'
-      }}
-    >
-      <button 
-        onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-        style={{
-          position: 'absolute',
-          top: '10px', right: '10px',
-          width: '26px', height: '26px', borderRadius: '6px',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          backgroundColor: '#f1f5f9',
-          border: '1px solid var(--border-light)',
-          color: 'var(--text-lighter)',
-          cursor: 'pointer',
-          opacity: isHovered ? 1 : 0,
-          transition: 'opacity 0.15s, background-color 0.15s',
-          zIndex: 2
-        }}
-        onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.color = 'var(--primary-blue)'; }}
-        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.color = 'var(--text-lighter)'; }}
-      >
-        <Pencil size={11} />
-      </button>
-
-      {isDropdownOpen && (
-        <div style={{
-          position: 'absolute',
-          top: '40px', right: '10px',
-          width: '180px',
-          backgroundColor: 'white',
-          border: '1px solid var(--border-medium)',
-          borderRadius: '10px',
-          boxShadow: 'var(--shadow-md)',
-          zIndex: 20,
-          padding: '4px',
-        }}>
-          {STAT_OPTIONS.map(opt => (
-            <button
-              key={opt}
-              onClick={() => { onChangeLabel(opt); setIsDropdownOpen(false); }}
-              style={{
-                width: '100%', textAlign: 'left',
-                padding: '8px 12px',
-                fontSize: 'var(--body-sm)',
-                fontWeight: opt === label ? '600' : '400',
-                color: opt === label ? 'var(--primary-blue)' : 'var(--text-main)',
-                backgroundColor: opt === label ? 'var(--primary-light)' : 'transparent',
-                borderRadius: '6px',
-                cursor: 'pointer',
-                transition: 'background-color 0.1s'
-              }}
-              onMouseOver={(e) => { if (opt !== label) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
-              onMouseOut={(e) => { if (opt !== label) e.currentTarget.style.backgroundColor = 'transparent'; }}
-            >
-              {opt}
-            </button>
-          ))}
-        </div>
-      )}
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-        <span style={{ fontSize: '14px' }}>{icon}</span>
-        <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', fontWeight: '400' }}>
-          {label}
-        </span>
-      </div>
-      <span style={{ fontSize: 'var(--heading-xl)', fontWeight: '700', color: 'var(--primary-blue)' }}>
-        {value}
-      </span>
-    </div>
-  );
-};
 
 const MonthPicker = ({ label, value, onChange }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -728,6 +652,320 @@ const getPageNumbers = (current, total) => {
   if (current < total - 2) pages.push('...');
   pages.push(total);
   return pages;
+};
+
+const FilterDropdown = ({ label, options, value, onChange }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setIsOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  return (
+    <div ref={ref} style={{ position: 'relative' }}>
+      <button 
+        onClick={() => setIsOpen(!isOpen)}
+        style={{
+          display: 'flex', alignItems: 'center', gap: '8px',
+          padding: '8px 14px', borderRadius: '8px',
+          border: value ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
+          fontSize: 'var(--body-sm)', fontWeight: value ? '600' : '500',
+          color: value ? 'var(--primary-blue)' : 'var(--text-muted)',
+          backgroundColor: value ? 'var(--primary-light)' : 'white',
+          cursor: 'pointer', transition: 'all 0.2s'
+        }}
+      >
+        {value || label} <ChevronDown size={14} />
+      </button>
+      {isOpen && (
+        <div style={{
+          position: 'absolute', top: '40px', left: 0, zIndex: 30,
+          width: 'max-content', minWidth: '160px',
+          backgroundColor: 'white', border: '1px solid var(--border-medium)',
+          borderRadius: '10px', boxShadow: 'var(--shadow-lg)', padding: '6px',
+          maxHeight: '300px', overflowY: 'auto'
+        }}>
+          <button
+            onClick={() => { onChange(''); setIsOpen(false); }}
+            style={{
+              width: '100%', textAlign: 'left', padding: '8px 12px', fontSize: 'var(--body-sm)',
+              fontWeight: '400', color: 'var(--text-lighter)',
+              borderRadius: '6px', cursor: 'pointer', transition: 'background-color 0.1s'
+            }}
+            onMouseOver={(e) => { e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+            onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
+          >
+            Clear Filter
+          </button>
+          <div style={{ height: '1px', backgroundColor: 'var(--border-light)', margin: '4px 0' }} />
+          {options.map(opt => (
+            <button
+              key={opt}
+              onClick={() => { onChange(opt); setIsOpen(false); }}
+              style={{
+                width: '100%', textAlign: 'left', padding: '8px 12px', fontSize: 'var(--body-sm)',
+                fontWeight: opt === value ? '600' : '500',
+                color: opt === value ? 'var(--primary-blue)' : 'var(--text-main)',
+                backgroundColor: opt === value ? 'var(--primary-light)' : 'transparent',
+                borderRadius: '6px', cursor: 'pointer', transition: 'background-color 0.1s'
+              }}
+              onMouseOver={(e) => { if (opt !== value) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+              onMouseOut={(e) => { if (opt !== value) e.currentTarget.style.backgroundColor = 'transparent'; }}
+            >
+              {opt}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const CHART_1_OPTS = ['Ticket Volume', 'Tickets by Priority'];
+const CHART_2_OPTS = ['Status Breakdown', 'Ticket Types'];
+
+const TicketCharts = ({ activeTab, tickets }) => {
+  const [chart1, setChart1] = useState('Ticket Volume');
+  const [chart2, setChart2] = useState('Status Breakdown');
+
+  const filteredData = useMemo(() => {
+    return activeTab === 'All' ? tickets : tickets.filter(t => t.role === activeTab);
+  }, [activeTab, tickets]);
+
+  const volumeData = useMemo(() => {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+    return months.map(m => ({
+      name: m,
+      tickets: filteredData.filter(t => t.createdMonth === m).length
+    }));
+  }, [filteredData]);
+
+  const priorityData = useMemo(() => {
+    return [
+      { name: 'High Priority', tickets: Math.max(1, Math.floor(filteredData.length * 0.2)) },
+      { name: 'Med Priority', tickets: Math.max(1, Math.floor(filteredData.length * 0.5)) },
+      { name: 'Low Priority', tickets: Math.max(1, Math.floor(filteredData.length * 0.3)) },
+    ];
+  }, [filteredData]);
+
+  const statusData = useMemo(() => {
+    const statuses = ['Approved', 'Pending', 'Hold', 'Rejected'];
+    return statuses.map(s => ({
+      name: s,
+      value: filteredData.filter(t => t.status === s).length
+    })).filter(d => d.value > 0);
+  }, [filteredData]);
+
+  const typeData = useMemo(() => {
+    const types = Array.from(new Set(filteredData.map(t => t.type)));
+    return types.map(ty => ({
+      name: ty,
+      value: filteredData.filter(t => t.type === ty).length
+    })).filter(d => d.value > 0);
+  }, [filteredData]);
+
+  const STATUS_COLORS = { Approved: '#10b981', Pending: '#6366f1', Hold: '#f59e0b', Rejected: '#ef4444' };
+  const TYPE_COLORS = ['#3b82f6', '#ec4899', '#8b5cf6', '#14b8a6', '#f97316', '#64748b'];
+
+  return (
+    <div style={{ display: 'flex', gap: 'var(--island-gap)', flexWrap: 'wrap', flexShrink: 0 }}>
+      {/* Dynamic Graph Card 1 */}
+      <ChartCard 
+        title={chart1} subtitle={`Filtered by ${activeTab}`} icon={<BarChart2 size={16} color="var(--primary-blue)" />}
+        options={CHART_1_OPTS} onSelect={setChart1} flex="2 1 400px"
+      >
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={chart1 === 'Ticket Volume' ? volumeData : priorityData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border-light)" />
+            <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--text-muted)' }} dy={10} />
+            <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--text-muted)' }} />
+            <RechartsTooltip 
+              cursor={{ fill: 'var(--primary-light)', opacity: 0.4 }}
+              contentStyle={{ borderRadius: '12px', border: '1px solid var(--border-medium)', boxShadow: 'var(--shadow-md)', fontSize: '13px', fontWeight: '500' }}
+            />
+            <Bar dataKey="tickets" fill="var(--primary-blue)" radius={[4, 4, 0, 0]} maxBarSize={40} />
+          </BarChart>
+        </ResponsiveContainer>
+      </ChartCard>
+
+      {/* Dynamic Graph Card 2 */}
+      <ChartCard 
+        title={chart2} subtitle={`Filtered by ${activeTab}`} icon={<PieChartIcon size={16} color="var(--primary-blue)" />}
+        options={CHART_2_OPTS} onSelect={setChart2} flex="1 1 300px"
+      >
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie
+              data={chart2 === 'Status Breakdown' ? statusData : typeData}
+              cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value" stroke="none"
+            >
+              {(chart2 === 'Status Breakdown' ? statusData : typeData).map((entry, index) => (
+                <Cell key={`cell-${index}`} fill={chart2 === 'Status Breakdown' ? STATUS_COLORS[entry.name] : TYPE_COLORS[index % TYPE_COLORS.length]} />
+              ))}
+            </Pie>
+            <RechartsTooltip contentStyle={{ borderRadius: '12px', border: '1px solid var(--border-medium)', boxShadow: 'var(--shadow-md)', fontSize: '13px', fontWeight: '500' }} />
+            <Legend verticalAlign="bottom" height={36} iconType="circle" wrapperStyle={{ fontSize: '12px', fontWeight: '500', color: 'var(--text-main)', marginTop: '10px' }} />
+          </PieChart>
+        </ResponsiveContainer>
+      </ChartCard>
+    </div>
+  );
+};
+
+const ChartCard = ({ title, subtitle, icon, options, onSelect, flex, children }) => {
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) setIsDropdownOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  return (
+    <div 
+      ref={dropdownRef}
+      onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)}
+      style={{
+        flex, backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
+        padding: '20px 24px', boxShadow: 'var(--shadow-sm)',
+        border: isHovered ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
+        display: 'flex', flexDirection: 'column', position: 'relative', transition: 'border-color 0.2s'
+      }}
+    >
+      <button 
+        onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+        style={{
+          position: 'absolute', top: '16px', right: '16px', width: '26px', height: '26px', borderRadius: '6px',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f1f5f9',
+          border: '1px solid var(--border-light)', color: 'var(--text-lighter)', cursor: 'pointer',
+          opacity: isHovered ? 1 : 0, transition: 'opacity 0.15s, background-color 0.15s', zIndex: 2
+        }}
+        onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.color = 'var(--primary-blue)'; }}
+        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.color = 'var(--text-lighter)'; }}
+      >
+        <Pencil size={11} />
+      </button>
+
+      {isDropdownOpen && (
+        <div style={{
+          position: 'absolute', top: '48px', right: '16px', width: '200px', backgroundColor: 'white',
+          border: '1px solid var(--border-medium)', borderRadius: '10px', boxShadow: 'var(--shadow-md)',
+          zIndex: 20, padding: '4px'
+        }}>
+          {options.filter(opt => opt !== title).map(opt => (
+            <button
+              key={opt}
+              onClick={() => { onSelect(opt); setIsDropdownOpen(false); }}
+              style={{
+                width: '100%', textAlign: 'left', padding: '8px 12px', fontSize: 'var(--body-sm)',
+                fontWeight: '400', color: 'var(--text-main)',
+                backgroundColor: 'transparent', borderRadius: '6px', cursor: 'pointer', transition: 'background-color 0.1s'
+              }}
+              onMouseOver={(e) => { e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+              onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
+            >
+              {opt}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '20px' }}>
+        <div style={{ padding: '6px', backgroundColor: 'var(--primary-light)', borderRadius: '8px' }}>
+          {icon}
+        </div>
+        <div>
+          <h3 style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>{title}</h3>
+          <span style={{ fontSize: '11px', color: 'var(--text-lighter)' }}>{subtitle}</span>
+        </div>
+      </div>
+      <div style={{ height: '220px', width: '100%' }}>
+        {children}
+      </div>
+    </div>
+  );
+};
+
+const StatCard = ({ label, value, icon, onChangeLabel, activeStats = [] }) => {
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) setIsDropdownOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  return (
+    <div 
+      ref={dropdownRef}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      style={{
+        flex: 1, backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
+        padding: '16px 20px', boxShadow: 'var(--shadow-sm)',
+        border: isHovered ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
+        position: 'relative', transition: 'all 0.2s', cursor: 'default'
+      }}
+    >
+      <button 
+        onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+        style={{
+          position: 'absolute', top: '10px', right: '10px', width: '26px', height: '26px', borderRadius: '6px',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f1f5f9',
+          border: '1px solid var(--border-light)', color: 'var(--text-lighter)', cursor: 'pointer',
+          opacity: isHovered ? 1 : 0, transition: 'opacity 0.15s, background-color 0.15s', zIndex: 2
+        }}
+        onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.color = 'var(--primary-blue)'; }}
+        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.color = 'var(--text-lighter)'; }}
+      >
+        <Pencil size={11} />
+      </button>
+
+      {isDropdownOpen && (
+        <div style={{
+          position: 'absolute', top: '40px', right: '10px', width: '200px', backgroundColor: 'white',
+          border: '1px solid var(--border-medium)', borderRadius: '10px', boxShadow: 'var(--shadow-md)',
+          zIndex: 20, padding: '4px'
+        }}>
+          {STAT_OPTIONS.filter(opt => !activeStats.includes(opt)).map(opt => (
+            <button
+              key={opt}
+              onClick={() => { onChangeLabel(opt); setIsDropdownOpen(false); }}
+              style={{
+                width: '100%', textAlign: 'left', padding: '8px 12px', fontSize: 'var(--body-sm)',
+                fontWeight: opt === label ? '600' : '400', color: opt === label ? 'var(--primary-blue)' : 'var(--text-main)',
+                backgroundColor: opt === label ? 'var(--primary-light)' : 'transparent', borderRadius: '6px',
+                cursor: 'pointer', transition: 'background-color 0.1s'
+              }}
+              onMouseOver={(e) => { if (opt !== label) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+              onMouseOut={(e) => { if (opt !== label) e.currentTarget.style.backgroundColor = 'transparent'; }}
+            >
+              {opt}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+        <span style={{ fontSize: '14px' }}>{icon}</span>
+        <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', fontWeight: '400' }}>{label}</span>
+      </div>
+      <span style={{ fontSize: 'var(--heading-xl)', fontWeight: '700', color: 'var(--text-main)' }}>{value}</span>
+    </div>
+  );
 };
 
 export default TicketListingPage;

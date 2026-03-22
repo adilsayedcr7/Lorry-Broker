@@ -4,6 +4,7 @@ import CompanyDetails from './CompanyDetails';
 import Notes from './Notes';
 import ActivityLog from './ActivityLog';
 import ActionPane from './ActionPane';
+import TicketComments from './TicketComments';
 
 const TicketLayout = ({ children, ticketData, allVerified = false, onBack }) => {
   return (
@@ -24,6 +25,7 @@ const TicketLayout = ({ children, ticketData, allVerified = false, onBack }) => 
           <CompanyDetails />
           <Notes />
           {children}
+          <TicketComments />
         </div>
         
         {/* Right side panel */}

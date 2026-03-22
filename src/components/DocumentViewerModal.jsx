@@ -1,11 +1,25 @@
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, Download, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, X, Eye, EyeOff } from 'lucide-react';
 
 const DocumentViewerModal = ({ document, onClose }) => {
   const [currentPage, setCurrentPage] = useState(1);
+  const [isNumberVisible, setIsNumberVisible] = useState(false);
   const totalPages = 3; // Mock total pages
 
   if (!document) return null;
+
+  const maskDocNumber = (num) => {
+    if (!num) return '';
+    if (num.length <= 4) return num;
+    return '*'.repeat(num.length - 4) + num.slice(-4);
+  };
+
+  const handleToggleVisibility = () => {
+    if (!isNumberVisible && document.onViewDocNumber) {
+      document.onViewDocNumber();
+    }
+    setIsNumberVisible(!isNumberVisible);
+  };
 
   return (
     <div style={{
@@ -44,13 +58,43 @@ const DocumentViewerModal = ({ document, onClose }) => {
           backgroundColor: '#f8fafc',
           flexShrink: 0
         }}>
-          <div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <h2 style={{ fontSize: 'var(--heading-lg)', fontWeight: '700', color: 'var(--text-main)' }}>
               {document.name}
             </h2>
-            <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', marginTop: '2px' }}>
-              {document.size || 'Document Preview'}
-            </p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>
+                {document.size || 'Document Preview'}
+              </span>
+              
+              {document.number && (
+                <div style={{ 
+                  display: 'flex', alignItems: 'center', gap: '8px', 
+                  backgroundColor: 'white', padding: '4px 10px', 
+                  borderRadius: '6px', border: '1px solid var(--border-medium)',
+                  boxShadow: 'var(--shadow-sm)'
+                }}>
+                  <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    DOC NO:
+                  </span>
+                  <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', fontFamily: 'monospace', letterSpacing: '1px' }}>
+                    {isNumberVisible ? document.number : maskDocNumber(document.number)}
+                  </span>
+                  <button 
+                    onClick={handleToggleVisibility}
+                    style={{
+                      background: 'none', border: 'none', cursor: 'pointer',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      color: isNumberVisible ? 'var(--primary-blue)' : 'var(--text-lighter)',
+                      padding: '2px', marginLeft: '4px', transition: 'color 0.2s'
+                    }}
+                    title={isNumberVisible ? "Hide Document Number" : "Show Document Number"}
+                  >
+                    {isNumberVisible ? <EyeOff size={14} /> : <Eye size={14} />}
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
 
           <button 

@@ -20,46 +20,6 @@ const ActionPane = ({ allVerified = false }) => {
         Actions
       </h2>
 
-      <textarea
-        placeholder="Add a note or reason for your decision…"
-        style={{
-          width: '100%',
-          height: '72px',
-          padding: '12px',
-          borderRadius: '10px',
-          border: '1px solid var(--border-medium)',
-          backgroundColor: '#fafafa',
-          fontSize: 'var(--body-md)',
-          resize: 'none',
-          outline: 'none',
-          transition: 'border-color 0.2s, box-shadow 0.2s',
-        }}
-        onFocus={(e) => {
-          e.target.style.border = '1px solid var(--primary-blue)';
-          e.target.style.boxShadow = '0 0 0 3px var(--primary-light)';
-        }}
-        onBlur={(e) => {
-          e.target.style.border = '1px solid var(--border-medium)';
-          e.target.style.boxShadow = 'none';
-        }}
-      />
-
-      <label style={{ 
-        display: 'flex', 
-        alignItems: 'center', 
-        gap: '6px',
-        fontSize: 'var(--body-sm)',
-        color: 'var(--text-muted)',
-        fontWeight: '400',
-        cursor: 'pointer',
-      }}>
-        <input 
-          type="checkbox" 
-          style={{ width: '14px', height: '14px', accentColor: 'var(--primary-blue)', cursor: 'pointer' }} 
-        />
-        <span>Notify the user via email</span>
-      </label>
-
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
         <button style={{
           padding: '12px',
