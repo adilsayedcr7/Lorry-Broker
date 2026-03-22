@@ -34,8 +34,8 @@ const VerificationModal = ({ documents, onClose, onComplete }) => {
   };
 
   const handleToggleVisibility = () => {
-    if (!isNumberVisible && currentDoc.onViewDocNumber) {
-      currentDoc.onViewDocNumber();
+    if (!isNumberVisible) {
+      window.dispatchEvent(new CustomEvent('addTicketAudit', { detail: { message: `Reviewed sensitive ID Number for the ${currentDoc.type} document.` } }));
     }
     setIsNumberVisible(!isNumberVisible);
   };
@@ -88,33 +88,7 @@ const VerificationModal = ({ documents, onClose, onComplete }) => {
                 Reviewing {currentIndex + 1} of {totalDocs} documents — <strong>{currentDoc.type}</strong>
               </span>
               
-              {currentDoc.number && (
-                <div style={{ 
-                  display: 'flex', alignItems: 'center', gap: '8px', 
-                  backgroundColor: 'white', padding: '4px 10px', 
-                  borderRadius: '6px', border: '1px solid var(--border-medium)',
-                  boxShadow: 'var(--shadow-sm)'
-                }}>
-                  <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                    DOC NO:
-                  </span>
-                  <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', fontFamily: 'monospace', letterSpacing: '1px' }}>
-                    {isNumberVisible ? currentDoc.number : maskDocNumber(currentDoc.number)}
-                  </span>
-                  <button 
-                    onClick={handleToggleVisibility}
-                    style={{
-                      background: 'none', border: 'none', cursor: 'pointer',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      color: isNumberVisible ? 'var(--primary-blue)' : 'var(--text-lighter)',
-                      padding: '2px', marginLeft: '4px', transition: 'color 0.2s'
-                    }}
-                    title={isNumberVisible ? "Hide Document Number" : "Show Document Number"}
-                  >
-                    {isNumberVisible ? <EyeOff size={14} /> : <Eye size={14} />}
-                  </button>
-                </div>
-              )}
+
             </div>
           </div>
           <button 
@@ -243,6 +217,30 @@ const VerificationModal = ({ documents, onClose, onComplete }) => {
             <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', marginBottom: '24px', lineHeight: '1.5' }}>
               Compare the uploaded {currentDoc.type} document against the applicant's submitted details.
             </p>
+
+            {currentDoc.number && (
+               <div style={{ marginBottom: '20px', padding: '16px', backgroundColor: '#f8fafc', borderRadius: '10px', border: '1px solid var(--border-medium)' }}>
+                 <p style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-muted)', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Applicant Entered ID Number</p>
+                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', backgroundColor: 'white', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-medium)', boxShadow: 'var(--shadow-sm)' }}>
+                    <span style={{ fontSize: '18px', fontWeight: '600', color: 'var(--text-main)', fontFamily: '"Space Mono", monospace', letterSpacing: '1px' }}>
+                      {isNumberVisible ? currentDoc.number : maskDocNumber(currentDoc.number)}
+                    </span>
+                    <button 
+                      onClick={handleToggleVisibility}
+                      style={{
+                        background: 'var(--primary-light)', border: 'none', cursor: 'pointer', borderRadius: '6px',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        color: 'var(--primary-blue)', padding: '6px', transition: 'background-color 0.2s'
+                      }}
+                      onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#dbeafe'}
+                      onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'var(--primary-light)'}
+                      title={isNumberVisible ? "Hide ID Number" : "Show ID Number"}
+                    >
+                      {isNumberVisible ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                 </div>
+               </div>
+            )}
 
             <div style={{ marginBottom: '20px' }}>
               <p style={{ fontSize: 'var(--body-lg)', fontWeight: '600', color: 'var(--text-main)', marginBottom: '16px' }}>

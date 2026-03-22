@@ -4,10 +4,10 @@ import VerificationModal from '../components/VerificationModal';
 
 const KYCView = ({ onVerificationChange }) => {
   const [documents, setDocuments] = useState([
-    { type: 'PAN', filename: 'PAN.pdf', size: '547 KB', uploaded: '11:45 pm | 21st Feb 2026', status: 'Pending', number: 'ABCDE1234F', onViewDocNumber: () => alert('Audit Log: User revealed PAN number') },
-    { type: 'GSTIN', filename: 'GSTIN.pdf', size: '547 KB', uploaded: '11:45 pm | 21st Feb 2026', status: 'Pending', number: '22AAAAA0000A1Z5', onViewDocNumber: () => alert('Audit Log: User revealed GSTIN number') },
-    { type: 'TIN', filename: 'TIN.pdf', size: '547 KB', uploaded: '11:45 pm | 21st Feb 2026', status: 'Pending', number: '1234567890', onViewDocNumber: () => alert('Audit Log: User revealed TIN number') },
-    { type: 'CIN', filename: 'CIN.pdf', size: '547 KB', uploaded: '11:45 pm | 21st Feb 2026', status: 'Pending', number: 'U12345MH2026PTC123456', onViewDocNumber: () => alert('Audit Log: User revealed CIN number') },
+    { type: 'PAN', filename: 'PAN.pdf', size: '547 KB', uploaded: '11:45 pm | 21st Feb 2026', status: 'Pending', number: 'ABCDE1234F' },
+    { type: 'GSTIN', filename: 'GSTIN.pdf', size: '547 KB', uploaded: '11:45 pm | 21st Feb 2026', status: 'Pending', number: '22AAAAA0000A1Z5' },
+    { type: 'TIN', filename: 'TIN.pdf', size: '547 KB', uploaded: '11:45 pm | 21st Feb 2026', status: 'Pending', number: '1234567890' },
+    { type: 'CIN', filename: 'CIN.pdf', size: '547 KB', uploaded: '11:45 pm | 21st Feb 2026', status: 'Pending', number: 'U12345MH2026PTC123456' },
   ]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);

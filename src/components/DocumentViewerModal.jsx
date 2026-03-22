@@ -15,8 +15,8 @@ const DocumentViewerModal = ({ document, onClose }) => {
   };
 
   const handleToggleVisibility = () => {
-    if (!isNumberVisible && document.onViewDocNumber) {
-      document.onViewDocNumber();
+    if (!isNumberVisible) {
+      window.dispatchEvent(new CustomEvent('addTicketAudit', { detail: { message: `Reviewed sensitive ID Number for the ${document.name} document.` } }));
     }
     setIsNumberVisible(!isNumberVisible);
   };
