@@ -7,7 +7,7 @@ const MOCK_NOTIFICATIONS = [
   { id: 3, text: "New Transporter 'FastFreight' uploaded their KYC documents.", time: "3h ago", read: true },
 ];
 
-const TopNavbar = ({ onNavigate }) => {
+const TopNavbar = ({ onNavigate, onLogout }) => {
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const notifRef = useRef(null);
@@ -269,7 +269,7 @@ const TopNavbar = ({ onNavigate }) => {
               
               <div style={{ height: '1px', backgroundColor: 'var(--border-light)', margin: '8px 0' }} />
               
-              <ProfileMenuItem icon={<LogOut size={16} />} label="Log out" color="var(--accent-red-text)" hoverBg="#fff5f5" onClick={() => setIsProfileOpen(false)} />
+              <ProfileMenuItem icon={<LogOut size={16} />} label="Log out" color="var(--accent-red-text)" hoverBg="#fff5f5" onClick={() => { setIsProfileOpen(false); if(onLogout) onLogout(); }} />
             </div>
           )}
         </div>

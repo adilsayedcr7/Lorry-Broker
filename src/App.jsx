@@ -15,7 +15,9 @@ import SettingsView from './views/SettingsView';
 import LoginView from './views/LoginView';
 
 function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    return localStorage.getItem('isAuthenticated') === 'true';
+  });
   // activePage: 'tickets' | 'ticketDetail' | 'companies' | 'transporters' | 'drivers' | 'entityDetail'
   const [activePage, setActivePage] = useState('tickets');
   const [activeTicketType, setActiveTicketType] = useState('kyc');
@@ -27,6 +29,18 @@ function App() {
     setActivePage(pageId);
     setSelectedTicket(null);
     setSelectedEntity(null);
+  };
+
+  const handleLogin = (keepLogged) => {
+    setIsAuthenticated(true);
+    if (keepLogged) {
+      localStorage.setItem('isAuthenticated', 'true');
+    }
+  };
+
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    localStorage.removeItem('isAuthenticated');
   };
 
   const handleOpenTicket = (ticket) => {
@@ -136,11 +150,11 @@ function App() {
   };
 
   if (!isAuthenticated) {
-    return <LoginView onLogin={() => setIsAuthenticated(true)} />;
+    return <LoginView onLogin={handleLogin} />;
   }
 
   return (
-    <Layout activePage={sidebarPage} onNavigate={handleNavigate}>
+    <Layout activePage={sidebarPage} onNavigate={handleNavigate} onLogout={handleLogout}>
       {renderPage()}
     </Layout>
   );

@@ -23,7 +23,7 @@ const LoginView = ({ onLogin }) => {
       } else {
         // Success
         setViewState('default');
-        onLogin && onLogin();
+        onLogin && onLogin(keepLogged);
       }
     }, 1500);
   };
