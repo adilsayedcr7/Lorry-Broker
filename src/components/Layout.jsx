@@ -26,7 +26,7 @@ const Layout = ({ children, activePage, onNavigate }) => {
           display: 'flex',
           flexDirection: 'column',
           gap: 'var(--island-gap)',
-          overflowY: 'hidden',
+          overflowY: 'auto',
           minHeight: 0
         }}>
           {children}

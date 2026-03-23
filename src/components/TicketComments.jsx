@@ -65,51 +65,66 @@ const TicketComments = () => {
           <User size={18} />
         </div>
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <textarea
-            value={newComment}
-            onChange={(e) => setNewComment(e.target.value)}
-            placeholder="Type your comment or note here..."
-            style={{
-              width: '100%',
-              minHeight: '80px',
-              padding: '12px 16px',
-              borderRadius: '12px',
-              border: '1px solid var(--border-medium)',
-              backgroundColor: '#fafbfc',
-              fontSize: 'var(--body-md)',
-              resize: 'vertical',
-              outline: 'none',
-              transition: 'all 0.2s',
-              fontFamily: 'inherit'
-            }}
-            onFocus={(e) => {
-              e.target.style.border = '1px solid var(--primary-blue)';
-              e.target.style.boxShadow = '0 0 0 3px var(--primary-light)';
-              e.target.style.backgroundColor = 'white';
-            }}
-            onBlur={(e) => {
-              e.target.style.border = '1px solid var(--border-medium)';
-              e.target.style.boxShadow = 'none';
-              e.target.style.backgroundColor = '#fafbfc';
-            }}
-          />
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <button 
-              onClick={handleAddComment}
-              disabled={!newComment.trim()}
+          <div style={{
+            display: 'flex',
+            flexDirection: 'column',
+            width: '100%',
+            minHeight: '120px',
+            borderRadius: '12px',
+            border: '1px solid var(--border-medium)',
+            backgroundColor: '#fafbfc',
+            transition: 'all 0.2s',
+            overflow: 'hidden'
+          }}
+          onFocus={(e) => {
+            e.currentTarget.style.border = '1px solid var(--primary-blue)';
+            e.currentTarget.style.boxShadow = '0 0 0 3px var(--primary-light)';
+            e.currentTarget.style.backgroundColor = 'white';
+          }}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) {
+              e.currentTarget.style.border = '1px solid var(--border-medium)';
+              e.currentTarget.style.boxShadow = 'none';
+              e.currentTarget.style.backgroundColor = '#fafbfc';
+            }
+          }}
+          tabIndex={-1}
+          >
+            <textarea
+              value={newComment}
+              onChange={(e) => setNewComment(e.target.value)}
+              placeholder="Type your comment or note here..."
               style={{
-                display: 'flex', alignItems: 'center', gap: '8px',
-                padding: '8px 20px', borderRadius: '8px',
-                backgroundColor: newComment.trim() ? 'var(--primary-blue)' : '#e2e8f0',
-                color: newComment.trim() ? 'white' : 'var(--text-lighter)',
-                fontWeight: '600', fontSize: 'var(--body-sm)',
-                border: 'none', cursor: newComment.trim() ? 'pointer' : 'not-allowed',
-                transition: 'all 0.2s',
-                boxShadow: newComment.trim() ? '0 2px 4px rgba(37, 99, 235, 0.2)' : 'none'
+                width: '100%',
+                flex: 1,
+                padding: '12px 16px',
+                border: 'none',
+                backgroundColor: 'transparent',
+                fontSize: 'var(--body-md)',
+                resize: 'none',
+                outline: 'none',
+                fontFamily: 'inherit',
+                minHeight: '80px'
               }}
-            >
-              <Send size={14} /> Send
-            </button>
+            />
+            <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '8px 12px 12px' }}>
+              <button 
+                onClick={handleAddComment}
+                disabled={!newComment.trim()}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: '8px',
+                  padding: '8px 20px', borderRadius: '8px',
+                  backgroundColor: newComment.trim() ? 'var(--primary-blue)' : '#e2e8f0',
+                  color: newComment.trim() ? 'white' : 'var(--text-lighter)',
+                  fontWeight: '600', fontSize: 'var(--body-sm)',
+                  border: 'none', cursor: newComment.trim() ? 'pointer' : 'not-allowed',
+                  transition: 'all 0.2s',
+                  boxShadow: newComment.trim() ? '0 2px 4px rgba(37, 99, 235, 0.2)' : 'none'
+                }}
+              >
+                <Send size={14} /> Send
+              </button>
+            </div>
           </div>
         </div>
       </div>
