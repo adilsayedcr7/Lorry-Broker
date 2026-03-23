@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { FileText, Trash2 } from 'lucide-react';
-import { FileText, Trash2 } from 'lucide-react';
 import VerificationModal from '../components/VerificationModal';
 import { VerificationDocsCard } from '../components/TicketDetailCards';
 const KYCView = ({ onVerificationChange }) => {
