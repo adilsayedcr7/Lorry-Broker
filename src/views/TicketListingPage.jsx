@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Plus, Filter, Search, ChevronLeft, ChevronRight, ChevronDown, Pencil, Edit3, Trash2, ArrowUpDown, ArrowUp, ArrowDown, X, PieChart as PieChartIcon, BarChart2 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
+import AddTicketModal from '../components/AddTicketModal';
 
 const TICKET_TYPES = [
   { prefix: 'CON', type: 'Company Onboarding', label: 'Offline Doc' },
@@ -65,6 +66,8 @@ const daySuffix = (d) => {
 const allTickets = generateTickets();
 
 const TicketListingPage = ({ onOpenTicket }) => {
+  const [ticketsList, setTicketsList] = useState(allTickets);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('All');
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
@@ -88,7 +91,7 @@ const TicketListingPage = ({ onOpenTicket }) => {
 
   // Filtering logic
   const filteredTickets = useMemo(() => {
-    let result = allTickets.filter(t => {
+    let result = ticketsList.filter(t => {
       if (activeTab !== 'All' && t.role !== activeTab) return false;
       if (typeFilter && t.type !== typeFilter) return false;
       if (statusFilter && t.status !== statusFilter) return false;
@@ -116,7 +119,7 @@ const TicketListingPage = ({ onOpenTicket }) => {
       result.sort((a, b) => sortDir === 'asc' ? order[a.status] - order[b.status] : order[b.status] - order[a.status]);
     }
     return result;
-  }, [activeTab, searchQuery, fromMonth, toMonth, sortField, sortDir, typeFilter, statusFilter, groupFilter]);
+  }, [ticketsList, activeTab, searchQuery, fromMonth, toMonth, sortField, sortDir, typeFilter, statusFilter, groupFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filteredTickets.length / perPage));
   const paginatedTickets = filteredTickets.slice((currentPage - 1) * perPage, currentPage * perPage);
@@ -155,7 +158,7 @@ const TicketListingPage = ({ onOpenTicket }) => {
     
     if (newLabel.startsWith('Assigned to ')) {
       const groupName = newLabel.replace('Assigned to ', '');
-      mockValues[newLabel] = allTickets.filter(t => t.assignedGroup === groupName).length;
+      mockValues[newLabel] = ticketsList.filter(t => t.assignedGroup === groupName).length;
     }
     
     const mockIcons = { 'Total Tickets': '📋', 'Open Tickets': '📂', 'Closed Tickets': '✅', 'Pending Tickets': '⏳', 'On Hold': '⏸️', 'Rejected Tickets': '❌', 'Approved Tickets': '✔️' };
@@ -169,11 +172,28 @@ const TicketListingPage = ({ onOpenTicket }) => {
 
   // Tab counts
   const tabCounts = useMemo(() => ({
-    All: allTickets.length,
-    Company: allTickets.filter(t => t.role === 'Company').length,
-    Transporter: allTickets.filter(t => t.role === 'Transporter').length,
-    Driver: allTickets.filter(t => t.role === 'Driver').length,
-  }), []);
+    All: ticketsList.length,
+    Company: ticketsList.filter(t => t.role === 'Company').length,
+    Transporter: ticketsList.filter(t => t.role === 'Transporter').length,
+    Driver: ticketsList.filter(t => t.role === 'Driver').length,
+  }), [ticketsList]);
+
+  const handleAddTicket = (newTicket) => {
+    // Determine month string for filtering
+    const monthStrs = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const now = new Date();
+    
+    // Convert to internal shape
+    const ticketToAdd = {
+      ...newTicket,
+      createdDate: now,
+      createdMonth: monthStrs[now.getMonth()],
+      createdOn: `${now.getHours() > 12 ? now.getHours() - 12 : now.getHours()}:${String(now.getMinutes()).padStart(2, '0')} ${now.getHours() >= 12 ? 'pm' : 'am'} | ${now.getDate()}${daySuffix(now.getDate())} ${monthStrs[now.getMonth()]} ${now.getFullYear()}`,
+      role: 'Company' // default mapping for manual tickets
+    };
+    
+    setTicketsList([ticketToAdd, ...ticketsList]);
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)' }}>
@@ -252,6 +272,7 @@ const TicketListingPage = ({ onOpenTicket }) => {
             boxShadow: '0 2px 8px rgba(37,99,235,0.25)',
             transition: 'all 0.2s'
           }}
+          onClick={() => setIsAddModalOpen(true)}
           onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--primary-hover)'}
           onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'var(--primary-blue)'}
           >
@@ -520,6 +541,11 @@ const TicketListingPage = ({ onOpenTicket }) => {
           </div>
         </div>
       </div>
+      <AddTicketModal 
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onAddTicket={handleAddTicket}
+      />
     </div>
   );
 };

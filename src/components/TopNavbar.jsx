@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Search, Bell, ChevronDown } from 'lucide-react';
+import { Search, Bell, ChevronDown, User, Settings, LogOut } from 'lucide-react';
 
 const MOCK_NOTIFICATIONS = [
   { id: 1, text: "Hi ABClog123, your account has been created and pending approval.", time: "2m ago", read: false },
@@ -9,12 +9,17 @@ const MOCK_NOTIFICATIONS = [
 
 const TopNavbar = ({ onNavigate }) => {
   const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
   const notifRef = useRef(null);
+  const profileRef = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (notifRef.current && !notifRef.current.contains(e.target)) {
         setIsNotifOpen(false);
+      }
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setIsProfileOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -201,44 +206,93 @@ const TopNavbar = ({ onNavigate }) => {
         </div>
 
         {/* Profile */}
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '12px',
-          backgroundColor: 'white',
-          padding: '6px 16px 6px 6px',
-          borderRadius: '32px',
-          border: '1px solid var(--border-medium)',
-          cursor: 'pointer',
-          transition: 'border-color 0.2s',
-          boxShadow: 'var(--shadow-sm)'
-        }}
-        onMouseOver={(e) => e.currentTarget.style.borderColor = 'var(--text-lighter)'}
-        onMouseOut={(e) => e.currentTarget.style.borderColor = 'var(--border-medium)'}
-        >
+        <div ref={profileRef} style={{ position: 'relative' }}>
           <div style={{
-            width: '36px',
-            height: '36px',
-            borderRadius: '50%',
-            backgroundColor: '#f1f5f9',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            fontWeight: '600',
-            color: 'var(--text-main)',
-            fontSize: 'var(--body-md)'
-          }}>
-            L
+            gap: '12px',
+            backgroundColor: 'white',
+            padding: '6px 16px 6px 6px',
+            borderRadius: '32px',
+            border: isProfileOpen ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
+            cursor: 'pointer',
+            transition: 'border-color 0.2s',
+            boxShadow: isProfileOpen ? '0 0 0 3px var(--primary-light)' : 'var(--shadow-sm)'
+          }}
+          onClick={() => setIsProfileOpen(!isProfileOpen)}
+          onMouseOver={(e) => { if (!isProfileOpen) e.currentTarget.style.borderColor = 'var(--text-lighter)'; }}
+          onMouseOut={(e) => { if (!isProfileOpen) e.currentTarget.style.borderColor = 'var(--border-medium)'; }}
+          >
+            <div style={{
+              width: '36px',
+              height: '36px',
+              borderRadius: '50%',
+              backgroundColor: '#f1f5f9',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontWeight: '600',
+              color: 'var(--text-main)',
+              fontSize: 'var(--body-md)'
+            }}>
+              L
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <span style={{ fontSize: 'var(--body-md)', fontWeight: '600', color: 'var(--text-main)', lineHeight: '1.2' }}>LorryB</span>
+              <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>Admin</span>
+            </div>
+            <ChevronDown size={16} color="var(--text-muted)" style={{ marginLeft: '8px', transition: 'transform 0.2s', transform: isProfileOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span style={{ fontSize: 'var(--body-md)', fontWeight: '600', color: 'var(--text-main)', lineHeight: '1.2' }}>LorryB</span>
-            <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>Admin</span>
-          </div>
-          <ChevronDown size={16} color="var(--text-muted)" style={{ marginLeft: '8px' }} />
+
+          {isProfileOpen && (
+            <div style={{
+              position: 'absolute',
+              top: '56px',
+              right: '0',
+              width: '240px',
+              backgroundColor: 'white',
+              borderRadius: '16px',
+              boxShadow: '0 10px 40px rgba(0,0,0,0.1)',
+              border: '1px solid var(--border-medium)',
+              zIndex: 50,
+              display: 'flex',
+              flexDirection: 'column',
+              padding: '8px'
+            }}>
+              <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-light)', marginBottom: '8px', display: 'flex', flexDirection: 'column' }}>
+                <span style={{ fontSize: 'var(--body-md)', fontWeight: '600', color: 'var(--text-main)' }}>Signed in as</span>
+                <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>lorryb@example.com</span>
+              </div>
+              
+              <ProfileMenuItem icon={<User size={16} />} label="My Profile" onClick={() => { setIsProfileOpen(false); if(onNavigate) onNavigate('settings'); }} />
+              <ProfileMenuItem icon={<Settings size={16} />} label="Account Settings" onClick={() => { setIsProfileOpen(false); if(onNavigate) onNavigate('settings'); }} />
+              
+              <div style={{ height: '1px', backgroundColor: 'var(--border-light)', margin: '8px 0' }} />
+              
+              <ProfileMenuItem icon={<LogOut size={16} />} label="Log out" color="var(--accent-red-text)" hoverBg="#fff5f5" onClick={() => setIsProfileOpen(false)} />
+            </div>
+          )}
         </div>
       </div>
     </header>
   );
 };
+
+const ProfileMenuItem = ({ icon, label, onClick, color = 'var(--text-main)', hoverBg = '#f8fafc' }) => (
+  <button
+    onClick={onClick}
+    style={{
+      display: 'flex', alignItems: 'center', gap: '12px',
+      width: '100%', padding: '10px 16px', borderRadius: '10px',
+      backgroundColor: 'transparent', border: 'none', cursor: 'pointer',
+      color: color, fontSize: 'var(--body-sm)', fontWeight: '500', transition: 'background-color 0.2s', textAlign: 'left'
+    }}
+    onMouseOver={(e) => e.currentTarget.style.backgroundColor = hoverBg}
+    onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+  >
+    {icon}
+    {label}
+  </button>
+);
 
 export default TopNavbar;
