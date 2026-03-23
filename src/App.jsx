@@ -12,8 +12,10 @@ import DriverListingPage from './views/DriverListingPage';
 import NotificationListingPage from './views/NotificationListingPage';
 import EntityDetailView from './views/EntityDetailView';
 import SettingsView from './views/SettingsView';
+import LoginView from './views/LoginView';
 
 function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   // activePage: 'tickets' | 'ticketDetail' | 'companies' | 'transporters' | 'drivers' | 'entityDetail'
   const [activePage, setActivePage] = useState('tickets');
   const [activeTicketType, setActiveTicketType] = useState('kyc');
@@ -132,6 +134,10 @@ function App() {
         );
     }
   };
+
+  if (!isAuthenticated) {
+    return <LoginView onLogin={() => setIsAuthenticated(true)} />;
+  }
 
   return (
     <Layout activePage={sidebarPage} onNavigate={handleNavigate}>
