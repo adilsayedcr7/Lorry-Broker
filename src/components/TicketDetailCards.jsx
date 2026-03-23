@@ -1,0 +1,350 @@
+import React from 'react';
+import { Building2, User, BarChart2, MapPin, Shield, FileText, Eye, Upload, XCircle, RefreshCcw, UserCircle2, Trash2 } from 'lucide-react';
+
+/* 
+ * Wrapper for all new detail cards to ensure consistency.
+ */
+export const DetailCard = ({ icon: Icon, iconBg = '#f1f5f9', iconColor = 'var(--text-main)', title, rightContent, children }) => (
+  <div style={{
+    backgroundColor: '#ffffff',
+    borderRadius: '16px',
+    border: '1px solid var(--border-medium)',
+    display: 'flex',
+    flexDirection: 'column',
+    overflow: 'hidden'
+  }}>
+    {/* Header */}
+    <div style={{
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      padding: '16px 20px',
+      borderBottom: '1px solid var(--border-light)'
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div style={{ 
+          width: '32px', height: '32px', borderRadius: '8px', 
+          backgroundColor: iconBg, color: iconColor, 
+          display: 'flex', alignItems: 'center', justifyContent: 'center' 
+        }}>
+          <Icon size={18} />
+        </div>
+        <span style={{ fontSize: '16px', fontWeight: '600', color: 'var(--text-main)' }}>{title}</span>
+      </div>
+      {rightContent && <div>{rightContent}</div>}
+    </div>
+    
+    {/* Body */}
+    <div style={{ display: 'flex', flexDirection: 'column' }}>
+      {children}
+    </div>
+  </div>
+);
+
+/* 
+ * 1. Company Details Card
+ */
+export const CompanyDetailsCard = ({ company }) => {
+  // Use mock data if not provided
+  const data = company || {
+    name: 'ABClog123 Pvt. Ltd.',
+    type: 'Logistics & Transport • Private Limited',
+    email: 'johndoe@gmail.com',
+    phone: '+91 12345 67890',
+    contactPerson: 'John Doe',
+    activity: 'FTL, LTL, Cold Chain',
+    address: 'Plot 14, MIDC Industrial Area, Andheri East, Mumbai – 400 093, Maharashtra'
+  };
+
+  const getInitials = (name) => name.substring(0, 2).toUpperCase();
+
+  return (
+    <DetailCard icon={Building2} iconBg="#eff6ff" iconColor="#3b82f6" title="Company Details">
+      
+      {/* Top Profile Section */}
+      <div style={{ padding: '24px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-light)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ 
+            width: '64px', height: '64px', borderRadius: '16px', 
+            backgroundColor: '#f8fafc', border: '1px solid var(--border-medium)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontSize: '20px', fontWeight: '700', color: '#3b82f6'
+          }}>
+            {getInitials(data.name)}
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <span style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-main)' }}>{data.name}</span>
+            <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{data.type}</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '4px' }}>
+              <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{data.email}</span>
+              <span style={{ 
+                padding: '2px 8px', backgroundColor: '#dcfce7', color: '#16a34a', 
+                borderRadius: '12px', fontSize: '12px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px' 
+              }}>
+                ✓ OTP Verified
+              </span>
+            </div>
+          </div>
+        </div>
+        
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
+          <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '500' }}>Registered Mobile</span>
+          <span style={{ fontSize: '16px', fontWeight: '600', color: 'var(--text-main)' }}>{data.phone}</span>
+        </div>
+      </div>
+
+      {/* Grid section */}
+      <div style={{ padding: '20px' }}>
+        <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', letterSpacing: '0.5px', textTransform: 'uppercase', marginBottom: '16px', display: 'block' }}>
+          BUSINESS DETAILS
+        </span>
+        
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '32px', marginBottom: '20px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-muted)' }}>
+              <Building2 size={14} />
+              <span style={{ fontSize: '11px', fontWeight: '600', letterSpacing: '0.5px' }}>LEGAL NAME</span>
+            </div>
+            <span style={{ fontSize: '14px', fontWeight: '500', color: 'var(--text-main)' }}>{data.name}</span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-muted)' }}>
+              <User size={14} />
+              <span style={{ fontSize: '11px', fontWeight: '600', letterSpacing: '0.5px' }}>CONTACT PERSON</span>
+            </div>
+            <span style={{ fontSize: '14px', fontWeight: '500', color: 'var(--text-main)' }}>{data.contactPerson}</span>
+          </div>
+        </div>
+
+        <div style={{ height: '1px', backgroundColor: 'var(--border-light)', margin: '0 -20px 20px -20px' }} />
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '20px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-muted)' }}>
+            <BarChart2 size={14} />
+            <span style={{ fontSize: '11px', fontWeight: '600', letterSpacing: '0.5px' }}>BUSINESS ACTIVITY</span>
+          </div>
+          <span style={{ fontSize: '14px', fontWeight: '500', color: 'var(--text-main)' }}>{data.activity}</span>
+        </div>
+
+        <div style={{ height: '1px', backgroundColor: 'var(--border-light)', margin: '0 -20px 20px -20px' }} />
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-muted)' }}>
+            <MapPin size={14} />
+            <span style={{ fontSize: '11px', fontWeight: '600', letterSpacing: '0.5px' }}>BUSINESS ADDRESS</span>
+          </div>
+          <span style={{ fontSize: '14px', fontWeight: '500', color: 'var(--text-main)' }}>{data.address}</span>
+        </div>
+      </div>
+
+      {/* Action Footer */}
+      <button style={{
+        width: '100%', padding: '16px', backgroundColor: '#f8fafc', border: 'none', borderTop: '1px solid var(--border-light)',
+        color: '#3b82f6', fontSize: '14px', fontWeight: '600', cursor: 'pointer', transition: 'background-color 0.2s'
+      }}
+      onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#f1f5f9'}
+      onMouseOut={(e) => e.currentTarget.style.backgroundColor = '#f8fafc'}
+      >
+        View full profile
+      </button>
+
+    </DetailCard>
+  );
+};
+
+/* 
+ * 2. Verification Documents Card
+ */
+export const VerificationDocsCard = ({ documents, onStartVerification, onDelete }) => {
+  const pendingCount = documents.filter(d => d.status === 'Pending').length;
+  const verifiedCount = documents.filter(d => d.status === 'Verified' || d.status === 'Approved' || d.status === 'Rejected').length;
+  const totalCount = documents.length;
+  
+  const rightContent = (
+    <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Progress</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ width: '60px', height: '6px', backgroundColor: '#e2e8f0', borderRadius: '3px', overflow: 'hidden' }}>
+            <div style={{ 
+              width: `${(verifiedCount / totalCount) * 100}%`, height: '100%', 
+              backgroundColor: pendingCount === 0 ? '#10b981' : '#10b981',
+              borderRadius: '3px', transition: 'width 0.3s'
+            }} />
+          </div>
+          <span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>{verifiedCount} / {totalCount}</span>
+        </div>
+      </div>
+      <button 
+        disabled={pendingCount === 0}
+        onClick={onStartVerification}
+        style={{
+          padding: '8px 16px', backgroundColor: pendingCount === 0 ? '#e2e8f0' : '#2563eb',
+          color: pendingCount === 0 ? '#94a3b8' : 'white', borderRadius: '8px', border: 'none',
+          fontSize: '13px', fontWeight: '600', cursor: pendingCount === 0 ? 'not-allowed' : 'pointer',
+          transition: 'all 0.2s'
+        }}
+        onMouseOver={(e) => { if(pendingCount > 0) e.currentTarget.style.backgroundColor = '#1d4ed8'; }}
+        onMouseOut={(e) => { if(pendingCount > 0) e.currentTarget.style.backgroundColor = '#2563eb'; }}
+      >
+        Start Verification
+      </button>
+    </div>
+  );
+
+  return (
+    <DetailCard icon={Shield} iconBg="#dcfce7" iconColor="#16a34a" title="Verification Documents" rightContent={rightContent}>
+      <div style={{ display: 'flex', flexDirection: 'column' }}>
+        {documents.map((doc, idx) => (
+          <div key={idx} style={{
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px',
+            borderBottom: idx < documents.length - 1 ? '1px solid #f8fafc' : 'none',
+            backgroundColor: idx % 2 === 0 ? '#fffcfc' : 'white' // faint alternating tint like screenshot
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', width: '35%' }}>
+              <div style={{ 
+                padding: '4px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: '700',
+                backgroundColor: doc.type === 'GSTIN' ? '#fee2e2' : '#e0e7ff',
+                color: doc.type === 'GSTIN' ? '#b91c1c' : '#4338ca',
+                minWidth: '60px', textAlign: 'center'
+              }}>
+                {doc.type}
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 12px', border: '1px solid #e2e8f0', borderRadius: '20px', backgroundColor: 'white' }}>
+                <FileText size={14} color="#64748b" />
+                <span style={{ fontSize: '13px', fontWeight: '500', color: '#334155' }}>{doc.filename}</span>
+              </div>
+            </div>
+
+            <div style={{ width: '15%', color: '#94a3b8', fontSize: '13px', fontWeight: '500' }}>
+              {doc.size}
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', width: '25%' }}>
+              <span style={{ fontSize: '12px', color: '#94a3b8' }}>Uploaded</span>
+              <span style={{ fontSize: '13px', color: '#64748b', fontWeight: '500' }}>{doc.uploaded}</span>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '25%' }}>
+              <div style={{
+                display: 'flex', alignItems: 'center', gap: '4px', padding: '4px 12px', borderRadius: '20px',
+                border: doc.status === 'Rejected' ? '1px solid #fca5a5' : (doc.status === 'Pending' ? '1px solid #cbd5e1' : '1px solid #86efac'),
+                backgroundColor: 'white',
+                color: doc.status === 'Rejected' ? '#dc2626' : (doc.status === 'Pending' ? '#64748b' : '#16a34a'),
+                fontSize: '12px', fontWeight: '600'
+              }}>
+                {doc.status === 'Rejected' && <XCircle size={12} />}
+                {(doc.status === 'Approved' || doc.status === 'Verified') && '✓'}
+                {doc.status}
+              </div>
+              <button 
+                onClick={() => onDelete && onDelete(doc)}
+                style={{ 
+                background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444', padding: '4px', borderRadius: '4px'
+              }}
+              onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#fee2e2'}
+              onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+              >
+                <Trash2 size={16} />
+              </button>
+            </div>
+
+          </div>
+        ))}
+      </div>
+    </DetailCard>
+  );
+};
+
+/* 
+ * 3. Activity Log Card
+ */
+export const ActivityLogCard = ({ logs }) => {
+  const mockLogs = logs || [
+    { date: 'APR 23, 2026', events: [
+      { type: 'created', title: 'Ticket created', time: '4:27 PM', tag: 'Created', user: 'John Doe', icon: FileText, color: '#3b82f6', bg: '#eff6ff' },
+      { type: 'viewed', title: 'Ticket viewed', time: '4:50 PM', user: 'Sarah R.', icon: Eye, color: '#64748b', bg: '#f1f5f9' },
+      { type: 'uploaded', title: 'Documents uploaded', time: '11:45 PM', tag: 'Uploaded', tagColor: '#16a34a', user: 'Applicant', icon: Upload, color: '#10b981', bg: '#dcfce7' },
+    ]},
+    { date: 'APR 22, 2026', events: [
+      { type: 'rejected', title: 'GSTIN certificate rejected', time: '4:27 PM', tag: 'Rejected', tagColor: '#dc2626', user: 'John Doe', icon: XCircle, color: '#ef4444', bg: '#fee2e2' },
+      { type: 'awaiting', title: 'Sent for resubmission', time: '4:50 PM', tag: 'Awaiting', tagColor: '#64748b', user: 'John Doe', icon: RefreshCcw, color: '#f59e0b', bg: '#fef3c7' },
+    ]},
+    { date: 'APR 21, 2026', events: [
+      { type: 'reassigned', title: 'Ticket reassigned', time: '9:10 AM', user: 'Sarah R.', icon: UserCircle2, color: '#8b5cf6', bg: '#ede9fe' }
+    ]}
+  ];
+
+  return (
+    <div style={{
+      backgroundColor: '#ffffff',
+      borderRadius: '16px',
+      border: '1px solid var(--border-medium)',
+      display: 'flex',
+      flexDirection: 'column',
+      overflow: 'hidden'
+    }}>
+      {/* Header */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '16px 20px', borderBottom: '1px solid var(--border-light)' }}>
+        <div style={{ width: '32px', height: '32px', borderRadius: '8px', backgroundColor: '#fff7ed', color: '#ea580c', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <RefreshCcw size={16} /> {/* Wait, screenshot uses an orange clock. Lucide 'Clock' or 'History'? Let's use simple div below */}
+        </div>
+        <span style={{ fontSize: '16px', fontWeight: '600', color: 'var(--text-main)' }}>Activity Log</span>
+      </div>
+
+      <div style={{ padding: '0 20px', display: 'flex', flexDirection: 'column' }}>
+        {mockLogs.map((dayGroup, gIdx) => (
+          <div key={gIdx} style={{ display: 'flex', flexDirection: 'column' }}>
+            {/* Date Separator */}
+            <div style={{ display: 'flex', alignItems: 'center', margin: '20px 0 16px 0' }}>
+              <span style={{ fontSize: '11px', fontWeight: '600', color: '#94a3b8', letterSpacing: '1px', marginRight: '16px' }}>{dayGroup.date}</span>
+              <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-light)' }} />
+            </div>
+
+            {/* Event Items */}
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              {dayGroup.events.map((ev, eIdx) => {
+                const isLast = eIdx === dayGroup.events.length - 1 && gIdx === mockLogs.length - 1;
+                const IconComp = ev.icon;
+                return (
+                  <div key={eIdx} style={{ display: 'flex', position: 'relative', marginBottom: isLast ? '20px' : '0' }}>
+                    {/* Vertical Line */}
+                    {!isLast && (
+                      <div style={{ position: 'absolute', left: '16px', top: '32px', bottom: '-16px', width: '2px', backgroundColor: '#e2e8f0' }} />
+                    )}
+                    
+                    {/* Icon */}
+                    <div style={{ 
+                      width: '32px', height: '32px', borderRadius: '50%', backgroundColor: ev.bg, 
+                      border: `1px solid ${ev.bg}`, color: ev.color, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      zIndex: 1, marginRight: '16px', flexShrink: 0
+                    }}>
+                      <IconComp size={16} />
+                    </div>
+
+                    {/* Content */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', paddingBottom: '24px' }}>
+                      <span style={{ fontSize: '15px', fontWeight: '500', color: 'var(--text-main)' }}>{ev.title}</span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: '13px', color: '#94a3b8' }}>{ev.time}</span>
+                        {ev.tag && (
+                          <span style={{ 
+                            padding: '2px 8px', borderRadius: '12px', border: `1px solid #e2e8f0`,
+                            fontSize: '11px', fontWeight: '500', color: ev.tagColor || '#64748b' 
+                          }}>
+                            {ev.tag}
+                          </span>
+                        )}
+                        <span style={{ fontSize: '13px', color: '#94a3b8' }}>· {ev.user}</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};

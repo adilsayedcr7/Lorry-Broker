@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { FileText, Trash2 } from 'lucide-react';
+import { FileText, Trash2 } from 'lucide-react';
 import VerificationModal from '../components/VerificationModal';
-
+import { VerificationDocsCard } from '../components/TicketDetailCards';
 const KYCView = ({ onVerificationChange }) => {
   const [documents, setDocuments] = useState([
     { type: 'PAN', filename: 'PAN.pdf', size: '547 KB', uploaded: '11:45 pm | 21st Feb 2026', status: 'Pending', number: 'ABCDE1234F' },
@@ -34,150 +35,12 @@ const KYCView = ({ onVerificationChange }) => {
   };
 
   return (
-    <div style={{
-      backgroundColor: 'var(--card-bg)',
-      borderRadius: 'var(--card-radius)',
-      padding: 'var(--card-padding)',
-      boxShadow: 'var(--shadow-sm)',
-      border: '1px solid var(--border-medium)'
-    }}>
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'space-between',  
-        alignItems: 'center',
-        marginBottom: '16px'
-      }}>
-        <h2 style={{ fontSize: 'var(--heading-sm)', fontWeight: '600', color: 'var(--text-main)' }}>
-          Document Verification
-        </h2>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', fontWeight: '400' }}>
-              Progress
-            </span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <div style={{ 
-                width: '100px', height: '4px', 
-                backgroundColor: 'var(--border-medium)', borderRadius: '2px' 
-              }}>
-                <div style={{ 
-                  width: `${progressPercent}%`, height: '100%', 
-                  backgroundColor: allVerified ? '#059669' : 'var(--primary-blue)', 
-                  borderRadius: '2px', transition: 'width 0.3s ease-out'
-                }} />
-              </div>
-              <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-main)', fontWeight: '500' }}>
-                {verifiedCount}/{documents.length}
-              </span>
-            </div>
-          </div>
-          
-          <button 
-            disabled={pendingCount === 0}
-            onClick={() => setIsModalOpen(true)}
-            style={{
-              padding: '8px 16px',
-              backgroundColor: pendingCount === 0 ? 'var(--disabled-bg)' : 'var(--text-main)',
-              color: pendingCount === 0 ? 'var(--disabled-text)' : 'white',
-              borderRadius: '8px',
-              fontWeight: '600',
-              fontSize: 'var(--body-sm)',
-              transition: 'opacity 0.2s',
-              cursor: pendingCount === 0 ? 'not-allowed' : 'pointer'
-            }}
-            onMouseOver={(e) => { if (pendingCount > 0) e.currentTarget.style.opacity = '0.9'; }}
-            onMouseOut={(e) => { if (pendingCount > 0) e.currentTarget.style.opacity = '1'; }}
-          >
-            {pendingCount === 0 ? '✓ All Verified' : 'Start Verification'}
-          </button>
-        </div>
-      </div>
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        {documents.map((doc, idx) => (
-          <div key={idx} style={{
-            display: 'flex',
-            alignItems: 'center',
-            padding: '12px 20px',
-            border: '1px solid var(--border-medium)',
-            borderRadius: '12px',
-            backgroundColor: 'white',
-            justifyContent: 'space-between',
-            transition: 'all 0.2s ease',
-            cursor: 'pointer',
-          }}
-          onMouseOver={(e) => {
-            e.currentTarget.style.borderColor = 'var(--primary-blue)';
-            e.currentTarget.style.boxShadow = '0 2px 8px -2px rgba(37, 99, 235, 0.12)';
-          }}
-          onMouseOut={(e) => {
-            e.currentTarget.style.borderColor = 'var(--border-medium)';
-            e.currentTarget.style.boxShadow = 'none';
-          }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', width: '30%' }}>
-              <span style={{ width: '56px', color: 'var(--text-muted)', fontSize: 'var(--body-sm)', fontWeight: '600', letterSpacing: '0.3px' }}>
-                {doc.type}
-              </span>
-              <div style={{ 
-                display: 'flex', alignItems: 'center', gap: '8px', 
-                padding: '6px 14px',
-                border: '1px solid var(--border-light)',
-                borderRadius: '20px',
-                backgroundColor: '#f8fafc'
-              }}>
-                <FileText size={14} color="var(--primary-blue)" />
-                <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-main)', fontWeight: '500' }}>
-                  {doc.filename}
-                </span>
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', width: '15%' }}>
-              <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-lighter)', fontWeight: '400' }}>File Size</span>
-              <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '500' }}>{doc.size}</span>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', width: '30%' }}>
-              <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-lighter)', fontWeight: '400' }}>Date Uploaded</span>
-              <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '500' }}>{doc.uploaded}</span>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', width: '20%', justifyContent: 'flex-end' }}>
-              <div style={{
-                padding: '4px 12px',
-                backgroundColor: getStatusColor(doc.status).bg,
-                color: getStatusColor(doc.status).color,
-                borderRadius: '16px',
-                fontSize: 'var(--body-sm)',
-                fontWeight: '600',
-                textTransform: 'uppercase',
-                letterSpacing: '0.3px'
-              }}>
-                {doc.status === 'Pending' ? 'Pending' : doc.status}
-              </div>
-              
-              <button style={{ 
-                color: 'var(--accent-red-text)', 
-                padding: '6px', 
-                borderRadius: '8px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                transition: 'background-color 0.2s',
-                backgroundColor: 'transparent'
-              }}
-              onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--accent-red-bg)'}
-              onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-              title="Remove document"
-              >
-                <Trash2 size={16} />
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)' }}>
+      <VerificationDocsCard 
+        documents={documents} 
+        onStartVerification={() => setIsModalOpen(true)} 
+        onDelete={(docToDelete) => setDocuments(documents.filter(d => d.filename !== docToDelete.filename))}
+      />
 
       {isModalOpen && (
         <VerificationModal 

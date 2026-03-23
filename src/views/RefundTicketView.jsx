@@ -1,39 +1,13 @@
 import React, { useState } from 'react';
 import { FileText, MapPin, Hash, CreditCard, RotateCcw, DollarSign, AlertCircle, Paperclip } from 'lucide-react';
 import DocumentViewerModal from '../components/DocumentViewerModal';
+import { DetailCard } from '../components/TicketDetailCards';
 
 const RefundTicketView = () => {
   const [viewingDoc, setViewingDoc] = useState(null);
 
   return (
-    <div style={{
-      backgroundColor: 'var(--card-bg)',
-      borderRadius: 'var(--card-radius)',
-      boxShadow: 'var(--shadow-sm)',
-      border: '1px solid var(--border-medium)',
-      display: 'flex',
-      flexDirection: 'column'
-    }}>
-      {/* Section Header */}
-      <div style={{
-        padding: '20px 24px',
-        borderBottom: '1px solid var(--border-light)',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '10px'
-      }}>
-        <div style={{
-          width: '32px', height: '32px', borderRadius: '8px',
-          background: 'linear-gradient(135deg, #3E63DD, #5E81F4)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center'
-        }}>
-          <RotateCcw size={16} color="white" />
-        </div>
-        <h2 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>
-          Refund Request
-        </h2>
-      </div>
-
+    <DetailCard icon={RotateCcw} iconBg="#eff6ff" iconColor="#3b82f6" title="Refund Request">
       {/* Content Area */}
       <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
 
@@ -150,7 +124,7 @@ const RefundTicketView = () => {
       {viewingDoc && (
         <DocumentViewerModal document={viewingDoc} onClose={() => setViewingDoc(null)} />
       )}
-    </div>
+    </DetailCard>
   );
 };
 

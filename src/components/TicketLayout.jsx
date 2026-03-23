@@ -1,8 +1,7 @@
 import React from 'react';
 import TicketHeader from './TicketHeader';
-import CompanyDetails from './CompanyDetails';
+import { CompanyDetailsCard, ActivityLogCard } from './TicketDetailCards';
 import Notes from './Notes';
-import ActivityLog from './ActivityLog';
 import ActionPane from './ActionPane';
 import TicketComments from './TicketComments';
 
@@ -22,7 +21,7 @@ const TicketLayout = ({ children, ticketData, allVerified = false, onBack }) => 
           overflowY: 'auto',
           paddingBottom: '4px',
         }}>
-          <CompanyDetails />
+          <CompanyDetailsCard />
           <Notes />
           {children}
           <TicketComments />
@@ -30,7 +29,7 @@ const TicketLayout = ({ children, ticketData, allVerified = false, onBack }) => 
         
         {/* Right side panel */}
         <div style={{ width: '340px', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)' }}>
-          <ActivityLog />
+          <ActivityLogCard />
           <ActionPane allVerified={allVerified} />
         </div>
       </div>

@@ -1,39 +1,13 @@
 import React, { useState } from 'react';
 import { FileText, Phone, MapPin, AlertTriangle, User, Truck, Tag, Hash, Paperclip, MessageCircle } from 'lucide-react';
 import DocumentViewerModal from '../components/DocumentViewerModal';
+import { DetailCard } from '../components/TicketDetailCards';
 
 const SupportTicketView = () => {
   const [viewingDoc, setViewingDoc] = useState(null);
 
   return (
-    <div style={{
-      backgroundColor: 'var(--card-bg)',
-      borderRadius: 'var(--card-radius)',
-      boxShadow: 'var(--shadow-sm)',
-      border: '1px solid var(--border-medium)',
-      display: 'flex',
-      flexDirection: 'column'
-    }}>
-      {/* Section Header */}
-      <div style={{
-        padding: '20px 24px',
-        borderBottom: '1px solid var(--border-light)',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '10px'
-      }}>
-        <div style={{
-          width: '32px', height: '32px', borderRadius: '8px',
-          background: 'linear-gradient(135deg, #3E63DD, #5E81F4)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center'
-        }}>
-          <FileText size={16} color="white" />
-        </div>
-        <h2 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>
-          Support Details
-        </h2>
-      </div>
-
+    <DetailCard icon={FileText} iconBg="#eff6ff" iconColor="#3b82f6" title="Support Details">
       {/* Content Area */}
       <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '28px' }}>
 
@@ -142,7 +116,7 @@ const SupportTicketView = () => {
       {viewingDoc && (
         <DocumentViewerModal document={viewingDoc} onClose={() => setViewingDoc(null)} />
       )}
-    </div>
+    </DetailCard>
   );
 };
 
