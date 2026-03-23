@@ -21,6 +21,7 @@ const STATUS_COLORS = {
 };
 
 const STAT_OPTIONS = ['Total Tickets', 'Open Tickets', 'Closed Tickets', 'Pending Tickets', 'On Hold', 'Rejected Tickets', 'Approved Tickets'];
+const ROLE_GROUPS = ['Operations', 'Support', 'Finance', 'Compliance', 'Admin'];
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -151,8 +152,18 @@ const TicketListingPage = ({ onOpenTicket }) => {
   const handleStatChange = (index, newLabel) => {
     const newStats = [...stats];
     const mockValues = { 'Total Tickets': 84, 'Open Tickets': 12, 'Closed Tickets': 52, 'Pending Tickets': 20, 'On Hold': 5, 'Rejected Tickets': 8, 'Approved Tickets': 44 };
+    
+    if (newLabel.startsWith('Assigned to ')) {
+      const groupName = newLabel.replace('Assigned to ', '');
+      mockValues[newLabel] = allTickets.filter(t => t.assignedGroup === groupName).length;
+    }
+    
     const mockIcons = { 'Total Tickets': '📋', 'Open Tickets': '📂', 'Closed Tickets': '✅', 'Pending Tickets': '⏳', 'On Hold': '⏸️', 'Rejected Tickets': '❌', 'Approved Tickets': '✔️' };
-    newStats[index] = { label: newLabel, value: mockValues[newLabel] || 0, icon: mockIcons[newLabel] || '📋' };
+    
+    let icon = mockIcons[newLabel] || '📋';
+    if (newLabel.startsWith('Assigned to ')) icon = '👥';
+
+    newStats[index] = { label: newLabel, value: mockValues[newLabel] || 0, icon };
     setStats(newStats);
   };
 
@@ -357,7 +368,7 @@ const TicketListingPage = ({ onOpenTicket }) => {
         {/* Table Header */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: '16% 18% 15% 26% 15% 10%',
+          gridTemplateColumns: '12% 16% 12% 12% 23% 15% 10%',
           padding: '10px 24px',
           borderBottom: '2px solid var(--border-medium)',
           flexShrink: 0
@@ -365,6 +376,7 @@ const TicketListingPage = ({ onOpenTicket }) => {
           <SortableHeader label="Ticket ID" field="id" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
           <TableHeaderCell label="Caller Name" />
           <TableHeaderCell label="Type" />
+          <TableHeaderCell label="Group" />
           <TableHeaderCell label="Created on" />
           <SortableHeader label="Status" field="status" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
           <span />
@@ -390,7 +402,7 @@ const TicketListingPage = ({ onOpenTicket }) => {
                 onMouseLeave={() => setHoveredRow(null)}
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: '16% 18% 15% 26% 15% 10%',
+                  gridTemplateColumns: '12% 16% 12% 12% 23% 15% 10%',
                   padding: '16px 24px',
                   borderBottom: '1px solid var(--border-light)',
                   alignItems: 'center',
@@ -416,6 +428,9 @@ const TicketListingPage = ({ onOpenTicket }) => {
                   width: 'fit-content'
                 }}>
                   {ticket.type}
+                </span>
+                <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '500' }}>
+                  {ticket.assignedGroup}
                 </span>
                 <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-muted)', fontWeight: '400' }}>
                   {ticket.createdOn}
@@ -901,6 +916,7 @@ const ChartCard = ({ title, subtitle, icon, options, onSelect, flex, children })
 const StatCard = ({ label, value, icon, onChangeLabel, activeStats = [] }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [expandedGroups, setExpandedGroups] = useState(false);
   const dropdownRef = useRef(null);
 
   useEffect(() => {
@@ -959,6 +975,46 @@ const StatCard = ({ label, value, icon, onChangeLabel, activeStats = [] }) => {
               {opt}
             </button>
           ))}
+          
+          <div style={{ height: '1px', backgroundColor: 'var(--border-light)', margin: '4px 0' }} />
+          
+          <button
+              onClick={(e) => { e.stopPropagation(); setExpandedGroups(!expandedGroups); }}
+              style={{
+                width: '100%', textAlign: 'left', padding: '8px 12px', fontSize: 'var(--body-sm)',
+                fontWeight: '500', color: 'var(--text-main)',
+                backgroundColor: 'transparent', borderRadius: '6px',
+                cursor: 'pointer', transition: 'background-color 0.1s',
+                display: 'flex', justifyContent: 'space-between', alignItems: 'center'
+              }}
+              onMouseOver={(e) => { e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+              onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
+            >
+              Assigned Group <ChevronRight size={14} style={{ transform: expandedGroups ? 'rotate(90deg)' : 'none', transition: 'transform 0.2s', color: 'var(--text-lighter)' }} />
+          </button>
+          
+          {expandedGroups && ROLE_GROUPS.map(grp => {
+             const grpLabel = `Assigned to ${grp}`;
+             if (activeStats.includes(grpLabel)) return null;
+             return (
+               <button
+                 key={grp}
+                 onClick={() => { onChangeLabel(grpLabel); setIsDropdownOpen(false); }}
+                 style={{
+                   width: '100%', textAlign: 'left', padding: '8px 12px 8px 24px', fontSize: 'var(--body-sm)',
+                   fontWeight: grpLabel === label ? '600' : '400', color: grpLabel === label ? 'var(--primary-blue)' : 'var(--text-main)',
+                   backgroundColor: grpLabel === label ? 'var(--primary-light)' : 'transparent', borderRadius: '6px',
+                   cursor: 'pointer', transition: 'background-color 0.1s',
+                   position: 'relative'
+                 }}
+                 onMouseOver={(e) => { if (grpLabel !== label) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+                 onMouseOut={(e) => { if (grpLabel !== label) e.currentTarget.style.backgroundColor = 'transparent'; }}
+               >
+                 <div style={{ position: 'absolute', left: '12px', top: '16px', width: '4px', height: '4px', backgroundColor: 'var(--border-medium)', borderRadius: '50%' }} />
+                 {grp}
+               </button>
+             )
+          })}
         </div>
       )}
 
