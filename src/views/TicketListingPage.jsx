@@ -275,7 +275,12 @@ const TicketListingPage = ({ onOpenTicket }) => {
       </div>
 
       {/* Analytics Charts */}
-      <TicketCharts activeTab={activeTab} tickets={allTickets} />
+      <TicketCharts 
+        activeTab={activeTab} 
+        tickets={allTickets} 
+        onFilterStatus={(s) => { setStatusFilter(s); setCurrentPage(1); }} 
+        onFilterType={(t) => { setTypeFilter(t); setCurrentPage(1); }} 
+      />
 
       {/* Main Table Island */}
       <div style={{
@@ -284,7 +289,8 @@ const TicketListingPage = ({ onOpenTicket }) => {
         boxShadow: 'var(--shadow-sm)',
         border: '1px solid var(--border-medium)',
         display: 'flex',
-        flexDirection: 'column'
+        flexDirection: 'column',
+        overflow: 'hidden'
       }}>
         {/* Tabs block removed from here */}
 
@@ -747,7 +753,11 @@ const FilterDropdown = ({ label, options, value, onChange }) => {
 const CHART_1_OPTS = ['Ticket Volume', 'Tickets by Priority'];
 const CHART_2_OPTS = ['Status Breakdown', 'Ticket Types'];
 
-const TicketCharts = ({ activeTab, tickets }) => {
+const renderLegendText = (value, entry) => (
+  <span style={{ color: entry.color, fontWeight: 500, marginRight: '16px' }}>{value}</span>
+);
+
+const TicketCharts = ({ activeTab, tickets, onFilterStatus, onFilterType }) => {
   const [chart1, setChart1] = useState('Ticket Volume');
   const [chart2, setChart2] = useState('Status Breakdown');
 
@@ -820,14 +830,19 @@ const TicketCharts = ({ activeTab, tickets }) => {
           <PieChart>
             <Pie
               data={chart2 === 'Status Breakdown' ? statusData : typeData}
-              cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value" stroke="none"
+              cx="50%" cy="45%" innerRadius={55} outerRadius={75} paddingAngle={4} dataKey="value" stroke="none"
+              onClick={(data) => {
+                if (chart2 === 'Status Breakdown') onFilterStatus(data.name);
+                else onFilterType(data.name);
+              }}
+              style={{ cursor: 'pointer', outline: 'none' }}
             >
               {(chart2 === 'Status Breakdown' ? statusData : typeData).map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={chart2 === 'Status Breakdown' ? STATUS_COLORS[entry.name] : TYPE_COLORS[index % TYPE_COLORS.length]} />
+                <Cell key={`cell-${index}`} fill={chart2 === 'Status Breakdown' ? STATUS_COLORS[entry.name] : TYPE_COLORS[index % TYPE_COLORS.length]} style={{ outline: 'none' }} />
               ))}
             </Pie>
             <RechartsTooltip contentStyle={{ borderRadius: '12px', border: '1px solid var(--border-medium)', boxShadow: 'var(--shadow-md)', fontSize: '13px', fontWeight: '500' }} />
-            <Legend verticalAlign="bottom" height={36} iconType="circle" wrapperStyle={{ fontSize: '12px', fontWeight: '500', color: 'var(--text-main)', marginTop: '10px' }} />
+            <Legend verticalAlign="bottom" height={40} iconType="circle" formatter={renderLegendText} wrapperStyle={{ fontSize: '14px', display: 'flex', justifyContent: 'center' }} />
           </PieChart>
         </ResponsiveContainer>
       </ChartCard>
