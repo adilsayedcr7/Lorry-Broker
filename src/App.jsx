@@ -11,6 +11,7 @@ import TransporterListingPage from './views/TransporterListingPage';
 import DriverListingPage from './views/DriverListingPage';
 import NotificationListingPage from './views/NotificationListingPage';
 import EntityDetailView from './views/EntityDetailView';
+import SettingsView from './views/SettingsView';
 
 function App() {
   // activePage: 'tickets' | 'ticketDetail' | 'companies' | 'transporters' | 'drivers' | 'entityDetail'
@@ -109,6 +110,8 @@ function App() {
         return <NotificationListingPage />;
       case 'entityDetail':
         return <EntityDetailView entityData={selectedEntity} onBack={handleBackToEntityList} />;
+      case 'settings':
+        return <SettingsView />;
       default:
         // Placeholder for unimplemented pages
         return (

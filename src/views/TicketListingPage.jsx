@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { Plus, Filter, Search, ChevronLeft, ChevronRight, ChevronDown, Pencil, Edit3, Trash2, ArrowUpDown, ArrowUp, ArrowDown, X, PieChart as PieChartIcon, BarChart2 } from 'lucide-react';
+import { Ticket, Clock, CheckCircle, AlertCircle, TrendingUp, Search, Filter, Share, MoreVertical, Building2, UserCircle2, ArrowRightLeft, ArrowDownToLine, MessagesSquare, ChevronDown, PieChart as PieChartIcon, BarChart2, Calendar, FileText, Download, Plus } from 'lucide-react';
+import AddTicketModal from '../components/AddTicketModal';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 
 const TICKET_TYPES = [
@@ -74,8 +75,10 @@ const TicketListingPage = ({ onOpenTicket }) => {
   const [sortDir, setSortDir] = useState('asc');
   const [fromMonth, setFromMonth] = useState('');
   const [toMonth, setToMonth] = useState('');
-  const [typeFilter, setTypeFilter] = useState('');
+  const [typeFilter, setTypeFilter] = useState('All Types');
   const [statusFilter, setStatusFilter] = useState('');
+  const [priorityFilter, setPriorityFilter] = useState('All Priorities');
+  const [isAddTicketModalOpen, setIsAddTicketModalOpen] = useState(false);
   const [stats, setStats] = useState([
     { label: 'Total Tickets', value: 84, icon: '📋' },
     { label: 'Open Tickets', value: 12, icon: '📂' },
@@ -252,6 +255,7 @@ const TicketListingPage = ({ onOpenTicket }) => {
             boxShadow: '0 2px 8px rgba(37,99,235,0.25)',
             transition: 'all 0.2s'
           }}
+          onClick={() => setIsAddTicketModalOpen(true)}
           onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--primary-hover)'}
           onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'var(--primary-blue)'}
           >
@@ -520,6 +524,16 @@ const TicketListingPage = ({ onOpenTicket }) => {
           </div>
         </div>
       </div>
+
+      <AddTicketModal 
+        isOpen={isAddTicketModalOpen} 
+        onClose={() => setIsAddTicketModalOpen(false)} 
+        onSubmit={(data) => {
+          console.log('New Ticket Data:', data);
+          setIsAddTicketModalOpen(false);
+          // In a real app, this would dispatch an action or API call to create the ticket
+        }} 
+      />
     </div>
   );
 };
