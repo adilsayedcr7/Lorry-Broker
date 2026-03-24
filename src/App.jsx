@@ -55,6 +55,7 @@ function App() {
     setActiveTicketType(typeMap[prefix] || 'kyc');
     setSelectedTicket(ticket);
     setAllDocsVerified(false);
+    setHasAnyRejected(false);
     setActivePage('ticketDetail');
   };
 
@@ -89,12 +90,16 @@ function App() {
     return { id: 'CON0000000', typeLabel: 'KYC Offline Onboarding', status: 'Pending Review', raisedBy: 'John Doe', submittedOn: 'Feb 20, 2026' };
   };
 
+  const handleDocsViewed = (allViewed) => {
+    setAllDocsVerified(allViewed);
+  };
+
   const renderActiveView = () => {
     switch (activeTicketType) {
       case 'kyc': return <KYCView onVerificationChange={(allDone, anyRejected) => { setAllDocsVerified(allDone); setHasAnyRejected(anyRejected); }} />;
-      case 'support': return <SupportTicketView />;
-      case 'fundRelease': return <FundReleaseTicketView />;
-      case 'refund': return <RefundTicketView />;
+      case 'support': return <SupportTicketView onDocsViewed={handleDocsViewed} />;
+      case 'fundRelease': return <FundReleaseTicketView onDocsViewed={handleDocsViewed} />;
+      case 'refund': return <RefundTicketView onDocsViewed={handleDocsViewed} />;
       default: return null;
     }
   };
@@ -113,7 +118,7 @@ function App() {
         return <TicketListingPage onOpenTicket={handleOpenTicket} />;
       case 'ticketDetail':
         return (
-          <TicketLayout ticketData={getTicketData()} allVerified={allDocsVerified} hasAnyRejected={hasAnyRejected} onBack={handleBackToListing}>
+          <TicketLayout ticketData={getTicketData()} allVerified={allDocsVerified} hasAnyRejected={hasAnyRejected} isKYC={activeTicketType === 'kyc'} onBack={handleBackToListing}>
             {renderActiveView()}
           </TicketLayout>
         );

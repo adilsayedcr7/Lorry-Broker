@@ -1,10 +1,31 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { FileText, MapPin, User, Truck, CreditCard, CheckCircle, Shield, DollarSign, Paperclip, ClipboardCheck } from 'lucide-react';
 import DocumentViewerModal from '../components/DocumentViewerModal';
 import { DetailCard } from '../components/TicketDetailCards';
 
-const FundReleaseTicketView = () => {
+const ATTACHMENTS = [
+  { name: 'POD_Document_Signed.pdf', size: '1.2 MB' },
+  { name: 'Delivery_Proof_Img.jpg', size: '845 KB' },
+];
+
+const FundReleaseTicketView = ({ onDocsViewed }) => {
   const [viewingDoc, setViewingDoc] = useState(null);
+  const [viewedDocs, setViewedDocs] = useState(new Set());
+
+  const handleViewDoc = (doc) => {
+    setViewingDoc(doc);
+    setViewedDocs(prev => {
+      const next = new Set(prev);
+      next.add(doc.name);
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (onDocsViewed) {
+      onDocsViewed(viewedDocs.size >= ATTACHMENTS.length);
+    }
+  }, [viewedDocs, onDocsViewed]);
 
   return (
     <DetailCard icon={CreditCard} iconBg="#eff6ff" iconColor="#3b82f6" title="Fund Release Request">
@@ -116,8 +137,9 @@ const FundReleaseTicketView = () => {
               Attachments
             </h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <AttachmentCard name="POD_Document_Signed.pdf" size="1.2 MB" onClick={() => setViewingDoc({ name: 'POD_Document_Signed.pdf', size: '1.2 MB' })} />
-              <AttachmentCard name="Delivery_Proof_Img.jpg" size="845 KB" onClick={() => setViewingDoc({ name: 'Delivery_Proof_Img.jpg', size: '845 KB' })} />
+              {ATTACHMENTS.map(doc => (
+                <AttachmentCard key={doc.name} name={doc.name} size={doc.size} viewed={viewedDocs.has(doc.name)} onClick={() => handleViewDoc(doc)} />
+              ))}
             </div>
           </div>
         </div>
@@ -160,31 +182,35 @@ const InfoRow = ({ icon, label, value, badge, badgeColor = 'var(--primary-blue)'
   </div>
 );
 
-const AttachmentCard = ({ name, size, onClick }) => (
+const AttachmentCard = ({ name, size, viewed, onClick }) => (
   <div
     onClick={onClick}
     style={{
       display: 'flex', alignItems: 'center',
-      padding: '12px 16px', border: '1px solid var(--border-medium)',
-      borderRadius: '12px', backgroundColor: 'white',
+      padding: '12px 16px',
+      border: viewed ? '1px solid #86efac' : '1px solid var(--border-medium)',
+      borderRadius: '12px',
+      backgroundColor: viewed ? '#ecfdf5' : 'white',
       justifyContent: 'space-between', transition: 'all 0.2s', cursor: 'pointer'
     }}
-    onMouseOver={(e) => { e.currentTarget.style.borderColor = 'var(--primary-blue)'; e.currentTarget.style.backgroundColor = 'var(--primary-light)'; }}
-    onMouseOut={(e) => { e.currentTarget.style.borderColor = 'var(--border-medium)'; e.currentTarget.style.backgroundColor = 'white'; }}
+    onMouseOver={(e) => { if (!viewed) { e.currentTarget.style.borderColor = 'var(--primary-blue)'; e.currentTarget.style.backgroundColor = 'var(--primary-light)'; }}}
+    onMouseOut={(e) => { if (!viewed) { e.currentTarget.style.borderColor = 'var(--border-medium)'; e.currentTarget.style.backgroundColor = 'white'; }}}
   >
     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
       <div style={{
-        padding: '8px', backgroundColor: '#EFF6FF', borderRadius: '8px',
+        padding: '8px', backgroundColor: viewed ? '#d1fae5' : '#EFF6FF', borderRadius: '8px',
         display: 'flex', alignItems: 'center', justifyContent: 'center'
       }}>
-        <Paperclip size={15} color="var(--primary-blue)" />
+        <Paperclip size={15} color={viewed ? '#059669' : 'var(--primary-blue)'} />
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-        <span style={{ fontSize: '13px', color: 'var(--text-main)', fontWeight: '500' }}>{name}</span>
+        <span style={{ fontSize: '13px', color: viewed ? '#059669' : 'var(--text-main)', fontWeight: '500' }}>{name}</span>
         <span style={{ fontSize: '11px', color: 'var(--text-lighter)' }}>{size}</span>
       </div>
     </div>
-    <span style={{ color: 'var(--primary-blue)', fontSize: '12px', fontWeight: '600' }}>View</span>
+    <span style={{ color: viewed ? '#059669' : 'var(--primary-blue)', fontSize: '12px', fontWeight: '600' }}>
+      {viewed ? '✓ Viewed' : 'View'}
+    </span>
   </div>
 );
 

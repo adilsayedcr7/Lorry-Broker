@@ -811,7 +811,7 @@ const STATUS_CHART_COLORS = { Approved: '#10b981', Pending: '#6366f1', Hold: '#f
 const ADMIN_NAMES = ['Larry R.', 'Priya S.', 'Anil K.', 'Sara M.', 'Raj D.'];
 
 const renderLegendText = (value, entry) => (
-  <span style={{ color: entry.color, fontWeight: 500, marginRight: '12px', fontSize: '12px' }}>{value}</span>
+  <span style={{ color: entry.color, fontWeight: 500, fontSize: '10px' }}>{value}</span>
 );
 
 const TicketCharts = ({ activeTab, tickets, onFilterStatus, onFilterType }) => {
@@ -949,7 +949,7 @@ const TicketCharts = ({ activeTab, tickets, onFilterStatus, onFilterType }) => {
             <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} dy={8} />
             <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} />
             <RechartsTooltip contentStyle={{ borderRadius: '10px', border: '1px solid #e2e8f0', boxShadow: '0 4px 16px rgba(0,0,0,0.08)', fontSize: '12px' }} />
-            <Legend iconType="circle" formatter={renderLegendText} wrapperStyle={{ fontSize: '12px' }} />
+            <Legend iconType="circle" iconSize={4} formatter={renderLegendText} wrapperStyle={{ fontSize: '10px', display: 'flex', justifyContent: 'center' }} />
             {keys.map((k, i) => (
               <Bar key={k} dataKey={k} stackId={isStacked ? 'a' : undefined} fill={STATUS_CHART_COLORS[k] || PALETTE[i % PALETTE.length]} radius={isStacked ? [0, 0, 0, 0] : [3, 3, 0, 0]} maxBarSize={isStacked ? 28 : 20} />
             ))}
@@ -984,11 +984,11 @@ const TicketCharts = ({ activeTab, tickets, onFilterStatus, onFilterType }) => {
     return (
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
-          <Pie data={data} cx="50%" cy="42%" innerRadius={45} outerRadius={68} paddingAngle={3} dataKey="value" stroke="none" style={{ outline: 'none' }}>
+          <Pie data={data} cx="38%" cy="50%" innerRadius={40} outerRadius={62} paddingAngle={3} dataKey="value" stroke="none" style={{ outline: 'none' }}>
             {data.map((_, i) => <Cell key={i} fill={colors[i % colors.length]} style={{ outline: 'none' }} />)}
           </Pie>
           <RechartsTooltip contentStyle={{ borderRadius: '10px', border: '1px solid #e2e8f0', boxShadow: '0 4px 16px rgba(0,0,0,0.08)', fontSize: '12px' }} />
-          <Legend verticalAlign="bottom" height={36} iconType="circle" formatter={renderLegendText} wrapperStyle={{ fontSize: '12px', display: 'flex', justifyContent: 'center' }} />
+          <Legend layout="vertical" verticalAlign="middle" align="right" iconType="circle" iconSize={6} formatter={renderLegendText} wrapperStyle={{ fontSize: '10px', lineHeight: '16px', left: '65%', width: 'auto' }} />
         </PieChart>
       </ResponsiveContainer>
     );

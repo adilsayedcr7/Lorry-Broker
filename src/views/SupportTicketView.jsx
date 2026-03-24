@@ -1,10 +1,31 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { FileText, Phone, MapPin, AlertTriangle, User, Truck, Tag, Hash, Paperclip, MessageCircle } from 'lucide-react';
 import DocumentViewerModal from '../components/DocumentViewerModal';
 import { DetailCard } from '../components/TicketDetailCards';
 
-const SupportTicketView = () => {
+const ATTACHMENTS = [
+  { name: 'engine_pic.jpg', size: '1.8 MB' },
+  { name: 'location.png', size: '920 KB' },
+];
+
+const SupportTicketView = ({ onDocsViewed }) => {
   const [viewingDoc, setViewingDoc] = useState(null);
+  const [viewedDocs, setViewedDocs] = useState(new Set());
+
+  const handleViewDoc = (doc) => {
+    setViewingDoc(doc);
+    setViewedDocs(prev => {
+      const next = new Set(prev);
+      next.add(doc.name);
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (onDocsViewed) {
+      onDocsViewed(viewedDocs.size >= ATTACHMENTS.length);
+    }
+  }, [viewedDocs, onDocsViewed]);
 
   return (
     <DetailCard icon={FileText} iconBg="#eff6ff" iconColor="#3b82f6" title="Support Details">
@@ -87,8 +108,14 @@ const SupportTicketView = () => {
                 <span style={{ fontSize: '11px', color: 'var(--text-lighter)', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Attachments</span>
               </div>
               <div style={{ display: 'flex', gap: '10px' }}>
-                <AttachmentChip name="engine_pic.jpg" onClick={() => setViewingDoc({ name: 'engine_pic.jpg', size: '1.8 MB' })} />
-                <AttachmentChip name="location.png" onClick={() => setViewingDoc({ name: 'location.png', size: '920 KB' })} />
+                {ATTACHMENTS.map(doc => (
+                  <AttachmentChip
+                    key={doc.name}
+                    name={doc.name}
+                    viewed={viewedDocs.has(doc.name)}
+                    onClick={() => handleViewDoc(doc)}
+                  />
+                ))}
               </div>
             </div>
           </div>
@@ -149,16 +176,16 @@ const InfoRow = ({ icon, label, value, badge, badgeColor = 'var(--primary-blue)'
   </div>
 );
 
-const AttachmentChip = ({ name, onClick }) => (
+const AttachmentChip = ({ name, viewed, onClick }) => (
   <div
     onClick={onClick}
     style={{
       padding: '8px 14px',
-      backgroundColor: 'white',
-      border: '1px solid var(--border-medium)',
+      backgroundColor: viewed ? '#ecfdf5' : 'white',
+      border: viewed ? '1px solid #86efac' : '1px solid var(--border-medium)',
       borderRadius: '10px',
       fontSize: '12px',
-      color: 'var(--text-main)',
+      color: viewed ? '#059669' : 'var(--text-main)',
       fontWeight: '500',
       display: 'flex',
       alignItems: 'center',
@@ -166,11 +193,12 @@ const AttachmentChip = ({ name, onClick }) => (
       cursor: 'pointer',
       transition: 'all 0.2s'
     }}
-    onMouseOver={(e) => { e.currentTarget.style.borderColor = 'var(--primary-blue)'; e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.color = 'var(--primary-blue)'; }}
-    onMouseOut={(e) => { e.currentTarget.style.borderColor = 'var(--border-medium)'; e.currentTarget.style.backgroundColor = 'white'; e.currentTarget.style.color = 'var(--text-main)'; }}
+    onMouseOver={(e) => { if (!viewed) { e.currentTarget.style.borderColor = 'var(--primary-blue)'; e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.color = 'var(--primary-blue)'; }}}
+    onMouseOut={(e) => { if (!viewed) { e.currentTarget.style.borderColor = 'var(--border-medium)'; e.currentTarget.style.backgroundColor = 'white'; e.currentTarget.style.color = 'var(--text-main)'; }}}
   >
     <Paperclip size={13} />
     {name}
+    {viewed && <span style={{ fontSize: '10px' }}>✓</span>}
   </div>
 );
 

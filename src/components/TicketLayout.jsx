@@ -5,7 +5,7 @@ import AssigneeCard from './AssigneeCard';
 import NotesSection from './NotesSection';
 import ActionPane from './ActionPane';
 
-const TicketLayout = ({ children, ticketData, allVerified = false, hasAnyRejected = false, onBack }) => {
+const TicketLayout = ({ children, ticketData, allVerified = false, hasAnyRejected = false, isKYC = true, onBack }) => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', flex: 1, minHeight: 0, overflow: 'hidden' }}>
       {/* Sticky Header */}
@@ -46,7 +46,7 @@ const TicketLayout = ({ children, ticketData, allVerified = false, hasAnyRejecte
           }}>
             <AssigneeCard />
             <ActivityLogCard />
-            <ActionPane allVerified={allVerified} hasAnyRejected={hasAnyRejected} />
+            <ActionPane allVerified={allVerified} hasAnyRejected={hasAnyRejected} isKYC={isKYC} />
           </div>
         </div>
       </div>

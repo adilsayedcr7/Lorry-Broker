@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import { ClipboardCheck, RotateCcw, CheckCircle, XCircle, Send } from 'lucide-react';
 import { DetailCard } from './TicketDetailCards';
 
-const ActionPane = ({ allVerified = false, hasAnyRejected = false }) => {
+const ActionPane = ({ allVerified = false, hasAnyRejected = false, isKYC = true }) => {
   const [note, setNote] = useState('');
   const [sendExternal, setSendExternal] = useState(false);
 
-  // Buttons are disabled until all docs are verified/rejected
-  const buttonsEnabled = allVerified;
+  // For KYC: buttons enabled when all docs verified/rejected
+  // For non-KYC: buttons enabled when all docs viewed AND a note is added
+  const noteRequired = !isKYC && note.trim().length === 0;
+  const buttonsEnabled = allVerified && !noteRequired;
 
   const disabledStyle = {
     opacity: 0.45,
@@ -21,7 +23,14 @@ const ActionPane = ({ allVerified = false, hasAnyRejected = false }) => {
         
         {/* Add a note */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <span style={{ fontSize: '11px', fontWeight: '600', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>ADD A NOTE</span>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span style={{ fontSize: '11px', fontWeight: '600', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+              ADD A NOTE {!isKYC && <span style={{ color: '#ef4444' }}>*</span>}
+            </span>
+            {!isKYC && note.trim().length === 0 && allVerified && (
+              <span style={{ fontSize: '10px', color: '#ef4444', fontWeight: '500' }}>Required to take action</span>
+            )}
+          </div>
           <textarea 
             value={note}
             onChange={(e) => setNote(e.target.value)}
