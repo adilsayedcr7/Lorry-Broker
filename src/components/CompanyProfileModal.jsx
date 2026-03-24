@@ -1,5 +1,5 @@
-import React from 'react';
-import { Building2, X, Mail, Clock } from 'lucide-react';
+import React, { useState } from 'react';
+import { Building2, X, Mail, Clock, Eye, EyeOff } from 'lucide-react';
 
 const CompanyProfileModal = ({ company, onClose }) => {
   const data = company || {
@@ -143,10 +143,10 @@ const CompanyProfileModal = ({ company, onClose }) => {
           {/* Legal & Compliance */}
           <SectionLabel label="LEGAL & COMPLIANCE" />
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0', marginBottom: '24px', border: '1px solid #f1f5f9', borderRadius: '12px', overflow: 'hidden' }}>
-            <ComplianceCell label="GSTIN" value={data.gstin} />
-            <ComplianceCell label="CIN" value={data.cin} borderLeft />
-            <ComplianceCell label="TIN" value={data.tin} borderTop />
-            <ComplianceCell label="PAN" value={data.pan} borderLeft borderTop />
+            <ComplianceCell label="GSTIN" value={data.gstin} sensitive />
+            <ComplianceCell label="CIN" value={data.cin} borderLeft sensitive />
+            <ComplianceCell label="TIN" value={data.tin} borderTop sensitive />
+            <ComplianceCell label="PAN" value={data.pan} borderLeft borderTop sensitive />
             <ComplianceCell label="NO. OF EMPLOYEES" value={data.employees} borderTop />
             <div style={{ borderTop: '1px solid #f1f5f9' }} />
           </div>
@@ -195,16 +195,53 @@ const FieldItem = ({ label, value }) => (
   </div>
 );
 
-const ComplianceCell = ({ label, value, borderLeft, borderTop }) => (
-  <div style={{
-    padding: '16px 20px', backgroundColor: '#fafbfe',
-    borderLeft: borderLeft ? '1px solid #f1f5f9' : 'none',
-    borderTop: borderTop ? '1px solid #f1f5f9' : 'none',
-    display: 'flex', flexDirection: 'column', gap: '6px',
-  }}>
-    <span style={{ fontSize: '11px', fontWeight: '600', color: '#ef4444', letterSpacing: '0.5px' }}>{label}</span>
-    <span style={{ fontSize: '15px', fontWeight: '600', color: '#0f172a', fontFamily: '"Space Mono", monospace' }}>{value}</span>
-  </div>
-);
+const ComplianceCell = ({ label, value, borderLeft, borderTop, sensitive = false }) => {
+  const [visible, setVisible] = useState(false);
+
+  const maskValue = (val) => {
+    if (!val || val.length <= 4) return val;
+    return '*'.repeat(val.length - 4) + val.slice(-4);
+  };
+
+  const handleToggle = () => {
+    if (!visible && sensitive) {
+      window.dispatchEvent(new CustomEvent('addTicketAudit', {
+        detail: { message: `Viewed ${label} number from company profile.`, user: 'Larry R.' }
+      }));
+    }
+    setVisible(!visible);
+  };
+
+  return (
+    <div style={{
+      padding: '16px 20px', backgroundColor: '#fafbfe',
+      borderLeft: borderLeft ? '1px solid #f1f5f9' : 'none',
+      borderTop: borderTop ? '1px solid #f1f5f9' : 'none',
+      display: 'flex', flexDirection: 'column', gap: '6px',
+    }}>
+      <span style={{ fontSize: '11px', fontWeight: '600', color: '#ef4444', letterSpacing: '0.5px' }}>{label}</span>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+        <span style={{ fontSize: '15px', fontWeight: '600', color: '#0f172a', fontFamily: '"Space Mono", monospace' }}>
+          {sensitive ? (visible ? value : maskValue(value)) : value}
+        </span>
+        {sensitive && (
+          <button
+            onClick={handleToggle}
+            style={{
+              background: '#eff6ff', border: 'none', cursor: 'pointer', borderRadius: '6px',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              color: '#3b82f6', padding: '5px', transition: 'background-color 0.2s', flexShrink: 0,
+            }}
+            onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#dbeafe'}
+            onMouseOut={(e) => e.currentTarget.style.backgroundColor = '#eff6ff'}
+            title={visible ? 'Hide' : 'Show'}
+          >
+            {visible ? <EyeOff size={14} /> : <Eye size={14} />}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+};
 
 export default CompanyProfileModal;

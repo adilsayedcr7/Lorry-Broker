@@ -1,20 +1,21 @@
 import React from 'react';
-import { Ticket, Users, Calendar, ArrowLeft } from 'lucide-react';
+import { Ticket, ArrowLeft } from 'lucide-react';
 
 const TicketHeader = ({ ticket, onBack }) => {
   return (
     <div style={{
       backgroundColor: 'var(--card-bg)',
-      borderRadius: 'var(--card-radius)',
-      padding: 'var(--card-padding)',
+      borderRadius: '16px',
+      padding: '16px 24px',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',
       boxShadow: 'var(--shadow-sm)',
       border: '1px solid var(--border-medium)',
-      flexWrap: 'wrap',
-      gap: '16px'
+      gap: '16px',
+      flexShrink: 0,
     }}>
+      {/* Left: Back button + Ticket icon + Title */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
         {onBack && (
           <button 
@@ -38,79 +39,60 @@ const TicketHeader = ({ ticket, onBack }) => {
           </button>
         )}
         <div style={{
-          width: '48px',
-          height: '48px',
-          backgroundColor: '#f8fafc',
-          borderRadius: '12px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          border: '1px solid var(--border-light)',
-          flexShrink: 0
+          width: '44px', height: '44px',
+          backgroundColor: '#f8fafc', borderRadius: '12px',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          border: '1px solid var(--border-light)', flexShrink: 0,
         }}>
-          <Ticket size={24} color="var(--text-muted)" />
+          <Ticket size={20} color="#3b82f6" />
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-          <h1 style={{ 
-            fontSize: 'var(--heading-xl)', 
-            fontWeight: '700', 
-            color: 'var(--text-main)',
-            letterSpacing: '-0.3px',
-            lineHeight: '1.2'
-          }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
+          <span style={{ fontSize: '17px', fontWeight: '700', color: 'var(--text-main)', letterSpacing: '-0.2px' }}>
             Ticket #{ticket.id}
-          </h1>
-          <p style={{ 
-            color: 'var(--text-muted)', 
-            fontSize: 'var(--body-md)',
-            fontWeight: '400'
-          }}>
+          </span>
+          <span style={{ fontSize: '13px', color: '#94a3b8', fontWeight: '400' }}>
             {ticket.typeLabel}
-          </p>
+          </span>
         </div>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '32px', flexWrap: 'wrap' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', alignItems: 'center' }}>
-          <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-lighter)', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.5px' }}>STATUS</span>
+      {/* Right: Stats row */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
+        {/* Status */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+          <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Status</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#10b981' }} />
-            <span style={{ fontSize: 'var(--body-md)', color: '#10b981', fontWeight: '600' }}>Open</span>
+            <div style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#10b981' }} />
+            <span style={{ fontSize: '14px', color: '#10b981', fontWeight: '600' }}>Open</span>
           </div>
         </div>
-        <div style={{ width: '1px', height: '36px', backgroundColor: 'var(--border-light)' }} />
-        <HeaderStat 
-          label="RAISED BY" 
-          value={ticket.raisedBy} 
-        />
-        <div style={{ width: '1px', height: '36px', backgroundColor: 'var(--border-light)' }} />
-        <HeaderStat 
-          label="SUBMITTED ON" 
-          value={ticket.submittedOn} 
-        />
-        <div style={{ width: '1px', height: '36px', backgroundColor: 'var(--border-light)' }} />
-        <HeaderStat 
-          label="UPDATED ON" 
-          value="Mar 21, 2026" 
-        />
+
+        <div style={{ width: '1px', height: '32px', backgroundColor: '#f1f5f9' }} />
+
+        {/* Raised By */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+          <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Raised By</span>
+          <span style={{ fontSize: '14px', color: 'var(--text-main)', fontWeight: '600' }}>{ticket.raisedBy}</span>
+        </div>
+
+        <div style={{ width: '1px', height: '32px', backgroundColor: '#f1f5f9' }} />
+
+        {/* Submitted On */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+          <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Submitted On</span>
+          <span style={{ fontSize: '14px', color: 'var(--text-main)', fontWeight: '600' }}>{ticket.submittedOn}</span>
+        </div>
+
+        <div style={{ width: '1px', height: '32px', backgroundColor: '#f1f5f9' }} />
+
+        {/* Updated On */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+          <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Updated On</span>
+          <span style={{ fontSize: '14px', color: 'var(--text-main)', fontWeight: '600' }}>Mar 21, 2026</span>
+        </div>
       </div>
     </div>
   );
 };
-
-const HeaderStat = ({ label, value }) => (
-  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', alignItems: 'center' }}>
-    <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-lighter)', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-      {label}
-    </span>
-    <span style={{ 
-      fontSize: 'var(--body-md)', 
-      color: 'var(--text-main)', 
-      fontWeight: '600'
-    }}>
-      {value}
-    </span>
-  </div>
-);
 
 export default TicketHeader;
