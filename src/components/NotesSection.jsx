@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { StickyNote, ChevronLeft, ChevronRight, Send } from 'lucide-react';
 import { DetailCard } from './TicketDetailCards';
 
@@ -77,9 +77,53 @@ const MOCK_NOTES = [
 
 const NOTES_PER_PAGE = 3;
 
+const ACTION_LABELS = {
+  approved: 'APPROVED',
+  rejected: 'REJECTED',
+  resubmission: 'RESUBMISSION',
+};
+const ACTION_COLORS = {
+  approved: { bg: '#ecfdf5', color: '#059669', border: '#86efac' },
+  rejected: { bg: '#fef2f2', color: '#ef4444', border: '#fca5a5' },
+  resubmission: { bg: '#eff6ff', color: '#2563eb', border: '#93c5fd' },
+};
+
 const NotesSection = () => {
   const [notes, setNotes] = useState(MOCK_NOTES);
   const [currentPage, setCurrentPage] = useState(1);
+
+  // Listen for action notes from ActionPane
+  useEffect(() => {
+    const handleActionNote = (e) => {
+      const { content, action, isExternal } = e.detail;
+      const now = new Date();
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const hours = now.getHours();
+      const minutes = now.getMinutes().toString().padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      const h = hours % 12 || 12;
+      const dateStr = `${monthNames[now.getMonth()]} ${now.getDate()} · ${h}:${minutes} ${ampm}`;
+
+      const newNote = {
+        id: Date.now(),
+        author: 'Larry R.',
+        initials: 'LR',
+        type: isExternal ? 'EXTERNAL' : 'INTERNAL',
+        date: dateStr,
+        content,
+        initialsBg: '#ede9fe',
+        initialsColor: '#7c3aed',
+        action, // 'approved', 'rejected', 'resubmission'
+      };
+
+      setNotes(prev => [...prev, newNote]);
+      // Navigate to the last page to show the new note
+      setCurrentPage(Math.ceil((notes.length + 1) / NOTES_PER_PAGE));
+    };
+
+    window.addEventListener('addActionNote', handleActionNote);
+    return () => window.removeEventListener('addActionNote', handleActionNote);
+  }, [notes.length]);
 
   const totalPages = Math.ceil(notes.length / NOTES_PER_PAGE);
   const startIdx = (currentPage - 1) * NOTES_PER_PAGE;
@@ -115,6 +159,17 @@ const NotesSection = () => {
                 }}>
                   {note.type === 'EXTERNAL' ? '↗' : '🔒'} {note.type}
                 </span>
+                {note.action && (
+                  <span style={{
+                    padding: '2px 8px', borderRadius: '12px', fontSize: '10px', fontWeight: '700',
+                    letterSpacing: '0.5px',
+                    backgroundColor: ACTION_COLORS[note.action]?.bg || '#f1f5f9',
+                    color: ACTION_COLORS[note.action]?.color || '#64748b',
+                    border: `1px solid ${ACTION_COLORS[note.action]?.border || '#e2e8f0'}`,
+                  }}>
+                    {ACTION_LABELS[note.action]}
+                  </span>
+                )}
               </div>
               <span style={{ fontSize: '12px', color: '#94a3b8' }}>{note.date}</span>
             </div>
