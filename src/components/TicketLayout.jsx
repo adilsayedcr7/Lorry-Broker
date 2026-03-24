@@ -30,9 +30,9 @@ const TicketLayout = ({ children, ticketData, allVerified = false, onBack }) => 
           paddingBottom: '8px',
           paddingRight: '4px',
         }}>
-          <CompanyDetailsCard />
-          {children}
-          <NotesSection />
+          <div style={{ flexShrink: 0 }}><CompanyDetailsCard /></div>
+          <div style={{ flexShrink: 0 }}>{children}</div>
+          <div style={{ flexShrink: 0 }}><NotesSection /></div>
         </div>
         
         {/* Right side panel — fixed height, Activity Log fills remaining space */}
