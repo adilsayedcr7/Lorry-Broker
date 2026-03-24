@@ -29,7 +29,8 @@ const KYCView = ({ onVerificationChange }) => {
     // Notify parent about verification state
     if (onVerificationChange) {
       const allDone = updatedDocs.every(d => d.status !== 'Pending');
-      onVerificationChange(allDone);
+      const anyRejected = updatedDocs.some(d => d.status === 'Rejected');
+      onVerificationChange(allDone, anyRejected);
     }
   };
 

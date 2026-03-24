@@ -2,9 +2,18 @@ import React, { useState } from 'react';
 import { ClipboardCheck, RotateCcw, CheckCircle, XCircle, Send } from 'lucide-react';
 import { DetailCard } from './TicketDetailCards';
 
-const ActionPane = ({ allVerified = false }) => {
+const ActionPane = ({ allVerified = false, hasAnyRejected = false }) => {
   const [note, setNote] = useState('');
   const [sendExternal, setSendExternal] = useState(false);
+
+  // Buttons are disabled until all docs are verified/rejected
+  const buttonsEnabled = allVerified;
+
+  const disabledStyle = {
+    opacity: 0.45,
+    cursor: 'not-allowed',
+    boxShadow: 'none',
+  };
 
   return (
     <DetailCard icon={ClipboardCheck} iconBg="#ede9fe" iconColor="#7c3aed" title="Action Panel">
@@ -48,51 +57,65 @@ const ActionPane = ({ allVerified = false }) => {
 
         <div style={{ height: '1px', backgroundColor: '#f1f5f9' }} />
 
-        {/* Action Buttons */}
+        {/* Action Buttons — conditional on verification state */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          {/* Send for Resubmission */}
-          <button style={{
-            width: '100%', padding: '12px', borderRadius: '10px',
-            backgroundColor: '#2563eb', color: 'white', border: 'none',
-            fontSize: '14px', fontWeight: '600', cursor: 'pointer',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-            transition: 'background-color 0.2s',
-            boxShadow: '0 2px 4px rgba(37, 99, 235, 0.2)'
-          }}
-          onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#1d4ed8'}
-          onMouseOut={(e) => e.currentTarget.style.backgroundColor = '#2563eb'}
-          >
-            <RotateCcw size={16} />
-            Send for Resubmission
-          </button>
           
-          {/* Approve Ticket */}
-          <button style={{
-            width: '100%', padding: '12px', borderRadius: '10px',
-            backgroundColor: '#10b981', color: 'white', border: 'none',
-            fontSize: '14px', fontWeight: '600', cursor: 'pointer',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-            transition: 'background-color 0.2s',
-            boxShadow: '0 2px 4px rgba(16, 185, 129, 0.2)'
-          }}
-          onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#059669'}
-          onMouseOut={(e) => e.currentTarget.style.backgroundColor = '#10b981'}
-          >
-            <CheckCircle size={16} />
-            Approve Ticket
-          </button>
+          {/* If any doc rejected → show "Send for Resubmission" instead of "Approve" */}
+          {hasAnyRejected ? (
+            <button 
+              disabled={!buttonsEnabled}
+              style={{
+                width: '100%', padding: '12px', borderRadius: '10px',
+                backgroundColor: '#2563eb', color: 'white', border: 'none',
+                fontSize: '14px', fontWeight: '600', 
+                cursor: buttonsEnabled ? 'pointer' : 'not-allowed',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+                transition: 'background-color 0.2s',
+                boxShadow: buttonsEnabled ? '0 2px 4px rgba(37, 99, 235, 0.2)' : 'none',
+                ...(buttonsEnabled ? {} : disabledStyle),
+              }}
+              onMouseOver={(e) => { if (buttonsEnabled) e.currentTarget.style.backgroundColor = '#1d4ed8'; }}
+              onMouseOut={(e) => { if (buttonsEnabled) e.currentTarget.style.backgroundColor = '#2563eb'; }}
+            >
+              <RotateCcw size={16} />
+              Send for Resubmission
+            </button>
+          ) : (
+            <button 
+              disabled={!buttonsEnabled}
+              style={{
+                width: '100%', padding: '12px', borderRadius: '10px',
+                backgroundColor: '#10b981', color: 'white', border: 'none',
+                fontSize: '14px', fontWeight: '600', 
+                cursor: buttonsEnabled ? 'pointer' : 'not-allowed',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+                transition: 'background-color 0.2s',
+                boxShadow: buttonsEnabled ? '0 2px 4px rgba(16, 185, 129, 0.2)' : 'none',
+                ...(buttonsEnabled ? {} : disabledStyle),
+              }}
+              onMouseOver={(e) => { if (buttonsEnabled) e.currentTarget.style.backgroundColor = '#059669'; }}
+              onMouseOut={(e) => { if (buttonsEnabled) e.currentTarget.style.backgroundColor = '#10b981'; }}
+            >
+              <CheckCircle size={16} />
+              Approve Ticket
+            </button>
+          )}
           
-          {/* Reject Ticket */}
-          <button style={{
-            width: '100%', padding: '12px', borderRadius: '10px',
-            backgroundColor: '#ef4444', color: 'white', border: 'none',
-            fontSize: '14px', fontWeight: '600', cursor: 'pointer',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-            transition: 'background-color 0.2s',
-            boxShadow: '0 2px 4px rgba(239, 68, 68, 0.2)'
-          }}
-          onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#dc2626'}
-          onMouseOut={(e) => e.currentTarget.style.backgroundColor = '#ef4444'}
+          {/* Reject Ticket — always present */}
+          <button 
+            disabled={!buttonsEnabled}
+            style={{
+              width: '100%', padding: '12px', borderRadius: '10px',
+              backgroundColor: '#ef4444', color: 'white', border: 'none',
+              fontSize: '14px', fontWeight: '600', 
+              cursor: buttonsEnabled ? 'pointer' : 'not-allowed',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+              transition: 'background-color 0.2s',
+              boxShadow: buttonsEnabled ? '0 2px 4px rgba(239, 68, 68, 0.2)' : 'none',
+              ...(buttonsEnabled ? {} : disabledStyle),
+            }}
+            onMouseOver={(e) => { if (buttonsEnabled) e.currentTarget.style.backgroundColor = '#dc2626'; }}
+            onMouseOut={(e) => { if (buttonsEnabled) e.currentTarget.style.backgroundColor = '#ef4444'; }}
           >
             <XCircle size={16} />
             Reject Ticket

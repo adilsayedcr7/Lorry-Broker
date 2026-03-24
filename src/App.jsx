@@ -22,6 +22,7 @@ function App() {
   const [activePage, setActivePage] = useState('tickets');
   const [activeTicketType, setActiveTicketType] = useState('kyc');
   const [allDocsVerified, setAllDocsVerified] = useState(false);
+  const [hasAnyRejected, setHasAnyRejected] = useState(false);
   const [selectedTicket, setSelectedTicket] = useState(null);
   const [selectedEntity, setSelectedEntity] = useState(null); // Used for companies, transporters, drivers
 
@@ -90,7 +91,7 @@ function App() {
 
   const renderActiveView = () => {
     switch (activeTicketType) {
-      case 'kyc': return <KYCView onVerificationChange={setAllDocsVerified} />;
+      case 'kyc': return <KYCView onVerificationChange={(allDone, anyRejected) => { setAllDocsVerified(allDone); setHasAnyRejected(anyRejected); }} />;
       case 'support': return <SupportTicketView />;
       case 'fundRelease': return <FundReleaseTicketView />;
       case 'refund': return <RefundTicketView />;
@@ -112,7 +113,7 @@ function App() {
         return <TicketListingPage onOpenTicket={handleOpenTicket} />;
       case 'ticketDetail':
         return (
-          <TicketLayout ticketData={getTicketData()} allVerified={allDocsVerified} onBack={handleBackToListing}>
+          <TicketLayout ticketData={getTicketData()} allVerified={allDocsVerified} hasAnyRejected={hasAnyRejected} onBack={handleBackToListing}>
             {renderActiveView()}
           </TicketLayout>
         );
