@@ -7,27 +7,44 @@ import ActionPane from './ActionPane';
 
 const TicketLayout = ({ children, ticketData, allVerified = false, onBack }) => {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', flex: 1, minHeight: 0 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', flex: 1, minHeight: 0, overflow: 'hidden' }}>
+      {/* Sticky Header */}
       <TicketHeader ticket={ticketData} onBack={onBack} />
       
-      <div style={{ display: 'flex', gap: 'var(--island-gap)', alignItems: 'stretch', flex: 1, minHeight: 0 }}>
-        {/* Left main content column */}
+      {/* Scrollable Content Area */}
+      <div style={{ 
+        flex: 1, 
+        display: 'flex', 
+        gap: 'var(--island-gap)', 
+        minHeight: 0,
+        overflow: 'hidden'
+      }}>
+        {/* Left main content column — scrolls independently */}
         <div style={{ 
-          flex: 1, 
+          flex: 1,
           display: 'flex', 
           flexDirection: 'column', 
           gap: 'var(--island-gap)', 
           minWidth: 0, 
           overflowY: 'auto',
-          paddingBottom: '4px',
+          paddingBottom: '8px',
+          paddingRight: '4px',
         }}>
           <CompanyDetailsCard />
           {children}
           <NotesSection />
         </div>
         
-        {/* Right side panel */}
-        <div style={{ width: '340px', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', overflowY: 'auto' }}>
+        {/* Right side panel — fixed height, Activity Log fills remaining space */}
+        <div style={{ 
+          width: '340px', 
+          flexShrink: 0, 
+          display: 'flex', 
+          flexDirection: 'column', 
+          gap: 'var(--island-gap)',
+          minHeight: 0,
+          overflow: 'hidden',
+        }}>
           <AssigneeCard />
           <ActivityLogCard />
           <ActionPane allVerified={allVerified} />

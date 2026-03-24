@@ -271,23 +271,70 @@ export const VerificationDocsCard = ({ documents, onStartVerification, onDelete 
 };
 
 /* 
- * 3. Activity Log Card
+ * 3. Activity Log Card — Event-Driven
+ *
+ * EVENT TEMPLATES (saved for use when triggered):
+ *   - created:    { type: 'created',    title: 'Ticket created',               tag: 'Created',   icon: FileText,    color: '#3b82f6', bg: '#eff6ff' }
+ *   - viewed:     { type: 'viewed',     title: 'Ticket viewed',                                  icon: Eye,         color: '#64748b', bg: '#f1f5f9' }
+ *   - uploaded:   { type: 'uploaded',   title: 'Documents uploaded',            tag: 'Uploaded',  icon: Upload,      color: '#10b981', bg: '#dcfce7', tagColor: '#16a34a' }
+ *   - rejected:   { type: 'rejected',   title: 'GSTIN certificate rejected',   tag: 'Rejected',  icon: XCircle,     color: '#ef4444', bg: '#fee2e2', tagColor: '#dc2626' }
+ *   - awaiting:   { type: 'awaiting',   title: 'Sent for resubmission',        tag: 'Awaiting',  icon: RefreshCcw,  color: '#f59e0b', bg: '#fef3c7', tagColor: '#64748b' }
+ *   - reassigned: { type: 'reassigned', title: 'Ticket reassigned',                              icon: UserCircle2, color: '#8b5cf6', bg: '#ede9fe' }
+ *   - docViewed:  { type: 'docViewed',  title: 'Document ID viewed',           tag: 'Viewed',    icon: Eye,         color: '#6366f1', bg: '#eef2ff', tagColor: '#6366f1' }
  */
-export const ActivityLogCard = ({ logs }) => {
-  const mockLogs = logs || [
-    { date: 'APR 23, 2026', events: [
-      { type: 'created', title: 'Ticket created', time: '4:27 PM', tag: 'Created', user: 'John Doe', icon: FileText, color: '#3b82f6', bg: '#eff6ff' },
-      { type: 'viewed', title: 'Ticket viewed', time: '4:50 PM', user: 'Sarah R.', icon: Eye, color: '#64748b', bg: '#f1f5f9' },
-      { type: 'uploaded', title: 'Documents uploaded', time: '11:45 PM', tag: 'Uploaded', tagColor: '#16a34a', user: 'Applicant', icon: Upload, color: '#10b981', bg: '#dcfce7' },
-    ]},
-    { date: 'APR 22, 2026', events: [
-      { type: 'rejected', title: 'GSTIN certificate rejected', time: '4:27 PM', tag: 'Rejected', tagColor: '#dc2626', user: 'John Doe', icon: XCircle, color: '#ef4444', bg: '#fee2e2' },
-      { type: 'awaiting', title: 'Sent for resubmission', time: '4:50 PM', tag: 'Awaiting', tagColor: '#64748b', user: 'John Doe', icon: RefreshCcw, color: '#f59e0b', bg: '#fef3c7' },
-    ]},
-    { date: 'APR 21, 2026', events: [
-      { type: 'reassigned', title: 'Ticket reassigned', time: '9:10 AM', user: 'Sarah R.', icon: UserCircle2, color: '#8b5cf6', bg: '#ede9fe' }
-    ]}
-  ];
+export const ActivityLogCard = () => {
+  const formatTime = () => {
+    const now = new Date();
+    let h = now.getHours(), m = now.getMinutes();
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${h}:${m < 10 ? '0' + m : m} ${ampm}`;
+  };
+
+  const formatDate = () => {
+    const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    const d = new Date();
+    return `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+  };
+
+  const [events, setEvents] = React.useState([
+    { type: 'created', title: 'Ticket created', time: '4:27 PM', date: formatDate(), tag: 'Created', user: 'System', icon: FileText, color: '#3b82f6', bg: '#eff6ff' }
+  ]);
+
+  React.useEffect(() => {
+    const handler = (e) => {
+      const detail = e.detail || {};
+      const newEvent = {
+        type: detail.type || 'docViewed',
+        title: detail.message || 'Document ID viewed',
+        time: formatTime(),
+        date: formatDate(),
+        tag: detail.tag || 'Viewed',
+        tagColor: detail.tagColor || '#6366f1',
+        user: detail.user || 'Admin',
+        icon: Eye,
+        color: detail.color || '#6366f1',
+        bg: detail.bg || '#eef2ff',
+      };
+      setEvents(prev => [newEvent, ...prev]);
+    };
+    window.addEventListener('addTicketAudit', handler);
+    return () => window.removeEventListener('addTicketAudit', handler);
+  }, []);
+
+  // Group events by date
+  const grouped = [];
+  const dateMap = {};
+  events.forEach(ev => {
+    if (!dateMap[ev.date]) {
+      dateMap[ev.date] = { date: ev.date, events: [] };
+      grouped.push(dateMap[ev.date]);
+    }
+    dateMap[ev.date].events.push(ev);
+  });
+
+  // Flatten for "isLast" tracking
+  const allEvents = grouped.flatMap(g => g.events);
 
   return (
     <div style={{
@@ -296,29 +343,38 @@ export const ActivityLogCard = ({ logs }) => {
       border: '1px solid var(--border-medium)',
       display: 'flex',
       flexDirection: 'column',
+      flex: 1,
+      minHeight: 0,
       overflow: 'hidden'
     }}>
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '16px 20px', borderBottom: '1px solid var(--border-light)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '16px 20px', borderBottom: '1px solid var(--border-light)', flexShrink: 0 }}>
         <div style={{ width: '32px', height: '32px', borderRadius: '8px', backgroundColor: '#fff7ed', color: '#ea580c', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <RefreshCcw size={16} /> {/* Wait, screenshot uses an orange clock. Lucide 'Clock' or 'History'? Let's use simple div below */}
+          <RefreshCcw size={16} />
         </div>
         <span style={{ fontSize: '16px', fontWeight: '600', color: 'var(--text-main)' }}>Activity Log</span>
       </div>
 
-      <div style={{ padding: '0 20px', display: 'flex', flexDirection: 'column' }}>
-        {mockLogs.map((dayGroup, gIdx) => (
+      {/* Scrollable Body */}
+      <div style={{ padding: '0 20px', display: 'flex', flexDirection: 'column', overflowY: 'auto', flex: 1, minHeight: 0 }}>
+        {grouped.length === 0 && (
+          <div style={{ padding: '40px 0', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
+            No activity yet
+          </div>
+        )}
+        {grouped.map((dayGroup, gIdx) => (
           <div key={gIdx} style={{ display: 'flex', flexDirection: 'column' }}>
             {/* Date Separator */}
             <div style={{ display: 'flex', alignItems: 'center', margin: '20px 0 16px 0' }}>
-              <span style={{ fontSize: '11px', fontWeight: '600', color: '#94a3b8', letterSpacing: '1px', marginRight: '16px' }}>{dayGroup.date}</span>
+              <span style={{ fontSize: '11px', fontWeight: '600', color: '#94a3b8', letterSpacing: '1px', marginRight: '16px', whiteSpace: 'nowrap' }}>{dayGroup.date}</span>
               <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-light)' }} />
             </div>
 
             {/* Event Items */}
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               {dayGroup.events.map((ev, eIdx) => {
-                const isLast = eIdx === dayGroup.events.length - 1 && gIdx === mockLogs.length - 1;
+                const globalIdx = allEvents.indexOf(ev);
+                const isLast = globalIdx === allEvents.length - 1;
                 const IconComp = ev.icon;
                 return (
                   <div key={eIdx} style={{ display: 'flex', position: 'relative', marginBottom: isLast ? '20px' : '0' }}>
