@@ -1007,6 +1007,7 @@ const TicketCharts = ({ activeTab, tickets, onFilterStatus, onFilterType }) => {
             icon={isGraph ? <BarChart2 size={16} color="var(--primary-blue)" /> : <PieChartIcon size={16} color="var(--primary-blue)" />}
             allOptions={ALL_CHART_OPTIONS}
             activeKey={card.key}
+            currentType={card.type}
             onSelect={(key, type) => setCard(idx, key, type)}
           >
             <div style={{ height: '200px', width: '100%' }}>
@@ -1019,7 +1020,7 @@ const TicketCharts = ({ activeTab, tickets, onFilterStatus, onFilterType }) => {
   );
 };
 
-const ChartCard = ({ title, subtitle, icon, allOptions, activeKey, onSelect, children }) => {
+const ChartCard = ({ title, subtitle, icon, allOptions, activeKey, currentType, onSelect, children }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const dropdownRef = useRef(null);
@@ -1071,61 +1072,67 @@ const ChartCard = ({ title, subtitle, icon, allOptions, activeKey, onSelect, chi
           border: '1px solid var(--border-medium)', borderRadius: '12px', boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
           zIndex: 30, padding: '6px', maxHeight: '380px', overflowY: 'auto',
         }}>
-          {/* Graphs section */}
-          <div style={{ padding: '6px 10px 4px', fontSize: '10px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <BarChart2 size={11} /> Graphs
-          </div>
-          {Object.entries(graphGroups).map(([group, items]) => (
-            <React.Fragment key={group}>
-              <div style={{ padding: '4px 10px 2px', fontSize: '10px', fontWeight: '600', color: '#cbd5e1', letterSpacing: '0.3px' }}>{group}</div>
-              {items.map(o => (
-                <button
-                  key={o.key}
-                  onClick={() => { onSelect(o.key, 'graph'); setIsDropdownOpen(false); }}
-                  style={{
-                    width: '100%', textAlign: 'left', padding: '7px 12px', fontSize: '12px',
-                    fontWeight: o.key === activeKey ? '600' : '400',
-                    color: o.key === activeKey ? 'var(--primary-blue)' : 'var(--text-main)',
-                    backgroundColor: o.key === activeKey ? 'var(--primary-light)' : 'transparent',
-                    borderRadius: '6px', cursor: 'pointer', transition: 'background-color 0.1s',
-                  }}
-                  onMouseOver={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
-                  onMouseOut={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = 'transparent'; }}
-                >
-                  {o.label}
-                </button>
+          {/* Graphs section — only show if current card is a graph */}
+          {currentType === 'graph' && (
+            <>
+              <div style={{ padding: '6px 10px 4px', fontSize: '10px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <BarChart2 size={11} /> Graphs
+              </div>
+              {Object.entries(graphGroups).map(([group, items]) => (
+                <React.Fragment key={group}>
+                  <div style={{ padding: '4px 10px 2px', fontSize: '10px', fontWeight: '600', color: '#cbd5e1', letterSpacing: '0.3px' }}>{group}</div>
+                  {items.map(o => (
+                    <button
+                      key={o.key}
+                      onClick={() => { onSelect(o.key, 'graph'); setIsDropdownOpen(false); }}
+                      style={{
+                        width: '100%', textAlign: 'left', padding: '7px 12px', fontSize: '12px',
+                        fontWeight: o.key === activeKey ? '600' : '400',
+                        color: o.key === activeKey ? 'var(--primary-blue)' : 'var(--text-main)',
+                        backgroundColor: o.key === activeKey ? 'var(--primary-light)' : 'transparent',
+                        borderRadius: '6px', cursor: 'pointer', transition: 'background-color 0.1s',
+                      }}
+                      onMouseOver={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+                      onMouseOut={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = 'transparent'; }}
+                    >
+                      {o.label}
+                    </button>
+                  ))}
+                </React.Fragment>
               ))}
-            </React.Fragment>
-          ))}
+            </>
+          )}
 
-          <div style={{ height: '1px', backgroundColor: '#f1f5f9', margin: '6px 0' }} />
-
-          {/* Pies section */}
-          <div style={{ padding: '6px 10px 4px', fontSize: '10px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <PieChartIcon size={11} /> Pie Charts
-          </div>
-          {Object.entries(pieGroups).map(([group, items]) => (
-            <React.Fragment key={group}>
-              <div style={{ padding: '4px 10px 2px', fontSize: '10px', fontWeight: '600', color: '#cbd5e1', letterSpacing: '0.3px' }}>{group}</div>
-              {items.map(o => (
-                <button
-                  key={o.key}
-                  onClick={() => { onSelect(o.key, 'pie'); setIsDropdownOpen(false); }}
-                  style={{
-                    width: '100%', textAlign: 'left', padding: '7px 12px', fontSize: '12px',
-                    fontWeight: o.key === activeKey ? '600' : '400',
-                    color: o.key === activeKey ? 'var(--primary-blue)' : 'var(--text-main)',
-                    backgroundColor: o.key === activeKey ? 'var(--primary-light)' : 'transparent',
-                    borderRadius: '6px', cursor: 'pointer', transition: 'background-color 0.1s',
-                  }}
-                  onMouseOver={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
-                  onMouseOut={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = 'transparent'; }}
-                >
-                  {o.label}
-                </button>
+          {/* Pies section — only show if current card is a pie */}
+          {currentType === 'pie' && (
+            <>
+              <div style={{ padding: '6px 10px 4px', fontSize: '10px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <PieChartIcon size={11} /> Pie Charts
+              </div>
+              {Object.entries(pieGroups).map(([group, items]) => (
+                <React.Fragment key={group}>
+                  <div style={{ padding: '4px 10px 2px', fontSize: '10px', fontWeight: '600', color: '#cbd5e1', letterSpacing: '0.3px' }}>{group}</div>
+                  {items.map(o => (
+                    <button
+                      key={o.key}
+                      onClick={() => { onSelect(o.key, 'pie'); setIsDropdownOpen(false); }}
+                      style={{
+                        width: '100%', textAlign: 'left', padding: '7px 12px', fontSize: '12px',
+                        fontWeight: o.key === activeKey ? '600' : '400',
+                        color: o.key === activeKey ? 'var(--primary-blue)' : 'var(--text-main)',
+                        backgroundColor: o.key === activeKey ? 'var(--primary-light)' : 'transparent',
+                        borderRadius: '6px', cursor: 'pointer', transition: 'background-color 0.1s',
+                      }}
+                      onMouseOver={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+                      onMouseOut={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = 'transparent'; }}
+                    >
+                      {o.label}
+                    </button>
+                  ))}
+                </React.Fragment>
               ))}
-            </React.Fragment>
-          ))}
+            </>
+          )}
         </div>
       )}
 

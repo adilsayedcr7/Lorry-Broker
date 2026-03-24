@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, Download, X, Eye, EyeOff } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, X, Eye, EyeOff, Send } from 'lucide-react';
 
 const DocumentViewerModal = ({ document, onClose }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [isNumberVisible, setIsNumberVisible] = useState(false);
+  const [comment, setComment] = useState('');
+  const [commentSent, setCommentSent] = useState(false);
   const totalPages = 3; // Mock total pages
 
   if (!document) return null;
@@ -19,6 +21,26 @@ const DocumentViewerModal = ({ document, onClose }) => {
       window.dispatchEvent(new CustomEvent('addTicketAudit', { detail: { message: `Reviewed sensitive ID Number for the ${document.name} document.` } }));
     }
     setIsNumberVisible(!isNumberVisible);
+  };
+
+  const handleSubmitComment = () => {
+    if (!comment.trim()) return;
+    
+    window.dispatchEvent(new CustomEvent('addDocComment', {
+      detail: {
+        content: comment.trim(),
+        docName: document.name,
+        docSize: document.size || '',
+      }
+    }));
+
+    window.dispatchEvent(new CustomEvent('addTicketAudit', {
+      detail: { message: `Added comment on document "${document.name}"` }
+    }));
+
+    setComment('');
+    setCommentSent(true);
+    setTimeout(() => setCommentSent(false), 2000);
   };
 
   return (
@@ -38,7 +60,7 @@ const DocumentViewerModal = ({ document, onClose }) => {
         width: '100%',
         maxWidth: '800px',
         height: '100%',
-        maxHeight: '700px',
+        maxHeight: '750px',
         backgroundColor: 'var(--card-bg)',
         borderRadius: '20px',
         boxShadow: 'var(--shadow-lg)',
@@ -144,9 +166,55 @@ const DocumentViewerModal = ({ document, onClose }) => {
           </div>
         </div>
 
+        {/* Comment Input Bar */}
+        <div style={{
+          padding: '12px 24px',
+          borderTop: '1px solid var(--border-light)',
+          backgroundColor: '#fafbfe',
+          display: 'flex',
+          gap: '10px',
+          alignItems: 'center',
+          flexShrink: 0,
+        }}>
+          <input
+            type="text"
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') handleSubmitComment(); }}
+            placeholder="Add a comment about this document..."
+            style={{
+              flex: 1, padding: '10px 14px', borderRadius: '10px',
+              border: '1px solid #e2e8f0', fontSize: '13px',
+              outline: 'none', backgroundColor: 'white',
+              color: 'var(--text-main)', fontFamily: 'inherit',
+              transition: 'border-color 0.2s',
+            }}
+            onFocus={(e) => { e.currentTarget.style.borderColor = '#93c5fd'; }}
+            onBlur={(e) => { e.currentTarget.style.borderColor = '#e2e8f0'; }}
+          />
+          <button
+            onClick={handleSubmitComment}
+            disabled={!comment.trim()}
+            style={{
+              padding: '10px 16px', borderRadius: '10px',
+              backgroundColor: comment.trim() ? '#3b82f6' : '#e2e8f0',
+              color: comment.trim() ? 'white' : '#94a3b8',
+              border: 'none', cursor: comment.trim() ? 'pointer' : 'not-allowed',
+              display: 'flex', alignItems: 'center', gap: '6px',
+              fontSize: '13px', fontWeight: '600',
+              transition: 'all 0.2s',
+            }}
+            onMouseOver={(e) => { if (comment.trim()) e.currentTarget.style.backgroundColor = '#2563eb'; }}
+            onMouseOut={(e) => { if (comment.trim()) e.currentTarget.style.backgroundColor = '#3b82f6'; }}
+          >
+            <Send size={14} />
+            {commentSent ? 'Sent!' : 'Send'}
+          </button>
+        </div>
+
         {/* Footer with page pagination */}
         <div style={{
-          padding: '16px 24px',
+          padding: '14px 24px',
           borderTop: '1px solid var(--border-medium)',
           display: 'flex',
           justifyContent: 'space-between',

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { StickyNote, ChevronLeft, ChevronRight, Send } from 'lucide-react';
+import { StickyNote, ChevronLeft, ChevronRight, Send, Paperclip } from 'lucide-react';
 import { DetailCard } from './TicketDetailCards';
 
 const MOCK_NOTES = [
@@ -125,6 +125,38 @@ const NotesSection = () => {
     return () => window.removeEventListener('addActionNote', handleActionNote);
   }, [notes.length]);
 
+  // Listen for doc comments from DocumentViewerModal
+  useEffect(() => {
+    const handleDocComment = (e) => {
+      const { content, docName, docSize } = e.detail;
+      const now = new Date();
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const hours = now.getHours();
+      const minutes = now.getMinutes().toString().padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      const h = hours % 12 || 12;
+      const dateStr = `${monthNames[now.getMonth()]} ${now.getDate()} · ${h}:${minutes} ${ampm}`;
+
+      const newNote = {
+        id: Date.now(),
+        author: 'Larry R.',
+        initials: 'LR',
+        type: 'INTERNAL',
+        date: dateStr,
+        content,
+        initialsBg: '#ede9fe',
+        initialsColor: '#7c3aed',
+        docRef: { name: docName, size: docSize },
+      };
+
+      setNotes(prev => [...prev, newNote]);
+      setCurrentPage(Math.ceil((notes.length + 1) / NOTES_PER_PAGE));
+    };
+
+    window.addEventListener('addDocComment', handleDocComment);
+    return () => window.removeEventListener('addDocComment', handleDocComment);
+  }, [notes.length]);
+
   const totalPages = Math.ceil(notes.length / NOTES_PER_PAGE);
   const startIdx = (currentPage - 1) * NOTES_PER_PAGE;
   const visibleNotes = notes.slice(startIdx, startIdx + NOTES_PER_PAGE);
@@ -178,6 +210,30 @@ const NotesSection = () => {
             <p style={{ fontSize: '14px', color: 'var(--text-main)', lineHeight: '1.6', margin: 0 }}>
               {note.content}
             </p>
+
+            {/* Document Reference Link */}
+            {note.docRef && (
+              <button
+                onClick={() => {
+                  window.dispatchEvent(new CustomEvent('openDocFromNote', {
+                    detail: { name: note.docRef.name, size: note.docRef.size }
+                  }));
+                }}
+                style={{
+                  marginTop: '10px', padding: '8px 12px', borderRadius: '8px',
+                  backgroundColor: '#eff6ff', border: '1px solid #bfdbfe',
+                  display: 'inline-flex', alignItems: 'center', gap: '8px',
+                  cursor: 'pointer', transition: 'all 0.2s', fontSize: '12px',
+                  color: '#2563eb', fontWeight: '600',
+                }}
+                onMouseOver={(e) => { e.currentTarget.style.backgroundColor = '#dbeafe'; }}
+                onMouseOut={(e) => { e.currentTarget.style.backgroundColor = '#eff6ff'; }}
+              >
+                <Paperclip size={13} />
+                {note.docRef.name}
+                <span style={{ color: '#93c5fd', fontWeight: '400' }}>· Open Document</span>
+              </button>
+            )}
           </div>
         ))}
         

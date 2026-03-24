@@ -27,6 +27,16 @@ const SupportTicketView = ({ onDocsViewed }) => {
     }
   }, [viewedDocs, onDocsViewed]);
 
+  // Listen for doc open requests from notes
+  useEffect(() => {
+    const handleOpenFromNote = (e) => {
+      const { name, size } = e.detail;
+      setViewingDoc({ name, size });
+    };
+    window.addEventListener('openDocFromNote', handleOpenFromNote);
+    return () => window.removeEventListener('openDocFromNote', handleOpenFromNote);
+  }, []);
+
   return (
     <DetailCard icon={FileText} iconBg="#eff6ff" iconColor="#3b82f6" title="Support Details">
       {/* Content Area */}
