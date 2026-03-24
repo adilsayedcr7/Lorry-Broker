@@ -137,6 +137,20 @@ export const CompanyDetailsCard = ({ company }) => {
         </div>
       </div>
 
+      {/* Internal Note */}
+      <div style={{ padding: '0 20px 20px 20px' }}>
+        <div style={{ height: '1px', backgroundColor: 'var(--border-light)', margin: '0 -20px 16px -20px' }} />
+        <span style={{ fontSize: '11px', fontWeight: '600', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px', display: 'block' }}>
+          INTERNAL NOTE
+        </span>
+        <div style={{ 
+          padding: '12px 16px', borderRadius: '8px', border: '1px solid #e2e8f0',
+          backgroundColor: '#fafbfe', fontSize: '13px', color: 'var(--text-main)', lineHeight: '1.6'
+        }}>
+          previous tickets resolved cleanly. Likely uploaded the wrong file by mistake.
+        </div>
+      </div>
+
       {/* Action Footer */}
       <button style={{
         width: '100%', padding: '16px', backgroundColor: '#f8fafc', border: 'none', borderTop: '1px solid var(--border-light)',

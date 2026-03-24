@@ -71,54 +71,45 @@ const TicketHeader = ({ ticket, onBack }) => {
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '32px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', alignItems: 'center' }}>
+          <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-lighter)', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.5px' }}>STATUS</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#10b981' }} />
+            <span style={{ fontSize: 'var(--body-md)', color: '#10b981', fontWeight: '600' }}>Open</span>
+          </div>
+        </div>
+        <div style={{ width: '1px', height: '36px', backgroundColor: 'var(--border-light)' }} />
         <HeaderStat 
-          icon={<Users size={16} />} 
-          label="Status" 
-          value={ticket.status} 
-        />
-        <HeaderStat 
-          icon={<Users size={16} />} 
-          label="Raised by" 
+          label="RAISED BY" 
           value={ticket.raisedBy} 
         />
+        <div style={{ width: '1px', height: '36px', backgroundColor: 'var(--border-light)' }} />
         <HeaderStat 
-          icon={<Calendar size={16} />} 
-          label="Submitted on" 
+          label="SUBMITTED ON" 
           value={ticket.submittedOn} 
+        />
+        <div style={{ width: '1px', height: '36px', backgroundColor: 'var(--border-light)' }} />
+        <HeaderStat 
+          label="UPDATED ON" 
+          value="Mar 21, 2026" 
         />
       </div>
     </div>
   );
 };
 
-const HeaderStat = ({ icon, label, value }) => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-    <div style={{
-      width: '36px',
-      height: '36px',
-      borderRadius: '50%',
-      backgroundColor: '#f8fafc',
-      border: '1px solid var(--border-medium)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      color: 'var(--text-lighter)',
-      flexShrink: 0
+const HeaderStat = ({ label, value }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', alignItems: 'center' }}>
+    <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-lighter)', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+      {label}
+    </span>
+    <span style={{ 
+      fontSize: 'var(--body-md)', 
+      color: 'var(--text-main)', 
+      fontWeight: '600'
     }}>
-      {icon}
-    </div>
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
-      <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-lighter)', fontWeight: '400' }}>
-        {label}
-      </span>
-      <span style={{ 
-        fontSize: 'var(--body-lg)', 
-        color: 'var(--text-main)', 
-        fontWeight: '600'
-      }}>
-        {value}
-      </span>
-    </div>
+      {value}
+    </span>
   </div>
 );
 

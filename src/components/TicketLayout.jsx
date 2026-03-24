@@ -1,9 +1,9 @@
 import React from 'react';
 import TicketHeader from './TicketHeader';
 import { CompanyDetailsCard, ActivityLogCard } from './TicketDetailCards';
-import Notes from './Notes';
+import AssigneeCard from './AssigneeCard';
+import NotesSection from './NotesSection';
 import ActionPane from './ActionPane';
-import TicketComments from './TicketComments';
 
 const TicketLayout = ({ children, ticketData, allVerified = false, onBack }) => {
   return (
@@ -22,13 +22,13 @@ const TicketLayout = ({ children, ticketData, allVerified = false, onBack }) => 
           paddingBottom: '4px',
         }}>
           <CompanyDetailsCard />
-          <Notes />
           {children}
-          <TicketComments />
+          <NotesSection />
         </div>
         
         {/* Right side panel */}
-        <div style={{ width: '340px', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)' }}>
+        <div style={{ width: '340px', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', overflowY: 'auto' }}>
+          <AssigneeCard />
           <ActivityLogCard />
           <ActionPane allVerified={allVerified} />
         </div>
