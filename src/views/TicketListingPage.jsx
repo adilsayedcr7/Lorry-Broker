@@ -776,107 +776,250 @@ const FilterDropdown = ({ label, options, value, onChange }) => {
   );
 };
 
-const CHART_1_OPTS = ['Ticket Volume', 'Tickets by Priority'];
-const CHART_2_OPTS = ['Status Breakdown', 'Ticket Types'];
+/* ======== CHART OPTIONS ======== */
+
+const GRAPH_OPTIONS = [
+  { key: 'created_over_time', label: 'Tickets Created Over Time', group: 'Activity Based' },
+  { key: 'closed_over_time', label: 'Tickets Closed Over Time', group: 'Activity Based' },
+  { key: 'pending_trend', label: 'Pending Tickets Trend', group: 'Activity Based' },
+  { key: 'status_over_time', label: 'Status-wise Tickets Over Time', group: 'Status-Based' },
+  { key: 'approve_reject_trend', label: 'Approval vs Rejection Trend', group: 'Status-Based' },
+  { key: 'type_over_time', label: 'Tickets by Type Over Time', group: 'Operational' },
+  { key: 'role_over_time', label: 'Tickets by User Role Over Time', group: 'Operational' },
+  { key: 'assigned_group_time', label: 'Tickets by Assignment Group', group: 'Operational' },
+  { key: 'closed_per_admin', label: 'Tickets Closed per Admin', group: 'Operational' },
+];
+
+const PIE_OPTIONS = [
+  { key: 'status_dist', label: 'Status Distribution', group: 'Status' },
+  { key: 'type_dist', label: 'Ticket Type Distribution', group: 'Category-Based' },
+  { key: 'role_dist', label: 'User Role Distribution', group: 'Category-Based' },
+  { key: 'approve_reject_split', label: 'Approval Outcome Split', group: 'Operational' },
+  { key: 'pending_closed_split', label: 'Pending vs Closed Split', group: 'Operational' },
+  { key: 'admin_dist', label: 'Tickets by Assigned Admin', group: 'Operational' },
+  { key: 'group_dist', label: 'Tickets by Assignment Groups', group: 'Operational' },
+];
+
+const ALL_CHART_OPTIONS = [
+  ...GRAPH_OPTIONS.map(o => ({ ...o, type: 'graph' })),
+  ...PIE_OPTIONS.map(o => ({ ...o, type: 'pie' })),
+];
+
+const MONTHS_6 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+const PALETTE = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
+const STATUS_CHART_COLORS = { Approved: '#10b981', Pending: '#6366f1', Hold: '#f59e0b', Rejected: '#ef4444' };
+const ADMIN_NAMES = ['Larry R.', 'Priya S.', 'Anil K.', 'Sara M.', 'Raj D.'];
 
 const renderLegendText = (value, entry) => (
-  <span style={{ color: entry.color, fontWeight: 500, marginRight: '16px' }}>{value}</span>
+  <span style={{ color: entry.color, fontWeight: 500, marginRight: '12px', fontSize: '12px' }}>{value}</span>
 );
 
 const TicketCharts = ({ activeTab, tickets, onFilterStatus, onFilterType }) => {
-  const [chart1, setChart1] = useState('Ticket Volume');
-  const [chart2, setChart2] = useState('Status Breakdown');
+  const [cards, setCards] = useState([
+    { key: 'created_over_time', type: 'graph' },
+    { key: 'status_dist', type: 'pie' },
+    { key: 'status_over_time', type: 'graph' },
+    { key: 'type_dist', type: 'pie' },
+  ]);
 
-  const filteredData = useMemo(() => {
-    return activeTab === 'All' ? tickets : tickets.filter(t => t.role === activeTab);
-  }, [activeTab, tickets]);
+  const setCard = (idx, key, type) => {
+    const next = [...cards];
+    next[idx] = { key, type };
+    setCards(next);
+  };
 
-  const volumeData = useMemo(() => {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
-    return months.map(m => ({
-      name: m,
-      tickets: filteredData.filter(t => t.createdMonth === m).length
-    }));
-  }, [filteredData]);
+  const fd = useMemo(() => activeTab === 'All' ? tickets : tickets.filter(t => t.role === activeTab), [activeTab, tickets]);
 
-  const priorityData = useMemo(() => {
-    return [
-      { name: 'High Priority', tickets: Math.max(1, Math.floor(filteredData.length * 0.2)) },
-      { name: 'Med Priority', tickets: Math.max(1, Math.floor(filteredData.length * 0.5)) },
-      { name: 'Low Priority', tickets: Math.max(1, Math.floor(filteredData.length * 0.3)) },
-    ];
-  }, [filteredData]);
+  /* ---------- Graph datasets ---------- */
+  const graphData = useMemo(() => {
+    const byMonth = (fn) => MONTHS_6.map(m => {
+      const inMonth = fd.filter(t => t.createdMonth === m);
+      return { name: m, ...fn(inMonth) };
+    });
 
-  const statusData = useMemo(() => {
-    const statuses = ['Approved', 'Pending', 'Hold', 'Rejected'];
-    return statuses.map(s => ({
-      name: s,
-      value: filteredData.filter(t => t.status === s).length
-    })).filter(d => d.value > 0);
-  }, [filteredData]);
+    const typeKeys = [...new Set(fd.map(t => t.id.substring(0, 3)))];
+    const typeLabels = { CON: 'CON', TON: 'TON', DON: 'DON', DIS: 'DIS', REF: 'REF', INC: 'INC', REL: 'REL' };
 
-  const typeData = useMemo(() => {
-    const types = Array.from(new Set(filteredData.map(t => t.type)));
-    return types.map(ty => ({
-      name: ty,
-      value: filteredData.filter(t => t.type === ty).length
-    })).filter(d => d.value > 0);
-  }, [filteredData]);
+    return {
+      created_over_time: byMonth(d => ({ tickets: d.length })),
+      closed_over_time: byMonth(d => ({ tickets: d.filter(t => t.status === 'Approved' || t.status === 'Rejected').length })),
+      pending_trend: byMonth(d => ({ tickets: d.filter(t => t.status === 'Pending' || t.status === 'Hold').length })),
+      status_over_time: byMonth(d => ({
+        Approved: d.filter(t => t.status === 'Approved').length,
+        Pending: d.filter(t => t.status === 'Pending').length,
+        Rejected: d.filter(t => t.status === 'Rejected').length,
+        Hold: d.filter(t => t.status === 'Hold').length,
+      })),
+      approve_reject_trend: byMonth(d => ({
+        Approved: d.filter(t => t.status === 'Approved').length,
+        Rejected: d.filter(t => t.status === 'Rejected').length,
+      })),
+      type_over_time: byMonth(d => {
+        const obj = {};
+        typeKeys.forEach(k => { obj[typeLabels[k] || k] = d.filter(t => t.id.startsWith(k)).length; });
+        return obj;
+      }),
+      role_over_time: byMonth(d => ({
+        Company: d.filter(t => t.role === 'Company').length,
+        Transporter: d.filter(t => t.role === 'Transporter').length,
+        Driver: d.filter(t => t.role === 'Driver').length,
+      })),
+      assigned_group_time: byMonth(d => {
+        const obj = {};
+        ['Operations', 'Support', 'Finance', 'Compliance', 'Admin'].forEach(g => {
+          obj[g] = d.filter(t => t.assignedGroup === g).length;
+        });
+        return obj;
+      }),
+      closed_per_admin: ADMIN_NAMES.map((a, i) => ({
+        name: a,
+        tickets: Math.max(1, Math.floor(fd.filter(t => t.status === 'Approved' || t.status === 'Rejected').length / ADMIN_NAMES.length) + (i % 3)),
+      })),
+    };
+  }, [fd]);
 
-  const STATUS_COLORS = { Approved: '#10b981', Pending: '#6366f1', Hold: '#f59e0b', Rejected: '#ef4444' };
-  const TYPE_COLORS = ['#3b82f6', '#ec4899', '#8b5cf6', '#14b8a6', '#f97316', '#64748b'];
+  /* ---------- Pie datasets ---------- */
+  const pieData = useMemo(() => {
+    const statusMap = fd.reduce((acc, t) => {
+      const mapped = t.status === 'Approved' ? 'Closed' : t.status === 'Pending' ? 'Pending User' : t.status === 'Hold' ? 'Pending Internal' : 'In Progress';
+      acc[mapped] = (acc[mapped] || 0) + 1;
+      return acc;
+    }, {});
 
-  return (
-    <div style={{ display: 'flex', gap: 'var(--island-gap)', flexWrap: 'wrap', flexShrink: 0 }}>
-      {/* Dynamic Graph Card 1 */}
-      <ChartCard 
-        title={chart1} subtitle={`Filtered by ${activeTab}`} icon={<BarChart2 size={16} color="var(--primary-blue)" />}
-        options={CHART_1_OPTS} onSelect={setChart1} flex="2 1 400px"
-      >
+    const typeMap = fd.reduce((acc, t) => {
+      const prefix = t.id.substring(0, 3);
+      const labels = { CON: 'CON', TON: 'TON', DON: 'DON', DIS: 'DIS', REF: 'REF', INC: 'INC', REL: 'REL' };
+      const key = labels[prefix] || prefix;
+      acc[key] = (acc[key] || 0) + 1;
+      return acc;
+    }, {});
+
+    const roleMap = fd.reduce((acc, t) => { acc[t.role] = (acc[t.role] || 0) + 1; return acc; }, {});
+    const groupMap = fd.reduce((acc, t) => { acc[t.assignedGroup] = (acc[t.assignedGroup] || 0) + 1; return acc; }, {});
+
+    const approvedCount = fd.filter(t => t.status === 'Approved').length;
+    const rejectedCount = fd.filter(t => t.status === 'Rejected').length;
+    const openCount = fd.filter(t => t.status === 'Pending' || t.status === 'Hold').length;
+    const closedCount = fd.filter(t => t.status === 'Approved' || t.status === 'Rejected').length;
+
+    const toArr = (map) => Object.entries(map).map(([name, value]) => ({ name, value })).filter(d => d.value > 0);
+
+    return {
+      status_dist: toArr(statusMap),
+      type_dist: toArr(typeMap),
+      role_dist: toArr(roleMap),
+      approve_reject_split: [{ name: 'Approved', value: approvedCount }, { name: 'Rejected', value: rejectedCount }].filter(d => d.value > 0),
+      pending_closed_split: [{ name: 'Open', value: openCount }, { name: 'Completed', value: closedCount }].filter(d => d.value > 0),
+      admin_dist: ADMIN_NAMES.map((a, i) => ({ name: a, value: Math.max(1, Math.floor(fd.length / ADMIN_NAMES.length) + (i % 4)) })),
+      group_dist: toArr(groupMap),
+    };
+  }, [fd]);
+
+  /* ---------- Renderers ---------- */
+  const renderGraph = (chartKey) => {
+    const data = graphData[chartKey];
+    if (!data || data.length === 0) return null;
+
+    // Determine bar keys from data
+    const sampleRow = data[0];
+    const keys = Object.keys(sampleRow).filter(k => k !== 'name');
+    const isMultiKey = keys.length > 1;
+    const isLineChart = chartKey === 'pending_trend';
+
+    if (isLineChart) {
+      return (
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={chart1 === 'Ticket Volume' ? volumeData : priorityData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+          <BarChart data={data} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border-light)" />
-            <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--text-muted)' }} dy={10} />
-            <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--text-muted)' }} />
-            <RechartsTooltip 
-              cursor={{ fill: 'var(--primary-light)', opacity: 0.4 }}
-              contentStyle={{ borderRadius: '12px', border: '1px solid var(--border-medium)', boxShadow: 'var(--shadow-md)', fontSize: '13px', fontWeight: '500' }}
-            />
-            <Bar dataKey="tickets" fill="var(--primary-blue)" radius={[4, 4, 0, 0]} maxBarSize={40} />
+            <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} dy={8} />
+            <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} />
+            <RechartsTooltip contentStyle={{ borderRadius: '10px', border: '1px solid #e2e8f0', boxShadow: '0 4px 16px rgba(0,0,0,0.08)', fontSize: '12px' }} />
+            <Bar dataKey="tickets" fill="#f59e0b" radius={[4, 4, 0, 0]} maxBarSize={32} />
           </BarChart>
         </ResponsiveContainer>
-      </ChartCard>
+      );
+    }
 
-      {/* Dynamic Graph Card 2 */}
-      <ChartCard 
-        title={chart2} subtitle={`Filtered by ${activeTab}`} icon={<PieChartIcon size={16} color="var(--primary-blue)" />}
-        options={CHART_2_OPTS} onSelect={setChart2} flex="1 1 300px"
-      >
+    if (isMultiKey) {
+      const isStacked = ['status_over_time', 'type_over_time', 'assigned_group_time'].includes(chartKey);
+      return (
         <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Pie
-              data={chart2 === 'Status Breakdown' ? statusData : typeData}
-              cx="50%" cy="45%" innerRadius={55} outerRadius={75} paddingAngle={4} dataKey="value" stroke="none"
-              onClick={(data) => {
-                if (chart2 === 'Status Breakdown') onFilterStatus(data.name);
-                else onFilterType(data.name);
-              }}
-              style={{ cursor: 'pointer', outline: 'none' }}
-            >
-              {(chart2 === 'Status Breakdown' ? statusData : typeData).map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={chart2 === 'Status Breakdown' ? STATUS_COLORS[entry.name] : TYPE_COLORS[index % TYPE_COLORS.length]} style={{ outline: 'none' }} />
-              ))}
-            </Pie>
-            <RechartsTooltip contentStyle={{ borderRadius: '12px', border: '1px solid var(--border-medium)', boxShadow: 'var(--shadow-md)', fontSize: '13px', fontWeight: '500' }} />
-            <Legend verticalAlign="bottom" height={40} iconType="circle" formatter={renderLegendText} wrapperStyle={{ fontSize: '14px', display: 'flex', justifyContent: 'center' }} />
-          </PieChart>
+          <BarChart data={data} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border-light)" />
+            <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} dy={8} />
+            <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} />
+            <RechartsTooltip contentStyle={{ borderRadius: '10px', border: '1px solid #e2e8f0', boxShadow: '0 4px 16px rgba(0,0,0,0.08)', fontSize: '12px' }} />
+            <Legend iconType="circle" formatter={renderLegendText} wrapperStyle={{ fontSize: '12px' }} />
+            {keys.map((k, i) => (
+              <Bar key={k} dataKey={k} stackId={isStacked ? 'a' : undefined} fill={STATUS_CHART_COLORS[k] || PALETTE[i % PALETTE.length]} radius={isStacked ? [0, 0, 0, 0] : [3, 3, 0, 0]} maxBarSize={isStacked ? 28 : 20} />
+            ))}
+          </BarChart>
         </ResponsiveContainer>
-      </ChartCard>
+      );
+    }
+
+    return (
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border-light)" />
+          <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} dy={8} />
+          <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} />
+          <RechartsTooltip cursor={{ fill: 'var(--primary-light)', opacity: 0.4 }} contentStyle={{ borderRadius: '10px', border: '1px solid #e2e8f0', boxShadow: '0 4px 16px rgba(0,0,0,0.08)', fontSize: '12px' }} />
+          <Bar dataKey="tickets" fill="var(--primary-blue)" radius={[4, 4, 0, 0]} maxBarSize={32} />
+        </BarChart>
+      </ResponsiveContainer>
+    );
+  };
+
+  const renderPie = (chartKey) => {
+    const data = pieData[chartKey];
+    if (!data || data.length === 0) return null;
+
+    const colors = chartKey === 'approve_reject_split' 
+      ? ['#10b981', '#ef4444']
+      : chartKey === 'pending_closed_split'
+      ? ['#f59e0b', '#10b981']
+      : PALETTE;
+
+    return (
+      <ResponsiveContainer width="100%" height="100%">
+        <PieChart>
+          <Pie data={data} cx="50%" cy="42%" innerRadius={45} outerRadius={68} paddingAngle={3} dataKey="value" stroke="none" style={{ outline: 'none' }}>
+            {data.map((_, i) => <Cell key={i} fill={colors[i % colors.length]} style={{ outline: 'none' }} />)}
+          </Pie>
+          <RechartsTooltip contentStyle={{ borderRadius: '10px', border: '1px solid #e2e8f0', boxShadow: '0 4px 16px rgba(0,0,0,0.08)', fontSize: '12px' }} />
+          <Legend verticalAlign="bottom" height={36} iconType="circle" formatter={renderLegendText} wrapperStyle={{ fontSize: '12px', display: 'flex', justifyContent: 'center' }} />
+        </PieChart>
+      </ResponsiveContainer>
+    );
+  };
+
+  return (
+    <div style={{ display: 'flex', gap: 'var(--island-gap)', flexShrink: 0 }}>
+      {cards.map((card, idx) => {
+        const opt = ALL_CHART_OPTIONS.find(o => o.key === card.key);
+        const isGraph = card.type === 'graph';
+        return (
+          <ChartCard
+            key={idx}
+            title={opt?.label || ''}
+            subtitle={`Filtered by ${activeTab}`}
+            icon={isGraph ? <BarChart2 size={16} color="var(--primary-blue)" /> : <PieChartIcon size={16} color="var(--primary-blue)" />}
+            allOptions={ALL_CHART_OPTIONS}
+            activeKey={card.key}
+            onSelect={(key, type) => setCard(idx, key, type)}
+          >
+            <div style={{ height: '200px', width: '100%' }}>
+              {isGraph ? renderGraph(card.key) : renderPie(card.key)}
+            </div>
+          </ChartCard>
+        );
+      })}
     </div>
   );
 };
 
-const ChartCard = ({ title, subtitle, icon, options, onSelect, flex, children }) => {
+const ChartCard = ({ title, subtitle, icon, allOptions, activeKey, onSelect, children }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const dropdownRef = useRef(null);
@@ -889,13 +1032,21 @@ const ChartCard = ({ title, subtitle, icon, options, onSelect, flex, children })
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // Group options
+  const graphGroups = {};
+  const pieGroups = {};
+  allOptions.forEach(o => {
+    if (o.type === 'graph') { (graphGroups[o.group] = graphGroups[o.group] || []).push(o); }
+    else { (pieGroups[o.group] = pieGroups[o.group] || []).push(o); }
+  });
+
   return (
     <div 
       ref={dropdownRef}
       onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)}
       style={{
-        flex, backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
-        padding: '20px 24px', boxShadow: 'var(--shadow-sm)',
+        flex: '1 1 0', minWidth: 0, backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
+        padding: '16px 18px', boxShadow: 'var(--shadow-sm)',
         border: isHovered ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
         display: 'flex', flexDirection: 'column', position: 'relative', transition: 'border-color 0.2s'
       }}
@@ -903,7 +1054,7 @@ const ChartCard = ({ title, subtitle, icon, options, onSelect, flex, children })
       <button 
         onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         style={{
-          position: 'absolute', top: '16px', right: '16px', width: '26px', height: '26px', borderRadius: '6px',
+          position: 'absolute', top: '14px', right: '14px', width: '26px', height: '26px', borderRadius: '6px',
           display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f1f5f9',
           border: '1px solid var(--border-light)', color: 'var(--text-lighter)', cursor: 'pointer',
           opacity: isHovered ? 1 : 0, transition: 'opacity 0.15s, background-color 0.15s', zIndex: 2
@@ -916,40 +1067,78 @@ const ChartCard = ({ title, subtitle, icon, options, onSelect, flex, children })
 
       {isDropdownOpen && (
         <div style={{
-          position: 'absolute', top: '48px', right: '16px', width: '200px', backgroundColor: 'white',
-          border: '1px solid var(--border-medium)', borderRadius: '10px', boxShadow: 'var(--shadow-md)',
-          zIndex: 20, padding: '4px'
+          position: 'absolute', top: '44px', right: '14px', width: '260px', backgroundColor: 'white',
+          border: '1px solid var(--border-medium)', borderRadius: '12px', boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
+          zIndex: 30, padding: '6px', maxHeight: '380px', overflowY: 'auto',
         }}>
-          {options.filter(opt => opt !== title).map(opt => (
-            <button
-              key={opt}
-              onClick={() => { onSelect(opt); setIsDropdownOpen(false); }}
-              style={{
-                width: '100%', textAlign: 'left', padding: '8px 12px', fontSize: 'var(--body-sm)',
-                fontWeight: '400', color: 'var(--text-main)',
-                backgroundColor: 'transparent', borderRadius: '6px', cursor: 'pointer', transition: 'background-color 0.1s'
-              }}
-              onMouseOver={(e) => { e.currentTarget.style.backgroundColor = '#f8fafc'; }}
-              onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
-            >
-              {opt}
-            </button>
+          {/* Graphs section */}
+          <div style={{ padding: '6px 10px 4px', fontSize: '10px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <BarChart2 size={11} /> Graphs
+          </div>
+          {Object.entries(graphGroups).map(([group, items]) => (
+            <React.Fragment key={group}>
+              <div style={{ padding: '4px 10px 2px', fontSize: '10px', fontWeight: '600', color: '#cbd5e1', letterSpacing: '0.3px' }}>{group}</div>
+              {items.map(o => (
+                <button
+                  key={o.key}
+                  onClick={() => { onSelect(o.key, 'graph'); setIsDropdownOpen(false); }}
+                  style={{
+                    width: '100%', textAlign: 'left', padding: '7px 12px', fontSize: '12px',
+                    fontWeight: o.key === activeKey ? '600' : '400',
+                    color: o.key === activeKey ? 'var(--primary-blue)' : 'var(--text-main)',
+                    backgroundColor: o.key === activeKey ? 'var(--primary-light)' : 'transparent',
+                    borderRadius: '6px', cursor: 'pointer', transition: 'background-color 0.1s',
+                  }}
+                  onMouseOver={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+                  onMouseOut={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = 'transparent'; }}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </React.Fragment>
+          ))}
+
+          <div style={{ height: '1px', backgroundColor: '#f1f5f9', margin: '6px 0' }} />
+
+          {/* Pies section */}
+          <div style={{ padding: '6px 10px 4px', fontSize: '10px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <PieChartIcon size={11} /> Pie Charts
+          </div>
+          {Object.entries(pieGroups).map(([group, items]) => (
+            <React.Fragment key={group}>
+              <div style={{ padding: '4px 10px 2px', fontSize: '10px', fontWeight: '600', color: '#cbd5e1', letterSpacing: '0.3px' }}>{group}</div>
+              {items.map(o => (
+                <button
+                  key={o.key}
+                  onClick={() => { onSelect(o.key, 'pie'); setIsDropdownOpen(false); }}
+                  style={{
+                    width: '100%', textAlign: 'left', padding: '7px 12px', fontSize: '12px',
+                    fontWeight: o.key === activeKey ? '600' : '400',
+                    color: o.key === activeKey ? 'var(--primary-blue)' : 'var(--text-main)',
+                    backgroundColor: o.key === activeKey ? 'var(--primary-light)' : 'transparent',
+                    borderRadius: '6px', cursor: 'pointer', transition: 'background-color 0.1s',
+                  }}
+                  onMouseOver={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+                  onMouseOut={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = 'transparent'; }}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </React.Fragment>
           ))}
         </div>
       )}
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '20px' }}>
-        <div style={{ padding: '6px', backgroundColor: 'var(--primary-light)', borderRadius: '8px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
+        <div style={{ padding: '6px', backgroundColor: 'var(--primary-light)', borderRadius: '8px', flexShrink: 0 }}>
           {icon}
         </div>
-        <div>
-          <h3 style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>{title}</h3>
-          <span style={{ fontSize: '11px', color: 'var(--text-lighter)' }}>{subtitle}</span>
+        <div style={{ minWidth: 0 }}>
+          <h3 style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</h3>
+          <span style={{ fontSize: '10px', color: 'var(--text-lighter)' }}>{subtitle}</span>
         </div>
       </div>
-      <div style={{ height: '220px', width: '100%' }}>
-        {children}
-      </div>
+      {children}
     </div>
   );
 };

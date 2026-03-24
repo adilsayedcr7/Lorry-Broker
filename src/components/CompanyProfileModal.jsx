@@ -86,9 +86,10 @@ const CompanyProfileModal = ({ company, onClose }) => {
             <FieldItem label="EMAIL ADDRESS" value={data.email} />
             <FieldItem label="EMAIL VERIFICATION (OTP)" value={
               <span style={{
-                padding: '3px 10px', backgroundColor: '#dcfce7', color: '#16a34a',
-                borderRadius: '12px', fontSize: '12px', fontWeight: '600',
-                display: 'inline-flex', alignItems: 'center', gap: '4px',
+                padding: '8px 18px', backgroundColor: '#ecfdf5', color: '#15803d',
+                borderRadius: '10px', fontSize: '15px', fontWeight: '600',
+                display: 'inline-flex', alignItems: 'center', gap: '8px',
+                border: '1.5px solid #bbf7d0',
               }}>✓ Verified</span>
             } />
           </div>
