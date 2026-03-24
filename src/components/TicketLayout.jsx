@@ -11,43 +11,43 @@ const TicketLayout = ({ children, ticketData, allVerified = false, onBack }) => 
       {/* Sticky Header */}
       <TicketHeader ticket={ticketData} onBack={onBack} />
       
-      {/* Scrollable Content Area */}
+      {/* Single scroll container for both columns */}
       <div style={{ 
         flex: 1, 
-        display: 'flex', 
-        gap: 'var(--island-gap)', 
+        overflowY: 'auto', 
         minHeight: 0,
-        overflow: 'hidden'
+        paddingBottom: '8px',
       }}>
-        {/* Left main content column — scrolls independently */}
         <div style={{ 
-          flex: 1,
           display: 'flex', 
-          flexDirection: 'column', 
           gap: 'var(--island-gap)', 
-          minWidth: 0, 
-          overflowY: 'auto',
-          paddingBottom: '8px',
-          paddingRight: '4px',
+          alignItems: 'stretch',
         }}>
-          <div style={{ flexShrink: 0 }}><CompanyDetailsCard /></div>
-          <div style={{ flexShrink: 0 }}>{children}</div>
-          <div style={{ flexShrink: 0 }}><NotesSection /></div>
-        </div>
-        
-        {/* Right side panel — fixed height, Activity Log fills remaining space */}
-        <div style={{ 
-          width: '340px', 
-          flexShrink: 0, 
-          display: 'flex', 
-          flexDirection: 'column', 
-          gap: 'var(--island-gap)',
-          minHeight: 0,
-          overflow: 'hidden',
-        }}>
-          <AssigneeCard />
-          <ActivityLogCard />
-          <ActionPane allVerified={allVerified} />
+          {/* Left main content column */}
+          <div style={{ 
+            flex: 1,
+            display: 'flex', 
+            flexDirection: 'column', 
+            gap: 'var(--island-gap)', 
+            minWidth: 0, 
+          }}>
+            <CompanyDetailsCard />
+            {children}
+            <NotesSection />
+          </div>
+          
+          {/* Right side panel — stretches to match left column height */}
+          <div style={{ 
+            width: '340px', 
+            flexShrink: 0, 
+            display: 'flex', 
+            flexDirection: 'column', 
+            gap: 'var(--island-gap)',
+          }}>
+            <AssigneeCard />
+            <ActivityLogCard />
+            <ActionPane allVerified={allVerified} />
+          </div>
         </div>
       </div>
     </div>

@@ -1,0 +1,210 @@
+import React from 'react';
+import { Building2, X, Mail, Clock } from 'lucide-react';
+
+const CompanyProfileModal = ({ company, onClose }) => {
+  const data = company || {
+    name: 'ABClog123 Pvt. Ltd.',
+    type: 'Logistics & Transport · Private Limited',
+    kycId: 'DIS0000000',
+    email: 'johndoe@gmail.com',
+    contactPerson: 'John Doe',
+    activity: 'FTL, LTL, Cold Chain Logistics',
+    address: 'Plot 14, MIDC Industrial Area, Andheri East\nMumbai – 400 093, Maharashtra, India',
+    gstin: '27AABCA1234F1Z5',
+    cin: 'U60300MH2019PTC123456',
+    tin: '27123456789',
+    pan: 'AABCA1234F',
+    employees: '48',
+    logoFile: 'ABClog_logo.png',
+    logoSize: '42 KB',
+    lastUpdated: '14 Mar 2026, 10:22 AM',
+  };
+
+  return (
+    <div style={{
+      position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
+      backgroundColor: 'rgba(15, 23, 42, 0.5)', zIndex: 50,
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      padding: '32px', backdropFilter: 'blur(4px)',
+    }}
+    onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div style={{
+        width: '100%', maxWidth: '700px', maxHeight: '85vh',
+        backgroundColor: 'white', borderRadius: '20px',
+        boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)',
+        display: 'flex', flexDirection: 'column', overflow: 'hidden',
+        border: '1px solid #e2e8f0',
+      }}>
+        
+        {/* Header */}
+        <div style={{
+          padding: '24px 28px', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          borderBottom: '1px solid #f1f5f9', flexShrink: 0,
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <div style={{
+              width: '52px', height: '52px', borderRadius: '14px',
+              backgroundColor: '#eff6ff', border: '1px solid #dbeafe',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              color: '#3b82f6',
+            }}>
+              <Building2 size={24} />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <span style={{ fontSize: '20px', fontWeight: '700', color: '#0f172a' }}>{data.name}</span>
+                <span style={{
+                  padding: '3px 10px', backgroundColor: '#dcfce7', color: '#16a34a',
+                  borderRadius: '12px', fontSize: '12px', fontWeight: '600',
+                  display: 'flex', alignItems: 'center', gap: '4px',
+                }}>✓ Verified</span>
+              </div>
+              <span style={{ fontSize: '13px', color: '#94a3b8' }}>{data.type} · KYC #{data.kycId}</span>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            style={{
+              width: '36px', height: '36px', borderRadius: '50%', border: '1px solid #e2e8f0',
+              backgroundColor: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              cursor: 'pointer', color: '#64748b', transition: 'all 0.2s',
+            }}
+            onMouseOver={(e) => { e.currentTarget.style.backgroundColor = '#f1f5f9'; }}
+            onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'white'; }}
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        {/* Scrollable Body */}
+        <div style={{ overflowY: 'auto', padding: '0 28px', flex: 1 }}>
+
+          {/* Account Access */}
+          <SectionLabel icon={<Mail size={14} />} label="ACCOUNT ACCESS" />
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '28px' }}>
+            <FieldItem label="EMAIL ADDRESS" value={data.email} />
+            <FieldItem label="EMAIL VERIFICATION (OTP)" value={
+              <span style={{
+                padding: '3px 10px', backgroundColor: '#dcfce7', color: '#16a34a',
+                borderRadius: '12px', fontSize: '12px', fontWeight: '600',
+                display: 'inline-flex', alignItems: 'center', gap: '4px',
+              }}>✓ Verified</span>
+            } />
+          </div>
+
+          <div style={{ height: '1px', backgroundColor: '#f1f5f9', margin: '0 -28px 0 -28px' }} />
+
+          {/* Business Details */}
+          <SectionLabel icon={<Building2 size={14} />} label="BUSINESS DETAILS" />
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '24px', marginBottom: '24px' }}>
+            <FieldItem label="LEGAL NAME OF BUSINESS" value={data.name} />
+            <FieldItem label="CONTACT PERSON NAME" value={data.contactPerson} />
+            <FieldItem label="BUSINESS ACTIVITY, BIO" value={data.activity} />
+          </div>
+
+          {/* Business Address */}
+          <div style={{ marginBottom: '24px' }}>
+            <span style={{ fontSize: '11px', fontWeight: '600', color: '#3b82f6', letterSpacing: '0.5px', marginBottom: '10px', display: 'block' }}>BUSINESS ADDRESS</span>
+            <div style={{
+              padding: '16px 20px', backgroundColor: '#f8fafc', borderRadius: '12px',
+              border: '1px solid #f1f5f9',
+            }}>
+              <span style={{ fontSize: '11px', fontWeight: '600', color: '#10b981', letterSpacing: '0.5px', marginBottom: '8px', display: 'block' }}>PRIMARY</span>
+              {data.address.split('\n').map((line, i) => (
+                <p key={i} style={{ fontSize: '15px', fontWeight: '500', color: '#0f172a', margin: 0, lineHeight: '1.6' }}>{line}</p>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ height: '1px', backgroundColor: '#f1f5f9', margin: '0 -28px 0 -28px' }} />
+
+          {/* Company Logo */}
+          <div style={{ margin: '24px 0' }}>
+            <span style={{ fontSize: '11px', fontWeight: '600', color: '#3b82f6', letterSpacing: '0.5px', marginBottom: '12px', display: 'block' }}>COMPANY LOGO</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+              <div style={{
+                width: '48px', height: '48px', borderRadius: '12px',
+                backgroundColor: '#eff6ff', border: '1px solid #dbeafe',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                color: '#3b82f6',
+              }}>
+                <Building2 size={20} />
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                <span style={{ fontSize: '14px', fontWeight: '600', color: '#0f172a' }}>{data.logoFile}</span>
+                <span style={{ fontSize: '12px', color: '#94a3b8' }}>PNG · {data.logoSize}</span>
+              </div>
+            </div>
+          </div>
+
+          <div style={{ height: '1px', backgroundColor: '#f1f5f9', margin: '0 -28px 0 -28px' }} />
+
+          {/* Legal & Compliance */}
+          <SectionLabel label="LEGAL & COMPLIANCE" />
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0', marginBottom: '24px', border: '1px solid #f1f5f9', borderRadius: '12px', overflow: 'hidden' }}>
+            <ComplianceCell label="GSTIN" value={data.gstin} />
+            <ComplianceCell label="CIN" value={data.cin} borderLeft />
+            <ComplianceCell label="TIN" value={data.tin} borderTop />
+            <ComplianceCell label="PAN" value={data.pan} borderLeft borderTop />
+            <ComplianceCell label="NO. OF EMPLOYEES" value={data.employees} borderTop />
+            <div style={{ borderTop: '1px solid #f1f5f9' }} />
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div style={{
+          padding: '16px 28px', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          borderTop: '1px solid #f1f5f9', backgroundColor: '#fafbfe', flexShrink: 0,
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#94a3b8' }}>
+            <Clock size={14} />
+            <span style={{ fontSize: '13px' }}>Last updated {data.lastUpdated}</span>
+          </div>
+          <button
+            onClick={onClose}
+            style={{
+              padding: '10px 28px', borderRadius: '10px', border: '1px solid #e2e8f0',
+              backgroundColor: 'white', color: '#334155', fontSize: '14px', fontWeight: '600',
+              cursor: 'pointer', transition: 'all 0.2s',
+            }}
+            onMouseOver={(e) => { e.currentTarget.style.backgroundColor = '#f8fafc'; e.currentTarget.style.borderColor = '#cbd5e1'; }}
+            onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'white'; e.currentTarget.style.borderColor = '#e2e8f0'; }}
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const SectionLabel = ({ icon, label }) => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '24px 0 16px 0' }}>
+    {icon && <span style={{ color: '#3b82f6' }}>{icon}</span>}
+    <span style={{ fontSize: '11px', fontWeight: '700', color: '#3b82f6', letterSpacing: '0.8px' }}>{label}</span>
+  </div>
+);
+
+const FieldItem = ({ label, value }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+    <span style={{ fontSize: '11px', fontWeight: '600', color: '#94a3b8', letterSpacing: '0.5px' }}>{label}</span>
+    {typeof value === 'string' ? (
+      <span style={{ fontSize: '15px', fontWeight: '500', color: '#0f172a' }}>{value}</span>
+    ) : value}
+  </div>
+);
+
+const ComplianceCell = ({ label, value, borderLeft, borderTop }) => (
+  <div style={{
+    padding: '16px 20px', backgroundColor: '#fafbfe',
+    borderLeft: borderLeft ? '1px solid #f1f5f9' : 'none',
+    borderTop: borderTop ? '1px solid #f1f5f9' : 'none',
+    display: 'flex', flexDirection: 'column', gap: '6px',
+  }}>
+    <span style={{ fontSize: '11px', fontWeight: '600', color: '#ef4444', letterSpacing: '0.5px' }}>{label}</span>
+    <span style={{ fontSize: '15px', fontWeight: '600', color: '#0f172a', fontFamily: '"Space Mono", monospace' }}>{value}</span>
+  </div>
+);
+
+export default CompanyProfileModal;

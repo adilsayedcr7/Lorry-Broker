@@ -35,7 +35,7 @@ const VerificationModal = ({ documents, onClose, onComplete }) => {
 
   const handleToggleVisibility = () => {
     if (!isNumberVisible) {
-      window.dispatchEvent(new CustomEvent('addTicketAudit', { detail: { message: `Reviewed sensitive ID Number for the ${currentDoc.type} document.` } }));
+      window.dispatchEvent(new CustomEvent('addTicketAudit', { detail: { message: `Reviewed sensitive ID Number for the ${currentDoc.type} document.`, user: 'Larry R.' } }));
     }
     setIsNumberVisible(!isNumberVisible);
   };

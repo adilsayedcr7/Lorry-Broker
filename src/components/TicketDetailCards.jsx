@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Building2, User, BarChart2, MapPin, Shield, FileText, Eye, Upload, XCircle, RefreshCcw, UserCircle2, Trash2 } from 'lucide-react';
+import CompanyProfileModal from './CompanyProfileModal';
 
 /* 
  * Wrapper for all new detail cards to ensure consistency.
@@ -45,7 +46,9 @@ export const DetailCard = ({ icon: Icon, iconBg = '#f1f5f9', iconColor = 'var(--
  * 1. Company Details Card
  */
 export const CompanyDetailsCard = ({ company }) => {
-  // Use mock data if not provided
+  const [showProfile, setShowProfile] = useState(false);
+  const [internalNote, setInternalNote] = useState('previous tickets resolved cleanly. Likely uploaded the wrong file by mistake.');
+
   const data = company || {
     name: 'ABClog123 Pvt. Ltd.',
     type: 'Logistics & Transport • Private Limited',
@@ -59,6 +62,7 @@ export const CompanyDetailsCard = ({ company }) => {
   const getInitials = (name) => name.substring(0, 2).toUpperCase();
 
   return (
+    <>
     <DetailCard icon={Building2} iconBg="#eff6ff" iconColor="#3b82f6" title="Company Details">
       
       {/* Top Profile Section */}
@@ -118,51 +122,63 @@ export const CompanyDetailsCard = ({ company }) => {
 
         <div style={{ height: '1px', backgroundColor: 'var(--border-light)', margin: '0 -20px 20px -20px' }} />
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-muted)' }}>
-            <BarChart2 size={14} />
-            <span style={{ fontSize: '11px', fontWeight: '600', letterSpacing: '0.5px' }}>BUSINESS ACTIVITY</span>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '32px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-muted)' }}>
+              <BarChart2 size={14} />
+              <span style={{ fontSize: '11px', fontWeight: '600', letterSpacing: '0.5px' }}>BUSINESS ACTIVITY</span>
+            </div>
+            <span style={{ fontSize: '14px', fontWeight: '500', color: 'var(--text-main)' }}>{data.activity}</span>
           </div>
-          <span style={{ fontSize: '14px', fontWeight: '500', color: 'var(--text-main)' }}>{data.activity}</span>
-        </div>
-
-        <div style={{ height: '1px', backgroundColor: 'var(--border-light)', margin: '0 -20px 20px -20px' }} />
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-muted)' }}>
-            <MapPin size={14} />
-            <span style={{ fontSize: '11px', fontWeight: '600', letterSpacing: '0.5px' }}>BUSINESS ADDRESS</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-muted)' }}>
+              <MapPin size={14} />
+              <span style={{ fontSize: '11px', fontWeight: '600', letterSpacing: '0.5px' }}>BUSINESS ADDRESS</span>
+            </div>
+            <span style={{ fontSize: '14px', fontWeight: '500', color: 'var(--text-main)' }}>{data.address}</span>
           </div>
-          <span style={{ fontSize: '14px', fontWeight: '500', color: 'var(--text-main)' }}>{data.address}</span>
         </div>
       </div>
 
-      {/* Internal Note */}
+      {/* Internal Note — Editable */}
       <div style={{ padding: '0 20px 20px 20px' }}>
         <div style={{ height: '1px', backgroundColor: 'var(--border-light)', margin: '0 -20px 16px -20px' }} />
         <span style={{ fontSize: '11px', fontWeight: '600', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px', display: 'block' }}>
           INTERNAL NOTE
         </span>
-        <div style={{ 
-          padding: '12px 16px', borderRadius: '8px', border: '1px solid #e2e8f0',
-          backgroundColor: '#fafbfe', fontSize: '13px', color: 'var(--text-main)', lineHeight: '1.6'
-        }}>
-          previous tickets resolved cleanly. Likely uploaded the wrong file by mistake.
-        </div>
+        <textarea
+          value={internalNote}
+          onChange={(e) => setInternalNote(e.target.value)}
+          placeholder="Click to add an internal note..."
+          style={{ 
+            width: '100%', padding: '12px 16px', borderRadius: '8px', border: '1px solid #e2e8f0',
+            backgroundColor: '#fafbfe', fontSize: '13px', color: 'var(--text-main)', lineHeight: '1.6',
+            fontFamily: 'inherit', resize: 'none', outline: 'none', minHeight: '44px',
+            transition: 'border-color 0.2s, box-shadow 0.2s', boxSizing: 'border-box',
+          }}
+          onFocus={(e) => { e.currentTarget.style.borderColor = '#93c5fd'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(147, 197, 253, 0.15)'; }}
+          onBlur={(e) => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = 'none'; }}
+          rows={2}
+        />
       </div>
 
       {/* Action Footer */}
-      <button style={{
-        width: '100%', padding: '16px', backgroundColor: '#f8fafc', border: 'none', borderTop: '1px solid var(--border-light)',
-        color: '#3b82f6', fontSize: '14px', fontWeight: '600', cursor: 'pointer', transition: 'background-color 0.2s'
-      }}
-      onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#f1f5f9'}
-      onMouseOut={(e) => e.currentTarget.style.backgroundColor = '#f8fafc'}
+      <button 
+        onClick={() => setShowProfile(true)}
+        style={{
+          width: '100%', padding: '16px', backgroundColor: '#f8fafc', border: 'none', borderTop: '1px solid var(--border-light)',
+          color: '#3b82f6', fontSize: '14px', fontWeight: '600', cursor: 'pointer', transition: 'background-color 0.2s'
+        }}
+        onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#f1f5f9'}
+        onMouseOut={(e) => e.currentTarget.style.backgroundColor = '#f8fafc'}
       >
         View full profile
       </button>
 
     </DetailCard>
+
+    {showProfile && <CompanyProfileModal onClose={() => setShowProfile(false)} />}
+    </>
   );
 };
 
