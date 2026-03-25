@@ -2,16 +2,18 @@ import React, { useState } from 'react';
 import { 
   LayoutGrid, Building2, Truck, Wallet, ShieldCheck, 
   MessageSquare, Users, BarChart3, DollarSign, UserCircle, 
-  Monitor, Settings, Ticket, ChevronDown, PanelLeftClose, PanelLeftOpen
+  Monitor, Settings, Ticket, ChevronDown, PanelLeftClose, PanelLeftOpen,
+  PlusCircle
 } from 'lucide-react';
 
-const Sidebar = ({ activePage, onNavigate }) => {
+const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [entityOpen, setEntityOpen] = useState(false);
 
   const iconProps = { size: 20 };
   
-  const navItems = [
+  // Admin nav items
+  const adminNavItems = [
     { icon: <LayoutGrid {...iconProps} />, id: 'dashboard', label: 'Dashboard' },
     { icon: <Building2 {...iconProps} />, id: 'entity', label: 'Entity Management', hasChild: true,
       children: [
@@ -33,6 +35,16 @@ const Sidebar = ({ activePage, onNavigate }) => {
     { icon: <Ticket {...iconProps} />, id: 'tickets', label: 'Ticket Management' },
   ];
 
+  // User nav items (company / transporter)
+  const userNavItems = [
+    { icon: <LayoutGrid {...iconProps} />, id: 'dashboard', label: 'Dashboard' },
+    { icon: <Ticket {...iconProps} />, id: 'userTickets', label: 'My Tickets' },
+    { icon: <PlusCircle {...iconProps} />, id: 'raiseTicket', label: 'Raise a Request' },
+    { icon: <Settings {...iconProps} />, id: 'settings', label: 'Settings' },
+  ];
+
+  const navItems = userRole === 'admin' ? adminNavItems : userNavItems;
+
   const isEntityChild = ['companies', 'transporters', 'drivers'].includes(activePage);
   const isEntityActive = activePage === 'entity' || isEntityChild;
 
@@ -49,6 +61,8 @@ const Sidebar = ({ activePage, onNavigate }) => {
     }
   };
 
+  const roleLabel = userRole === 'company' ? 'Company' : userRole === 'transporter' ? 'Transporter' : 'Admin';
+
   return (
     <aside style={{
       width: isExpanded ? '280px' : '80px',
@@ -57,7 +71,7 @@ const Sidebar = ({ activePage, onNavigate }) => {
       borderRadius: '24px',
       display: 'flex',
       flexDirection: 'column',
-      padding: '20px 16px', // Fixed padding ensures items never change horizontal offset
+      padding: '20px 16px',
       boxShadow: 'var(--shadow-sm)',
       border: '1px solid var(--border-medium)',
       overflowY: 'auto',
@@ -72,7 +86,7 @@ const Sidebar = ({ activePage, onNavigate }) => {
         alignItems: 'center',
         justifyContent: 'flex-start',
         marginBottom: '28px',
-        paddingLeft: '2px', // Centering visual tweak for 44px logo in 48px space
+        paddingLeft: '2px',
         height: '44px',
         flexShrink: 0
       }}>
@@ -80,7 +94,9 @@ const Sidebar = ({ activePage, onNavigate }) => {
           width: '44px',
           height: '44px',
           minWidth: '44px',
-          background: 'linear-gradient(135deg, #3E63DD, #5E81F4)',
+          background: userRole === 'admin' 
+            ? 'linear-gradient(135deg, #3E63DD, #5E81F4)' 
+            : 'linear-gradient(135deg, #059669, #34d399)',
           borderRadius: '14px',
           color: 'white',
           fontWeight: 'bold',
@@ -89,16 +105,18 @@ const Sidebar = ({ activePage, onNavigate }) => {
           alignItems: 'center',
           justifyContent: 'center',
           flexShrink: 0,
-          boxShadow: '0 4px 12px rgba(62, 99, 221, 0.3)'
+          boxShadow: userRole === 'admin' 
+            ? '0 4px 12px rgba(62, 99, 221, 0.3)' 
+            : '0 4px 12px rgba(5, 150, 105, 0.3)'
         }}>
-          W
+          {userRole === 'admin' ? 'W' : 'LB'}
         </div>
         <div style={{
           overflow: 'hidden',
           display: 'flex',
-          alignItems: 'center',
+          flexDirection: 'column',
           transition: 'width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-          width: isExpanded ? '100px' : '0px',
+          width: isExpanded ? '160px' : '0px',
           opacity: isExpanded ? 1 : 0,
         }}>
           <span style={{ 
@@ -106,8 +124,18 @@ const Sidebar = ({ activePage, onNavigate }) => {
             color: 'var(--text-main)', letterSpacing: '0.5px',
             whiteSpace: 'nowrap'
           }}>
-            WELLIT
+            {userRole === 'admin' ? 'WELLIT' : 'Lorry Broker'}
           </span>
+          {userRole !== 'admin' && (
+            <span style={{
+              marginLeft: '12px', fontSize: '11px', fontWeight: '600',
+              color: userRole === 'company' ? '#2563eb' : '#7c3aed',
+              textTransform: 'uppercase', letterSpacing: '0.5px',
+              whiteSpace: 'nowrap'
+            }}>
+              {roleLabel} Portal
+            </span>
+          )}
         </div>
       </div>
 
@@ -133,7 +161,7 @@ const Sidebar = ({ activePage, onNavigate }) => {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'flex-start',
-                  padding: '0 12px', // Always 12px means icon is ALWAYS 16+12=28px from left
+                  padding: '0 12px',
                   backgroundColor: isActive ? 'var(--primary-blue)' : 'transparent',
                   color: isActive ? 'white' : 'var(--text-muted)',
                   border: 'none',

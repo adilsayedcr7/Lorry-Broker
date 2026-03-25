@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, XCircle, ShieldAlert, Phone, Loader2 } from 'lucide-react';
 
-const LoginView = ({ onLogin }) => {
+const LoginView = ({ onLogin, onSwitchToUser }) => {
+  const [loginMode, setLoginMode] = useState('password'); // 'password' | 'otp'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -14,16 +15,14 @@ const LoginView = ({ onLogin }) => {
     e.preventDefault();
     setViewState('signing_in');
     
-    // Simulate network delay
     setTimeout(() => {
       if (email === 'error@lorry.com') {
         setViewState('error');
       } else if (email === 'locked@lorry.com') {
         setViewState('locked');
       } else {
-        // Success
         setViewState('default');
-        onLogin && onLogin(keepLogged);
+        onLogin && onLogin(keepLogged, 'admin');
       }
     }, 1500);
   };
@@ -32,7 +31,7 @@ const LoginView = ({ onLogin }) => {
     <div style={{
       width: '100vw',
       height: '100vh',
-      backgroundColor: '#3f3f46', // Dark grey background matching the screenshot edges
+      backgroundColor: '#3f3f46',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -55,7 +54,7 @@ const LoginView = ({ onLogin }) => {
         <div style={{
           flex: '1.1',
           position: 'relative',
-          padding: '16px', // Give the image a 16px white border basically
+          padding: '16px',
           display: 'flex',
           flexDirection: 'column'
         }}>
@@ -67,13 +66,11 @@ const LoginView = ({ onLogin }) => {
             borderRadius: '16px',
             overflow: 'hidden'
           }}>
-            {/* Gradient Overlay for bottom text visibility */}
             <div style={{
               position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
               background: 'linear-gradient(to bottom, rgba(0,0,0,0) 50%, rgba(0,0,0,0.8) 100%)'
             }} />
             
-            {/* Bottom Text */}
             <div style={{
               position: 'absolute', bottom: '48px', left: '0', right: '0',
               textAlign: 'center', color: 'white'
@@ -96,7 +93,7 @@ const LoginView = ({ onLogin }) => {
           justifyContent: 'center',
           alignItems: 'center',
           padding: '64px',
-          position: 'relative' // For footer positioning
+          position: 'relative'
         }}>
           
           <div style={{ width: '100%', maxWidth: '380px' }}>
@@ -131,15 +128,50 @@ const LoginView = ({ onLogin }) => {
                   </div>
                 )}
 
+                {/* Password / OTP Toggle */}
+                <div style={{
+                  display: 'flex', marginBottom: '24px',
+                  backgroundColor: '#f1f5f9', borderRadius: '10px', padding: '3px',
+                }}>
+                  <button
+                    onClick={() => setLoginMode('password')}
+                    style={{
+                      flex: 1, padding: '10px', borderRadius: '8px', border: 'none',
+                      fontSize: '13px', fontWeight: '600', cursor: 'pointer',
+                      backgroundColor: loginMode === 'password' ? 'white' : 'transparent',
+                      color: loginMode === 'password' ? '#0f172a' : '#94a3b8',
+                      boxShadow: loginMode === 'password' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
+                      transition: 'all 0.2s'
+                    }}
+                  >
+                    Password Login
+                  </button>
+                  <button
+                    onClick={() => setLoginMode('otp')}
+                    style={{
+                      flex: 1, padding: '10px', borderRadius: '8px', border: 'none',
+                      fontSize: '13px', fontWeight: '600', cursor: 'pointer',
+                      backgroundColor: loginMode === 'otp' ? 'white' : 'transparent',
+                      color: loginMode === 'otp' ? '#0f172a' : '#94a3b8',
+                      boxShadow: loginMode === 'otp' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
+                      transition: 'all 0.2s'
+                    }}
+                  >
+                    OTP Login
+                  </button>
+                </div>
+
                 <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
                   
-                  {/* Email Input */}
+                  {/* Email/Username Input */}
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#475569' }}>Email</label>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#475569' }}>
+                      {loginMode === 'password' ? 'Username' : 'Email or Mobile number'}
+                    </label>
                     <input 
                       type="email"
                       required
-                      placeholder="Enter your email address" // changes to johndoe@gmail.com on focus or value
+                      placeholder="Enter your email or mobile number"
                       value={email}
                       onChange={(e) => { setEmail(e.target.value); if(viewState==='error') setViewState('default'); }}
                       style={{
@@ -154,59 +186,63 @@ const LoginView = ({ onLogin }) => {
                     />
                   </div>
 
-                  {/* Password Input */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <label style={{ fontSize: '13px', fontWeight: '600', color: '#475569' }}>
-                        Password <span style={{ color: '#ef4444' }}>*</span> <span style={{ color: '#94a3b8', fontWeight: '400' }}>(optional)</span>
+                  {/* Password Input — only for password mode */}
+                  {loginMode === 'password' && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <label style={{ fontSize: '13px', fontWeight: '600', color: '#475569' }}>Password</label>
+                      <div style={{ position: 'relative' }}>
+                        <input 
+                          type={showPassword ? "text" : "password"}
+                          required
+                          placeholder="Enter your password"
+                          value={password}
+                          onChange={(e) => { setPassword(e.target.value); if(viewState==='error') setViewState('default'); }}
+                          style={{
+                            width: '100%', padding: '14px 44px 14px 16px',
+                            borderRadius: '8px', border: '1px solid #cbd5e1',
+                            fontSize: '14px', color: '#0f172a', outline: 'none',
+                            transition: 'border-color 0.2s',
+                            boxSizing: 'border-box'
+                          }}
+                          onFocus={(e) => { e.currentTarget.style.borderColor = '#93c5fd'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(147, 197, 253, 0.3)'; }}
+                          onBlur={(e) => { e.currentTarget.style.borderColor = '#cbd5e1'; e.currentTarget.style.boxShadow = 'none'; }}
+                        />
+                        <button 
+                          type="button"
+                          onClick={() => setShowPassword(!showPassword)}
+                          style={{
+                            position: 'absolute', right: '16px', top: '50%', transform: 'translateY(-50%)',
+                            background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: 0
+                          }}
+                        >
+                          {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Keep me logged in + Forgot Password */}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <input 
+                        type="checkbox" 
+                        id="keepLogged" 
+                        checked={keepLogged}
+                        onChange={(e) => setKeepLogged(e.target.checked)}
+                        style={{
+                          width: '16px', height: '16px', borderRadius: '4px',
+                          border: '1px solid #cbd5e1', cursor: 'pointer', outline: 'none'
+                        }}
+                      />
+                      <label htmlFor="keepLogged" style={{ fontSize: '13px', color: '#64748b', cursor: 'pointer', userSelect: 'none' }}>
+                        Keep me logged in
                       </label>
                     </div>
-                    
-                    <div style={{ position: 'relative' }}>
-                      <input 
-                        type={showPassword ? "text" : "password"}
-                        required
-                        placeholder="Enter your password"
-                        value={password}
-                        onChange={(e) => { setPassword(e.target.value); if(viewState==='error') setViewState('default'); }}
-                        style={{
-                          width: '100%', padding: '14px 44px 14px 16px',
-                          borderRadius: '8px', border: '1px solid #cbd5e1',
-                          fontSize: '14px', color: '#0f172a', outline: 'none',
-                          transition: 'border-color 0.2s',
-                          boxSizing: 'border-box'
-                        }}
-                        onFocus={(e) => { e.currentTarget.style.borderColor = '#93c5fd'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(147, 197, 253, 0.3)'; }}
-                        onBlur={(e) => { e.currentTarget.style.borderColor = '#cbd5e1'; e.currentTarget.style.boxShadow = 'none'; }}
-                      />
-                      <button 
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        style={{
-                          position: 'absolute', right: '16px', top: '50%', transform: 'translateY(-50%)',
-                          background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: 0
-                        }}
-                      >
-                        {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Keep me logged in */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <input 
-                      type="checkbox" 
-                      id="keepLogged" 
-                      checked={keepLogged}
-                      onChange={(e) => setKeepLogged(e.target.checked)}
-                      style={{
-                        width: '16px', height: '16px', borderRadius: '4px',
-                        border: '1px solid #cbd5e1', cursor: 'pointer', outline: 'none'
-                      }}
-                    />
-                    <label htmlFor="keepLogged" style={{ fontSize: '13px', color: '#64748b', cursor: 'pointer', userSelect: 'none' }}>
-                      Keep me logged in
-                    </label>
+                    {loginMode === 'password' && (
+                      <span style={{ fontSize: '13px', color: '#3b82f6', fontWeight: '600', cursor: 'pointer' }}>
+                        Forgot Password?
+                      </span>
+                    )}
                   </div>
 
                   {/* Submit Button */}
@@ -214,7 +250,7 @@ const LoginView = ({ onLogin }) => {
                     type="submit"
                     disabled={viewState === 'signing_in'}
                     style={{
-                      width: '100%', padding: '14px', marginTop: '8px',
+                      width: '100%', padding: '14px',
                       backgroundColor: viewState === 'signing_in' ? '#3b82f6' : '#93c5fd', 
                       color: 'white', border: 'none', borderRadius: '8px',
                       fontSize: '15px', fontWeight: '600', cursor: viewState === 'signing_in' ? 'wait' : 'pointer',
@@ -231,32 +267,33 @@ const LoginView = ({ onLogin }) => {
                     )}
                   </button>
 
-                  {/* Hint for demonstration purposes */}
-                  <div style={{ fontSize: '11px', color: '#94a3b8', textAlign: 'center', marginTop: '-8px' }}>
-                    (Hint: use 'error@lorry.com' or 'locked@lorry.com' to see states)
+                  {/* Switch to user portal */}
+                  <div style={{ textAlign: 'center', fontSize: '13px', color: '#94a3b8', marginTop: '-4px' }}>
+                    Not an admin?{' '}
+                    <span 
+                      onClick={onSwitchToUser}
+                      style={{ color: '#3b82f6', fontWeight: '600', cursor: 'pointer', textDecoration: 'underline' }}
+                    >
+                      Sign in as Company / Transporter
+                    </span>
                   </div>
                 </form>
               </>
             ) : (
               // LOCKED STATE
               <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <div style={{
-                  color: '#ef4444', marginBottom: '24px'
-                }}>
+                <div style={{ color: '#ef4444', marginBottom: '24px' }}>
                   <ShieldAlert size={48} strokeWidth={1.5} />
                 </div>
-                
                 <h2 style={{ fontSize: '24px', fontWeight: '700', color: '#0f172a', marginBottom: '16px' }}>
                   Account temporarily locked
                 </h2>
-                
                 <p style={{ fontSize: '14px', color: '#64748b', lineHeight: '1.6', marginBottom: '12px' }}>
                   For security reasons, your account has<br/>been temporarily locked.
                 </p>
                 <p style={{ fontSize: '14px', color: '#64748b', marginBottom: '32px' }}>
                   To regain access, please contact support.
                 </p>
-
                 <button style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
                   width: '100%', padding: '12px',
@@ -271,13 +308,10 @@ const LoginView = ({ onLogin }) => {
                   <Phone size={18} />
                   +91 12345 67890
                 </button>
-
                 <button 
-                  onClick={() => setViewState('default')} // added to let them escape mock locked state
-                  style={{
-                  background: 'none', border: 'none', color: '#3b82f6',
-                  fontSize: '13px', textDecoration: 'underline', cursor: 'pointer'
-                }}>
+                  onClick={() => setViewState('default')}
+                  style={{ background: 'none', border: 'none', color: '#3b82f6', fontSize: '13px', textDecoration: 'underline', cursor: 'pointer' }}
+                >
                   Or contact support via email
                 </button>
               </div>
@@ -300,14 +334,8 @@ const LoginView = ({ onLogin }) => {
         </div>
       </div>
       
-      {/* Keyframes for spinner */}
       <style>
-        {`
-          @keyframes spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-          }
-        `}
+        {`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}
       </style>
     </div>
   );

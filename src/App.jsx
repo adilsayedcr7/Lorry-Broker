@@ -13,18 +13,30 @@ import NotificationListingPage from './views/NotificationListingPage';
 import EntityDetailView from './views/EntityDetailView';
 import SettingsView from './views/SettingsView';
 import LoginView from './views/LoginView';
+import UserLoginView from './views/UserLoginView';
+import UserTicketListingPage from './views/UserTicketListingPage';
+import RaiseTicketForm from './views/RaiseTicketForm';
+import UserTicketDetailView from './views/UserTicketDetailView';
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
     return localStorage.getItem('isAuthenticated') === 'true';
   });
-  // activePage: 'tickets' | 'ticketDetail' | 'companies' | 'transporters' | 'drivers' | 'entityDetail'
-  const [activePage, setActivePage] = useState('tickets');
+  const [userRole, setUserRole] = useState(() => {
+    return localStorage.getItem('userRole') || 'admin';
+  });
+  const [loginScreen, setLoginScreen] = useState('admin'); // 'admin' | 'user'
+
+  // activePage for admin
+  const [activePage, setActivePage] = useState(() => {
+    const role = localStorage.getItem('userRole') || 'admin';
+    return role === 'admin' ? 'tickets' : 'userTickets';
+  });
   const [activeTicketType, setActiveTicketType] = useState('kyc');
   const [allDocsVerified, setAllDocsVerified] = useState(false);
   const [hasAnyRejected, setHasAnyRejected] = useState(false);
   const [selectedTicket, setSelectedTicket] = useState(null);
-  const [selectedEntity, setSelectedEntity] = useState(null); // Used for companies, transporters, drivers
+  const [selectedEntity, setSelectedEntity] = useState(null);
 
   const handleNavigate = (pageId) => {
     setActivePage(pageId);
@@ -32,20 +44,25 @@ function App() {
     setSelectedEntity(null);
   };
 
-  const handleLogin = (keepLogged) => {
+  const handleLogin = (keepLogged, role = 'admin') => {
     setIsAuthenticated(true);
+    setUserRole(role);
+    setActivePage(role === 'admin' ? 'tickets' : 'userTickets');
     if (keepLogged) {
       localStorage.setItem('isAuthenticated', 'true');
+      localStorage.setItem('userRole', role);
     }
   };
 
   const handleLogout = () => {
     setIsAuthenticated(false);
+    setUserRole('admin');
     localStorage.removeItem('isAuthenticated');
+    localStorage.removeItem('userRole');
   };
 
+  // --- ADMIN handlers ---
   const handleOpenTicket = (ticket) => {
-    // ... logic unchanged ...
     const prefix = ticket.id.substring(0, 3);
     const typeMap = {
       'CON': 'kyc', 'TON': 'kyc', 'DON': 'kyc',
@@ -73,7 +90,6 @@ function App() {
     if (selectedEntity?.type === 'Heavy Vehicle Driver') setActivePage('drivers');
     else if (selectedEntity?.type === 'Logistics Partner') setActivePage('transporters');
     else setActivePage('companies');
-    
     setSelectedEntity(null);
   };
 
@@ -104,15 +120,27 @@ function App() {
     }
   };
 
-  // Determine sidebar active page (map detail views back to list views for sidebar highlight)
+  // --- USER handlers ---
+  const handleOpenUserTicket = (ticket) => {
+    setSelectedTicket(ticket);
+    setActivePage('userTicketDetail');
+  };
+
+  const handleBackToUserListing = () => {
+    setActivePage('userTickets');
+    setSelectedTicket(null);
+  };
+
+  // Determine sidebar active page
   const sidebarPage = activePage === 'ticketDetail' ? 'tickets' : (
     activePage === 'entityDetail' ? (
       selectedEntity?.type === 'Heavy Vehicle Driver' ? 'drivers' : 
       (selectedEntity?.type === 'Logistics Partner' ? 'transporters' : 'companies')
-    ) : activePage
+    ) : activePage === 'userTicketDetail' ? 'userTickets' : activePage
   );
 
-  const renderPage = () => {
+  // --- ADMIN pages ---
+  const renderAdminPage = () => {
     switch (activePage) {
       case 'tickets':
         return <TicketListingPage onOpenTicket={handleOpenTicket} />;
@@ -135,7 +163,37 @@ function App() {
       case 'settings':
         return <SettingsView />;
       default:
-        // Placeholder for unimplemented pages
+        return (
+          <div style={{
+            flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
+            backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
+            boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)'
+          }}>
+            <div style={{ textAlign: 'center' }}>
+              <p style={{ fontSize: 'var(--heading-lg)', fontWeight: '600', color: 'var(--text-main)', marginBottom: '8px' }}>
+                {activePage.charAt(0).toUpperCase() + activePage.slice(1)}
+              </p>
+              <p style={{ fontSize: 'var(--body-md)', color: 'var(--text-muted)' }}>
+                This module is under development
+              </p>
+            </div>
+          </div>
+        );
+    }
+  };
+
+  // --- USER pages ---
+  const renderUserPage = () => {
+    switch (activePage) {
+      case 'userTickets':
+        return <UserTicketListingPage userRole={userRole} onOpenTicket={handleOpenUserTicket} onRaiseTicket={() => setActivePage('raiseTicket')} />;
+      case 'userTicketDetail':
+        return <UserTicketDetailView ticket={selectedTicket} onBack={handleBackToUserListing} />;
+      case 'raiseTicket':
+        return <RaiseTicketForm userRole={userRole} onBack={() => setActivePage('userTickets')} onSubmit={() => setActivePage('userTickets')} />;
+      case 'settings':
+        return <SettingsView />;
+      default:
         return (
           <div style={{
             flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -156,12 +214,17 @@ function App() {
   };
 
   if (!isAuthenticated) {
-    return <LoginView onLogin={handleLogin} />;
+    if (loginScreen === 'user') {
+      return <UserLoginView onLogin={handleLogin} onSwitchToAdmin={() => setLoginScreen('admin')} />;
+    }
+    return <LoginView onLogin={handleLogin} onSwitchToUser={() => setLoginScreen('user')} />;
   }
 
+  const isAdminRole = userRole === 'admin';
+
   return (
-    <Layout activePage={sidebarPage} onNavigate={handleNavigate} onLogout={handleLogout}>
-      {renderPage()}
+    <Layout activePage={sidebarPage} onNavigate={handleNavigate} onLogout={handleLogout} userRole={userRole}>
+      {isAdminRole ? renderAdminPage() : renderUserPage()}
     </Layout>
   );
 }

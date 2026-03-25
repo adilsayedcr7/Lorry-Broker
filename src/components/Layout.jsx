@@ -2,7 +2,7 @@ import React from 'react';
 import Sidebar from './Sidebar';
 import TopNavbar from './TopNavbar';
 
-const Layout = ({ children, activePage, onNavigate, onLogout }) => {
+const Layout = ({ children, activePage, onNavigate, onLogout, userRole = 'admin' }) => {
   return (
     <div style={{ 
       display: 'flex', 
@@ -12,7 +12,7 @@ const Layout = ({ children, activePage, onNavigate, onLogout }) => {
       gap: 'var(--island-gap)',
       boxSizing: 'border-box'
     }}>
-      <Sidebar activePage={activePage} onNavigate={onNavigate} />
+      <Sidebar activePage={activePage} onNavigate={onNavigate} userRole={userRole} />
       <div style={{ 
         flex: 1, 
         display: 'flex', 
@@ -20,7 +20,7 @@ const Layout = ({ children, activePage, onNavigate, onLogout }) => {
         gap: 'var(--island-gap)',
         minWidth: 0
       }}>
-        <TopNavbar onNavigate={onNavigate} onLogout={onLogout} />
+        <TopNavbar onNavigate={onNavigate} onLogout={onLogout} userRole={userRole} />
         <main style={{ 
           flex: 1,
           display: 'flex',
@@ -37,4 +37,3 @@ const Layout = ({ children, activePage, onNavigate, onLogout }) => {
 };
 
 export default Layout;
-
