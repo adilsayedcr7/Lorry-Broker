@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Clock, CheckCircle, XCircle, AlertCircle, Paperclip, MessageSquare, User, Ticket, FileText, Eye, HelpCircle, X, Download, ZoomIn, ZoomOut, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Clock, CheckCircle, XCircle, AlertCircle, Paperclip, MessageSquare, User, Ticket, FileText, Eye, HelpCircle, X, Download, ZoomIn, ZoomOut, ChevronLeft, ChevronRight, Send, MessageCircle } from 'lucide-react';
 
 const STATUS_CONFIG = {
   pending: { label: 'Pending', color: '#f59e0b', bg: '#fffbeb', icon: Clock },
@@ -24,6 +24,11 @@ const MOCK_ATTACHMENTS = [
 const UserTicketDetailView = ({ ticket, onBack }) => {
   const [viewingDoc, setViewingDoc] = useState(null);
   const [zoom, setZoom] = useState(1);
+  const [commentText, setCommentText] = useState('');
+  const [userNotes, setUserNotes] = useState([
+    { id: 1, message: 'We are looking into your issue. Our team is reviewing the attached documents and will provide an update shortly.', actor: 'Sarah R. (Admin)', date: 'Mar 24, 2026 · 11:30 AM', from: 'admin' },
+    { id: 2, message: 'We have identified the issue with your document upload. A fix is being deployed.', actor: 'Rajesh K. (Tech Support)', date: 'Mar 24, 2026 · 2:15 PM', from: 'admin' },
+  ]);
 
   if (!ticket) return null;
 
@@ -39,6 +44,20 @@ const UserTicketDetailView = ({ ticket, onBack }) => {
       setViewingDoc(MOCK_ATTACHMENTS[next]);
       setZoom(1);
     }
+  };
+
+  const handlePostComment = () => {
+    if (!commentText.trim()) return;
+    const now = new Date();
+    const h = now.getHours(), m = now.getMinutes();
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    const h12 = h % 12 || 12;
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const dateStr = `${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()} · ${h12}:${m < 10 ? '0'+m : m} ${ampm}`;
+    setUserNotes(prev => [...prev, {
+      id: Date.now(), message: commentText.trim(), actor: 'You', date: dateStr, from: 'user'
+    }]);
+    setCommentText('');
   };
 
   return (
@@ -191,6 +210,95 @@ const UserTicketDetailView = ({ ticket, onBack }) => {
                       <p style={{ fontSize: '11px', color: '#94a3b8', marginTop: '2px' }}>{file.size} · {file.type}</p>
                     </div>
                     <Eye size={16} color="#94a3b8" />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+
+            {/* Notes & Comments Section */}
+            <div style={{
+              backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
+              boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
+              padding: '24px 28px'
+            }}>
+              <h3 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '20px',
+                display: 'flex', alignItems: 'center', gap: '10px'
+              }}>
+                <MessageCircle size={18} color="#8b5cf6" />
+                Notes & Comments
+                <span style={{ fontSize: '12px', fontWeight: '600', color: '#94a3b8', marginLeft: 'auto' }}>{userNotes.length}</span>
+              </h3>
+
+              {/* Comment Input */}
+              <div style={{ display: 'flex', gap: '10px', marginBottom: '20px' }}>
+                <div style={{
+                  width: '32px', height: '32px', borderRadius: '50%', flexShrink: 0,
+                  backgroundColor: '#ecfdf5', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontSize: '12px', fontWeight: '700', color: '#10b981'
+                }}>You</div>
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <textarea
+                    value={commentText}
+                    onChange={(e) => setCommentText(e.target.value)}
+                    placeholder="Add a comment or question..."
+                    rows={2}
+                    style={{
+                      width: '100%', padding: '10px 14px', borderRadius: '10px',
+                      border: '1px solid #e2e8f0', backgroundColor: '#fafbfe',
+                      fontSize: '13px', color: 'var(--text-main)', resize: 'none',
+                      outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box',
+                      transition: 'border-color 0.2s'
+                    }}
+                    onFocus={(e) => { e.currentTarget.style.borderColor = '#93c5fd'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(147,197,253,0.2)'; }}
+                    onBlur={(e) => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = 'none'; }}
+                    onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handlePostComment(); } }}
+                  />
+                  <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                    <button
+                      onClick={handlePostComment}
+                      disabled={!commentText.trim()}
+                      style={{
+                        padding: '6px 14px', borderRadius: '8px', border: 'none',
+                        backgroundColor: commentText.trim() ? '#3b82f6' : '#e2e8f0',
+                        color: commentText.trim() ? 'white' : '#94a3b8',
+                        fontSize: '12px', fontWeight: '600', cursor: commentText.trim() ? 'pointer' : 'not-allowed',
+                        display: 'flex', alignItems: 'center', gap: '6px', transition: 'all 0.2s'
+                      }}
+                    >
+                      <Send size={12} />
+                      Post
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Notes List */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {userNotes.map(note => (
+                  <div key={note.id} style={{
+                    padding: '12px 16px', borderRadius: '10px',
+                    backgroundColor: note.from === 'admin' ? '#fafbfe' : '#f0fdf4',
+                    border: `1px solid ${note.from === 'admin' ? '#e2e8f0' : '#bbf7d0'}`,
+                  }}>
+                    <p style={{ fontSize: '13px', color: 'var(--text-main)', lineHeight: '1.6' }}>
+                      {note.message}
+                    </p>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '8px' }}>
+                      <div style={{
+                        width: '20px', height: '20px', borderRadius: '50%',
+                        backgroundColor: note.from === 'admin' ? '#dbeafe' : '#dcfce7',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center'
+                      }}>
+                        <User size={11} color={note.from === 'admin' ? '#3b82f6' : '#22c55e'} />
+                      </div>
+                      <span style={{ fontSize: '11px', fontWeight: '600', color: note.from === 'admin' ? '#3b82f6' : '#22c55e' }}>{note.actor}</span>
+                      <span style={{ fontSize: '11px', color: '#cbd5e1' }}>·</span>
+                      <span style={{ fontSize: '11px', color: '#94a3b8' }}>{note.date}</span>
+                      {note.from === 'admin' && (
+                        <span style={{ fontSize: '10px', fontWeight: '500', color: '#8b5cf6', backgroundColor: '#ede9fe', padding: '1px 6px', borderRadius: '6px', marginLeft: 'auto' }}>Admin</span>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
