@@ -1,15 +1,24 @@
 import React, { useState } from 'react';
-import { User, Users, DollarSign, ShieldAlert, ChevronRight, Camera, Key, Plus, MoreVertical, Edit2, Trash2, Mail, Phone, Building } from 'lucide-react';
+import { User, Users, DollarSign, ShieldAlert, ChevronRight, Camera, Key, Plus, MoreVertical, Edit2, Trash2, Mail, Phone, Building, Truck, Bell, MapPin, FileText, CreditCard, Globe } from 'lucide-react';
 
-const SettingsView = () => {
-  const [activeTab, setActiveTab] = useState('profile');
+const SettingsView = ({ userRole }) => {
+  const isUser = userRole === 'company' || userRole === 'transporter';
 
-  const tabs = [
+  const adminTabs = [
     { id: 'profile', label: 'My Profile', icon: <User size={18} /> },
     { id: 'team', label: 'Team & Access', icon: <Users size={18} /> },
     { id: 'rates', label: 'Platform Rates', icon: <DollarSign size={18} /> },
     { id: 'security', label: 'Security & Notifications', icon: <ShieldAlert size={18} /> },
   ];
+
+  const userTabs = [
+    { id: 'profile', label: 'My Profile', icon: <User size={18} /> },
+    { id: 'companyDetails', label: userRole === 'transporter' ? 'Fleet Details' : 'Company Details', icon: userRole === 'transporter' ? <Truck size={18} /> : <Building size={18} /> },
+    { id: 'userNotifications', label: 'Notifications', icon: <Bell size={18} /> },
+  ];
+
+  const tabs = isUser ? userTabs : adminTabs;
+  const [activeTab, setActiveTab] = useState('profile');
 
   return (
     <div style={{ display: 'flex', gap: 'var(--island-gap)', height: '100%', minHeight: 0 }}>
@@ -32,7 +41,7 @@ const SettingsView = () => {
             Settings
           </h2>
           <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>
-            Manage platform configurations
+            {isUser ? 'Manage your account and preferences' : 'Manage platform configurations'}
           </p>
         </div>
 
@@ -93,17 +102,19 @@ const SettingsView = () => {
         flexDirection: 'column',
         overflowY: 'auto'
       }}>
-        {activeTab === 'profile' && <ProfileTab />}
+        {activeTab === 'profile' && <ProfileTab userRole={userRole} />}
         {activeTab === 'team' && <TeamTab />}
         {activeTab === 'rates' && <RatesTab />}
         {activeTab === 'security' && <SecurityTab />}
+        {activeTab === 'companyDetails' && <CompanyDetailsTab userRole={userRole} />}
+        {activeTab === 'userNotifications' && <UserNotificationsTab />}
       </div>
     </div>
   );
 };
 
 // --- Profile Tab ---
-const ProfileTab = () => {
+const ProfileTab = ({ userRole }) => {
   return (
     <div style={{ padding: '32px', display: 'flex', flexDirection: 'column', gap: '32px' }}>
       <div>
@@ -130,9 +141,9 @@ const ProfileTab = () => {
               <Camera size={16} />
             </button>
           </div>
-          <div style={{ textAlign: 'center' }}>
-            <h3 style={{ fontSize: 'var(--heading-md)', fontWeight: '600', color: 'var(--text-main)' }}>Adil Sayed</h3>
-            <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', backgroundColor: 'var(--primary-light)', color: 'var(--primary-blue)', padding: '4px 10px', borderRadius: '12px', fontWeight: '500', display: 'inline-block', marginTop: '8px' }}>Super Admin</span>
+           <div style={{ textAlign: 'center' }}>
+            <h3 style={{ fontSize: 'var(--heading-md)', fontWeight: '600', color: 'var(--text-main)' }}>{userRole === 'company' ? 'Rajan Kumar' : userRole === 'transporter' ? 'Vijay Transport' : 'Adil Sayed'}</h3>
+            <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', backgroundColor: 'var(--primary-light)', color: 'var(--primary-blue)', padding: '4px 10px', borderRadius: '12px', fontWeight: '500', display: 'inline-block', marginTop: '8px' }}>{userRole === 'company' ? 'Company' : userRole === 'transporter' ? 'Transporter' : 'Super Admin'}</span>
           </div>
         </div>
 
@@ -392,5 +403,128 @@ const NotificationToggle = ({ title, desc, on }) => (
     </div>
   </div>
 );
+
+// --- Company Details / Fleet Tab (User Only) ---
+const CompanyDetailsTab = ({ userRole }) => {
+  const isTransporter = userRole === 'transporter';
+  return (
+    <div style={{ padding: '32px', display: 'flex', flexDirection: 'column', gap: '32px' }}>
+      <div>
+        <h2 style={{ fontSize: 'var(--heading-xl)', fontWeight: '700', color: 'var(--text-main)', marginBottom: '8px' }}>
+          {isTransporter ? 'Fleet Details' : 'Company Details'}
+        </h2>
+        <p style={{ fontSize: 'var(--body-md)', color: 'var(--text-muted)' }}>
+          {isTransporter ? 'Manage your fleet registration and vehicle information.' : 'Update your company registration and business information.'}
+        </p>
+      </div>
+
+      <div style={{ padding: '24px', backgroundColor: '#fafbfc', borderRadius: '12px', border: '1px solid var(--border-medium)' }}>
+        <h3 style={{ fontSize: 'var(--heading-md)', fontWeight: '600', color: 'var(--text-main)', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          {isTransporter ? <Truck size={18} color="var(--primary-blue)" /> : <Building size={18} color="var(--primary-blue)" />}
+          {isTransporter ? 'Transport Business Info' : 'Business Information'}
+        </h3>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+          <InputGroup label={isTransporter ? 'Fleet Name' : 'Company Name'} defaultValue={isTransporter ? 'Vijay Transport Services' : 'Kumar Logistics Pvt. Ltd.'} icon={<Building size={16} />} />
+          <InputGroup label="GSTIN" defaultValue="29ABCDE1234F1ZG" icon={<FileText size={16} />} />
+          <InputGroup label={isTransporter ? 'Fleet Registration No.' : 'CIN Number'} defaultValue={isTransporter ? 'KL-14-TF-2024-001' : 'U74999KL2020PTC064321'} icon={<FileText size={16} />} />
+          <InputGroup label="PAN Number" defaultValue="ABCDE1234F" icon={<CreditCard size={16} />} />
+        </div>
+      </div>
+
+      <div style={{ padding: '24px', backgroundColor: '#fafbfc', borderRadius: '12px', border: '1px solid var(--border-medium)' }}>
+        <h3 style={{ fontSize: 'var(--heading-md)', fontWeight: '600', color: 'var(--text-main)', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <MapPin size={18} color="#8b5cf6" />
+          Registered Address
+        </h3>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+          <InputGroup label="Address Line 1" defaultValue="42, Industrial Area, Phase 2" icon={<MapPin size={16} />} />
+          <InputGroup label="City" defaultValue="Kochi" icon={<Globe size={16} />} />
+          <InputGroup label="State" defaultValue="Kerala" icon={<Globe size={16} />} />
+          <InputGroup label="Pincode" defaultValue="682024" />
+        </div>
+      </div>
+
+      {isTransporter && (
+        <div style={{ border: '1px solid var(--border-medium)', borderRadius: '12px', overflow: 'hidden' }}>
+          <div style={{ padding: '16px 20px', backgroundColor: '#fafbfc', borderBottom: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h3 style={{ fontSize: 'var(--heading-md)', fontWeight: '600', color: 'var(--text-main)' }}>Registered Vehicles</h3>
+            <span style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: '#94a3b8' }}>3 vehicles</span>
+          </div>
+          <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {[
+              { plate: 'KL 14 AB 1234', type: 'Heavy Duty Trailer (40ft)', capacity: '30 Ton', status: 'Active' },
+              { plate: 'KL 07 CD 5678', type: 'Standard Flatbed (20ft)', capacity: '15 Ton', status: 'Active' },
+              { plate: 'KL 09 EF 9012', type: 'Light Commercial Vehicle', capacity: '3.5 Ton', status: 'Under Maintenance' },
+            ].map((v, i) => (
+              <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', border: '1px solid var(--border-light)', borderRadius: '10px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                  <div style={{ padding: '10px', backgroundColor: '#f0fdf4', color: '#22c55e', borderRadius: '10px' }}>
+                    <Truck size={20} />
+                  </div>
+                  <div>
+                    <h4 style={{ fontSize: 'var(--body-md)', fontWeight: '600', color: 'var(--text-main)' }}>{v.plate}</h4>
+                    <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>{v.type} · {v.capacity}</p>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <div style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: v.status === 'Active' ? '#10b981' : '#f59e0b' }} />
+                  <span style={{ fontSize: 'var(--body-sm)', fontWeight: '500', color: v.status === 'Active' ? '#059669' : '#d97706' }}>{v.status}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+        <button style={{ padding: '10px 24px', backgroundColor: 'transparent', color: 'var(--text-main)', border: '1px solid var(--border-medium)', borderRadius: '10px', fontWeight: '600', fontSize: 'var(--body-md)', cursor: 'pointer' }}>Cancel</button>
+        <button style={{ padding: '10px 24px', backgroundColor: 'var(--primary-blue)', color: 'white', border: 'none', borderRadius: '10px', fontWeight: '600', fontSize: 'var(--body-md)', cursor: 'pointer', boxShadow: '0 2px 8px rgba(37,99,235,0.25)' }}>Save Changes</button>
+      </div>
+    </div>
+  );
+};
+
+// --- User Notifications Tab ---
+const UserNotificationsTab = () => {
+  return (
+    <div style={{ padding: '32px', display: 'flex', flexDirection: 'column', gap: '32px' }}>
+      <div>
+        <h2 style={{ fontSize: 'var(--heading-xl)', fontWeight: '700', color: 'var(--text-main)', marginBottom: '8px' }}>Notifications</h2>
+        <p style={{ fontSize: 'var(--body-md)', color: 'var(--text-muted)' }}>Control how and when you receive alerts about your requests and trips.</p>
+      </div>
+
+      <div>
+        <h3 style={{ fontSize: 'var(--heading-md)', fontWeight: '600', color: 'var(--text-main)', marginBottom: '16px' }}>Ticket Updates</h3>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1px', backgroundColor: 'var(--border-light)', border: '1px solid var(--border-light)', borderRadius: '12px', overflow: 'hidden' }}>
+          <NotificationToggle title="Ticket Status Changes" desc="Get notified when your ticket status is updated." on={true} />
+          <NotificationToggle title="Admin Replies" desc="Alert when an admin responds to your ticket." on={true} />
+          <NotificationToggle title="Document Requests" desc="Notification when additional documents are requested." on={true} />
+        </div>
+      </div>
+
+      <div>
+        <h3 style={{ fontSize: 'var(--heading-md)', fontWeight: '600', color: 'var(--text-main)', marginBottom: '16px' }}>Trip & Payment Alerts</h3>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1px', backgroundColor: 'var(--border-light)', border: '1px solid var(--border-light)', borderRadius: '12px', overflow: 'hidden' }}>
+          <NotificationToggle title="Trip Assignments" desc="Alert when you are assigned a new trip." on={true} />
+          <NotificationToggle title="Payment Received" desc="Notification when a payment is processed." on={true} />
+          <NotificationToggle title="Invoice Generated" desc="Alert when a new invoice is available for download." on={false} />
+        </div>
+      </div>
+
+      <div>
+        <h3 style={{ fontSize: 'var(--heading-md)', fontWeight: '600', color: 'var(--text-main)', marginBottom: '16px' }}>Communication Preferences</h3>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1px', backgroundColor: 'var(--border-light)', border: '1px solid var(--border-light)', borderRadius: '12px', overflow: 'hidden' }}>
+          <NotificationToggle title="Email Notifications" desc="Receive updates via email." on={true} />
+          <NotificationToggle title="SMS Notifications" desc="Receive updates via SMS." on={false} />
+          <NotificationToggle title="WhatsApp Notifications" desc="Receive updates via WhatsApp." on={true} />
+        </div>
+      </div>
+
+      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <button style={{ padding: '10px 24px', backgroundColor: 'var(--primary-blue)', color: 'white', border: 'none', borderRadius: '10px', fontWeight: '600', fontSize: 'var(--body-md)', cursor: 'pointer', boxShadow: '0 2px 8px rgba(37,99,235,0.25)' }}>Save Preferences</button>
+      </div>
+    </div>
+  );
+};
 
 export default SettingsView;

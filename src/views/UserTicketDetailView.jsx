@@ -1,5 +1,5 @@
-import React from 'react';
-import { ArrowLeft, Clock, CheckCircle, XCircle, AlertCircle, Paperclip, MessageSquare, User, Calendar, Tag, ChevronRight } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ArrowLeft, Clock, CheckCircle, XCircle, AlertCircle, Paperclip, MessageSquare, User, Ticket, FileText, Eye, HelpCircle, X, Download, ZoomIn, ZoomOut, ChevronLeft, ChevronRight } from 'lucide-react';
 
 const STATUS_CONFIG = {
   pending: { label: 'Pending', color: '#f59e0b', bg: '#fffbeb', icon: Clock },
@@ -8,208 +8,290 @@ const STATUS_CONFIG = {
   rejected: { label: 'Rejected', color: '#ef4444', bg: '#fef2f2', icon: XCircle },
 };
 
-// Mock timeline
 const MOCK_TIMELINE = [
-  { type: 'created', message: 'Ticket created', date: 'Mar 24, 2026 · 9:15 AM', actor: 'You' },
+  { type: 'created', message: 'Ticket created and submitted for review', date: 'Mar 24, 2026 · 9:15 AM', actor: 'You' },
   { type: 'assigned', message: 'Assigned to Support Team', date: 'Mar 24, 2026 · 9:20 AM', actor: 'System' },
-  { type: 'note', message: 'We are looking into your issue. Please allow 24-48 hours for resolution.', date: 'Mar 24, 2026 · 11:30 AM', actor: 'Sarah R. (Admin)' },
+  { type: 'note', message: 'We are looking into your issue. Our team is reviewing the attached documents and will provide an update shortly. Please allow 24-48 hours for resolution.', date: 'Mar 24, 2026 · 11:30 AM', actor: 'Sarah R. (Admin)' },
   { type: 'update', message: 'Status changed to In Progress', date: 'Mar 24, 2026 · 11:32 AM', actor: 'Sarah R. (Admin)' },
+  { type: 'note', message: 'We have identified the issue with your document upload. A fix is being deployed and should resolve within the next few hours.', date: 'Mar 24, 2026 · 2:15 PM', actor: 'Rajesh K. (Tech Support)' },
+];
+
+const MOCK_ATTACHMENTS = [
+  { name: 'invoice.pdf', size: '1.2 MB', type: 'PDF', url: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800' },
+  { name: 'screenshot.png', size: '450 KB', type: 'Image', url: 'https://images.unsplash.com/photo-1586953208448-b95a79798f07?w=800' },
 ];
 
 const UserTicketDetailView = ({ ticket, onBack }) => {
+  const [viewingDoc, setViewingDoc] = useState(null);
+  const [zoom, setZoom] = useState(1);
+
   if (!ticket) return null;
 
   const sc = STATUS_CONFIG[ticket.status] || STATUS_CONFIG.pending;
   const StatusIcon = sc.icon;
 
+  const openDoc = (file) => { setViewingDoc(file); setZoom(1); };
+  const closeDoc = () => { setViewingDoc(null); setZoom(1); };
+  const navDoc = (dir) => {
+    const idx = MOCK_ATTACHMENTS.findIndex(f => f.name === viewingDoc.name);
+    const next = idx + dir;
+    if (next >= 0 && next < MOCK_ATTACHMENTS.length) {
+      setViewingDoc(MOCK_ATTACHMENTS[next]);
+      setZoom(1);
+    }
+  };
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', flex: 1 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', flex: 1, minHeight: 0, overflow: 'hidden' }}>
       
-      {/* Header */}
+      {/* Admin-style Header Bar */}
       <div style={{
-        backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
-        padding: '20px 28px', boxShadow: 'var(--shadow-sm)',
-        border: '1px solid var(--border-medium)',
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center'
+        backgroundColor: 'var(--card-bg)', borderRadius: '16px',
+        padding: '16px 24px', display: 'flex', alignItems: 'center',
+        justifyContent: 'space-between', boxShadow: 'var(--shadow-sm)',
+        border: '1px solid var(--border-medium)', gap: '16px', flexShrink: 0
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <button
+        {/* Left: Back + Ticket icon + ID */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <button 
             onClick={onBack}
             style={{
               width: '36px', height: '36px', borderRadius: '10px',
-              border: '1px solid var(--border-medium)', backgroundColor: 'white',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              cursor: 'pointer', color: 'var(--text-muted)', transition: 'all 0.2s'
+              backgroundColor: '#f1f5f9', border: '1px solid var(--border-medium)',
+              color: 'var(--text-muted)', cursor: 'pointer', transition: 'all 0.2s', flexShrink: 0
             }}
-            onMouseOver={(e) => { e.currentTarget.style.backgroundColor = '#f8fafc'; }}
-            onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'white'; }}
+            onMouseOver={(e) => { e.currentTarget.style.backgroundColor = '#e2e8f0'; e.currentTarget.style.color = 'var(--text-main)'; }}
+            onMouseOut={(e) => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.color = 'var(--text-muted)'; }}
           >
             <ArrowLeft size={18} />
           </button>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '4px' }}>
-              <h1 style={{ fontSize: '20px', fontWeight: '700', color: 'var(--text-main)' }}>
-                {ticket.id}
-              </h1>
-              <div style={{
-                display: 'flex', alignItems: 'center', gap: '6px',
-                padding: '4px 12px', borderRadius: '20px',
-                backgroundColor: sc.bg, border: `1px solid ${sc.color}30`
-              }}>
-                <StatusIcon size={14} color={sc.color} />
-                <span style={{ fontSize: '12px', fontWeight: '600', color: sc.color }}>{sc.label}</span>
-              </div>
+          <div style={{
+            width: '44px', height: '44px', backgroundColor: '#f8fafc', borderRadius: '12px',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            border: '1px solid var(--border-light)', flexShrink: 0
+          }}>
+            <Ticket size={20} color="#3b82f6" />
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
+            <span style={{ fontSize: '17px', fontWeight: '700', color: 'var(--text-main)', letterSpacing: '-0.2px' }}>
+              Ticket #{ticket.id}
+            </span>
+            <span style={{ fontSize: '13px', color: '#94a3b8', fontWeight: '400' }}>
+              {ticket.type} Request
+            </span>
+          </div>
+        </div>
+
+        {/* Right: Stats */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+            <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Status</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: sc.color }} />
+              <span style={{ fontSize: '14px', color: sc.color, fontWeight: '600' }}>{sc.label}</span>
             </div>
-            <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-              {ticket.type} · Raised on {ticket.date}
-            </p>
+          </div>
+
+          <div style={{ width: '1px', height: '32px', backgroundColor: '#f1f5f9' }} />
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+            <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Priority</span>
+            <span style={{ fontSize: '14px', color: ticket.priority === 'High' ? '#ef4444' : ticket.priority === 'Medium' ? '#f59e0b' : '#64748b', fontWeight: '600' }}>{ticket.priority}</span>
+          </div>
+
+          <div style={{ width: '1px', height: '32px', backgroundColor: '#f1f5f9' }} />
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+            <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Raised On</span>
+            <span style={{ fontSize: '14px', color: 'var(--text-main)', fontWeight: '600' }}>{ticket.date}</span>
+          </div>
+
+          <div style={{ width: '1px', height: '32px', backgroundColor: '#f1f5f9' }} />
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+            <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Last Update</span>
+            <span style={{ fontSize: '14px', color: 'var(--text-main)', fontWeight: '600' }}>{ticket.lastUpdate || '—'}</span>
           </div>
         </div>
       </div>
 
-      {/* Content - Two Column */}
-      <div style={{ display: 'flex', gap: 'var(--island-gap)', flex: 1, minHeight: 0 }}>
-        
-        {/* Left Column - Details */}
-        <div style={{
-          flex: 1.6, display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', overflowY: 'auto'
-        }}>
+      {/* Scroll container for both columns */}
+      <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, paddingBottom: '8px' }}>
+        <div style={{ display: 'flex', gap: 'var(--island-gap)', alignItems: 'stretch' }}>
           
-          {/* Ticket Details Card */}
-          <div style={{
-            backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
-            boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
-            padding: '24px 28px'
-          }}>
-            <h3 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '20px',
-              display: 'flex', alignItems: 'center', gap: '10px'
+          {/* Left Column — Details + Attachments */}
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', minWidth: 0 }}>
+            
+            {/* Request Details */}
+            <div style={{
+              backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
+              boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
+              padding: '24px 28px'
             }}>
-              <MessageSquare size={18} color="#3b82f6" />
-              Request Details
-            </h3>
+              <h3 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '20px',
+                display: 'flex', alignItems: 'center', gap: '10px'
+              }}>
+                <MessageSquare size={18} color="#3b82f6" />
+                Request Details
+              </h3>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div>
-                <span style={{ fontSize: '11px', fontWeight: '600', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Subject</span>
-                <p style={{ fontSize: '15px', fontWeight: '600', color: 'var(--text-main)', marginTop: '4px' }}>
-                  {ticket.subject}
-                </p>
-              </div>
-
-              <div>
-                <span style={{ fontSize: '11px', fontWeight: '600', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Description</span>
-                <p style={{ fontSize: '14px', color: 'var(--text-muted)', lineHeight: '1.7', marginTop: '4px' }}>
-                  I am facing an issue with {ticket.subject.toLowerCase()}. This has been affecting my operations 
-                  and I need this resolved at the earliest. I have attached relevant documents for reference.
-                  Please look into this matter and provide a resolution.
-                </p>
-              </div>
-
-              {/* Info Grid */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '16px', marginTop: '8px' }}>
-                <div style={{ padding: '12px 16px', backgroundColor: '#fafbfe', borderRadius: '10px', border: '1px solid var(--border-light)' }}>
-                  <span style={{ fontSize: '11px', fontWeight: '600', color: '#94a3b8', textTransform: 'uppercase' }}>Priority</span>
-                  <p style={{ fontSize: '14px', fontWeight: '600', color: ticket.priority === 'High' ? '#ef4444' : ticket.priority === 'Medium' ? '#f59e0b' : '#64748b', marginTop: '4px' }}>
-                    {ticket.priority}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                <div>
+                  <span style={{ fontSize: '11px', fontWeight: '600', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Subject</span>
+                  <p style={{ fontSize: '16px', fontWeight: '600', color: 'var(--text-main)', marginTop: '6px' }}>
+                    {ticket.subject}
                   </p>
                 </div>
-                <div style={{ padding: '12px 16px', backgroundColor: '#fafbfe', borderRadius: '10px', border: '1px solid var(--border-light)' }}>
-                  <span style={{ fontSize: '11px', fontWeight: '600', color: '#94a3b8', textTransform: 'uppercase' }}>Type</span>
-                  <p style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)', marginTop: '4px' }}>
-                    {ticket.type}
-                  </p>
-                </div>
-                <div style={{ padding: '12px 16px', backgroundColor: '#fafbfe', borderRadius: '10px', border: '1px solid var(--border-light)' }}>
-                  <span style={{ fontSize: '11px', fontWeight: '600', color: '#94a3b8', textTransform: 'uppercase' }}>Last Update</span>
-                  <p style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)', marginTop: '4px' }}>
-                    {ticket.lastUpdate || '—'}
+
+                <div>
+                  <span style={{ fontSize: '11px', fontWeight: '600', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Description</span>
+                  <p style={{ fontSize: '14px', color: 'var(--text-muted)', lineHeight: '1.8', marginTop: '6px' }}>
+                    I am facing an issue with {ticket.subject.toLowerCase()}. This has been affecting my operations 
+                    and I need this resolved at the earliest. I have attached relevant documents for reference.
+                    Please look into this matter and provide a resolution as soon as possible.
                   </p>
                 </div>
               </div>
+            </div>
 
-              {/* Attachments */}
-              <div style={{ marginTop: '8px' }}>
-                <span style={{ fontSize: '11px', fontWeight: '600', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                  Attachments
-                </span>
-                <div style={{ display: 'flex', gap: '8px', marginTop: '8px', flexWrap: 'wrap' }}>
-                  {['invoice.pdf', 'screenshot.png'].map(name => (
-                    <div key={name} style={{
-                      display: 'flex', alignItems: 'center', gap: '8px',
-                      padding: '8px 14px', borderRadius: '8px',
-                      backgroundColor: '#f1f5f9', border: '1px solid #e2e8f0',
-                      cursor: 'pointer', transition: 'all 0.15s'
+            {/* Attachments Card */}
+            <div style={{
+              backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
+              boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
+              padding: '24px 28px'
+            }}>
+              <h3 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '16px',
+                display: 'flex', alignItems: 'center', gap: '10px'
+              }}>
+                <Paperclip size={18} color="#8b5cf6" />
+                Attachments
+                <span style={{ fontSize: '12px', fontWeight: '600', color: '#94a3b8', marginLeft: 'auto' }}>2 files</span>
+              </h3>
+              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                {MOCK_ATTACHMENTS.map(file => (
+                  <div key={file.name} onClick={() => openDoc(file)} style={{
+                    display: 'flex', alignItems: 'center', gap: '12px',
+                    padding: '12px 16px', borderRadius: '10px',
+                    backgroundColor: '#fafbfe', border: '1px solid #e2e8f0',
+                    cursor: 'pointer', transition: 'all 0.15s', flex: '1', minWidth: '180px'
+                  }}
+                  onMouseOver={(e) => { e.currentTarget.style.borderColor = '#93c5fd'; e.currentTarget.style.backgroundColor = '#eff6ff'; }}
+                  onMouseOut={(e) => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.backgroundColor = '#fafbfe'; }}
+                  >
+                    <div style={{
+                      width: '40px', height: '40px', borderRadius: '10px',
+                      backgroundColor: file.type === 'PDF' ? '#fef2f2' : '#f0fdf4',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
                     }}>
-                      <Paperclip size={13} color="#64748b" />
-                      <span style={{ fontSize: '12px', fontWeight: '500', color: '#475569' }}>{name}</span>
+                      <FileText size={18} color={file.type === 'PDF' ? '#ef4444' : '#22c55e'} />
                     </div>
-                  ))}
-                </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <p style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)' }}>{file.name}</p>
+                      <p style={{ fontSize: '11px', color: '#94a3b8', marginTop: '2px' }}>{file.size} · {file.type}</p>
+                    </div>
+                    <Eye size={16} color="#94a3b8" />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Help Banner */}
+            <div style={{
+              backgroundColor: '#eff6ff', borderRadius: 'var(--card-radius)',
+              border: '1px solid #bfdbfe', padding: '16px 20px',
+              display: 'flex', alignItems: 'flex-start', gap: '12px'
+            }}>
+              <HelpCircle size={18} color="#3b82f6" style={{ flexShrink: 0, marginTop: '1px' }} />
+              <div>
+                <p style={{ fontSize: '13px', fontWeight: '600', color: '#1e40af', marginBottom: '4px' }}>
+                  Need to add more information?
+                </p>
+                <p style={{ fontSize: '12px', color: '#3b82f6', lineHeight: '1.5' }}>
+                  Contact us at <strong>support@lorrybroker.in</strong> or call <strong>+91 12345 67890</strong> referencing ticket <strong>{ticket.id}</strong>.
+                </p>
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Right Column - Timeline & Admin Notes */}
-        <div style={{
-          flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', overflowY: 'auto'
-        }}>
-          
-          {/* Activity Timeline */}
-          <div style={{
-            backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
-            boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
-            padding: '24px 28px', flex: 1
-          }}>
-            <h3 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '24px',
-              display: 'flex', alignItems: 'center', gap: '10px'
+          {/* Right Column — Activity Timeline */}
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', minWidth: 0 }}>
+            
+            {/* Activity Timeline */}
+            <div style={{
+              backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
+              boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
+              padding: '24px 28px'
             }}>
-              <Clock size={18} color="#f59e0b" />
-              Activity Timeline
-            </h3>
+              <h3 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '24px',
+                display: 'flex', alignItems: 'center', gap: '10px'
+              }}>
+                <Clock size={18} color="#f59e0b" />
+                Activity Timeline
+              </h3>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
-              {MOCK_TIMELINE.map((event, idx) => (
-                <div key={idx} style={{ display: 'flex', gap: '16px', position: 'relative' }}>
-                  {/* Vertical line */}
-                  {idx < MOCK_TIMELINE.length - 1 && (
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                {MOCK_TIMELINE.map((event, idx) => (
+                  <div key={idx} style={{ display: 'flex', gap: '16px', position: 'relative' }}>
+                    {idx < MOCK_TIMELINE.length - 1 && (
+                      <div style={{
+                        position: 'absolute', left: '11px', top: '24px', bottom: '-4px',
+                        width: '2px', backgroundColor: '#e2e8f0'
+                      }} />
+                    )}
                     <div style={{
-                      position: 'absolute', left: '11px', top: '24px', bottom: '-4px',
-                      width: '2px', backgroundColor: '#e2e8f0'
-                    }} />
-                  )}
-
-                  {/* Dot */}
-                  <div style={{
-                    width: '24px', height: '24px', borderRadius: '50%', flexShrink: 0,
-                    backgroundColor: event.type === 'note' ? '#dbeafe' : event.type === 'created' ? '#ecfdf5' : '#f1f5f9',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    border: '2px solid white', zIndex: 1
-                  }}>
-                    <div style={{
-                      width: '8px', height: '8px', borderRadius: '50%',
-                      backgroundColor: event.type === 'note' ? '#3b82f6' : event.type === 'created' ? '#10b981' : '#94a3b8'
-                    }} />
-                  </div>
-
-                  {/* Content */}
-                  <div style={{ flex: 1, paddingBottom: '24px' }}>
-                    <p style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-main)', lineHeight: '1.5' }}>
-                      {event.message}
-                    </p>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
-                      <span style={{ fontSize: '11px', color: '#94a3b8' }}>{event.actor}</span>
-                      <span style={{ fontSize: '11px', color: '#cbd5e1' }}>·</span>
-                      <span style={{ fontSize: '11px', color: '#cbd5e1' }}>{event.date}</span>
+                      width: '24px', height: '24px', borderRadius: '50%', flexShrink: 0,
+                      backgroundColor: event.type === 'note' ? '#dbeafe' : event.type === 'created' ? '#ecfdf5' : '#f1f5f9',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      border: '2px solid white', zIndex: 1
+                    }}>
+                      <div style={{
+                        width: '8px', height: '8px', borderRadius: '50%',
+                        backgroundColor: event.type === 'note' ? '#3b82f6' : event.type === 'created' ? '#10b981' : '#94a3b8'
+                      }} />
+                    </div>
+                    <div style={{ flex: 1, paddingBottom: '24px' }}>
+                      {event.type === 'note' ? (
+                        <div style={{
+                          padding: '12px 16px', borderRadius: '10px',
+                          backgroundColor: '#fafbfe', border: '1px solid #e2e8f0',
+                        }}>
+                          <p style={{ fontSize: '13px', color: 'var(--text-main)', lineHeight: '1.6' }}>
+                            {event.message}
+                          </p>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '8px' }}>
+                            <div style={{
+                              width: '20px', height: '20px', borderRadius: '50%',
+                              backgroundColor: '#dbeafe', display: 'flex', alignItems: 'center', justifyContent: 'center'
+                            }}>
+                              <User size={11} color="#3b82f6" />
+                            </div>
+                            <span style={{ fontSize: '11px', fontWeight: '600', color: '#3b82f6' }}>{event.actor}</span>
+                            <span style={{ fontSize: '11px', color: '#cbd5e1' }}>·</span>
+                            <span style={{ fontSize: '11px', color: '#94a3b8' }}>{event.date}</span>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <p style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-main)', lineHeight: '1.5' }}>
+                            {event.message}
+                          </p>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
+                            <span style={{ fontSize: '11px', color: '#94a3b8' }}>{event.actor}</span>
+                            <span style={{ fontSize: '11px', color: '#cbd5e1' }}>·</span>
+                            <span style={{ fontSize: '11px', color: '#cbd5e1' }}>{event.date}</span>
+                          </div>
+                        </>
+                      )}
                     </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
 
-            {/* Info banner */}
+            {/* Notification Banner */}
             <div style={{
-              marginTop: '16px', padding: '14px 16px', borderRadius: '10px',
+              padding: '14px 16px', borderRadius: 'var(--card-radius)',
               backgroundColor: '#fffbeb', border: '1px solid #fde68a',
               display: 'flex', alignItems: 'flex-start', gap: '10px'
             }}>
@@ -221,6 +303,117 @@ const UserTicketDetailView = ({ ticket, onBack }) => {
           </div>
         </div>
       </div>
+
+      {/* Document Viewer Modal */}
+      {viewingDoc && (
+        <div
+          onClick={closeDoc}
+          style={{
+            position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.85)', zIndex: 9999,
+            display: 'flex', flexDirection: 'column',
+            animation: 'fadeIn 0.2s ease'
+          }}
+        >
+          {/* Top Bar */}
+          <div onClick={(e) => e.stopPropagation()} style={{
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            padding: '16px 24px', borderBottom: '1px solid rgba(255,255,255,0.1)', flexShrink: 0
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div style={{
+                width: '36px', height: '36px', borderRadius: '10px',
+                backgroundColor: viewingDoc.type === 'PDF' ? 'rgba(239,68,68,0.15)' : 'rgba(34,197,94,0.15)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center'
+              }}>
+                <FileText size={18} color={viewingDoc.type === 'PDF' ? '#ef4444' : '#22c55e'} />
+              </div>
+              <div>
+                <p style={{ fontSize: '14px', fontWeight: '600', color: 'white' }}>{viewingDoc.name}</p>
+                <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)', marginTop: '2px' }}>{viewingDoc.size} · {viewingDoc.type}</p>
+              </div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <button onClick={() => setZoom(z => Math.max(0.5, z - 0.25))} style={{
+                width: '36px', height: '36px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)',
+                backgroundColor: 'rgba(255,255,255,0.1)', color: 'white', cursor: 'pointer',
+                display: 'flex', alignItems: 'center', justifyContent: 'center'
+              }}><ZoomOut size={16} /></button>
+              <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.7)', fontWeight: '600', minWidth: '45px', textAlign: 'center' }}>{Math.round(zoom * 100)}%</span>
+              <button onClick={() => setZoom(z => Math.min(3, z + 0.25))} style={{
+                width: '36px', height: '36px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)',
+                backgroundColor: 'rgba(255,255,255,0.1)', color: 'white', cursor: 'pointer',
+                display: 'flex', alignItems: 'center', justifyContent: 'center'
+              }}><ZoomIn size={16} /></button>
+              <div style={{ width: '1px', height: '24px', backgroundColor: 'rgba(255,255,255,0.15)', margin: '0 4px' }} />
+              <button style={{
+                width: '36px', height: '36px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)',
+                backgroundColor: 'rgba(255,255,255,0.1)', color: 'white', cursor: 'pointer',
+                display: 'flex', alignItems: 'center', justifyContent: 'center'
+              }}><Download size={16} /></button>
+              <button onClick={closeDoc} style={{
+                width: '36px', height: '36px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)',
+                backgroundColor: 'rgba(239,68,68,0.15)', color: '#ef4444', cursor: 'pointer',
+                display: 'flex', alignItems: 'center', justifyContent: 'center'
+              }}><X size={18} /></button>
+            </div>
+          </div>
+
+          {/* Document Content */}
+          <div onClick={(e) => e.stopPropagation()} style={{
+            flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
+            overflow: 'auto', position: 'relative', padding: '24px'
+          }}>
+            {/* Nav arrows */}
+            {MOCK_ATTACHMENTS.findIndex(f => f.name === viewingDoc.name) > 0 && (
+              <button onClick={() => navDoc(-1)} style={{
+                position: 'absolute', left: '24px', top: '50%', transform: 'translateY(-50%)',
+                width: '44px', height: '44px', borderRadius: '50%', border: '1px solid rgba(255,255,255,0.2)',
+                backgroundColor: 'rgba(0,0,0,0.5)', color: 'white', cursor: 'pointer',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2
+              }}><ChevronLeft size={22} /></button>
+            )}
+            {MOCK_ATTACHMENTS.findIndex(f => f.name === viewingDoc.name) < MOCK_ATTACHMENTS.length - 1 && (
+              <button onClick={() => navDoc(1)} style={{
+                position: 'absolute', right: '24px', top: '50%', transform: 'translateY(-50%)',
+                width: '44px', height: '44px', borderRadius: '50%', border: '1px solid rgba(255,255,255,0.2)',
+                backgroundColor: 'rgba(0,0,0,0.5)', color: 'white', cursor: 'pointer',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2
+              }}><ChevronRight size={22} /></button>
+            )}
+
+            <img
+              src={viewingDoc.url}
+              alt={viewingDoc.name}
+              style={{
+                maxWidth: '90%', maxHeight: '85vh',
+                borderRadius: '12px', objectFit: 'contain',
+                transform: `scale(${zoom})`, transition: 'transform 0.2s ease',
+                boxShadow: '0 20px 60px rgba(0,0,0,0.5)'
+              }}
+            />
+          </div>
+
+          {/* Bottom file nav */}
+          <div onClick={(e) => e.stopPropagation()} style={{
+            display: 'flex', justifyContent: 'center', gap: '8px',
+            padding: '12px 24px', borderTop: '1px solid rgba(255,255,255,0.1)', flexShrink: 0
+          }}>
+            {MOCK_ATTACHMENTS.map((f, i) => (
+              <button key={f.name} onClick={() => { setViewingDoc(f); setZoom(1); }} style={{
+                padding: '6px 14px', borderRadius: '8px', border: 'none',
+                backgroundColor: viewingDoc.name === f.name ? 'rgba(59,130,246,0.3)' : 'rgba(255,255,255,0.08)',
+                color: viewingDoc.name === f.name ? '#93c5fd' : 'rgba(255,255,255,0.5)',
+                fontSize: '12px', fontWeight: '600', cursor: 'pointer', transition: 'all 0.15s'
+              }}>
+                {f.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <style>{`@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }`}</style>
     </div>
   );
 };

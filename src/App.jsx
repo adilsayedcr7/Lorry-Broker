@@ -161,7 +161,7 @@ function App() {
       case 'entityDetail':
         return <EntityDetailView entityData={selectedEntity} onBack={handleBackToEntityList} />;
       case 'settings':
-        return <SettingsView />;
+        return <SettingsView userRole={userRole} />;
       default:
         return (
           <div style={{
@@ -192,7 +192,7 @@ function App() {
       case 'raiseTicket':
         return <RaiseTicketForm userRole={userRole} onBack={() => setActivePage('userTickets')} onSubmit={() => setActivePage('userTickets')} />;
       case 'settings':
-        return <SettingsView />;
+        return <SettingsView userRole={userRole} />;
       default:
         return (
           <div style={{

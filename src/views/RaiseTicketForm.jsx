@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Send, Paperclip, X, CheckCircle } from 'lucide-react';
+import { ArrowLeft, Send, Paperclip, X, CheckCircle, Clock, FileText, AlertTriangle, HelpCircle, Shield, Zap } from 'lucide-react';
 
 const CATEGORIES = [
   { value: 'support', label: 'Support Request' },
@@ -111,147 +111,228 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
         </div>
       </div>
 
-      {/* Form Card */}
-      <div style={{
-        flex: 1, backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
-        boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
-        padding: '32px 40px', overflowY: 'auto'
-      }}>
-        <form onSubmit={handleSubmit} style={{ maxWidth: '640px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
-          
-          {/* Category */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label style={{ fontSize: '13px', fontWeight: '600', color: '#475569' }}>
-              Category <span style={{ color: '#ef4444' }}>*</span>
-            </label>
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              style={{ ...inputStyle, cursor: 'pointer', appearance: 'auto' }}
-              onFocus={focusStyle} onBlur={blurStyle}
+      {/* Two Column Layout */}
+      <div style={{ flex: 1, display: 'flex', gap: 'var(--island-gap)', minHeight: 0 }}>
+
+        {/* LEFT — Form */}
+        <div style={{
+          flex: 1.5, backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
+          boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
+          padding: '32px 36px', overflowY: 'auto'
+        }}>
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+            
+            {/* Category */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <label style={{ fontSize: '13px', fontWeight: '600', color: '#475569' }}>
+                Category <span style={{ color: '#ef4444' }}>*</span>
+              </label>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                style={{ ...inputStyle, cursor: 'pointer', appearance: 'auto' }}
+                onFocus={focusStyle} onBlur={blurStyle}
+              >
+                <option value="">Select a category</option>
+                {CATEGORIES.map(c => (
+                  <option key={c.value} value={c.value}>{c.label}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Subject */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <label style={{ fontSize: '13px', fontWeight: '600', color: '#475569' }}>
+                Subject <span style={{ color: '#ef4444' }}>*</span>
+              </label>
+              <input
+                type="text" value={subject} onChange={(e) => setSubject(e.target.value)}
+                placeholder="Brief summary of your issue"
+                style={inputStyle} onFocus={focusStyle} onBlur={blurStyle}
+              />
+            </div>
+
+            {/* Description */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <label style={{ fontSize: '13px', fontWeight: '600', color: '#475569' }}>
+                Description <span style={{ color: '#ef4444' }}>*</span>
+              </label>
+              <textarea
+                value={description} onChange={(e) => setDescription(e.target.value)}
+                placeholder="Describe your issue in detail. Include any relevant order IDs, dates, or transaction references."
+                rows={5}
+                style={{ ...inputStyle, resize: 'vertical', minHeight: '120px' }}
+                onFocus={focusStyle} onBlur={blurStyle}
+              />
+            </div>
+
+            {/* Priority */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <label style={{ fontSize: '13px', fontWeight: '600', color: '#475569' }}>Priority</label>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                {['Low', 'Medium', 'High'].map(p => (
+                  <button
+                    key={p} type="button"
+                    onClick={() => setPriority(p)}
+                    style={{
+                      padding: '8px 20px', borderRadius: '8px', fontSize: '13px', fontWeight: '600',
+                      border: priority === p ? 'none' : '1px solid #e2e8f0',
+                      backgroundColor: priority === p ? (p === 'High' ? '#fef2f2' : p === 'Medium' ? '#fffbeb' : '#f1f5f9') : 'white',
+                      color: priority === p ? (p === 'High' ? '#ef4444' : p === 'Medium' ? '#f59e0b' : '#64748b') : '#94a3b8',
+                      cursor: 'pointer', transition: 'all 0.15s'
+                    }}
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Attachments */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <label style={{ fontSize: '13px', fontWeight: '600', color: '#475569' }}>Attachments</label>
+              
+              {attachments.length > 0 && (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
+                  {attachments.map(a => (
+                    <div key={a.id} style={{
+                      display: 'flex', alignItems: 'center', gap: '8px',
+                      padding: '8px 12px', borderRadius: '8px',
+                      backgroundColor: '#f1f5f9', border: '1px solid #e2e8f0'
+                    }}>
+                      <Paperclip size={14} color="#64748b" />
+                      <span style={{ fontSize: '12px', fontWeight: '500', color: '#475569' }}>{a.name}</span>
+                      <span style={{ fontSize: '11px', color: '#94a3b8' }}>({a.size})</span>
+                      <button type="button" onClick={() => removeAttachment(a.id)} style={{
+                        background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8',
+                        display: 'flex', padding: 0
+                      }}>
+                        <X size={14} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={mockAddAttachment}
+                style={{
+                  padding: '10px 16px', borderRadius: '8px',
+                  border: '1px dashed #cbd5e1', backgroundColor: 'white',
+                  fontSize: '13px', color: '#64748b', cursor: 'pointer',
+                  display: 'flex', alignItems: 'center', gap: '8px',
+                  transition: 'all 0.15s', width: 'fit-content'
+                }}
+                onMouseOver={(e) => { e.currentTarget.style.borderColor = '#93c5fd'; e.currentTarget.style.color = '#3b82f6'; }}
+                onMouseOut={(e) => { e.currentTarget.style.borderColor = '#cbd5e1'; e.currentTarget.style.color = '#64748b'; }}
+              >
+                <Paperclip size={14} />
+                Add Attachment
+              </button>
+            </div>
+
+            <div style={{ height: '1px', backgroundColor: '#f1f5f9' }} />
+
+            {/* Submit */}
+            <button
+              type="submit"
+              disabled={!isValid || isSubmitting}
+              style={{
+                padding: '14px 24px', borderRadius: '10px',
+                backgroundColor: isValid && !isSubmitting ? '#3b82f6' : '#e2e8f0',
+                color: isValid && !isSubmitting ? 'white' : '#94a3b8',
+                border: 'none', fontSize: '15px', fontWeight: '600',
+                cursor: isValid && !isSubmitting ? 'pointer' : 'not-allowed',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+                width: '200px', transition: 'all 0.2s',
+                boxShadow: isValid && !isSubmitting ? '0 2px 8px rgba(59, 130, 246, 0.25)' : 'none'
+              }}
+              onMouseOver={(e) => { if (isValid && !isSubmitting) e.currentTarget.style.backgroundColor = '#2563eb'; }}
+              onMouseOut={(e) => { if (isValid && !isSubmitting) e.currentTarget.style.backgroundColor = '#3b82f6'; }}
             >
-              <option value="">Select a category</option>
-              {CATEGORIES.map(c => (
-                <option key={c.value} value={c.value}>{c.label}</option>
-              ))}
-            </select>
-          </div>
+              <Send size={16} />
+              {isSubmitting ? 'Submitting...' : 'Submit Request'}
+            </button>
+          </form>
+        </div>
 
-          {/* Subject */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label style={{ fontSize: '13px', fontWeight: '600', color: '#475569' }}>
-              Subject <span style={{ color: '#ef4444' }}>*</span>
-            </label>
-            <input
-              type="text" value={subject} onChange={(e) => setSubject(e.target.value)}
-              placeholder="Brief summary of your issue"
-              style={inputStyle} onFocus={focusStyle} onBlur={blurStyle}
-            />
-          </div>
+        {/* RIGHT — Guidelines & Info Panel */}
+        <div style={{
+          flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', overflowY: 'auto'
+        }}>
 
-          {/* Description */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label style={{ fontSize: '13px', fontWeight: '600', color: '#475569' }}>
-              Description <span style={{ color: '#ef4444' }}>*</span>
-            </label>
-            <textarea
-              value={description} onChange={(e) => setDescription(e.target.value)}
-              placeholder="Describe your issue in detail. Include any relevant order IDs, dates, or transaction references."
-              rows={5}
-              style={{ ...inputStyle, resize: 'vertical', minHeight: '120px' }}
-              onFocus={focusStyle} onBlur={blurStyle}
-            />
-          </div>
-
-          {/* Priority */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label style={{ fontSize: '13px', fontWeight: '600', color: '#475569' }}>Priority</label>
-            <div style={{ display: 'flex', gap: '8px' }}>
-              {['Low', 'Medium', 'High'].map(p => (
-                <button
-                  key={p} type="button"
-                  onClick={() => setPriority(p)}
-                  style={{
-                    padding: '8px 20px', borderRadius: '8px', fontSize: '13px', fontWeight: '600',
-                    border: priority === p ? 'none' : '1px solid #e2e8f0',
-                    backgroundColor: priority === p ? (p === 'High' ? '#fef2f2' : p === 'Medium' ? '#fffbeb' : '#f1f5f9') : 'white',
-                    color: priority === p ? (p === 'High' ? '#ef4444' : p === 'Medium' ? '#f59e0b' : '#64748b') : '#94a3b8',
-                    cursor: 'pointer', transition: 'all 0.15s'
-                  }}
-                >
-                  {p}
-                </button>
+          {/* Response Times */}
+          <div style={{
+            backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
+            boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
+            padding: '24px 28px'
+          }}>
+            <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Clock size={16} color="#3b82f6" />
+              Expected Response Times
+            </h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {[
+                { label: 'High Priority', time: '2–4 hours', color: '#ef4444', bg: '#fef2f2' },
+                { label: 'Medium Priority', time: '12–24 hours', color: '#f59e0b', bg: '#fffbeb' },
+                { label: 'Low Priority', time: '24–48 hours', color: '#64748b', bg: '#f1f5f9' },
+              ].map(item => (
+                <div key={item.label} style={{
+                  display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                  padding: '10px 14px', borderRadius: '8px', backgroundColor: item.bg,
+                }}>
+                  <span style={{ fontSize: '13px', fontWeight: '600', color: item.color }}>{item.label}</span>
+                  <span style={{ fontSize: '12px', fontWeight: '500', color: '#64748b' }}>{item.time}</span>
+                </div>
               ))}
             </div>
           </div>
 
-          {/* Attachments */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label style={{ fontSize: '13px', fontWeight: '600', color: '#475569' }}>Attachments</label>
-            
-            {attachments.length > 0 && (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
-                {attachments.map(a => (
-                  <div key={a.id} style={{
-                    display: 'flex', alignItems: 'center', gap: '8px',
-                    padding: '8px 12px', borderRadius: '8px',
-                    backgroundColor: '#f1f5f9', border: '1px solid #e2e8f0'
-                  }}>
-                    <Paperclip size={14} color="#64748b" />
-                    <span style={{ fontSize: '12px', fontWeight: '500', color: '#475569' }}>{a.name}</span>
-                    <span style={{ fontSize: '11px', color: '#94a3b8' }}>({a.size})</span>
-                    <button type="button" onClick={() => removeAttachment(a.id)} style={{
-                      background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8',
-                      display: 'flex', padding: 0
-                    }}>
-                      <X size={14} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={mockAddAttachment}
-              style={{
-                padding: '10px 16px', borderRadius: '8px',
-                border: '1px dashed #cbd5e1', backgroundColor: 'white',
-                fontSize: '13px', color: '#64748b', cursor: 'pointer',
-                display: 'flex', alignItems: 'center', gap: '8px',
-                transition: 'all 0.15s', width: 'fit-content'
-              }}
-              onMouseOver={(e) => { e.currentTarget.style.borderColor = '#93c5fd'; e.currentTarget.style.color = '#3b82f6'; }}
-              onMouseOut={(e) => { e.currentTarget.style.borderColor = '#cbd5e1'; e.currentTarget.style.color = '#64748b'; }}
-            >
-              <Paperclip size={14} />
-              Add Attachment
-            </button>
+          {/* Submission Guidelines */}
+          <div style={{
+            backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
+            boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
+            padding: '24px 28px'
+          }}>
+            <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <HelpCircle size={16} color="#8b5cf6" />
+              Submission Guidelines
+            </h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              {[
+                { icon: <FileText size={15} />, text: 'Include relevant order or trip IDs in the description' },
+                { icon: <Paperclip size={15} />, text: 'Attach screenshots or documents that support your request' },
+                { icon: <AlertTriangle size={15} />, text: 'Use High priority only for urgent business-blocking issues' },
+                { icon: <Shield size={15} />, text: 'Do not share sensitive passwords or tokens in description' },
+                { icon: <Zap size={15} />, text: 'A clear subject line helps our team respond faster' },
+              ].map((tip, i) => (
+                <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                  <div style={{ color: '#94a3b8', flexShrink: 0, marginTop: '1px' }}>{tip.icon}</div>
+                  <span style={{ fontSize: '13px', color: '#64748b', lineHeight: '1.5' }}>{tip.text}</span>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div style={{ height: '1px', backgroundColor: '#f1f5f9' }} />
-
-          {/* Submit */}
-          <button
-            type="submit"
-            disabled={!isValid || isSubmitting}
-            style={{
-              padding: '14px 24px', borderRadius: '10px',
-              backgroundColor: isValid && !isSubmitting ? '#3b82f6' : '#e2e8f0',
-              color: isValid && !isSubmitting ? 'white' : '#94a3b8',
-              border: 'none', fontSize: '15px', fontWeight: '600',
-              cursor: isValid && !isSubmitting ? 'pointer' : 'not-allowed',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-              width: '200px', transition: 'all 0.2s',
-              boxShadow: isValid && !isSubmitting ? '0 2px 8px rgba(59, 130, 246, 0.25)' : 'none'
-            }}
-            onMouseOver={(e) => { if (isValid && !isSubmitting) e.currentTarget.style.backgroundColor = '#2563eb'; }}
-            onMouseOut={(e) => { if (isValid && !isSubmitting) e.currentTarget.style.backgroundColor = '#3b82f6'; }}
-          >
-            <Send size={16} />
-            {isSubmitting ? 'Submitting...' : 'Submit Request'}
-          </button>
-        </form>
+          {/* Need Help */}
+          <div style={{
+            backgroundColor: '#eff6ff', borderRadius: 'var(--card-radius)',
+            border: '1px solid #bfdbfe', padding: '20px 24px',
+            display: 'flex', alignItems: 'flex-start', gap: '12px'
+          }}>
+            <HelpCircle size={20} color="#3b82f6" style={{ flexShrink: 0, marginTop: '1px' }} />
+            <div>
+              <p style={{ fontSize: '13px', fontWeight: '600', color: '#1e40af', marginBottom: '4px' }}>
+                Need immediate help?
+              </p>
+              <p style={{ fontSize: '12px', color: '#3b82f6', lineHeight: '1.6' }}>
+                Call us at <strong>+91 12345 67890</strong> or email{' '}
+                <strong>support@lorrybroker.in</strong> for urgent matters.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
