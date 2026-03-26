@@ -48,7 +48,7 @@ function App() {
   const handleLogin = (keepLogged, role = 'admin') => {
     setIsAuthenticated(true);
     setUserRole(role);
-    setActivePage(role === 'admin' ? 'tickets' : 'userTickets');
+    setActivePage(role === 'admin' ? 'dashboard' : 'userTickets');
     if (keepLogged) {
       localStorage.setItem('isAuthenticated', 'true');
       localStorage.setItem('userRole', role);
