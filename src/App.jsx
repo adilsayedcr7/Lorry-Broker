@@ -21,6 +21,7 @@ import SuperAdminDashboard from './views/SuperAdminDashboard';
 import TripsManagementView from './views/TripsManagementView';
 import LiveTrackingView from './views/LiveTrackingView';
 import LoadMonitoringView from './views/LoadMonitoringView';
+import ExceptionsControlsView from './views/ExceptionsControlsView';
 import KYCVerificationView from './views/KYCVerificationView';
 import DocumentControlView from './views/DocumentControlView';
 import BankVerificationView from './views/BankVerificationView';
