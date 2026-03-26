@@ -10,6 +10,8 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [entityOpen, setEntityOpen] = useState(false);
   const [operationsOpen, setOperationsOpen] = useState(false);
+  const [securityOpen, setSecurityOpen] = useState(false);
+  const [reviewsOpen, setReviewsOpen] = useState(false);
 
   const iconProps = { size: 20 };
   
@@ -32,9 +34,20 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
       ]
     },
     { icon: <Wallet {...iconProps} />, id: 'wallet', label: 'Finance & Payments' },
-    { icon: <ShieldCheck {...iconProps} />, id: 'security', label: 'Compliance & KYC' },
+    { icon: <ShieldCheck {...iconProps} />, id: 'security', label: 'Compliance & KYC', hasChild: true,
+      children: [
+        { id: 'kycVerification', label: 'KYC Verification' },
+        { id: 'documentControl', label: 'Document Control' },
+        { id: 'bankVerification', label: 'Bank Verification' },
+      ]
+    },
     { icon: <MessageSquare {...iconProps} />, id: 'disputes', label: 'Disputes & Risk' },
-    { icon: <Users {...iconProps} />, id: 'reviews', label: 'Reviews & Reputation' },
+    { icon: <Users {...iconProps} />, id: 'reviews', label: 'Reviews & Reputation', hasChild: true,
+      children: [
+        { id: 'ratingsManagement', label: 'Ratings Management' },
+        { id: 'moderation', label: 'Moderation' }
+      ]
+    },
     { icon: <BarChart3 {...iconProps} />, id: 'analytics', label: 'Analytics & Reports' },
     { icon: <DollarSign {...iconProps} />, id: 'invoices', label: 'Invoices & Tax' },
     { icon: <UserCircle {...iconProps} />, id: 'admin', label: 'Administration' },
@@ -58,6 +71,12 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
   
   const isOperationsChild = ['trips', 'liveTracking', 'loadMonitoring', 'exceptions'].includes(activePage);
   const isOperationsActive = activePage === 'operations' || isOperationsChild;
+  
+  const isSecurityChild = ['kycVerification', 'documentControl', 'bankVerification'].includes(activePage);
+  const isSecurityActive = activePage === 'security' || isSecurityChild;
+
+  const isReviewsChild = ['ratingsManagement', 'moderation'].includes(activePage);
+  const isReviewsActive = activePage === 'reviews' || isReviewsChild;
 
   const handleItemClick = (item) => {
     if (item.hasChild) {
@@ -74,6 +93,20 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
         } else {
           setIsExpanded(true);
           setOperationsOpen(true);
+        }
+      } else if (item.id === 'security') {
+        if (isExpanded) {
+          setSecurityOpen(!securityOpen);
+        } else {
+          setIsExpanded(true);
+          setSecurityOpen(true);
+        }
+      } else if (item.id === 'reviews') {
+        if (isExpanded) {
+          setReviewsOpen(!reviewsOpen);
+        } else {
+          setIsExpanded(true);
+          setReviewsOpen(true);
         }
       }
     } else {
@@ -168,8 +201,8 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
         flex: 1
       }}>
         {navItems.map(item => {
-          const isActive = item.id === activePage || (item.id === 'entity' && isEntityActive) || (item.id === 'operations' && isOperationsActive);
-          const isOpen = (item.id === 'entity' && entityOpen) || (item.id === 'operations' && operationsOpen);
+          const isActive = item.id === activePage || (item.id === 'entity' && isEntityActive) || (item.id === 'operations' && isOperationsActive) || (item.id === 'security' && isSecurityActive) || (item.id === 'reviews' && isReviewsActive);
+          const isOpen = (item.id === 'entity' && entityOpen) || (item.id === 'operations' && operationsOpen) || (item.id === 'security' && securityOpen) || (item.id === 'reviews' && reviewsOpen);
 
           return (
             <React.Fragment key={item.id}>

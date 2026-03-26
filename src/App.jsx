@@ -21,7 +21,11 @@ import SuperAdminDashboard from './views/SuperAdminDashboard';
 import TripsManagementView from './views/TripsManagementView';
 import LiveTrackingView from './views/LiveTrackingView';
 import LoadMonitoringView from './views/LoadMonitoringView';
-import ExceptionsControlsView from './views/ExceptionsControlsView';
+import KYCVerificationView from './views/KYCVerificationView';
+import DocumentControlView from './views/DocumentControlView';
+import BankVerificationView from './views/BankVerificationView';
+import RatingsManagementView from './views/RatingsManagementView';
+import ModerationView from './views/ModerationView';
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
@@ -72,7 +76,8 @@ function App() {
     const typeMap = {
       'CON': 'kyc', 'TON': 'kyc', 'DON': 'kyc',
       'DIS': 'support', 'REF': 'refund',
-      'INC': 'support', 'REL': 'fundRelease'
+      'INC': 'support', 'REL': 'fundRelease',
+      'KYC': 'kyc'
     };
     setActiveTicketType(typeMap[prefix] || 'kyc');
     setSelectedTicket(ticket);
@@ -87,7 +92,12 @@ function App() {
   };
 
   const handleBackToListing = () => {
-    setActivePage('tickets');
+    // Determine where to go back based on the prefix of the selectedTicket
+    if (selectedTicket && selectedTicket.id.startsWith('KYC')) {
+      setActivePage('kycVerification');
+    } else {
+      setActivePage('tickets');
+    }
     setSelectedTicket(null);
   };
   
@@ -102,10 +112,10 @@ function App() {
     if (selectedTicket) {
       return {
         id: selectedTicket.id,
-        typeLabel: selectedTicket.typeKey || selectedTicket.type,
+        typeLabel: selectedTicket.typeKey || selectedTicket.type || (selectedTicket.id.startsWith('KYC') ? 'KYC Verification' : 'General'),
         status: allDocsVerified ? 'Verified' : 'Pending Review',
-        raisedBy: selectedTicket.callerName,
-        submittedOn: 'Feb 20, 2026'
+        raisedBy: selectedTicket.callerName || selectedTicket.name || 'System',
+        submittedOn: selectedTicket.dateApplied || 'Feb 20, 2026'
       };
     }
     return { id: 'CON0000000', typeLabel: 'KYC Offline Onboarding', status: 'Pending Review', raisedBy: 'John Doe', submittedOn: 'Feb 20, 2026' };
@@ -137,7 +147,7 @@ function App() {
   };
 
   // Determine sidebar active page
-  const sidebarPage = activePage === 'ticketDetail' ? 'tickets' : (
+  const sidebarPage = activePage === 'ticketDetail' ? (selectedTicket && selectedTicket.id.startsWith('KYC') ? 'kycVerification' : 'tickets') : (
     activePage === 'entityDetail' ? (
       selectedEntity?.type === 'Heavy Vehicle Driver' ? 'drivers' : 
       (selectedEntity?.type === 'Logistics Partner' ? 'transporters' : 'companies')
@@ -157,6 +167,16 @@ function App() {
         return <LoadMonitoringView />;
       case 'exceptions':
         return <ExceptionsControlsView />;
+      case 'kycVerification':
+        return <KYCVerificationView onReviewKYC={handleOpenTicket} />;
+      case 'documentControl':
+        return <DocumentControlView />;
+      case 'bankVerification':
+        return <BankVerificationView />;
+      case 'ratingsManagement':
+        return <RatingsManagementView />;
+      case 'moderation':
+        return <ModerationView />;
       case 'tickets':
         return <TicketListingPage onOpenTicket={handleOpenTicket} />;
       case 'ticketDetail':
