@@ -9,6 +9,7 @@ import {
 const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [entityOpen, setEntityOpen] = useState(false);
+  const [operationsOpen, setOperationsOpen] = useState(false);
 
   const iconProps = { size: 20 };
   
@@ -22,7 +23,14 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
         { id: 'drivers', label: 'Drivers' },
       ]
     },
-    { icon: <Truck {...iconProps} />, id: 'fleet', label: 'Operations' },
+    { icon: <Truck {...iconProps} />, id: 'operations', label: 'Operations', hasChild: true,
+      children: [
+        { id: 'trips', label: 'Trips Management' },
+        { id: 'liveTracking', label: 'Live Tracking' },
+        { id: 'loadMonitoring', label: 'Load Monitoring' },
+        { id: 'exceptions', label: 'Exceptions & Controls' },
+      ]
+    },
     { icon: <Wallet {...iconProps} />, id: 'wallet', label: 'Finance & Payments' },
     { icon: <ShieldCheck {...iconProps} />, id: 'security', label: 'Compliance & KYC' },
     { icon: <MessageSquare {...iconProps} />, id: 'disputes', label: 'Disputes & Risk' },
@@ -47,14 +55,26 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
 
   const isEntityChild = ['companies', 'transporters', 'drivers'].includes(activePage);
   const isEntityActive = activePage === 'entity' || isEntityChild;
+  
+  const isOperationsChild = ['trips', 'liveTracking', 'loadMonitoring', 'exceptions'].includes(activePage);
+  const isOperationsActive = activePage === 'operations' || isOperationsChild;
 
   const handleItemClick = (item) => {
     if (item.hasChild) {
-      if (isExpanded) {
-        setEntityOpen(!entityOpen);
-      } else {
-        setIsExpanded(true);
-        setEntityOpen(true);
+      if (item.id === 'entity') {
+        if (isExpanded) {
+          setEntityOpen(!entityOpen);
+        } else {
+          setIsExpanded(true);
+          setEntityOpen(true);
+        }
+      } else if (item.id === 'operations') {
+        if (isExpanded) {
+          setOperationsOpen(!operationsOpen);
+        } else {
+          setIsExpanded(true);
+          setOperationsOpen(true);
+        }
       }
     } else {
       onNavigate && onNavigate(item.id);
@@ -148,7 +168,8 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
         flex: 1
       }}>
         {navItems.map(item => {
-          const isActive = item.id === activePage || (item.id === 'entity' && isEntityActive);
+          const isActive = item.id === activePage || (item.id === 'entity' && isEntityActive) || (item.id === 'operations' && isOperationsActive);
+          const isOpen = (item.id === 'entity' && entityOpen) || (item.id === 'operations' && operationsOpen);
 
           return (
             <React.Fragment key={item.id}>
@@ -218,27 +239,27 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
                         color: isActive ? 'white' : 'var(--text-lighter)', 
                         flexShrink: 0,
                         transition: 'transform 0.2s',
-                        transform: (entityOpen && isExpanded) ? 'rotate(180deg)' : 'rotate(0deg)'
+                        transform: (isOpen && isExpanded) ? 'rotate(180deg)' : 'rotate(0deg)'
                       }} 
                     />
                   )}
                 </div>
               </button>
 
-              {/* Entity Management sub-items */}
+              {/* Sub-items */}
               <div style={{
                 overflow: 'hidden',
                 transition: 'max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), margin 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                maxHeight: (item.hasChild && entityOpen && isExpanded) ? '200px' : '0px',
-                opacity: (item.hasChild && entityOpen && isExpanded) ? 1 : 0,
+                maxHeight: (item.hasChild && isOpen && isExpanded) ? '200px' : '0px',
+                opacity: (item.hasChild && isOpen && isExpanded) ? 1 : 0,
                 marginLeft: '24px',
                 paddingLeft: '16px',
                 borderLeft: '2px solid var(--border-light)',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '2px',
-                marginTop: (item.hasChild && entityOpen && isExpanded) ? '2px' : '0px',
-                marginBottom: (item.hasChild && entityOpen && isExpanded) ? '4px' : '0px',
+                marginTop: (item.hasChild && isOpen && isExpanded) ? '2px' : '0px',
+                marginBottom: (item.hasChild && isOpen && isExpanded) ? '4px' : '0px',
               }}>
                 {item.hasChild && item.children.map(child => {
                   const childActive = activePage === child.id;

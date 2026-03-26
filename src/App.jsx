@@ -18,6 +18,10 @@ import UserTicketListingPage from './views/UserTicketListingPage';
 import RaiseTicketForm from './views/RaiseTicketForm';
 import UserTicketDetailView from './views/UserTicketDetailView';
 import SuperAdminDashboard from './views/SuperAdminDashboard';
+import TripsManagementView from './views/TripsManagementView';
+import LiveTrackingView from './views/LiveTrackingView';
+import LoadMonitoringView from './views/LoadMonitoringView';
+import ExceptionsControlsView from './views/ExceptionsControlsView';
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
@@ -145,6 +149,14 @@ function App() {
     switch (activePage) {
       case 'dashboard':
         return <SuperAdminDashboard />;
+      case 'trips':
+        return <TripsManagementView />;
+      case 'liveTracking':
+        return <LiveTrackingView />;
+      case 'loadMonitoring':
+        return <LoadMonitoringView />;
+      case 'exceptions':
+        return <ExceptionsControlsView />;
       case 'tickets':
         return <TicketListingPage onOpenTicket={handleOpenTicket} />;
       case 'ticketDetail':
