@@ -17,6 +17,7 @@ import UserLoginView from './views/UserLoginView';
 import UserTicketListingPage from './views/UserTicketListingPage';
 import RaiseTicketForm from './views/RaiseTicketForm';
 import UserTicketDetailView from './views/UserTicketDetailView';
+import SuperAdminDashboard from './views/SuperAdminDashboard';
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
@@ -30,7 +31,7 @@ function App() {
   // activePage for admin
   const [activePage, setActivePage] = useState(() => {
     const role = localStorage.getItem('userRole') || 'admin';
-    return role === 'admin' ? 'tickets' : 'userTickets';
+    return role === 'admin' ? 'dashboard' : 'userTickets';
   });
   const [activeTicketType, setActiveTicketType] = useState('kyc');
   const [allDocsVerified, setAllDocsVerified] = useState(false);
@@ -142,6 +143,8 @@ function App() {
   // --- ADMIN pages ---
   const renderAdminPage = () => {
     switch (activePage) {
+      case 'dashboard':
+        return <SuperAdminDashboard />;
       case 'tickets':
         return <TicketListingPage onOpenTicket={handleOpenTicket} />;
       case 'ticketDetail':
