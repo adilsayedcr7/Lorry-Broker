@@ -30,6 +30,7 @@ const BankVerificationView = React.lazy(() => import('./views/BankVerificationVi
 const RatingsManagementView = React.lazy(() => import('./views/RatingsManagementView'));
 const ModerationView = React.lazy(() => import('./views/ModerationView'));
 const InvoicesView = React.lazy(() => import('./views/InvoicesView'));
+const RiskMonitoringView = React.lazy(() => import('./views/RiskMonitoringView'));
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
@@ -219,6 +220,8 @@ function App() {
         return <SettingsView userRole={userRole} />;
       case 'invoices':
         return <InvoicesView />;
+      case 'riskMonitoring':
+        return <RiskMonitoringView />;
       default:
         return (
           <div style={{

@@ -3,7 +3,7 @@ import {
   LayoutGrid, Building2, Truck, Wallet, ShieldCheck, 
   MessageSquare, Users, BarChart3, DollarSign, UserCircle, 
   Monitor, Settings, Ticket, ChevronDown, PanelLeftClose, PanelLeftOpen,
-  PlusCircle
+  PlusCircle, AlertTriangle
 } from 'lucide-react';
 
 const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
@@ -41,7 +41,7 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
         { id: 'bankVerification', label: 'Bank Verification' },
       ]
     },
-    { icon: <MessageSquare {...iconProps} />, id: 'disputes', label: 'Disputes & Risk' },
+    { icon: <AlertTriangle {...iconProps} />, id: 'riskMonitoring', label: 'Risk Monitoring' },
     { icon: <Users {...iconProps} />, id: 'reviews', label: 'Reviews & Reputation', hasChild: true,
       children: [
         { id: 'ratingsManagement', label: 'Ratings Management' },
