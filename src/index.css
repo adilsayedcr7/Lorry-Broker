@@ -145,13 +145,6 @@ a {
   color: inherit;
 }
 
-/* GPU-accelerate Recharts containers for smooth animations */
-.recharts-wrapper,
-.recharts-surface {
-  transform: translateZ(0);
-  backface-visibility: hidden;
-}
-
 /* Hide scrollbars globally while keeping scroll functionality */
 *::-webkit-scrollbar {
   display: none;
