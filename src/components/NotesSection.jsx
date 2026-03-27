@@ -35,7 +35,7 @@ const MOCK_NOTES = [
   },
   {
     id: 4,
-    author: 'Admin',
+    author: 'Adil',
     initials: 'AD',
     type: 'INTERNAL',
     date: 'Apr 23 · 9:00 AM',
@@ -65,7 +65,7 @@ const MOCK_NOTES = [
   },
   {
     id: 7,
-    author: 'Admin',
+    author: 'Adil',
     initials: 'AD',
     type: 'INTERNAL',
     date: 'Apr 23 · 2:00 PM',

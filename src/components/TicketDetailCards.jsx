@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Building2, User, BarChart2, MapPin, Shield, FileText, Eye, Upload, XCircle, RefreshCcw, UserCircle2, Trash2 } from 'lucide-react';
+import { Building2, User, BarChart2, MapPin, Shield, FileText, Eye, Upload, XCircle, RefreshCcw, UserCircle2, Trash2, RotateCw } from 'lucide-react';
 import CompanyProfileModal from './CompanyProfileModal';
 
 /* 
@@ -185,7 +185,7 @@ export const CompanyDetailsCard = ({ company }) => {
 /* 
  * 2. Verification Documents Card
  */
-export const VerificationDocsCard = ({ documents, onStartVerification, onDelete }) => {
+export const VerificationDocsCard = ({ documents, onStartVerification, onView, onResubmit }) => {
   const pendingCount = documents.filter(d => d.status === 'Pending').length;
   const verifiedCount = documents.filter(d => d.status === 'Verified' || d.status === 'Approved' || d.status === 'Rejected').length;
   const totalCount = documents.length;
@@ -207,7 +207,18 @@ export const VerificationDocsCard = ({ documents, onStartVerification, onDelete 
       </div>
       <button 
         disabled={pendingCount === 0}
-        onClick={onStartVerification}
+        onClick={() => {
+          onStartVerification && onStartVerification();
+          window.dispatchEvent(new CustomEvent('addTicketAudit', { detail: { 
+            type: 'verification_started',
+            message: `Started SLA timer for complete document pack review.`, 
+            tag: 'Timer Started',
+            tagColor: '#3b82f6',
+            color: '#3b82f6',
+            bg: '#eff6ff',
+            user: 'Adil' 
+          } }));
+        }}
         style={{
           padding: '8px 16px', backgroundColor: pendingCount === 0 ? '#e2e8f0' : '#2563eb',
           color: pendingCount === 0 ? '#94a3b8' : 'white', borderRadius: '8px', border: 'none',
@@ -267,16 +278,45 @@ export const VerificationDocsCard = ({ documents, onStartVerification, onDelete 
                 {(doc.status === 'Approved' || doc.status === 'Verified') && '✓'}
                 {doc.status}
               </div>
-              <button 
-                onClick={() => onDelete && onDelete(doc)}
-                style={{ 
-                background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444', padding: '4px', borderRadius: '4px'
-              }}
-              onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#fee2e2'}
-              onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-              >
-                <Trash2 size={16} />
-              </button>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                {doc.status === 'Rejected' && (
+                  <button 
+                    title="Mock User Resubmit"
+                    onClick={() => onResubmit && onResubmit(doc)}
+                    style={{ 
+                      background: 'none', border: 'none', cursor: 'pointer', color: '#f59e0b', padding: '6px', borderRadius: '6px',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background-color 0.2s'
+                    }}
+                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#fef3c7'}
+                    onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                  >
+                    <RotateCw size={16} />
+                  </button>
+                )}
+                <button 
+                  title="View Document"
+                  onClick={() => {
+                    onView && onView(doc, idx);
+                    window.dispatchEvent(new CustomEvent('addTicketAudit', { detail: { 
+                      type: 'docViewed',
+                      message: `Individually viewed ${doc.type} document.`, 
+                      tag: 'Viewed',
+                      tagColor: '#6366f1',
+                      color: '#6366f1',
+                      bg: '#eef2ff',
+                      user: 'Adil' 
+                    } }));
+                  }}
+                  style={{ 
+                    background: 'none', border: 'none', cursor: 'pointer', color: '#3b82f6', padding: '6px', borderRadius: '6px',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background-color 0.2s'
+                  }}
+                  onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#eff6ff'}
+                  onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                >
+                  <Eye size={16} />
+                </button>
+              </div>
             </div>
 
           </div>
@@ -327,7 +367,7 @@ export const ActivityLogCard = () => {
         date: formatDate(),
         tag: detail.tag || 'Viewed',
         tagColor: detail.tagColor || '#6366f1',
-        user: detail.user || 'Admin',
+        user: detail.user || 'Adil Sayed (Admin)',
         icon: Eye,
         color: detail.color || '#6366f1',
         bg: detail.bg || '#eef2ff',

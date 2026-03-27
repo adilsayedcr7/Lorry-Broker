@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, Download, Check, ChevronLeft, ChevronRight, Eye, EyeOff } from 'lucide-react';
 
-const VerificationModal = ({ documents, onClose, onComplete }) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
+const VerificationModal = ({ documents, onClose, onComplete, initialIndex = 0 }) => {
+  const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [matchStatus, setMatchStatus] = useState(null);
   const [rejectionReason, setRejectionReason] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -12,18 +12,28 @@ const VerificationModal = ({ documents, onClose, onComplete }) => {
   const currentDoc = documents[currentIndex];
   const totalDocs = documents.length;
 
+  React.useEffect(() => {
+    setMatchStatus(currentDoc?.matchStatus || null);
+    setRejectionReason(currentDoc?.rejectionReason || '');
+    setCurrentPage(1);
+    setIsNumberVisible(false);
+  }, [currentIndex, currentDoc]);
+
   const handleNext = (status) => {
     currentDoc.status = status;
+    currentDoc.matchStatus = matchStatus;
     currentDoc.rejectionReason = status === 'Rejected' ? rejectionReason : '';
 
     if (currentIndex < documents.length - 1) {
       setCurrentIndex(currentIndex + 1);
-      setMatchStatus(null);
-      setRejectionReason('');
-      setCurrentPage(1);
-      setIsNumberVisible(false);
     } else {
       onComplete(documents);
+    }
+  };
+
+  const handlePrevious = () => {
+    if (currentIndex > 0) {
+      setCurrentIndex(currentIndex - 1);
     }
   };
 
@@ -80,9 +90,27 @@ const VerificationModal = ({ documents, onClose, onComplete }) => {
           flexShrink: 0
         }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <h2 style={{ fontSize: 'var(--heading-lg)', fontWeight: '700', color: 'var(--text-main)' }}>
-              Document Verification
-            </h2>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+              <button 
+                onClick={handlePrevious} 
+                disabled={currentIndex === 0}
+                style={{ background: 'none', border: 'none', cursor: currentIndex === 0 ? 'not-allowed' : 'pointer', color: currentIndex === 0 ? '#cbd5e1' : 'var(--text-main)', padding: '4px', display: 'flex' }}
+              >
+                <ChevronLeft size={20} />
+              </button>
+              <h2 style={{ fontSize: 'var(--heading-lg)', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>
+                Document Verification
+              </h2>
+              <button 
+                onClick={() => {
+                  if (currentIndex < totalDocs - 1) setCurrentIndex(currentIndex + 1);
+                }} 
+                disabled={currentIndex === totalDocs - 1}
+                style={{ background: 'none', border: 'none', cursor: currentIndex === totalDocs - 1 ? 'not-allowed' : 'pointer', color: currentIndex === totalDocs - 1 ? '#cbd5e1' : 'var(--text-main)', padding: '4px', display: 'flex' }}
+              >
+                <ChevronRight size={20} />
+              </button>
+            </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>
                 Reviewing {currentIndex + 1} of {totalDocs} documents — <strong>{currentDoc.type}</strong>

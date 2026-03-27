@@ -29,7 +29,7 @@ const TicketComments = () => {
     
     const newEntry = {
       id: Date.now(),
-      author: 'Current User',
+      author: 'Adil',
       role: 'Admin',
       content: newComment.trim(),
       timestamp: 'Just now',

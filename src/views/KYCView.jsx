@@ -11,6 +11,7 @@ const KYCView = ({ onVerificationChange }) => {
   ]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [initialModalIndex, setInitialModalIndex] = useState(0);
 
   const pendingCount = documents.filter(d => d.status === 'Pending').length;
   const verifiedCount = documents.filter(d => d.status === 'Verified' || d.status === 'Rejected').length;
@@ -38,13 +39,17 @@ const KYCView = ({ onVerificationChange }) => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)' }}>
       <VerificationDocsCard 
         documents={documents} 
-        onStartVerification={() => setIsModalOpen(true)} 
-        onDelete={(docToDelete) => setDocuments(documents.filter(d => d.filename !== docToDelete.filename))}
+        onStartVerification={() => { setInitialModalIndex(0); setIsModalOpen(true); }} 
+        onView={(doc, idx) => { setInitialModalIndex(idx); setIsModalOpen(true); }}
+        onResubmit={(doc) => {
+          setDocuments(documents.map(d => d.filename === doc.filename ? { ...d, status: 'Pending', rejectionReason: '' } : d));
+        }}
       />
 
       {isModalOpen && (
         <VerificationModal 
           documents={[...documents]}
+          initialIndex={initialModalIndex}
           onClose={() => setIsModalOpen(false)}
           onComplete={handleVerificationComplete}
         />

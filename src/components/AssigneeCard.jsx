@@ -47,7 +47,7 @@ const autoAssign = (dept) => {
 
 const dispatchAudit = (message, tag, tagColor = '#3b82f6') => {
   window.dispatchEvent(new CustomEvent('addTicketAudit', {
-    detail: { message, tag, tagColor, user: 'Admin', color: tagColor, bg: tagColor + '15' }
+    detail: { message, tag, tagColor, user: 'Adil', color: tagColor, bg: tagColor + '15' }
   }));
 };
 
