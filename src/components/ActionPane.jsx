@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ClipboardCheck, RotateCcw, CheckCircle, XCircle, Send } from 'lucide-react';
 import { DetailCard } from './TicketDetailCards';
 
-const ActionPane = ({ allVerified = false, hasAnyRejected = false, isKYC = true }) => {
+const ActionPane = ({ allVerified = false, hasAnyRejected = false, isKYC = true, style }) => {
   const [note, setNote] = useState('');
   const [sendExternal, setSendExternal] = useState(false);
   const [actionTaken, setActionTaken] = useState(null);
@@ -51,8 +51,8 @@ const ActionPane = ({ allVerified = false, hasAnyRejected = false, isKYC = true 
   const actionColor = actionTaken === 'approved' ? 'var(--semantic-success-text)' : actionTaken === 'rejected' ? 'var(--semantic-error-text)' : 'var(--semantic-info-text)';
 
   return (
-    <DetailCard icon={ClipboardCheck} iconBg="var(--primary-light)" iconColor="var(--primary-blue)" title="Action Panel">
-      <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+    <DetailCard icon={ClipboardCheck} iconBg="var(--primary-light)" iconColor="var(--primary-blue)" title="Action Panel" style={style}>
+      <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px', flex: 1 }}>
         
         {actionTaken ? (
           /* Action completed state */
@@ -73,7 +73,7 @@ const ActionPane = ({ allVerified = false, hasAnyRejected = false, isKYC = true 
         ) : (
           <>
             {/* Add a note */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                   ADD A NOTE {!isKYC && <span style={{ color: 'var(--semantic-error-text)' }}>*</span>}
@@ -87,7 +87,7 @@ const ActionPane = ({ allVerified = false, hasAnyRejected = false, isKYC = true 
                 onChange={(e) => setNote(e.target.value)}
                 placeholder={isKYC ? "Add a note before taking action" : "Add a note (required for this ticket type)"}
                 style={{
-                  width: '100%', minHeight: '70px', padding: '12px',
+                  width: '100%', minHeight: '70px', flex: 1, padding: '12px',
                   borderRadius: '10px', border: '1px solid var(--border-medium)',
                   backgroundColor: 'var(--bg-color)', fontSize: '13px',
                   resize: 'none', outline: 'none', color: 'var(--text-main)',
@@ -114,6 +114,36 @@ const ActionPane = ({ allVerified = false, hasAnyRejected = false, isKYC = true 
                 Send note to external user <Send size={12} color='var(--text-lighter)' />
               </label>
             </div>
+
+            {/* Send Note Button */}
+            <button
+              disabled={!note.trim()}
+              onClick={() => {
+                if (!note.trim()) return;
+                window.dispatchEvent(new CustomEvent('addActionNote', {
+                  detail: { content: note.trim(), action: 'note', isExternal: sendExternal }
+                }));
+                window.dispatchEvent(new CustomEvent('addTicketAudit', {
+                  detail: { message: `Posted ${sendExternal ? 'external' : 'internal'} note — "${note.trim()}"` }
+                }));
+                setNote('');
+              }}
+              style={{
+                width: '100%', padding: '10px', borderRadius: '8px',
+                border: '1px solid var(--border-medium)',
+                backgroundColor: note.trim() ? 'var(--bg-color)' : 'var(--bg-color)',
+                color: note.trim() ? 'var(--primary-blue)' : 'var(--text-lighter)',
+                fontSize: '13px', fontWeight: '600',
+                cursor: note.trim() ? 'pointer' : 'not-allowed',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+                transition: 'all 0.2s', opacity: note.trim() ? 1 : 0.5,
+              }}
+              onMouseOver={(e) => { if (note.trim()) { e.currentTarget.style.borderColor = 'var(--primary-blue)'; e.currentTarget.style.backgroundColor = 'var(--primary-light)'; } }}
+              onMouseOut={(e) => { e.currentTarget.style.borderColor = 'var(--border-medium)'; e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
+            >
+              <Send size={14} />
+              {sendExternal ? 'Send Note to User' : 'Add Internal Note'}
+            </button>
 
             <div style={{ height: '1px', backgroundColor: 'var(--bg-color)' }} />
 

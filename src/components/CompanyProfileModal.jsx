@@ -120,21 +120,40 @@ const CompanyProfileModal = ({ company, onClose }) => {
 
           <div style={{ height: '1px', backgroundColor: 'var(--bg-color)', margin: '0 -28px 0 -28px' }} />
 
-          {/* Company Logo */}
-          <div style={{ margin: '24px 0' }}>
-            <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--semantic-info-text)', letterSpacing: '0.5px', marginBottom: '12px', display: 'block' }}>COMPANY LOGO</span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-              <div style={{
-                width: '48px', height: '48px', borderRadius: '12px',
-                backgroundColor: 'var(--semantic-info-bg)', border: '1px solid var(--semantic-info-bg)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                color: 'var(--semantic-info-text)',
-              }}>
-                <Building2 size={20} />
+          {/* Company Logo & Employee Count */}
+          <div style={{ margin: '24px 0', display: 'flex', gap: '32px' }}>
+            <div style={{ flex: 1 }}>
+              <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--semantic-info-text)', letterSpacing: '0.5px', marginBottom: '12px', display: 'block' }}>COMPANY LOGO</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <div style={{
+                  width: '48px', height: '48px', borderRadius: '12px',
+                  backgroundColor: 'var(--semantic-info-bg)', border: '1px solid var(--semantic-info-bg)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  color: 'var(--semantic-info-text)',
+                }}>
+                  <Building2 size={20} />
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                  <span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>{data.logoFile}</span>
+                  <span style={{ fontSize: '12px', color: 'var(--text-lighter)' }}>PNG · {data.logoSize}</span>
+                </div>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                <span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>{data.logoFile}</span>
-                <span style={{ fontSize: '12px', color: 'var(--text-lighter)' }}>PNG · {data.logoSize}</span>
+            </div>
+            <div style={{ flex: 1 }}>
+              <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--semantic-info-text)', letterSpacing: '0.5px', marginBottom: '12px', display: 'block' }}>NO. OF EMPLOYEES</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <div style={{
+                  width: '48px', height: '48px', borderRadius: '12px',
+                  backgroundColor: 'var(--semantic-warning-bg)', border: '1px solid var(--semantic-warning-bg)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontSize: '16px', fontWeight: '700', color: 'var(--semantic-warning-text)',
+                }}>
+                  {data.employees}
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                  <span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>{data.employees} Employees</span>
+                  <span style={{ fontSize: '12px', color: 'var(--text-lighter)' }}>Total headcount</span>
+                </div>
               </div>
             </div>
           </div>
@@ -148,8 +167,7 @@ const CompanyProfileModal = ({ company, onClose }) => {
             <ComplianceCell label="CIN" value={data.cin} borderLeft sensitive />
             <ComplianceCell label="TIN" value={data.tin} borderTop sensitive />
             <ComplianceCell label="PAN" value={data.pan} borderLeft borderTop sensitive />
-            <ComplianceCell label="NO. OF EMPLOYEES" value={data.employees} borderTop />
-            <div style={{ borderTop: '1px solid var(--border-light)' }} />
+
           </div>
         </div>
 

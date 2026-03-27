@@ -95,4 +95,4 @@ const TicketHeader = ({ ticket, onBack }) => {
   );
 };
 
-export default TicketHeader;
+export default React.memo(TicketHeader);

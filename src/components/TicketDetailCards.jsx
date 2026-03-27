@@ -5,14 +5,15 @@ import CompanyProfileModal from './CompanyProfileModal';
 /* 
  * Wrapper for all new detail cards to ensure consistency.
  */
-export const DetailCard = ({ icon: Icon, iconBg = 'var(--bg-color)', iconColor = 'var(--text-main)', title, rightContent, children }) => (
+export const DetailCard = ({ icon: Icon, iconBg = 'var(--bg-color)', iconColor = 'var(--text-main)', title, rightContent, children, style }) => (
   <div style={{
     backgroundColor: 'var(--card-bg)',
     borderRadius: '16px',
     border: '1px solid var(--border-medium)',
     display: 'flex',
     flexDirection: 'column',
-    overflow: 'hidden'
+    overflow: 'hidden',
+    ...style,
   }}>
     {/* Header */}
     <div style={{
@@ -36,7 +37,7 @@ export const DetailCard = ({ icon: Icon, iconBg = 'var(--bg-color)', iconColor =
     </div>
     
     {/* Body */}
-    <div style={{ display: 'flex', flexDirection: 'column' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
       {children}
     </div>
   </div>
@@ -237,11 +238,14 @@ export const VerificationDocsCard = ({ documents, onStartVerification, onView, o
     <DetailCard icon={Shield} iconBg='var(--semantic-success-bg)' iconColor="var(--semantic-success-text)" title="Verification Documents" rightContent={rightContent}>
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         {documents.map((doc, idx) => (
-          <div key={idx} style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px',
+          <div key={idx} className="doc-row" style={{
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 20px',
             borderBottom: idx < documents.length - 1 ? '1px solid var(--bg-color)' : 'none',
-            backgroundColor: idx % 2 === 0 ? 'var(--card-bg)' : 'var(--card-bg)' // faint alternating tint like screenshot
-          }}>
+            backgroundColor: 'var(--card-bg)', transition: 'background-color 0.15s'
+          }}
+          onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.querySelector('.view-btn') && (e.currentTarget.querySelector('.view-btn').style.opacity = '1'); }}
+          onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--card-bg)'; e.currentTarget.querySelector('.view-btn') && (e.currentTarget.querySelector('.view-btn').style.opacity = '0'); }}
+          >
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', width: '35%' }}>
               <div style={{ 
                 padding: '4px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: '700',
@@ -251,7 +255,19 @@ export const VerificationDocsCard = ({ documents, onStartVerification, onView, o
               }}>
                 {doc.type}
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 12px', border: '1px solid var(--border-medium)', borderRadius: '20px', backgroundColor: 'var(--card-bg)' }}>
+              <div
+                onClick={() => {
+                  onView && onView(doc, idx);
+                  window.dispatchEvent(new CustomEvent('addTicketAudit', { detail: { 
+                    type: 'docViewed', message: `Individually viewed ${doc.type} document.`, 
+                    tag: 'Viewed', tagColor: 'var(--primary-blue)', color: 'var(--primary-blue)',
+                    bg: 'var(--semantic-info-bg)', user: 'Adil' 
+                  } }));
+                }}
+                style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 12px', border: '1px solid var(--border-medium)', borderRadius: '20px', backgroundColor: 'var(--card-bg)', cursor: 'pointer', transition: 'all 0.15s' }}
+                onMouseOver={(e) => { e.currentTarget.style.borderColor = 'var(--primary-blue)'; e.currentTarget.style.color = 'var(--primary-blue)'; }}
+                onMouseOut={(e) => { e.currentTarget.style.borderColor = 'var(--border-medium)'; e.currentTarget.style.color = 'inherit'; }}
+              >
                 <FileText size={14} color='var(--text-muted)' />
                 <span style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-main)' }}>{doc.filename}</span>
               </div>
@@ -294,6 +310,7 @@ export const VerificationDocsCard = ({ documents, onStartVerification, onView, o
                   </button>
                 )}
                 <button 
+                  className="view-btn"
                   title="View Document"
                   onClick={() => {
                     onView && onView(doc, idx);
@@ -309,7 +326,8 @@ export const VerificationDocsCard = ({ documents, onStartVerification, onView, o
                   }}
                   style={{ 
                     background: 'none', border: 'none', cursor: 'pointer', color: 'var(--semantic-info-text)', padding: '6px', borderRadius: '6px',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background-color 0.2s'
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s',
+                    opacity: 0,
                   }}
                   onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--semantic-info-bg)'}
                   onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}

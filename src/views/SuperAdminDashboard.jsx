@@ -345,8 +345,8 @@ const SuperAdminDashboard = () => {
             <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--text-lighter)' }} dy={10} />
             <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--text-lighter)' }} />
             <RechartsTooltip content={<CustomTooltip />} cursor={{ fill: 'var(--bg-color)' }} />
-            <Bar dataKey="posted" name="Loads Posted" fill="var(--semantic-info-text)" radius={[4, 4, 0, 0]} maxBarSize={40} />
-            <Bar dataKey="completed" name="Trips Completed" fill="var(--semantic-success-text)" radius={[4, 4, 0, 0]} maxBarSize={40} />
+            <Bar dataKey="posted" name="Loads Posted" fill="var(--semantic-info-text)" radius={[4, 4, 0, 0]} maxBarSize={40} isAnimationActive={false} />
+            <Bar dataKey="completed" name="Trips Completed" fill="var(--semantic-success-text)" radius={[4, 4, 0, 0]} maxBarSize={40} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       );
@@ -359,8 +359,8 @@ const SuperAdminDashboard = () => {
             <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--text-lighter)' }} dy={10} />
             <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--text-lighter)' }} tickFormatter={(val) => `₹${val/100000}L`} />
             <RechartsTooltip content={<CustomTooltip />} />
-            <Line type="monotone" dataKey="revenue" name="Total GMV" stroke="#8b5cf6" strokeWidth={3} dot={{ r: 4, strokeWidth: 2 }} activeDot={{ r: 6, stroke: 'var(--card-bg)', strokeWidth: 2 }} />
-            <Line type="monotone" dataKey="margin" name="Platform Margin" stroke="var(--semantic-warning-text)" strokeWidth={3} dot={{ r: 4, strokeWidth: 2 }} activeDot={{ r: 6, stroke: 'var(--card-bg)', strokeWidth: 2 }} />
+            <Line type="monotone" dataKey="revenue" name="Total GMV" stroke="#8b5cf6" strokeWidth={3} dot={{ r: 4, strokeWidth: 2 }} activeDot={{ r: 6, stroke: 'var(--card-bg)', strokeWidth: 2 }} isAnimationActive={false} />
+            <Line type="monotone" dataKey="margin" name="Platform Margin" stroke="var(--semantic-warning-text)" strokeWidth={3} dot={{ r: 4, strokeWidth: 2 }} activeDot={{ r: 6, stroke: 'var(--card-bg)', strokeWidth: 2 }} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       );
@@ -373,7 +373,7 @@ const SuperAdminDashboard = () => {
       return (
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
-            <Pie data={USER_DISTRIBUTION} cx="50%" cy="50%" innerRadius={70} outerRadius={100} paddingAngle={2} dataKey="value" stroke="none">
+            <Pie data={USER_DISTRIBUTION} cx="50%" cy="50%" innerRadius={70} outerRadius={100} paddingAngle={2} dataKey="value" stroke="none" isAnimationActive={false}>
               {USER_DISTRIBUTION.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
             </Pie>
             <RechartsTooltip content={<CustomTooltip />} />
@@ -386,7 +386,7 @@ const SuperAdminDashboard = () => {
       return (
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
-            <Pie data={TICKET_DISTRIBUTION} cx="50%" cy="50%" innerRadius={70} outerRadius={100} paddingAngle={2} dataKey="value" stroke="none">
+            <Pie data={TICKET_DISTRIBUTION} cx="50%" cy="50%" innerRadius={70} outerRadius={100} paddingAngle={2} dataKey="value" stroke="none" isAnimationActive={false}>
               {TICKET_DISTRIBUTION.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
             </Pie>
             <RechartsTooltip content={<CustomTooltip />} />

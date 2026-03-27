@@ -167,6 +167,108 @@ const UserTicketDetailView = ({ ticket, onBack }) => {
               </div>
             </div>
 
+
+            {/* Notes & Comments Section */}
+            <div style={{
+              backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
+              boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
+              padding: '24px 28px'
+            }}>
+              <h3 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '20px',
+                display: 'flex', alignItems: 'center', gap: '10px'
+              }}>
+                <MessageCircle size={18} color="#8b5cf6" />
+                Notes & Comments
+                <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-lighter)', marginLeft: 'auto' }}>{userNotes.length}</span>
+              </h3>
+
+              {/* Notes List */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px' }}>
+                {userNotes.map(note => (
+                  <div key={note.id} style={{
+                    padding: '12px 16px', borderRadius: '10px',
+                    backgroundColor: note.from === 'admin' ? 'var(--bg-color)' : 'var(--semantic-success-bg)',
+                    border: `1px solid ${note.from === 'admin' ? 'var(--border-medium)' : 'var(--semantic-success-border)'}`,
+                  }}>
+                    <p style={{ fontSize: '13px', color: 'var(--text-main)', lineHeight: '1.6' }}>
+                      {note.message}
+                    </p>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '8px' }}>
+                      <div style={{
+                        width: '20px', height: '20px', borderRadius: '50%',
+                        backgroundColor: note.from === 'admin' ? 'var(--semantic-info-bg)' : 'var(--semantic-success-bg)',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center'
+                      }}>
+                        <User size={11} color={note.from === 'admin' ? 'var(--semantic-info-text)' : 'var(--semantic-success-text)'} />
+                      </div>
+                      <span style={{ fontSize: '11px', fontWeight: '600', color: note.from === 'admin' ? 'var(--semantic-info-text)' : 'var(--semantic-success-text)' }}>{note.actor}</span>
+                      <span style={{ fontSize: '11px', color: 'var(--border-dark)' }}>·</span>
+                      <span style={{ fontSize: '11px', color: 'var(--text-lighter)' }}>{note.date}</span>
+                      {note.from === 'admin' && (
+                        <span style={{ fontSize: '10px', fontWeight: '500', color: 'var(--primary-blue)', backgroundColor: 'var(--primary-light)', padding: '1px 6px', borderRadius: '6px', marginLeft: 'auto' }}>Admin</span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Comment Input — bottom, with inline send button */}
+              <div style={{ position: 'relative' }}>
+                <input
+                  type="text"
+                  value={commentText}
+                  onChange={(e) => setCommentText(e.target.value)}
+                  placeholder="Add a comment or question..."
+                  style={{
+                    width: '100%', padding: '12px 50px 12px 16px', borderRadius: '10px',
+                    border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)',
+                    fontSize: '13px', color: 'var(--text-main)',
+                    outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box',
+                    transition: 'border-color 0.2s'
+                  }}
+                  onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--semantic-info-border)'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(147,197,253,0.2)'; }}
+                  onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--border-medium)'; e.currentTarget.style.boxShadow = 'none'; }}
+                  onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handlePostComment(); } }}
+                />
+                <button
+                  onClick={handlePostComment}
+                  disabled={!commentText.trim()}
+                  style={{
+                    position: 'absolute', right: '6px', top: '50%', transform: 'translateY(-50%)',
+                    width: '32px', height: '32px', borderRadius: '8px', border: 'none',
+                    backgroundColor: commentText.trim() ? 'var(--primary-blue)' : 'transparent',
+                    color: commentText.trim() ? 'white' : 'var(--text-lighter)',
+                    cursor: commentText.trim() ? 'pointer' : 'default',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    transition: 'all 0.2s'
+                  }}
+                >
+                  <Send size={14} />
+                </button>
+              </div>
+            </div>
+
+            {/* Help Banner */}
+            <div style={{
+              backgroundColor: 'var(--semantic-info-bg)', borderRadius: 'var(--card-radius)',
+              border: '1px solid var(--semantic-info-border)', padding: '16px 20px',
+              display: 'flex', alignItems: 'flex-start', gap: '12px'
+            }}>
+              <HelpCircle size={18} color="var(--semantic-info-text)" style={{ flexShrink: 0, marginTop: '1px' }} />
+              <div>
+                <p style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '4px' }}>
+                  Need to add more information?
+                </p>
+                <p style={{ fontSize: '12px', color: 'var(--semantic-info-text)', lineHeight: '1.5' }}>
+                  Contact us at <strong>support@lorrybroker.in</strong> or call <strong>+91 12345 67890</strong> referencing ticket <strong>{ticket.id}</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column — Activity Timeline */}
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', minWidth: 0 }}>
+            
             {/* Attachments Card */}
             <div style={{
               backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
@@ -208,116 +310,6 @@ const UserTicketDetailView = ({ ticket, onBack }) => {
               </div>
             </div>
 
-
-            {/* Notes & Comments Section */}
-            <div style={{
-              backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
-              boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
-              padding: '24px 28px'
-            }}>
-              <h3 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '20px',
-                display: 'flex', alignItems: 'center', gap: '10px'
-              }}>
-                <MessageCircle size={18} color="#8b5cf6" />
-                Notes & Comments
-                <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-lighter)', marginLeft: 'auto' }}>{userNotes.length}</span>
-              </h3>
-
-              {/* Comment Input */}
-              <div style={{ display: 'flex', gap: '10px', marginBottom: '20px' }}>
-                <div style={{
-                  width: '32px', height: '32px', borderRadius: '50%', flexShrink: 0,
-                  backgroundColor: 'var(--semantic-success-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: '12px', fontWeight: '700', color: 'var(--semantic-success-text)'
-                }}>You</div>
-                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  <textarea
-                    value={commentText}
-                    onChange={(e) => setCommentText(e.target.value)}
-                    placeholder="Add a comment or question..."
-                    rows={2}
-                    style={{
-                      width: '100%', padding: '10px 14px', borderRadius: '10px',
-                      border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)',
-                      fontSize: '13px', color: 'var(--text-main)', resize: 'none',
-                      outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box',
-                      transition: 'border-color 0.2s'
-                    }}
-                    onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--semantic-info-border)'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(147,197,253,0.2)'; }}
-                    onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--border-medium)'; e.currentTarget.style.boxShadow = 'none'; }}
-                    onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handlePostComment(); } }}
-                  />
-                  <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                    <button
-                      onClick={handlePostComment}
-                      disabled={!commentText.trim()}
-                      style={{
-                        padding: '6px 14px', borderRadius: '8px', border: 'none',
-                        backgroundColor: commentText.trim() ? 'var(--semantic-info-text)' : 'var(--border-medium)',
-                        color: commentText.trim() ? 'white' : 'var(--text-lighter)',
-                        fontSize: '12px', fontWeight: '600', cursor: commentText.trim() ? 'pointer' : 'not-allowed',
-                        display: 'flex', alignItems: 'center', gap: '6px', transition: 'all 0.2s'
-                      }}
-                    >
-                      <Send size={12} />
-                      Post
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Notes List */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {userNotes.map(note => (
-                  <div key={note.id} style={{
-                    padding: '12px 16px', borderRadius: '10px',
-                    backgroundColor: note.from === 'admin' ? 'var(--bg-color)' : 'var(--semantic-success-bg)',
-                    border: `1px solid ${note.from === 'admin' ? 'var(--border-medium)' : 'var(--semantic-success-border)'}`,
-                  }}>
-                    <p style={{ fontSize: '13px', color: 'var(--text-main)', lineHeight: '1.6' }}>
-                      {note.message}
-                    </p>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '8px' }}>
-                      <div style={{
-                        width: '20px', height: '20px', borderRadius: '50%',
-                        backgroundColor: note.from === 'admin' ? 'var(--semantic-info-bg)' : 'var(--semantic-success-bg)',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center'
-                      }}>
-                        <User size={11} color={note.from === 'admin' ? 'var(--semantic-info-text)' : 'var(--semantic-success-text)'} />
-                      </div>
-                      <span style={{ fontSize: '11px', fontWeight: '600', color: note.from === 'admin' ? 'var(--semantic-info-text)' : 'var(--semantic-success-text)' }}>{note.actor}</span>
-                      <span style={{ fontSize: '11px', color: 'var(--border-dark)' }}>·</span>
-                      <span style={{ fontSize: '11px', color: 'var(--text-lighter)' }}>{note.date}</span>
-                      {note.from === 'admin' && (
-                        <span style={{ fontSize: '10px', fontWeight: '500', color: 'var(--primary-blue)', backgroundColor: 'var(--primary-light)', padding: '1px 6px', borderRadius: '6px', marginLeft: 'auto' }}>Admin</span>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Help Banner */}
-            <div style={{
-              backgroundColor: 'var(--semantic-info-bg)', borderRadius: 'var(--card-radius)',
-              border: '1px solid var(--semantic-info-border)', padding: '16px 20px',
-              display: 'flex', alignItems: 'flex-start', gap: '12px'
-            }}>
-              <HelpCircle size={18} color="var(--semantic-info-text)" style={{ flexShrink: 0, marginTop: '1px' }} />
-              <div>
-                <p style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '4px' }}>
-                  Need to add more information?
-                </p>
-                <p style={{ fontSize: '12px', color: 'var(--semantic-info-text)', lineHeight: '1.5' }}>
-                  Contact us at <strong>support@lorrybroker.in</strong> or call <strong>+91 12345 67890</strong> referencing ticket <strong>{ticket.id}</strong>.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column — Activity Timeline */}
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', minWidth: 0 }}>
-            
             {/* Activity Timeline */}
             <div style={{
               backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',

@@ -31,7 +31,7 @@ const LoginView = ({ onLogin, onSwitchToUser }) => {
     <div style={{
       width: '100vw',
       height: '100vh',
-      backgroundColor: 'var(--text-main)',
+      backgroundColor: '#0f172a',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -178,6 +178,7 @@ const LoginView = ({ onLogin, onSwitchToUser }) => {
                         width: '100%', padding: '14px 16px',
                         borderRadius: '8px', border: '1px solid var(--border-dark)',
                         fontSize: '14px', color: 'var(--text-main)', outline: 'none',
+                        backgroundColor: 'var(--card-bg)',
                         transition: 'border-color 0.2s',
                         boxSizing: 'border-box'
                       }}
@@ -201,6 +202,7 @@ const LoginView = ({ onLogin, onSwitchToUser }) => {
                             width: '100%', padding: '14px 44px 14px 16px',
                             borderRadius: '8px', border: '1px solid var(--border-dark)',
                             fontSize: '14px', color: 'var(--text-main)', outline: 'none',
+                            backgroundColor: 'var(--card-bg)',
                             transition: 'border-color 0.2s',
                             boxSizing: 'border-box'
                           }}
@@ -251,14 +253,14 @@ const LoginView = ({ onLogin, onSwitchToUser }) => {
                     disabled={viewState === 'signing_in'}
                     style={{
                       width: '100%', padding: '14px',
-                      backgroundColor: viewState === 'signing_in' ? 'var(--semantic-info-text)' : 'var(--semantic-info-border)', 
+                      backgroundColor: viewState === 'signing_in' ? 'var(--primary-blue)' : 'var(--primary-blue)', 
                       color: 'white', border: 'none', borderRadius: '8px',
                       fontSize: '15px', fontWeight: '600', cursor: viewState === 'signing_in' ? 'wait' : 'pointer',
                       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
                       transition: 'background-color 0.2s'
                     }}
-                    onMouseOver={(e) => { if(viewState !== 'signing_in') e.currentTarget.style.backgroundColor = 'var(--semantic-info-text)'; }}
-                    onMouseOut={(e) => { if(viewState !== 'signing_in') e.currentTarget.style.backgroundColor = 'var(--semantic-info-border)'; }}
+                    onMouseOver={(e) => { if(viewState !== 'signing_in') e.currentTarget.style.backgroundColor = '#2563eb'; }}
+                    onMouseOut={(e) => { if(viewState !== 'signing_in') e.currentTarget.style.backgroundColor = 'var(--primary-blue)'; }}
                   >
                     {viewState === 'signing_in' ? (
                       <>Signing In... <Loader2 size={18} style={{ animation: 'spin 1s linear infinite' }} /></>

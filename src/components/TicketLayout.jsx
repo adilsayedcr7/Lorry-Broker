@@ -18,12 +18,15 @@ const TicketLayout = ({ children, ticketData, allVerified = false, hasAnyRejecte
         minHeight: 0,
         paddingBottom: '8px',
       }}>
+
+        {/* ── Row 1: Company + Docs | Assignee + Audit Log ── */}
         <div style={{ 
           display: 'flex', 
           gap: 'var(--island-gap)', 
           alignItems: 'stretch',
+          marginBottom: 'var(--island-gap)',
         }}>
-          {/* Left main content column */}
+          {/* Left: Company Details + Verification Docs */}
           <div style={{ 
             flex: 1,
             display: 'flex', 
@@ -33,10 +36,9 @@ const TicketLayout = ({ children, ticketData, allVerified = false, hasAnyRejecte
           }}>
             <CompanyDetailsCard />
             {children}
-            <NotesSection />
           </div>
           
-          {/* Right side panel — stretches to match left column height */}
+          {/* Right: Assignee + Activity Log — stretches to match left */}
           <div style={{ 
             width: '340px', 
             flexShrink: 0, 
@@ -46,9 +48,34 @@ const TicketLayout = ({ children, ticketData, allVerified = false, hasAnyRejecte
           }}>
             <AssigneeCard />
             <ActivityLogCard />
-            <ActionPane allVerified={allVerified} hasAnyRejected={hasAnyRejected} isKYC={isKYC} />
           </div>
         </div>
+
+        {/* ── Row 2: Notes | Action Pane (same height) ── */}
+        <div style={{ 
+          display: 'flex', 
+          gap: 'var(--island-gap)', 
+          alignItems: 'stretch',
+        }}>
+          {/* Left: Notes */}
+          <div style={{ 
+            flex: 1,
+            display: 'flex', 
+            minWidth: 0, 
+          }}>
+            <NotesSection style={{ flex: 1 }} />
+          </div>
+          
+          {/* Right: Action Pane — matches Notes height */}
+          <div style={{ 
+            width: '340px', 
+            flexShrink: 0, 
+            display: 'flex',
+          }}>
+            <ActionPane allVerified={allVerified} hasAnyRejected={hasAnyRejected} isKYC={isKYC} style={{ flex: 1 }} />
+          </div>
+        </div>
+
       </div>
     </div>
   );

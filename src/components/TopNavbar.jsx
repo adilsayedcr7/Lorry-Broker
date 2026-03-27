@@ -318,4 +318,4 @@ const ProfileMenuItem = ({ icon, label, onClick, color = 'var(--text-main)', hov
   </button>
 );
 
-export default TopNavbar;
+export default React.memo(TopNavbar);

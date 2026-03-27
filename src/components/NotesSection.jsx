@@ -88,7 +88,7 @@ const ACTION_COLORS = {
   resubmission: { bg: 'var(--semantic-info-bg)', color: 'var(--semantic-info-text)', border: 'var(--semantic-info-border)' },
 };
 
-const NotesSection = () => {
+const NotesSection = ({ style }) => {
   const [notes, setNotes] = useState(MOCK_NOTES);
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -162,7 +162,7 @@ const NotesSection = () => {
   const visibleNotes = notes.slice(startIdx, startIdx + NOTES_PER_PAGE);
 
   return (
-    <DetailCard icon={StickyNote} iconBg='var(--semantic-warning-bg)' iconColor="var(--semantic-warning-text)" title="Notes">
+    <DetailCard icon={StickyNote} iconBg='var(--semantic-warning-bg)' iconColor="var(--semantic-warning-text)" title="Notes" style={style}>
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         
         {visibleNotes.map((note, idx) => (

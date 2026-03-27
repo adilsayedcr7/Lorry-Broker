@@ -858,7 +858,7 @@ const TicketCharts = ({ activeTab, tickets, onFilterStatus, onFilterType }) => {
             <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} dy={8} />
             <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} />
             <RechartsTooltip cursor={{ fill: 'var(--primary-light)', opacity: 0.3 }} contentStyle={{ borderRadius: '10px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', boxShadow: '0 4px 16px rgba(0,0,0,0.15)', fontSize: '12px' }} />
-            <Bar dataKey="tickets" fill="#f59e0b" radius={[4, 4, 0, 0]} maxBarSize={32} />
+            <Bar dataKey="tickets" fill="#f59e0b" radius={[4, 4, 0, 0]} maxBarSize={32} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       );
@@ -875,7 +875,7 @@ const TicketCharts = ({ activeTab, tickets, onFilterStatus, onFilterType }) => {
             <RechartsTooltip cursor={{ fill: 'var(--primary-light)', opacity: 0.3 }} contentStyle={{ borderRadius: '10px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', boxShadow: '0 4px 16px rgba(0,0,0,0.15)', fontSize: '12px' }} />
             <Legend iconType="circle" iconSize={4} formatter={renderLegendText} wrapperStyle={{ fontSize: '10px', display: 'flex', justifyContent: 'center' }} />
             {keys.map((k, i) => (
-              <Bar key={k} dataKey={k} stackId={isStacked ? 'a' : undefined} fill={STATUS_CHART_COLORS[k] || PALETTE[i % PALETTE.length]} radius={isStacked ? [0, 0, 0, 0] : [3, 3, 0, 0]} maxBarSize={isStacked ? 28 : 20} />
+              <Bar key={k} dataKey={k} stackId={isStacked ? 'a' : undefined} fill={STATUS_CHART_COLORS[k] || PALETTE[i % PALETTE.length]} radius={isStacked ? [0, 0, 0, 0] : [3, 3, 0, 0]} maxBarSize={isStacked ? 28 : 20} isAnimationActive={false} />
             ))}
           </BarChart>
         </ResponsiveContainer>
@@ -889,7 +889,7 @@ const TicketCharts = ({ activeTab, tickets, onFilterStatus, onFilterType }) => {
           <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} dy={8} />
           <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} />
           <RechartsTooltip cursor={{ fill: 'var(--primary-light)', opacity: 0.4 }} contentStyle={{ borderRadius: '10px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', boxShadow: '0 4px 16px rgba(0,0,0,0.15)', fontSize: '12px' }} />
-          <Bar dataKey="tickets" fill="var(--primary-blue)" radius={[4, 4, 0, 0]} maxBarSize={32} />
+          <Bar dataKey="tickets" fill="var(--primary-blue)" radius={[4, 4, 0, 0]} maxBarSize={32} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     );
@@ -908,7 +908,7 @@ const TicketCharts = ({ activeTab, tickets, onFilterStatus, onFilterType }) => {
     return (
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
-          <Pie data={data} cx="38%" cy="50%" innerRadius={40} outerRadius={62} paddingAngle={3} dataKey="value" stroke="none" style={{ outline: 'none' }}>
+          <Pie data={data} cx="38%" cy="50%" innerRadius={40} outerRadius={62} paddingAngle={3} dataKey="value" stroke="none" style={{ outline: 'none' }} isAnimationActive={false}>
             {data.map((_, i) => <Cell key={i} fill={colors[i % colors.length]} style={{ outline: 'none' }} />)}
           </Pie>
           <RechartsTooltip contentStyle={{ borderRadius: '10px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', boxShadow: '0 4px 16px rgba(0,0,0,0.15)', fontSize: '12px' }} />

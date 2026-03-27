@@ -390,4 +390,4 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
   );
 };
 
-export default Sidebar;
+export default React.memo(Sidebar);
