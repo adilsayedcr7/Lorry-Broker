@@ -55,11 +55,11 @@ const ExceptionsControlsView = () => {
                 <td style={{ padding: '16px', fontSize: '13px' }}>
                   <span style={{ color: 'var(--text-muted)', textDecoration: 'line-through' }}>{row.originalState}</span>
                   <span style={{ margin: '0 6px', color: 'var(--text-lighter)' }}>→</span>
-                  <span style={{ color: '#dc2626', fontWeight: '500' }}>{row.newState}</span>
+                  <span style={{ color: 'var(--semantic-error-text)', fontWeight: '500' }}>{row.newState}</span>
                 </td>
                 <td style={{ padding: '16px', fontSize: '13px', color: 'var(--text-muted)', maxWidth: '200px' }}>{row.reason}</td>
                 <td style={{ padding: '16px', textAlign: 'center' }}>
-                  <span style={{ padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '600', backgroundColor: row.status === 'Resolved' ? '#ecfdf5' : '#fefce8', color: row.status === 'Resolved' ? '#059669' : '#a16207' }}>
+                  <span style={{ padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '600', backgroundColor: row.status === 'Resolved' ? 'var(--semantic-success-bg)' : 'var(--semantic-warning-bg)', color: row.status === 'Resolved' ? 'var(--semantic-success-text)' : '#a16207' }}>
                     {row.status}
                   </span>
                 </td>
@@ -97,7 +97,7 @@ const ExceptionsControlsView = () => {
                 </td>
                 <td style={{ padding: '16px', fontSize: '13px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ color: 'var(--text-muted)', padding: '2px 6px', backgroundColor: '#f1f5f9', borderRadius: '4px' }}>
+                    <span style={{ color: 'var(--text-muted)', padding: '2px 6px', backgroundColor: 'var(--bg-color)', borderRadius: '4px' }}>
                       {row.type === 'Vehicle Swap' ? row.originalVehicle : row.originalDriver}
                     </span>
                     <RotateCw size={14} color="var(--text-lighter)"/>
@@ -118,20 +118,20 @@ const ExceptionsControlsView = () => {
       const filtered = mockSOS.filter(s => s.tripId.includes(searchQuery) || s.id.includes(searchQuery));
       return (
         <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '800px' }}>
-          <thead style={{ backgroundColor: '#fef2f2', borderBottom: '1px solid #fecaca' }}>
+          <thead style={{ backgroundColor: 'var(--semantic-error-bg)', borderBottom: '1px solid var(--semantic-error-bg)' }}>
             <tr>
-              <th style={{ padding: '16px 16px', textAlign: 'left', fontSize: '12px', color: '#991b1b', textTransform: 'uppercase' }}>Incident ID</th>
-              <th style={{ padding: '16px 16px', textAlign: 'left', fontSize: '12px', color: '#991b1b', textTransform: 'uppercase' }}>Reported At</th>
-              <th style={{ padding: '16px 16px', textAlign: 'left', fontSize: '12px', color: '#991b1b', textTransform: 'uppercase' }}>Reporter</th>
-              <th style={{ padding: '16px 16px', textAlign: 'left', fontSize: '12px', color: '#991b1b', textTransform: 'uppercase' }}>Location & Issue</th>
-              <th style={{ padding: '16px 16px', textAlign: 'center', fontSize: '12px', color: '#991b1b', textTransform: 'uppercase' }}>Status</th>
+              <th style={{ padding: '16px 16px', textAlign: 'left', fontSize: '12px', color: 'var(--semantic-error-text)', textTransform: 'uppercase' }}>Incident ID</th>
+              <th style={{ padding: '16px 16px', textAlign: 'left', fontSize: '12px', color: 'var(--semantic-error-text)', textTransform: 'uppercase' }}>Reported At</th>
+              <th style={{ padding: '16px 16px', textAlign: 'left', fontSize: '12px', color: 'var(--semantic-error-text)', textTransform: 'uppercase' }}>Reporter</th>
+              <th style={{ padding: '16px 16px', textAlign: 'left', fontSize: '12px', color: 'var(--semantic-error-text)', textTransform: 'uppercase' }}>Location & Issue</th>
+              <th style={{ padding: '16px 16px', textAlign: 'center', fontSize: '12px', color: 'var(--semantic-error-text)', textTransform: 'uppercase' }}>Status</th>
             </tr>
           </thead>
           <tbody>
             {filtered.map(row => (
               <tr key={row.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
                 <td style={{ padding: '16px', fontSize: '13px', fontWeight: '600', color: 'var(--text-main)' }}>
-                  {row.id} <br/><span style={{ fontSize: '11px', color: '#dc2626' }}>{row.tripId}</span>
+                  {row.id} <br/><span style={{ fontSize: '11px', color: 'var(--semantic-error-text)' }}>{row.tripId}</span>
                 </td>
                 <td style={{ padding: '16px', fontSize: '13px', color: 'var(--text-main)' }}>{row.timestamp}</td>
                 <td style={{ padding: '16px', fontSize: '13px', color: 'var(--text-main)' }}>
@@ -144,7 +144,7 @@ const ExceptionsControlsView = () => {
                   <p style={{ margin: 0, color: 'var(--text-muted)' }}>{row.issue}</p>
                 </td>
                 <td style={{ padding: '16px', textAlign: 'center' }}>
-                  <span style={{ padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '600', backgroundColor: row.status === 'Active' ? '#fef2f2' : '#ecfdf5', color: row.status === 'Active' ? '#dc2626' : '#059669', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <span style={{ padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '600', backgroundColor: row.status === 'Active' ? 'var(--semantic-error-bg)' : 'var(--semantic-success-bg)', color: row.status === 'Active' ? 'var(--semantic-error-text)' : 'var(--semantic-success-text)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                     {row.status === 'Active' && <AlertTriangle size={12}/>} {row.status}
                   </span>
                 </td>
@@ -169,11 +169,11 @@ const ExceptionsControlsView = () => {
         position: 'relative', overflow: 'hidden'
       }}>
         {/* Subtle red accent bar */}
-        <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '4px', backgroundColor: '#ef4444' }} />
+        <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '4px', backgroundColor: 'var(--semantic-error-text)' }} />
         
         <div>
           <h1 style={{ fontSize: 'var(--heading-xl)', fontWeight: '700', color: 'var(--text-main)', margin: '0 0 4px 0', display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <ShieldAlert size={28} color="#ef4444" /> Exceptions & Controls
+            <ShieldAlert size={28} color="var(--semantic-error-text)" /> Exceptions & Controls
           </h1>
           <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', margin: 0 }}>
             Audit log for severe operational interventions, automated safety overrides, and emergency cases.
@@ -181,8 +181,8 @@ const ExceptionsControlsView = () => {
         </div>
         
         <div style={{ 
-          display: 'flex', alignItems: 'center', backgroundColor: '#fef2f2', border: '1px solid #fecaca', 
-          padding: '8px 16px', borderRadius: '8px', color: '#ef4444', gap: '8px', fontWeight: '600', fontSize: '13px' 
+          display: 'flex', alignItems: 'center', backgroundColor: 'var(--semantic-error-bg)', border: '1px solid var(--semantic-error-bg)', 
+          padding: '8px 16px', borderRadius: '8px', color: 'var(--semantic-error-text)', gap: '8px', fontWeight: '600', fontSize: '13px' 
         }}>
           <AlertTriangle size={16} /> 1 Active SOS Requires Response
         </div>
@@ -210,8 +210,8 @@ const ExceptionsControlsView = () => {
                 style={{
                   padding: '16px 12px', border: 'none', background: 'none', cursor: 'pointer',
                   fontSize: '14px', fontWeight: isActive ? '600' : '500',
-                  color: isActive ? (isSOS ? '#dc2626' : 'var(--primary-blue)') : 'var(--text-muted)',
-                  borderBottom: isActive ? `2px solid ${isSOS ? '#dc2626' : 'var(--primary-blue)'}` : '2px solid transparent',
+                  color: isActive ? (isSOS ? 'var(--semantic-error-text)' : 'var(--primary-blue)') : 'var(--text-muted)',
+                  borderBottom: isActive ? `2px solid ${isSOS ? 'var(--semantic-error-text)' : 'var(--primary-blue)'}` : '2px solid transparent',
                   transition: 'all 0.2s', whiteSpace: 'nowrap'
                 }}
               >
@@ -225,7 +225,7 @@ const ExceptionsControlsView = () => {
         <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--border-light)' }}>
           <div style={{ 
             position: 'relative', width: '320px', display: 'flex', alignItems: 'center',
-            backgroundColor: '#f8fafc', border: '1px solid var(--border-medium)', borderRadius: '8px',
+            backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '8px',
             padding: '8px 12px', transition: 'all 0.2s'
           }}>
             <Search size={16} color="var(--text-lighter)" />

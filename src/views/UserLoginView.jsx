@@ -26,13 +26,13 @@ const UserLoginView = ({ onLogin, onSwitchToAdmin }) => {
   return (
     <div style={{
       width: '100vw', height: '100vh',
-      backgroundColor: '#3f3f46',
+      backgroundColor: 'var(--text-main)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       padding: '24px', boxSizing: 'border-box'
     }}>
       <div style={{
         width: '100%', maxWidth: '1200px', height: '100%', maxHeight: '800px',
-        backgroundColor: 'white', borderRadius: '24px',
+        backgroundColor: 'var(--card-bg)', borderRadius: '24px',
         display: 'flex', overflow: 'hidden',
         boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)'
       }}>
@@ -69,19 +69,19 @@ const UserLoginView = ({ onLogin, onSwitchToAdmin }) => {
           <div style={{ width: '100%', maxWidth: '380px' }}>
             
             <div style={{ textAlign: 'center', marginBottom: '40px' }}>
-              <h2 style={{ fontSize: '24px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>
+              <h2 style={{ fontSize: '24px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '8px' }}>
                 Sign in to your Account
               </h2>
-              <p style={{ fontSize: '14px', color: '#64748b' }}>
+              <p style={{ fontSize: '14px', color: 'var(--text-muted)' }}>
                 Welcome back. Please enter your details
               </p>
             </div>
 
             {viewState === 'error' && (
               <div style={{
-                backgroundColor: '#fef2f2', border: '1px solid #fca5a5', borderRadius: '8px',
+                backgroundColor: 'var(--semantic-error-bg)', border: '1px solid var(--semantic-error-bg)', borderRadius: '8px',
                 padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '10px',
-                color: '#dc2626', fontSize: '14px', fontWeight: '500', marginBottom: '24px'
+                color: 'var(--semantic-error-text)', fontSize: '14px', fontWeight: '500', marginBottom: '24px'
               }}>
                 <XCircle size={18} />
                 No account found with this email address.
@@ -91,15 +91,15 @@ const UserLoginView = ({ onLogin, onSwitchToAdmin }) => {
             {/* Password / OTP Toggle */}
             <div style={{
               display: 'flex', marginBottom: '24px',
-              backgroundColor: '#f1f5f9', borderRadius: '10px', padding: '3px',
+              backgroundColor: 'var(--bg-color)', borderRadius: '10px', padding: '3px',
             }}>
               <button
                 onClick={() => setLoginMode('password')}
                 style={{
                   flex: 1, padding: '10px', borderRadius: '8px', border: 'none',
                   fontSize: '13px', fontWeight: '600', cursor: 'pointer',
-                  backgroundColor: loginMode === 'password' ? 'white' : 'transparent',
-                  color: loginMode === 'password' ? '#0f172a' : '#94a3b8',
+                  backgroundColor: loginMode === 'password' ? 'var(--card-bg)' : 'transparent',
+                  color: loginMode === 'password' ? 'var(--text-main)' : 'var(--text-lighter)',
                   boxShadow: loginMode === 'password' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
                   transition: 'all 0.2s'
                 }}
@@ -111,8 +111,8 @@ const UserLoginView = ({ onLogin, onSwitchToAdmin }) => {
                 style={{
                   flex: 1, padding: '10px', borderRadius: '8px', border: 'none',
                   fontSize: '13px', fontWeight: '600', cursor: 'pointer',
-                  backgroundColor: loginMode === 'otp' ? 'white' : 'transparent',
-                  color: loginMode === 'otp' ? '#0f172a' : '#94a3b8',
+                  backgroundColor: loginMode === 'otp' ? 'var(--card-bg)' : 'transparent',
+                  color: loginMode === 'otp' ? 'var(--text-main)' : 'var(--text-lighter)',
                   boxShadow: loginMode === 'otp' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
                   transition: 'all 0.2s'
                 }}
@@ -125,7 +125,7 @@ const UserLoginView = ({ onLogin, onSwitchToAdmin }) => {
               
               {/* Email/Phone Input */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <label style={{ fontSize: '13px', fontWeight: '600', color: '#475569' }}>
+                <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)' }}>
                   Email or Mobile number
                 </label>
                 <input 
@@ -136,18 +136,18 @@ const UserLoginView = ({ onLogin, onSwitchToAdmin }) => {
                   onChange={(e) => { setEmail(e.target.value); if(viewState==='error') setViewState('default'); }}
                   style={{
                     width: '100%', padding: '14px 16px', borderRadius: '8px',
-                    border: '1px solid #cbd5e1', fontSize: '14px', color: '#0f172a',
+                    border: '1px solid var(--border-dark)', fontSize: '14px', color: 'var(--text-main)',
                     outline: 'none', transition: 'border-color 0.2s', boxSizing: 'border-box'
                   }}
-                  onFocus={(e) => { e.currentTarget.style.borderColor = '#93c5fd'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(147, 197, 253, 0.3)'; }}
-                  onBlur={(e) => { e.currentTarget.style.borderColor = '#cbd5e1'; e.currentTarget.style.boxShadow = 'none'; }}
+                  onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--semantic-info-border)'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(147, 197, 253, 0.3)'; }}
+                  onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--border-dark)'; e.currentTarget.style.boxShadow = 'none'; }}
                 />
               </div>
 
               {/* Password — only in password mode */}
               {loginMode === 'password' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  <label style={{ fontSize: '13px', fontWeight: '600', color: '#475569' }}>Password</label>
+                  <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)' }}>Password</label>
                   <input 
                     type="password"
                     required
@@ -156,11 +156,11 @@ const UserLoginView = ({ onLogin, onSwitchToAdmin }) => {
                     onChange={(e) => setPassword(e.target.value)}
                     style={{
                       width: '100%', padding: '14px 16px', borderRadius: '8px',
-                      border: '1px solid #cbd5e1', fontSize: '14px', color: '#0f172a',
+                      border: '1px solid var(--border-dark)', fontSize: '14px', color: 'var(--text-main)',
                       outline: 'none', transition: 'border-color 0.2s', boxSizing: 'border-box'
                     }}
-                    onFocus={(e) => { e.currentTarget.style.borderColor = '#93c5fd'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(147, 197, 253, 0.3)'; }}
-                    onBlur={(e) => { e.currentTarget.style.borderColor = '#cbd5e1'; e.currentTarget.style.boxShadow = 'none'; }}
+                    onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--semantic-info-border)'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(147, 197, 253, 0.3)'; }}
+                    onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--border-dark)'; e.currentTarget.style.boxShadow = 'none'; }}
                   />
                 </div>
               )}
@@ -172,7 +172,7 @@ const UserLoginView = ({ onLogin, onSwitchToAdmin }) => {
                   checked={keepLogged} onChange={(e) => setKeepLogged(e.target.checked)}
                   style={{ width: '16px', height: '16px', cursor: 'pointer', outline: 'none' }}
                 />
-                <label htmlFor="keepLoggedUser" style={{ fontSize: '13px', color: '#64748b', cursor: 'pointer', userSelect: 'none' }}>
+                <label htmlFor="keepLoggedUser" style={{ fontSize: '13px', color: 'var(--text-muted)', cursor: 'pointer', userSelect: 'none' }}>
                   Keep me logged in
                 </label>
               </div>
@@ -183,15 +183,15 @@ const UserLoginView = ({ onLogin, onSwitchToAdmin }) => {
                 disabled={viewState === 'signing_in'}
                 style={{
                   width: '100%', padding: '14px',
-                  backgroundColor: viewState === 'signing_in' ? '#3b82f6' : '#93c5fd',
+                  backgroundColor: viewState === 'signing_in' ? 'var(--semantic-info-text)' : 'var(--semantic-info-border)',
                   color: 'white', border: 'none', borderRadius: '8px',
                   fontSize: '15px', fontWeight: '600',
                   cursor: viewState === 'signing_in' ? 'wait' : 'pointer',
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
                   transition: 'background-color 0.2s'
                 }}
-                onMouseOver={(e) => { if(viewState !== 'signing_in') e.currentTarget.style.backgroundColor = '#60a5fa'; }}
-                onMouseOut={(e) => { if(viewState !== 'signing_in') e.currentTarget.style.backgroundColor = '#93c5fd'; }}
+                onMouseOver={(e) => { if(viewState !== 'signing_in') e.currentTarget.style.backgroundColor = 'var(--semantic-info-text)'; }}
+                onMouseOut={(e) => { if(viewState !== 'signing_in') e.currentTarget.style.backgroundColor = 'var(--semantic-info-border)'; }}
               >
                 {viewState === 'signing_in' ? (
                   <>Signing In... <Loader2 size={18} style={{ animation: 'spin 1s linear infinite' }} /></>
@@ -201,15 +201,15 @@ const UserLoginView = ({ onLogin, onSwitchToAdmin }) => {
               </button>
 
               {/* Create account + Switch to admin */}
-              <div style={{ textAlign: 'center', fontSize: '14px', color: '#64748b' }}>
-                New Here? <span style={{ color: '#3b82f6', fontWeight: '600', cursor: 'pointer', textDecoration: 'underline' }}>Create an account</span>
+              <div style={{ textAlign: 'center', fontSize: '14px', color: 'var(--text-muted)' }}>
+                New Here? <span style={{ color: 'var(--semantic-info-text)', fontWeight: '600', cursor: 'pointer', textDecoration: 'underline' }}>Create an account</span>
               </div>
 
-              <div style={{ textAlign: 'center', fontSize: '13px', color: '#94a3b8', marginTop: '-8px' }}>
+              <div style={{ textAlign: 'center', fontSize: '13px', color: 'var(--text-lighter)', marginTop: '-8px' }}>
                 Admin?{' '}
                 <span 
                   onClick={onSwitchToAdmin}
-                  style={{ color: '#3b82f6', fontWeight: '600', cursor: 'pointer', textDecoration: 'underline' }}
+                  style={{ color: 'var(--semantic-info-text)', fontWeight: '600', cursor: 'pointer', textDecoration: 'underline' }}
                 >
                   Sign in to Admin Console
                 </span>
@@ -220,7 +220,7 @@ const UserLoginView = ({ onLogin, onSwitchToAdmin }) => {
           {/* Footer */}
           <div style={{
             position: 'absolute', bottom: '24px', left: '0', right: '0',
-            textAlign: 'center', fontSize: '11px', color: '#94a3b8',
+            textAlign: 'center', fontSize: '11px', color: 'var(--text-lighter)',
             display: 'flex', justifyContent: 'center', gap: '6px'
           }}>
             <span>© 2026 Lorry Broker.</span>

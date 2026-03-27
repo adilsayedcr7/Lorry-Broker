@@ -27,7 +27,7 @@ const Notes = () => {
           padding: '12px',
           borderRadius: '10px',
           border: '1px solid var(--border-light)',
-          backgroundColor: '#fafafa',
+          backgroundColor: 'var(--bg-color)',
           fontSize: 'var(--body-md)',
           resize: 'none',
           outline: 'none',

@@ -10,8 +10,8 @@ const MOCK_NOTES = [
     type: 'EXTERNAL',
     date: 'Apr 21 · 4:32 PM',
     content: 'GSTIN certificate is not readable — please upload a clearer scan with all corners visible.',
-    initialsBg: '#dbeafe',
-    initialsColor: '#3b82f6'
+    initialsBg: 'var(--semantic-info-bg)',
+    initialsColor: 'var(--semantic-info-text)'
   },
   {
     id: 2,
@@ -20,8 +20,8 @@ const MOCK_NOTES = [
     type: 'INTERNAL',
     date: 'Apr 22 · 4:30 PM',
     content: 'Known client from 2024 — previous tickets resolved cleanly. Likely uploaded the wrong file by mistake.',
-    initialsBg: '#f1f5f9',
-    initialsColor: '#64748b'
+    initialsBg: 'var(--bg-color)',
+    initialsColor: 'var(--text-muted)'
   },
   {
     id: 3,
@@ -30,8 +30,8 @@ const MOCK_NOTES = [
     type: 'EXTERNAL',
     date: 'Apr 22 · 5:10 PM',
     content: 'This company has previous deals with us. Expedite if possible.',
-    initialsBg: '#dbeafe',
-    initialsColor: '#3b82f6'
+    initialsBg: 'var(--semantic-info-bg)',
+    initialsColor: 'var(--semantic-info-text)'
   },
   {
     id: 4,
@@ -40,8 +40,8 @@ const MOCK_NOTES = [
     type: 'INTERNAL',
     date: 'Apr 23 · 9:00 AM',
     content: 'Escalated to compliance team for manual review of the GSTIN document.',
-    initialsBg: '#fef3c7',
-    initialsColor: '#d97706'
+    initialsBg: 'var(--semantic-warning-bg)',
+    initialsColor: 'var(--semantic-warning-text)'
   },
   {
     id: 5,
@@ -50,8 +50,8 @@ const MOCK_NOTES = [
     type: 'INTERNAL',
     date: 'Apr 23 · 10:15 AM',
     content: 'Compliance confirmed the document is valid but low resolution. Asking for re-upload.',
-    initialsBg: '#f1f5f9',
-    initialsColor: '#64748b'
+    initialsBg: 'var(--bg-color)',
+    initialsColor: 'var(--text-muted)'
   },
   {
     id: 6,
@@ -60,8 +60,8 @@ const MOCK_NOTES = [
     type: 'EXTERNAL',
     date: 'Apr 23 · 11:00 AM',
     content: 'Re-uploaded GSTIN certificate with higher resolution scan.',
-    initialsBg: '#dbeafe',
-    initialsColor: '#3b82f6'
+    initialsBg: 'var(--semantic-info-bg)',
+    initialsColor: 'var(--semantic-info-text)'
   },
   {
     id: 7,
@@ -70,8 +70,8 @@ const MOCK_NOTES = [
     type: 'INTERNAL',
     date: 'Apr 23 · 2:00 PM',
     content: 'All documents verified. Ready for final approval.',
-    initialsBg: '#fef3c7',
-    initialsColor: '#d97706'
+    initialsBg: 'var(--semantic-warning-bg)',
+    initialsColor: 'var(--semantic-warning-text)'
   },
 ];
 
@@ -83,9 +83,9 @@ const ACTION_LABELS = {
   resubmission: 'RESUBMISSION',
 };
 const ACTION_COLORS = {
-  approved: { bg: '#ecfdf5', color: '#059669', border: '#86efac' },
-  rejected: { bg: '#fef2f2', color: '#ef4444', border: '#fca5a5' },
-  resubmission: { bg: '#eff6ff', color: '#2563eb', border: '#93c5fd' },
+  approved: { bg: 'var(--semantic-success-bg)', color: 'var(--semantic-success-text)', border: 'var(--semantic-success-border)' },
+  rejected: { bg: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)', border: 'var(--semantic-error-bg)' },
+  resubmission: { bg: 'var(--semantic-info-bg)', color: 'var(--semantic-info-text)', border: 'var(--semantic-info-border)' },
 };
 
 const NotesSection = () => {
@@ -111,7 +111,7 @@ const NotesSection = () => {
         type: isExternal ? 'EXTERNAL' : 'INTERNAL',
         date: dateStr,
         content,
-        initialsBg: '#ede9fe',
+        initialsBg: 'var(--primary-light)',
         initialsColor: '#7c3aed',
         action, // 'approved', 'rejected', 'resubmission'
       };
@@ -144,7 +144,7 @@ const NotesSection = () => {
         type: 'INTERNAL',
         date: dateStr,
         content,
-        initialsBg: '#ede9fe',
+        initialsBg: 'var(--primary-light)',
         initialsColor: '#7c3aed',
         docRef: { name: docName, size: docSize },
       };
@@ -162,7 +162,7 @@ const NotesSection = () => {
   const visibleNotes = notes.slice(startIdx, startIdx + NOTES_PER_PAGE);
 
   return (
-    <DetailCard icon={StickyNote} iconBg="#fef3c7" iconColor="#d97706" title="Notes">
+    <DetailCard icon={StickyNote} iconBg='var(--semantic-warning-bg)' iconColor="var(--semantic-warning-text)" title="Notes">
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         
         {visibleNotes.map((note, idx) => (
@@ -185,9 +185,9 @@ const NotesSection = () => {
                 <span style={{
                   padding: '2px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: '600',
                   display: 'flex', alignItems: 'center', gap: '4px',
-                  backgroundColor: note.type === 'EXTERNAL' ? '#dbeafe' : '#f1f5f9',
-                  color: note.type === 'EXTERNAL' ? '#2563eb' : '#64748b',
-                  border: `1px solid ${note.type === 'EXTERNAL' ? '#bfdbfe' : '#e2e8f0'}`
+                  backgroundColor: note.type === 'EXTERNAL' ? 'var(--semantic-info-bg)' : 'var(--bg-color)',
+                  color: note.type === 'EXTERNAL' ? 'var(--semantic-info-text)' : 'var(--text-muted)',
+                  border: `1px solid ${note.type === 'EXTERNAL' ? 'var(--semantic-info-border)' : 'var(--border-medium)'}`
                 }}>
                   {note.type === 'EXTERNAL' ? '↗' : '🔒'} {note.type}
                 </span>
@@ -195,15 +195,15 @@ const NotesSection = () => {
                   <span style={{
                     padding: '2px 8px', borderRadius: '12px', fontSize: '10px', fontWeight: '700',
                     letterSpacing: '0.5px',
-                    backgroundColor: ACTION_COLORS[note.action]?.bg || '#f1f5f9',
-                    color: ACTION_COLORS[note.action]?.color || '#64748b',
-                    border: `1px solid ${ACTION_COLORS[note.action]?.border || '#e2e8f0'}`,
+                    backgroundColor: ACTION_COLORS[note.action]?.bg || 'var(--bg-color)',
+                    color: ACTION_COLORS[note.action]?.color || 'var(--text-muted)',
+                    border: `1px solid ${ACTION_COLORS[note.action]?.border || 'var(--border-medium)'}`,
                   }}>
                     {ACTION_LABELS[note.action]}
                   </span>
                 )}
               </div>
-              <span style={{ fontSize: '12px', color: '#94a3b8' }}>{note.date}</span>
+              <span style={{ fontSize: '12px', color: 'var(--text-lighter)' }}>{note.date}</span>
             </div>
             
             {/* Note Content */}
@@ -221,17 +221,17 @@ const NotesSection = () => {
                 }}
                 style={{
                   marginTop: '10px', padding: '8px 12px', borderRadius: '8px',
-                  backgroundColor: '#eff6ff', border: '1px solid #bfdbfe',
+                  backgroundColor: 'var(--semantic-info-bg)', border: '1px solid var(--semantic-info-border)',
                   display: 'inline-flex', alignItems: 'center', gap: '8px',
                   cursor: 'pointer', transition: 'all 0.2s', fontSize: '12px',
-                  color: '#2563eb', fontWeight: '600',
+                  color: 'var(--semantic-info-text)', fontWeight: '600',
                 }}
-                onMouseOver={(e) => { e.currentTarget.style.backgroundColor = '#dbeafe'; }}
-                onMouseOut={(e) => { e.currentTarget.style.backgroundColor = '#eff6ff'; }}
+                onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--semantic-info-bg)'; }}
+                onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--semantic-info-bg)'; }}
               >
                 <Paperclip size={13} />
                 {note.docRef.name}
-                <span style={{ color: '#93c5fd', fontWeight: '400' }}>· Open Document</span>
+                <span style={{ color: 'var(--semantic-info-border)', fontWeight: '400' }}>· Open Document</span>
               </button>
             )}
           </div>
@@ -243,7 +243,7 @@ const NotesSection = () => {
           borderTop: '1px solid var(--border-light)',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between'
         }}>
-          <span style={{ fontSize: '13px', color: '#94a3b8' }}>
+          <span style={{ fontSize: '13px', color: 'var(--text-lighter)' }}>
             {startIdx + 1}–{Math.min(startIdx + NOTES_PER_PAGE, notes.length)} of {notes.length} notes
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -252,10 +252,10 @@ const NotesSection = () => {
               disabled={currentPage === 1}
               style={{
                 width: '32px', height: '32px', borderRadius: '8px',
-                border: '1px solid #e2e8f0', backgroundColor: 'white',
+                border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
-                color: currentPage === 1 ? '#cbd5e1' : '#64748b',
+                color: currentPage === 1 ? 'var(--border-dark)' : 'var(--text-muted)',
                 transition: 'all 0.2s'
               }}
             >
@@ -267,9 +267,9 @@ const NotesSection = () => {
                 onClick={() => setCurrentPage(page)}
                 style={{
                   width: '32px', height: '32px', borderRadius: '8px',
-                  border: page === currentPage ? '1px solid #3b82f6' : '1px solid transparent',
-                  backgroundColor: page === currentPage ? '#3b82f6' : 'transparent',
-                  color: page === currentPage ? 'white' : '#64748b',
+                  border: page === currentPage ? '1px solid var(--semantic-info-text)' : '1px solid transparent',
+                  backgroundColor: page === currentPage ? 'var(--semantic-info-text)' : 'transparent',
+                  color: page === currentPage ? 'white' : 'var(--text-muted)',
                   fontSize: '13px', fontWeight: '600',
                   cursor: 'pointer', transition: 'all 0.2s',
                   display: 'flex', alignItems: 'center', justifyContent: 'center'
@@ -284,10 +284,10 @@ const NotesSection = () => {
               disabled={currentPage === totalPages}
               style={{
                 width: '32px', height: '32px', borderRadius: '8px',
-                border: '1px solid #e2e8f0', backgroundColor: 'white',
+                border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
-                color: currentPage === totalPages ? '#cbd5e1' : '#64748b',
+                color: currentPage === totalPages ? 'var(--border-dark)' : 'var(--text-muted)',
                 transition: 'all 0.2s'
               }}
             >

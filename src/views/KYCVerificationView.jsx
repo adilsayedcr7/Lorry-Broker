@@ -2,10 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { Search, Filter, ShieldCheck, CheckCircle2, XCircle, Clock, RotateCcw, FileText, ChevronRight } from 'lucide-react';
 
 const TABS = [
-  { id: 'Pending Review', label: 'Pending Review (OCR Queue)', icon: Clock, color: '#f59e0b', bg: '#fef3c7' },
-  { id: 'Approved', label: 'Approved', icon: CheckCircle2, color: '#10b981', bg: '#d1fae5' },
-  { id: 'Rejected', label: 'Rejected', icon: XCircle, color: '#ef4444', bg: '#fee2e2' },
-  { id: 'Re-submitted', label: 'Re-submitted', icon: RotateCcw, color: '#3b82f6', bg: '#dbeafe' }
+  { id: 'Pending Review', label: 'Pending Review (OCR Queue)', icon: Clock, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
+  { id: 'Approved', label: 'Approved', icon: CheckCircle2, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
+  { id: 'Rejected', label: 'Rejected', icon: XCircle, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
+  { id: 'Re-submitted', label: 'Re-submitted', icon: RotateCcw, color: 'var(--semantic-info-text)', bg: 'var(--semantic-info-bg)' }
 ];
 
 const ROLES = ['All', 'Company', 'Transporter', 'Driver'];
@@ -103,7 +103,7 @@ const KYCVerificationView = ({ onReviewKYC }) => {
                 {tab.label}
                 <span style={{ 
                   padding: '2px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: '700',
-                  backgroundColor: isActive ? tab.bg : '#f1f5f9', color: isActive ? tab.color : 'var(--text-muted)'
+                  backgroundColor: isActive ? tab.bg : 'var(--bg-color)', color: isActive ? tab.color : 'var(--text-muted)'
                 }}>
                   {count}
                 </span>
@@ -117,7 +117,7 @@ const KYCVerificationView = ({ onReviewKYC }) => {
           
           <div style={{ 
             position: 'relative', width: '300px', display: 'flex', alignItems: 'center',
-            backgroundColor: '#f8fafc', border: '1px solid var(--border-medium)', borderRadius: '8px',
+            backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '8px',
             padding: '8px 12px'
           }}>
             <Search size={16} color="var(--text-lighter)" />
@@ -138,7 +138,7 @@ const KYCVerificationView = ({ onReviewKYC }) => {
                 style={{
                   padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: activeRole === role ? '600' : '500',
                   border: activeRole === role ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-                  backgroundColor: activeRole === role ? 'var(--primary-light)' : 'white',
+                  backgroundColor: activeRole === role ? 'var(--primary-light)' : 'var(--card-bg)',
                   color: activeRole === role ? 'var(--primary-blue)' : 'var(--text-muted)',
                   cursor: 'pointer', transition: 'all 0.15s'
                 }}
@@ -166,7 +166,7 @@ const KYCVerificationView = ({ onReviewKYC }) => {
             </thead>
             <tbody>
               {filteredData.map(row => (
-                <tr key={row.id} style={{ borderBottom: '1px solid var(--border-light)', transition: 'background-color 0.15s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = '#f8fafc'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'transparent'}>
+                <tr key={row.id} style={{ borderBottom: '1px solid var(--border-light)', transition: 'background-color 0.15s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = 'var(--bg-color)'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'transparent'}>
                   
                   <td style={{ padding: '16px 24px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -191,10 +191,10 @@ const KYCVerificationView = ({ onReviewKYC }) => {
                   {activeTab === 'Pending Review' && (
                     <td style={{ padding: '16px 24px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <div style={{ flex: 1, maxWidth: '100px', height: '6px', backgroundColor: '#e2e8f0', borderRadius: '3px', overflow: 'hidden' }}>
-                          <div style={{ height: '100%', width: `${row.ocrConfidence}%`, backgroundColor: row.ocrConfidence > 80 ? '#10b981' : row.ocrConfidence > 60 ? '#f59e0b' : '#ef4444', borderRadius: '3px' }} />
+                        <div style={{ flex: 1, maxWidth: '100px', height: '6px', backgroundColor: 'var(--border-medium)', borderRadius: '3px', overflow: 'hidden' }}>
+                          <div style={{ height: '100%', width: `${row.ocrConfidence}%`, backgroundColor: row.ocrConfidence > 80 ? 'var(--semantic-success-text)' : row.ocrConfidence > 60 ? 'var(--semantic-warning-text)' : 'var(--semantic-error-text)', borderRadius: '3px' }} />
                         </div>
-                        <span style={{ fontSize: '13px', fontWeight: '600', color: row.ocrConfidence > 80 ? '#10b981' : row.ocrConfidence > 60 ? '#f59e0b' : '#ef4444' }}>
+                        <span style={{ fontSize: '13px', fontWeight: '600', color: row.ocrConfidence > 80 ? 'var(--semantic-success-text)' : row.ocrConfidence > 60 ? 'var(--semantic-warning-text)' : 'var(--semantic-error-text)' }}>
                           {row.ocrConfidence}%
                         </span>
                       </div>
@@ -206,7 +206,7 @@ const KYCVerificationView = ({ onReviewKYC }) => {
                       onClick={() => onReviewKYC && onReviewKYC(row)}
                       style={{
                         padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--border-medium)',
-                        backgroundColor: 'white', color: 'var(--text-main)', fontSize: '13px', fontWeight: '600',
+                        backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', fontSize: '13px', fontWeight: '600',
                         cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px',
                         boxShadow: 'var(--shadow-sm)', transition: 'all 0.2s'
                       }}

@@ -24,15 +24,15 @@ const TicketHeader = ({ ticket, onBack }) => {
               width: '36px', height: '36px',
               borderRadius: '10px',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              backgroundColor: '#f1f5f9',
+              backgroundColor: 'var(--bg-color)',
               border: '1px solid var(--border-medium)',
               color: 'var(--text-muted)',
               cursor: 'pointer',
               transition: 'all 0.2s',
               flexShrink: 0
             }}
-            onMouseOver={(e) => { e.currentTarget.style.backgroundColor = '#e2e8f0'; e.currentTarget.style.color = 'var(--text-main)'; }}
-            onMouseOut={(e) => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.color = 'var(--text-muted)'; }}
+            onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--border-medium)'; e.currentTarget.style.color = 'var(--text-main)'; }}
+            onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.color = 'var(--text-muted)'; }}
             title="Back to tickets"
           >
             <ArrowLeft size={18} />
@@ -40,17 +40,17 @@ const TicketHeader = ({ ticket, onBack }) => {
         )}
         <div style={{
           width: '44px', height: '44px',
-          backgroundColor: '#f8fafc', borderRadius: '12px',
+          backgroundColor: 'var(--bg-color)', borderRadius: '12px',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           border: '1px solid var(--border-light)', flexShrink: 0,
         }}>
-          <Ticket size={20} color="#3b82f6" />
+          <Ticket size={20} color="var(--semantic-info-text)" />
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
           <span style={{ fontSize: '17px', fontWeight: '700', color: 'var(--text-main)', letterSpacing: '-0.2px' }}>
             Ticket #{ticket.id}
           </span>
-          <span style={{ fontSize: '13px', color: '#94a3b8', fontWeight: '400' }}>
+          <span style={{ fontSize: '13px', color: 'var(--text-lighter)', fontWeight: '400' }}>
             {ticket.typeLabel}
           </span>
         </div>
@@ -60,34 +60,34 @@ const TicketHeader = ({ ticket, onBack }) => {
       <div style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
         {/* Status */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-          <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Status</span>
+          <span style={{ fontSize: '11px', color: 'var(--text-lighter)', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Status</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <div style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#10b981' }} />
-            <span style={{ fontSize: '14px', color: '#10b981', fontWeight: '600' }}>Open</span>
+            <div style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: 'var(--semantic-success-text)' }} />
+            <span style={{ fontSize: '14px', color: 'var(--semantic-success-text)', fontWeight: '600' }}>Open</span>
           </div>
         </div>
 
-        <div style={{ width: '1px', height: '32px', backgroundColor: '#f1f5f9' }} />
+        <div style={{ width: '1px', height: '32px', backgroundColor: 'var(--bg-color)' }} />
 
         {/* Raised By */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-          <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Raised By</span>
+          <span style={{ fontSize: '11px', color: 'var(--text-lighter)', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Raised By</span>
           <span style={{ fontSize: '14px', color: 'var(--text-main)', fontWeight: '600' }}>{ticket.raisedBy}</span>
         </div>
 
-        <div style={{ width: '1px', height: '32px', backgroundColor: '#f1f5f9' }} />
+        <div style={{ width: '1px', height: '32px', backgroundColor: 'var(--bg-color)' }} />
 
         {/* Submitted On */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-          <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Submitted On</span>
+          <span style={{ fontSize: '11px', color: 'var(--text-lighter)', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Submitted On</span>
           <span style={{ fontSize: '14px', color: 'var(--text-main)', fontWeight: '600' }}>{ticket.submittedOn}</span>
         </div>
 
-        <div style={{ width: '1px', height: '32px', backgroundColor: '#f1f5f9' }} />
+        <div style={{ width: '1px', height: '32px', backgroundColor: 'var(--bg-color)' }} />
 
         {/* Updated On */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-          <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Updated On</span>
+          <span style={{ fontSize: '11px', color: 'var(--text-lighter)', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Updated On</span>
           <span style={{ fontSize: '14px', color: 'var(--text-main)', fontWeight: '600' }}>Mar 21, 2026</span>
         </div>
       </div>

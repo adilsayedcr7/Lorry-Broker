@@ -90,7 +90,7 @@ const AddTicketModal = ({ isOpen, onClose, onAddTicket }) => {
   const renderStepIcon = (num, active) => (
     <div style={{
       width: '28px', height: '28px', borderRadius: '50%',
-      backgroundColor: active ? 'var(--primary-blue)' : (step > num ? '#10b981' : '#e2e8f0'),
+      backgroundColor: active ? 'var(--primary-blue)' : (step > num ? 'var(--semantic-success-text)' : 'var(--border-medium)'),
       color: active || step > num ? 'white' : 'var(--text-muted)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       fontWeight: '600', fontSize: '14px', zIndex: 1
@@ -112,20 +112,20 @@ const AddTicketModal = ({ isOpen, onClose, onAddTicket }) => {
         border: '1px solid var(--border-medium)', position: 'relative' // relative for absolute close
       }}>
         {/* Header */}
-        <div style={{ padding: '24px', borderBottom: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#fafbfc' }}>
+        <div style={{ padding: '24px', borderBottom: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: 'var(--bg-color)' }}>
           <div>
             <h2 style={{ fontSize: 'var(--heading-lg)', fontWeight: '700', color: 'var(--text-main)', marginBottom: '4px' }}>Create Support Ticket</h2>
             <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>Manually open a ticket on behalf of a user.</p>
           </div>
-          <button onClick={onClose} style={{ padding: '8px', backgroundColor: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', borderRadius: '8px' }} onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#e2e8f0'} onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}>
+          <button onClick={onClose} style={{ padding: '8px', backgroundColor: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', borderRadius: '8px' }} onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--border-medium)'} onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}>
             <X size={20} />
           </button>
         </div>
 
         {/* Stepper */}
         <div style={{ padding: '0 48px', marginTop: '24px', position: 'relative' }}>
-          <div style={{ position: 'absolute', top: '14px', left: '76px', right: '76px', height: '2px', backgroundColor: '#e2e8f0', zIndex: 0 }}>
-            <div style={{ height: '100%', width: step === 2 ? '100%' : '0%', backgroundColor: '#10b981', transition: 'width 0.3s' }} />
+          <div style={{ position: 'absolute', top: '14px', left: '76px', right: '76px', height: '2px', backgroundColor: 'var(--border-medium)', zIndex: 0 }}>
+            <div style={{ height: '100%', width: step === 2 ? '100%' : '0%', backgroundColor: 'var(--semantic-success-text)', transition: 'width 0.3s' }} />
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
@@ -167,7 +167,7 @@ const AddTicketModal = ({ isOpen, onClose, onAddTicket }) => {
                   {isSearching && searchQuery.length > 0 && !formData.userId && (
                     <div style={{
                       position: 'absolute', top: 'calc(100% + 4px)', left: 0, right: 0,
-                      backgroundColor: 'white', border: '1px solid var(--border-medium)', borderRadius: '8px',
+                      backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', borderRadius: '8px',
                       boxShadow: 'var(--shadow-lg)', zIndex: 10, maxHeight: '160px', overflowY: 'auto'
                     }}>
                       {USERS.filter(u => u.name.toLowerCase().includes(searchQuery.toLowerCase())).map(u => (
@@ -179,7 +179,7 @@ const AddTicketModal = ({ isOpen, onClose, onAddTicket }) => {
                             setErrors({...errors, userId: null});
                           }}
                           style={{ padding: '12px', cursor: 'pointer', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
-                          onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#fafbfc'} onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'white'}
+                          onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--bg-color)'} onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'var(--card-bg)'}
                         >
                           <span style={{ fontSize: 'var(--body-md)', fontWeight: '500', color: 'var(--text-main)' }}>{u.name}</span>
                           <span style={{ fontSize: '12px', color: 'var(--text-muted)', backgroundColor: 'var(--border-light)', padding: '2px 8px', borderRadius: '10px' }}>{u.role}</span>
@@ -204,7 +204,7 @@ const AddTicketModal = ({ isOpen, onClose, onAddTicket }) => {
                         onClick={() => setFormData({...formData, type: type.id})}
                         style={{
                           padding: '16px', borderRadius: '12px', border: `2px solid ${isSelected ? 'var(--primary-blue)' : 'var(--border-medium)'}`,
-                          backgroundColor: isSelected ? 'var(--primary-light)' : 'white', cursor: 'pointer', transition: 'all 0.2s'
+                          backgroundColor: isSelected ? 'var(--primary-light)' : 'var(--card-bg)', cursor: 'pointer', transition: 'all 0.2s'
                         }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
@@ -242,7 +242,7 @@ const AddTicketModal = ({ isOpen, onClose, onAddTicket }) => {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   <label style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-main)' }}>Priority</label>
                   <div style={{ position: 'relative' }}>
-                    <select value={formData.priority} onChange={e => setFormData({...formData, priority: e.target.value})} style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: 'var(--body-md)', outline: 'none', appearance: 'none', backgroundColor: 'white' }}>
+                    <select value={formData.priority} onChange={e => setFormData({...formData, priority: e.target.value})} style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: 'var(--body-md)', outline: 'none', appearance: 'none', backgroundColor: 'var(--card-bg)' }}>
                       {PRIORITIES.map(p => <option key={p} value={p}>{p}</option>)}
                     </select>
                     <ChevronDown size={16} color="var(--text-lighter)" style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
@@ -251,7 +251,7 @@ const AddTicketModal = ({ isOpen, onClose, onAddTicket }) => {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   <label style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-main)' }}>Assign To Group</label>
                   <div style={{ position: 'relative' }}>
-                    <select value={formData.assignedGroup} onChange={e => setFormData({...formData, assignedGroup: e.target.value})} style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: 'var(--body-md)', outline: 'none', appearance: 'none', backgroundColor: 'white' }}>
+                    <select value={formData.assignedGroup} onChange={e => setFormData({...formData, assignedGroup: e.target.value})} style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: 'var(--body-md)', outline: 'none', appearance: 'none', backgroundColor: 'var(--card-bg)' }}>
                       {GROUPS.map(g => <option key={g} value={g}>{g}</option>)}
                     </select>
                     <ChevronDown size={16} color="var(--text-lighter)" style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
@@ -271,9 +271,9 @@ const AddTicketModal = ({ isOpen, onClose, onAddTicket }) => {
         </div>
 
         {/* Footer */}
-        <div style={{ padding: '20px 24px', borderTop: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#fafbfc' }}>
+        <div style={{ padding: '20px 24px', borderTop: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: 'var(--bg-color)' }}>
           {step === 2 ? (
-            <button onClick={() => setStep(1)} style={{ padding: '10px 20px', backgroundColor: 'white', color: 'var(--text-main)', border: '1px solid var(--border-medium)', borderRadius: '8px', fontWeight: '600', fontSize: 'var(--body-md)', cursor: 'pointer' }}>
+            <button onClick={() => setStep(1)} style={{ padding: '10px 20px', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', border: '1px solid var(--border-medium)', borderRadius: '8px', fontWeight: '600', fontSize: 'var(--body-md)', cursor: 'pointer' }}>
               Back
             </button>
           ) : <div />}

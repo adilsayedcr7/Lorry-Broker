@@ -38,7 +38,7 @@ const FundReleaseTicketView = ({ onDocsViewed }) => {
   }, []);
 
   return (
-    <DetailCard icon={CreditCard} iconBg="#eff6ff" iconColor="#3b82f6" title="Fund Release Request">
+    <DetailCard icon={CreditCard} iconBg='var(--semantic-info-bg)' iconColor="var(--semantic-info-text)" title="Fund Release Request">
       {/* Content Area */}
       <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
 
@@ -47,7 +47,7 @@ const FundReleaseTicketView = ({ onDocsViewed }) => {
 
           {/* Trip Info Card */}
           <div style={{
-            flex: 1, backgroundColor: '#f8fafc', borderRadius: '14px',
+            flex: 1, backgroundColor: 'var(--bg-color)', borderRadius: '14px',
             padding: '20px', border: '1px solid var(--border-light)'
           }}>
             <h3 style={{
@@ -61,13 +61,13 @@ const FundReleaseTicketView = ({ onDocsViewed }) => {
               <InfoRow icon={<User size={14} />} label="Driver Name" value="Ramesh Kumar (DRV-8492)" />
               <InfoRow icon={<Truck size={14} />} label="Transporter Name" value="FastLogistics (TRN-921)" />
               <InfoRow icon={<ClipboardCheck size={14} />} label="Payment Stage" value="Final (POD based)" />
-              <InfoRow icon={<CheckCircle size={14} />} label="Milestone Achieved?" value="Yes" badge badgeColor="#059669" badgeBg="#D1FAE5" />
+              <InfoRow icon={<CheckCircle size={14} />} label="Milestone Achieved?" value="Yes" badge badgeColor="var(--semantic-success-text)" badgeBg='var(--semantic-success-bg)' />
             </div>
           </div>
 
           {/* Financial Details Card */}
           <div style={{
-            flex: 1, backgroundColor: '#f8fafc', borderRadius: '14px',
+            flex: 1, backgroundColor: 'var(--bg-color)', borderRadius: '14px',
             padding: '20px', border: '1px solid var(--border-light)'
           }}>
             <h3 style={{
@@ -85,8 +85,8 @@ const FundReleaseTicketView = ({ onDocsViewed }) => {
             {/* Highlighted Requested Amount */}
             <div style={{
               marginTop: '18px', padding: '14px 16px',
-              background: 'linear-gradient(135deg, #EFF6FF, #DBEAFE)',
-              borderRadius: '12px', border: '1px solid #93C5FD',
+              background: 'linear-gradient(135deg, var(--semantic-info-bg), var(--semantic-info-bg))',
+              borderRadius: '12px', border: '1px solid var(--semantic-info-border)',
               display: 'flex', justifyContent: 'space-between', alignItems: 'center'
             }}>
               <span style={{ fontSize: '13px', color: 'var(--primary-blue)', fontWeight: '500' }}>Requested Amount</span>
@@ -100,7 +100,7 @@ const FundReleaseTicketView = ({ onDocsViewed }) => {
 
           {/* Approval & Context Card */}
           <div style={{
-            flex: 1, backgroundColor: '#f8fafc', borderRadius: '14px',
+            flex: 1, backgroundColor: 'var(--bg-color)', borderRadius: '14px',
             padding: '20px', border: '1px solid var(--border-light)'
           }}>
             <h3 style={{
@@ -110,7 +110,7 @@ const FundReleaseTicketView = ({ onDocsViewed }) => {
               Approval & Context
             </h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <InfoRow icon={<Shield size={14} />} label="POD Status" value="Verified" badge badgeColor="#059669" badgeBg="#D1FAE5" />
+              <InfoRow icon={<Shield size={14} />} label="POD Status" value="Verified" badge badgeColor="var(--semantic-success-text)" badgeBg='var(--semantic-success-bg)' />
               <InfoRow icon={<User size={14} />} label="Approval Required From" value="Company Admin" />
               <InfoRow icon={<ClipboardCheck size={14} />} label="Reason for Release" value="Trip Completed & POD Verified" />
             </div>
@@ -123,7 +123,7 @@ const FundReleaseTicketView = ({ onDocsViewed }) => {
               </div>
               <div style={{
                 padding: '16px',
-                backgroundColor: 'white',
+                backgroundColor: 'var(--card-bg)',
                 borderRadius: '10px',
                 border: '1px solid var(--border-light)',
                 fontSize: '13px',
@@ -137,7 +137,7 @@ const FundReleaseTicketView = ({ onDocsViewed }) => {
 
           {/* Attachments Card */}
           <div style={{
-            flex: 1, backgroundColor: '#f8fafc', borderRadius: '14px',
+            flex: 1, backgroundColor: 'var(--bg-color)', borderRadius: '14px',
             padding: '20px', border: '1px solid var(--border-light)'
           }}>
             <h3 style={{
@@ -198,27 +198,27 @@ const AttachmentCard = ({ name, size, viewed, onClick }) => (
     style={{
       display: 'flex', alignItems: 'center',
       padding: '12px 16px',
-      border: viewed ? '1px solid #86efac' : '1px solid var(--border-medium)',
+      border: viewed ? '1px solid var(--semantic-success-border)' : '1px solid var(--border-medium)',
       borderRadius: '12px',
-      backgroundColor: viewed ? '#ecfdf5' : 'white',
+      backgroundColor: viewed ? 'var(--semantic-success-bg)' : 'var(--card-bg)',
       justifyContent: 'space-between', transition: 'all 0.2s', cursor: 'pointer'
     }}
     onMouseOver={(e) => { if (!viewed) { e.currentTarget.style.borderColor = 'var(--primary-blue)'; e.currentTarget.style.backgroundColor = 'var(--primary-light)'; }}}
-    onMouseOut={(e) => { if (!viewed) { e.currentTarget.style.borderColor = 'var(--border-medium)'; e.currentTarget.style.backgroundColor = 'white'; }}}
+    onMouseOut={(e) => { if (!viewed) { e.currentTarget.style.borderColor = 'var(--border-medium)'; e.currentTarget.style.backgroundColor = 'var(--card-bg)'; }}}
   >
     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
       <div style={{
-        padding: '8px', backgroundColor: viewed ? '#d1fae5' : '#EFF6FF', borderRadius: '8px',
+        padding: '8px', backgroundColor: viewed ? 'var(--semantic-success-bg)' : 'var(--semantic-info-bg)', borderRadius: '8px',
         display: 'flex', alignItems: 'center', justifyContent: 'center'
       }}>
-        <Paperclip size={15} color={viewed ? '#059669' : 'var(--primary-blue)'} />
+        <Paperclip size={15} color={viewed ? 'var(--semantic-success-text)' : 'var(--primary-blue)'} />
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-        <span style={{ fontSize: '13px', color: viewed ? '#059669' : 'var(--text-main)', fontWeight: '500' }}>{name}</span>
+        <span style={{ fontSize: '13px', color: viewed ? 'var(--semantic-success-text)' : 'var(--text-main)', fontWeight: '500' }}>{name}</span>
         <span style={{ fontSize: '11px', color: 'var(--text-lighter)' }}>{size}</span>
       </div>
     </div>
-    <span style={{ color: viewed ? '#059669' : 'var(--primary-blue)', fontSize: '12px', fontWeight: '600' }}>
+    <span style={{ color: viewed ? 'var(--semantic-success-text)' : 'var(--primary-blue)', fontSize: '12px', fontWeight: '600' }}>
       {viewed ? '✓ Viewed' : 'View'}
     </span>
   </div>

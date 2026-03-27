@@ -1,13 +1,14 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Plus, Filter, Search, ChevronLeft, ChevronRight, ChevronDown, Edit3, Trash2, ArrowUpDown, ArrowUp, ArrowDown, X, Truck, Pencil } from 'lucide-react';
+import { ListingTableLayout, TopFilterBar, PaginationStrip, StandardTable, StandardThead, StandardTh, StandardTr, StandardTd } from '../components/StandardTableLayout';
 
-const STAT_OPTIONS = ['Total Transporters', 'Active Transporters', 'Inactive Transporters', 'Suspended Transporters'];
+const STAT_OPTIONS = ['Total Transporters', 'Active Transporters', 'Inactive Transporters', 'Suspended Transporters', 'Total Fleet', 'Avg Rating', 'New This Month', 'Verified Transporters'];
 
 const STATUSES = ['Active', 'Inactive', 'Suspended'];
 const STATUS_COLORS = {
-  Active:    { dot: '#10b981', text: '#059669' },
-  Inactive:  { dot: '#94a3b8', text: '#64748b' },
-  Suspended: { dot: '#ef4444', text: '#dc2626' },
+  Active:    { dot: 'var(--semantic-success-text)', text: 'var(--semantic-success-text)' },
+  Inactive:  { dot: 'var(--text-lighter)', text: 'var(--text-muted)' },
+  Suspended: { dot: 'var(--semantic-error-text)', text: 'var(--semantic-error-text)' },
 };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -42,8 +43,7 @@ const allTransporters = generateTransporters();
 const TransporterListingPage = ({ onOpenTransporter }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
-  const [hoveredRow, setHoveredRow] = useState(null);
-  const [sortField, setSortField] = useState(null);
+    const [sortField, setSortField] = useState(null);
   const [sortDir, setSortDir] = useState('asc');
   const [fromMonth, setFromMonth] = useState('');
   const [toMonth, setToMonth] = useState('');
@@ -103,9 +103,13 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
       'Total Transporters': allTransporters.length, 
       'Active Transporters': allTransporters.filter(t => t.status === 'Active').length, 
       'Inactive Transporters': allTransporters.filter(t => t.status === 'Inactive').length, 
-      'Suspended Transporters': allTransporters.filter(t => t.status === 'Suspended').length 
+      'Suspended Transporters': allTransporters.filter(t => t.status === 'Suspended').length,
+      'Total Fleet': allTransporters.reduce((sum, t) => sum + t.totalTrips, 0),
+      'Avg Rating': (allTransporters.reduce((sum, t) => sum + parseFloat(t.review), 0) / allTransporters.length).toFixed(1),
+      'New This Month': allTransporters.filter(t => t.createdDate.getMonth() === new Date().getMonth()).length,
+      'Verified Transporters': allTransporters.filter(t => t.status === 'Active').length - 2,
     };
-    const mockIcons = { 'Total Transporters': '🚛', 'Active Transporters': '✅', 'Inactive Transporters': '⏸️', 'Suspended Transporters': '🚫' };
+    const mockIcons = { 'Total Transporters': '🚛', 'Active Transporters': '✅', 'Inactive Transporters': '⏸️', 'Suspended Transporters': '🚫', 'Total Fleet': '🚚', 'Avg Rating': '⭐', 'New This Month': '🆕', 'Verified Transporters': '✔️' };
     newStats[index] = { label: newLabel, value: mockValues[newLabel] || 0, icon: mockIcons[newLabel] || '🚛' };
     setStats(newStats);
   };
@@ -139,7 +143,7 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
         </div>
         <button style={{
           display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 20px',
-          backgroundColor: 'var(--primary-blue)', color: 'white', borderRadius: '10px',
+          backgroundColor: 'var(--primary-blue)', color: 'var(--card-bg)', borderRadius: '10px',
           fontWeight: '600', fontSize: 'var(--body-md)', boxShadow: '0 2px 8px rgba(37,99,235,0.25)',
           transition: 'all 0.2s', cursor: 'pointer'
         }}
@@ -162,164 +166,105 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
       </div>
 
       {/* Main Content Island */}
-      <div style={{
-        backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
-        boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
-        display: 'flex', flexDirection: 'column'
-      }}>
-        
-        {/* Filter Bar */}
-        <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <Filter size={16} color="var(--text-muted)" />
+      <ListingTableLayout
+        filters={
+          <TopFilterBar
+            resultCount={filteredTransporters.length}
+            searchQuery={searchQuery}
+            onSearchChange={(q) => { setSearchQuery(q); setCurrentPage(1); }}
+            searchPlaceholder="Search transporters by name or contact..."
+          >
             <MonthPicker label="From" value={fromMonth} onChange={(v) => { setFromMonth(v); setCurrentPage(1); }} />
             <MonthPicker label="To" value={toMonth} onChange={(v) => { setToMonth(v); setCurrentPage(1); }} />
             <button 
               onClick={clearFilters}
               style={{
-                padding: '8px 16px', borderRadius: '8px', border: hasFilters ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-                fontSize: 'var(--body-sm)', fontWeight: '500', color: hasFilters ? 'var(--primary-blue)' : 'var(--text-muted)',
-                backgroundColor: hasFilters ? 'var(--primary-light)' : 'white', cursor: 'pointer', transition: 'all 0.2s',
-                display: 'flex', alignItems: 'center', gap: '6px'
+                padding: '6px 14px', borderRadius: '8px', border: hasFilters ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
+                fontSize: '13px', fontWeight: '500', color: hasFilters ? 'var(--primary-blue)' : 'var(--text-muted)',
+                backgroundColor: hasFilters ? 'var(--primary-light)' : 'transparent', cursor: 'pointer', transition: 'all 0.2s',
+                display: 'flex', alignItems: 'center', gap: '4px'
               }}
             >
-              {hasFilters && <X size={14} />} Clear All
+              {hasFilters && <X size={12} />} Clear All
             </button>
-          </div>
-
-          <div style={{
-            display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 16px', borderRadius: '10px',
-            border: searchQuery ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-            backgroundColor: searchQuery ? 'var(--primary-light)' : 'white', width: '280px', transition: 'all 0.2s'
-          }}>
-            <Search size={16} color={searchQuery ? 'var(--primary-blue)' : 'var(--text-lighter)'} />
-            <input 
-              placeholder="Search transporters by name or contact..."
-              value={searchQuery}
-              onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-              style={{ border: 'none', outline: 'none', fontSize: 'var(--body-md)', color: 'var(--text-main)', width: '100%', backgroundColor: 'transparent' }}
-            />
-          </div>
-        </div>
-
+          </TopFilterBar>
+        }
+        pagination={
+          <PaginationStrip
+            currentPage={currentPage}
+            totalResults={filteredTransporters.length}
+            resultsPerPage={perPage}
+            onPageChange={setCurrentPage}
+          />
+        }
+      >
         {/* Table Header */}
-        <div style={{
-          display: 'grid', gridTemplateColumns: '2fr 1.5fr 1.5fr 1fr 1fr 1fr',
-          padding: '16px 24px', borderBottom: '2px solid var(--border-light)', backgroundColor: '#fcfcfd'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }} onClick={() => handleSort('name')}>
-            <span style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Transporter Name</span>
-            {sortField === 'name' ? (sortDir === 'asc' ? <ArrowUp size={14} color="var(--primary-blue)"/> : <ArrowDown size={14} color="var(--primary-blue)"/>) : <ArrowUpDown size={14} color="var(--text-lighter)"/>}
-          </div>
-          <span style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Contact Person</span>
-          <span style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Phone Number</span>
-          <span style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Fleet Size</span>
-          <span style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Review</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }} onClick={() => handleSort('status')}>
-            <span style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Status</span>
-            {sortField === 'status' ? (sortDir === 'asc' ? <ArrowUp size={14} color="var(--primary-blue)"/> : <ArrowDown size={14} color="var(--primary-blue)"/>) : <ArrowUpDown size={14} color="var(--text-lighter)"/>}
-          </div>
-        </div>
+        <StandardTable>
+          <StandardThead>
+            <tr>
+              <StandardTh>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }} onClick={() => handleSort('name')}>
+                  <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Transporter Name</span>
+                  {sortField === 'name' ? (sortDir === 'asc' ? <ArrowUp size={14} color="var(--primary-blue)"/> : <ArrowDown size={14} color="var(--primary-blue)"/>) : <ArrowUpDown size={14} color="var(--text-lighter)"/>}
+                </div>
+              </StandardTh>
+              <StandardTh>Contact Person</StandardTh>
+              <StandardTh>Phone Number</StandardTh>
+              <StandardTh>Fleet Size</StandardTh>
+              <StandardTh>Review</StandardTh>
+              <StandardTh>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }} onClick={() => handleSort('status')}>
+                  <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Status</span>
+                  {sortField === 'status' ? (sortDir === 'asc' ? <ArrowUp size={14} color="var(--primary-blue)"/> : <ArrowDown size={14} color="var(--primary-blue)"/>) : <ArrowUpDown size={14} color="var(--text-lighter)"/>}
+                </div>
+              </StandardTh>
+              <StandardTh><span /></StandardTh>
+            </tr>
+          </StandardThead>
+          <tbody>
+            {paginatedTransporters.length === 0 ? (
+              <tr>
+                <td colSpan={7} style={{ padding: '60px 24px', textAlign: 'center' }}>
+                  <p style={{ fontSize: 'var(--heading-md)', color: 'var(--text-lighter)', fontWeight: '500', marginBottom: '8px' }}>
+                    No transporters found
+                  </p>
+                </td>
+              </tr>
+            ) : (
+            paginatedTransporters.map((transporter) => (
+              <StandardTr key={transporter.id} onClick={() => onOpenTransporter(transporter)}>
+              <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '500' }}>{transporter.name}</span></StandardTd>
+              <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)' }}>{transporter.contact}</span></StandardTd>
+              <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)' }}>{transporter.phone}</span></StandardTd>
+              <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)' }}>{transporter.fleetSize} Trucks</span></StandardTd>
+              <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)' }}>{transporter.review} ⭐</span></StandardTd>
+              <StandardTd><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: STATUS_COLORS[transporter.status].dot }} /><span style={{ fontSize: 'var(--body-md)', color: STATUS_COLORS[transporter.status].text, fontWeight: '500' }}>{transporter.status}</span></div></StandardTd>
 
-        {/* Table Body */}
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          {paginatedTransporters.map((transporter) => (
-            <div 
-              key={transporter.id}
-              onMouseEnter={() => setHoveredRow(transporter.id)}
-              onMouseLeave={() => setHoveredRow(null)}
-              onClick={() => onOpenTransporter(transporter)}
-              style={{
-                display: 'grid', gridTemplateColumns: '2fr 1.5fr 1.5fr 1fr 1fr 1fr',
-                padding: '20px 24px', borderBottom: '1px solid var(--border-light)',
-                backgroundColor: hoveredRow === transporter.id ? '#f8fafc' : 'transparent',
-                transition: 'background-color 0.15s', cursor: 'pointer', position: 'relative'
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '500' }}>{transporter.name}</span>
-              </div>
-              <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', display: 'flex', alignItems: 'center' }}>{transporter.contact}</span>
-              <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', display: 'flex', alignItems: 'center' }}>{transporter.phone}</span>
-              <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', display: 'flex', alignItems: 'center' }}>{transporter.fleetSize} Trucks</span>
-              <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', display: 'flex', alignItems: 'center' }}>{transporter.review} ⭐</span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: STATUS_COLORS[transporter.status].dot }} />
-                <span style={{ fontSize: 'var(--body-md)', color: STATUS_COLORS[transporter.status].text, fontWeight: '500' }}>{transporter.status}</span>
-              </div>
-
-              {/* Hover Actions */}
-              {hoveredRow === transporter.id && (
-                <div style={{
-                  position: 'absolute', right: '24px', top: '50%', transform: 'translateY(-50%)',
-                  display: 'flex', gap: '8px', backgroundColor: hoveredRow === transporter.id ? '#f8fafc' : 'transparent',
-                  paddingLeft: '12px'
-                }}>
+              <StandardTd>
+                <div className="row-actions" style={{ display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'flex-end' }}>
+                  
                   <button style={{
                     padding: '8px', borderRadius: '8px', border: '1px solid var(--border-medium)',
-                    backgroundColor: 'white', color: 'var(--text-main)', cursor: 'pointer',
+                    backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', cursor: 'pointer',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'var(--shadow-sm)'
                   }}>
                     <Edit3 size={16} />
                   </button>
                   <button style={{
-                    padding: '8px', borderRadius: '8px', border: '1px solid #fecaca',
-                    backgroundColor: '#fef2f2', color: '#ef4444', cursor: 'pointer',
+                    padding: '8px', borderRadius: '8px', border: '1px solid var(--semantic-error-bg)',
+                    backgroundColor: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)', cursor: 'pointer',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'var(--shadow-sm)'
                   }}>
                     <Trash2 size={16} />
                   </button>
                 </div>
-              )}
-            </div>
-          ))}
-          {paginatedTransporters.length === 0 && (
-            <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
-              No transporters found matching your filters.
-            </div>
+              </StandardTd>
+            </StandardTr>
+          ))
           )}
-        </div>
-
-        {/* Pagination */}
-        <div style={{
-          padding: '16px 24px', borderTop: '1px solid var(--border-light)',
-          display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '16px',
-          backgroundColor: 'white'
-        }}>
-          <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-lighter)' }}>
-            Page {currentPage} of {totalPages}
-          </span>
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <button 
-              disabled={currentPage === 1}
-              onClick={() => setCurrentPage(p => p - 1)}
-              style={{
-                width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                border: '1px solid var(--border-medium)', borderRadius: '10px',
-                backgroundColor: currentPage === 1 ? '#f8fafc' : 'white',
-                color: currentPage === 1 ? 'var(--text-lighter)' : 'var(--text-main)',
-                cursor: currentPage === 1 ? 'not-allowed' : 'pointer', transition: 'all 0.2s'
-              }}
-            >
-              <ChevronLeft size={16} />
-            </button>
-            <button 
-              disabled={currentPage === totalPages}
-              onClick={() => setCurrentPage(p => p + 1)}
-              style={{
-                width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                border: '1px solid var(--border-medium)', borderRadius: '10px',
-                backgroundColor: currentPage === totalPages ? '#f8fafc' : 'white',
-                color: currentPage === totalPages ? 'var(--text-lighter)' : 'var(--text-main)',
-                cursor: currentPage === totalPages ? 'not-allowed' : 'pointer', transition: 'all 0.2s'
-              }}
-            >
-              <ChevronRight size={16} />
-            </button>
-          </div>
-        </div>
-
-      </div>
+          </tbody>
+        </StandardTable>
+      </ListingTableLayout>
     </div>
   );
 };
@@ -346,7 +291,7 @@ const MonthPicker = ({ label, value, onChange }) => {
           display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', borderRadius: '10px',
           border: value ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
           fontSize: 'var(--body-sm)', fontWeight: value ? '600' : '500',
-          color: value ? 'var(--primary-blue)' : 'var(--text-muted)', backgroundColor: value ? 'var(--primary-light)' : 'white',
+          color: value ? 'var(--primary-blue)' : 'var(--text-muted)', backgroundColor: value ? 'var(--primary-light)' : 'var(--card-bg)',
           cursor: 'pointer', transition: 'all 0.2s', minWidth: '100px', justifyContent: 'space-between'
         }}
       >
@@ -355,7 +300,7 @@ const MonthPicker = ({ label, value, onChange }) => {
       {isOpen && (
         <div style={{
           position: 'absolute', top: '44px', left: 0, zIndex: 20, width: '160px',
-          backgroundColor: 'white', border: '1px solid var(--border-medium)', borderRadius: '12px',
+          backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', borderRadius: '12px',
           boxShadow: 'var(--shadow-md)', padding: '6px', maxHeight: '240px', overflowY: 'auto'
         }}>
           {MONTHS.map(m => (
@@ -368,7 +313,7 @@ const MonthPicker = ({ label, value, onChange }) => {
                 backgroundColor: m === value ? 'var(--primary-light)' : 'transparent', borderRadius: '8px',
                 cursor: 'pointer', transition: 'background-color 0.1s'
               }}
-              onMouseOver={(e) => { if (m !== value) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+              onMouseOver={(e) => { if (m !== value) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
               onMouseOut={(e) => { if (m !== value) e.currentTarget.style.backgroundColor = 'transparent'; }}
             >
               {m} 2026
@@ -409,19 +354,19 @@ const StatCard = ({ label, value, icon, onChangeLabel, activeStats = [] }) => {
         onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         style={{
           position: 'absolute', top: '10px', right: '10px', width: '26px', height: '26px', borderRadius: '6px',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f1f5f9',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--bg-color)',
           border: '1px solid var(--border-light)', color: 'var(--text-lighter)', cursor: 'pointer',
           opacity: isHovered ? 1 : 0, transition: 'opacity 0.15s, background-color 0.15s', zIndex: 2
         }}
         onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.color = 'var(--primary-blue)'; }}
-        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.color = 'var(--text-lighter)'; }}
+        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.color = 'var(--text-lighter)'; }}
       >
         <Pencil size={11} />
       </button>
 
       {isDropdownOpen && (
         <div style={{
-          position: 'absolute', top: '40px', right: '10px', width: '200px', backgroundColor: 'white',
+          position: 'absolute', top: '40px', right: '10px', width: '200px', backgroundColor: 'var(--card-bg)',
           border: '1px solid var(--border-medium)', borderRadius: '10px', boxShadow: 'var(--shadow-md)',
           zIndex: 20, padding: '4px'
         }}>
@@ -435,7 +380,7 @@ const StatCard = ({ label, value, icon, onChangeLabel, activeStats = [] }) => {
                 backgroundColor: opt === label ? 'var(--primary-light)' : 'transparent', borderRadius: '6px',
                 cursor: 'pointer', transition: 'background-color 0.1s'
               }}
-              onMouseOver={(e) => { if (opt !== label) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+              onMouseOver={(e) => { if (opt !== label) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
               onMouseOut={(e) => { if (opt !== label) e.currentTarget.style.backgroundColor = 'transparent'; }}
             >
               {opt}

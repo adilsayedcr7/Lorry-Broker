@@ -80,34 +80,24 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
 
   const handleItemClick = (item) => {
     if (item.hasChild) {
+      if (!isExpanded) setIsExpanded(true);
+      
       if (item.id === 'entity') {
-        if (isExpanded) {
-          setEntityOpen(!entityOpen);
-        } else {
-          setIsExpanded(true);
-          setEntityOpen(true);
-        }
+        const nextState = !entityOpen;
+        setEntityOpen(nextState);
+        if (nextState) { setOperationsOpen(false); setSecurityOpen(false); setReviewsOpen(false); }
       } else if (item.id === 'operations') {
-        if (isExpanded) {
-          setOperationsOpen(!operationsOpen);
-        } else {
-          setIsExpanded(true);
-          setOperationsOpen(true);
-        }
+        const nextState = !operationsOpen;
+        setOperationsOpen(nextState);
+        if (nextState) { setEntityOpen(false); setSecurityOpen(false); setReviewsOpen(false); }
       } else if (item.id === 'security') {
-        if (isExpanded) {
-          setSecurityOpen(!securityOpen);
-        } else {
-          setIsExpanded(true);
-          setSecurityOpen(true);
-        }
+        const nextState = !securityOpen;
+        setSecurityOpen(nextState);
+        if (nextState) { setEntityOpen(false); setOperationsOpen(false); setReviewsOpen(false); }
       } else if (item.id === 'reviews') {
-        if (isExpanded) {
-          setReviewsOpen(!reviewsOpen);
-        } else {
-          setIsExpanded(true);
-          setReviewsOpen(true);
-        }
+        const nextState = !reviewsOpen;
+        setReviewsOpen(nextState);
+        if (nextState) { setEntityOpen(false); setOperationsOpen(false); setSecurityOpen(false); }
       }
     } else {
       onNavigate && onNavigate(item.id);
@@ -129,7 +119,6 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
       border: '1px solid var(--border-medium)',
       overflowY: 'auto',
       overflowX: 'hidden',
-      transition: 'width 0.3s cubic-bezier(0.4, 0, 0.2, 1), min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
     }}>
 
       {/* Logo Section */}
@@ -149,7 +138,7 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
           minWidth: '44px',
           background: userRole === 'admin' 
             ? 'linear-gradient(135deg, #3E63DD, #5E81F4)' 
-            : 'linear-gradient(135deg, #059669, #34d399)',
+            : 'linear-gradient(135deg, var(--semantic-success-text), #34d399)',
           borderRadius: '14px',
           color: 'white',
           fontWeight: 'bold',
@@ -168,7 +157,6 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
-          transition: 'width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
           width: isExpanded ? '160px' : '0px',
           opacity: isExpanded ? 1 : 0,
         }}>
@@ -182,7 +170,7 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
           {userRole !== 'admin' && (
             <span style={{
               marginLeft: '12px', fontSize: '11px', fontWeight: '600',
-              color: userRole === 'company' ? '#2563eb' : '#7c3aed',
+              color: userRole === 'company' ? 'var(--semantic-info-text)' : '#7c3aed',
               textTransform: 'uppercase', letterSpacing: '0.5px',
               whiteSpace: 'nowrap'
             }}>
@@ -227,7 +215,7 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
                 }}
                 onMouseOver={(e) => {
                   if(!isActive) {
-                    e.currentTarget.style.backgroundColor = '#f1f5f9';
+                    e.currentTarget.style.backgroundColor = 'var(--bg-color)';
                     e.currentTarget.style.color = 'var(--text-main)';
                   }
                 }}
@@ -251,7 +239,6 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
                   alignItems: 'center',
                   marginLeft: '10px',
                   overflow: 'hidden',
-                  transition: 'opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                   width: isExpanded ? '180px' : '0px',
                   opacity: isExpanded ? 1 : 0,
                 }}>
@@ -316,7 +303,7 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
                       }}
                       onMouseOver={(e) => {
                         if (!childActive) {
-                          e.currentTarget.style.backgroundColor = '#f8fafc';
+                          e.currentTarget.style.backgroundColor = 'var(--bg-color)';
                           e.currentTarget.style.color = 'var(--text-main)';
                         }
                       }}
@@ -337,15 +324,18 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
         })}
       </nav>
 
-      {/* Collapse / Expand Toggle Button */}
+      {/* Menu Options */}
       <div style={{
         width: '100%',
         borderTop: '1px solid var(--border-light)',
         marginTop: '16px',
         paddingTop: '16px',
         display: 'flex',
+        flexDirection: 'column',
+        gap: '8px',
         flexShrink: 0
       }}>
+        {/* Collapse / Expand Toggle Button */}
         <button 
           onClick={() => setIsExpanded(!isExpanded)}
           style={{
@@ -356,7 +346,7 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
             alignItems: 'center',
             justifyContent: 'flex-start',
             padding: '0 12px',
-            backgroundColor: '#f1f5f9',
+            backgroundColor: 'var(--bg-color)',
             border: '1px solid var(--border-medium)',
             color: 'var(--text-muted)',
             cursor: 'pointer',
@@ -365,11 +355,11 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
             overflow: 'hidden'
           }}
           onMouseOver={(e) => {
-            e.currentTarget.style.backgroundColor = '#e2e8f0';
+            e.currentTarget.style.backgroundColor = 'var(--border-medium)';
             e.currentTarget.style.color = 'var(--text-main)';
           }}
           onMouseOut={(e) => {
-            e.currentTarget.style.backgroundColor = '#f1f5f9';
+            e.currentTarget.style.backgroundColor = 'var(--bg-color)';
             e.currentTarget.style.color = 'var(--text-muted)';
           }}
           title={isExpanded ? 'Collapse Menu' : 'Expand Menu'}

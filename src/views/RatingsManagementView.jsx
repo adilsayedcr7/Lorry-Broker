@@ -19,7 +19,7 @@ const StarRating = ({ rating }) => {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
       {[...Array(5)].map((_, i) => (
-        <Star key={i} size={14} fill={i < rating ? '#f59e0b' : 'transparent'} color={i < rating ? '#f59e0b' : '#cbd5e1'} />
+        <Star key={i} size={14} fill={i < rating ? 'var(--semantic-warning-text)' : 'transparent'} color={i < rating ? 'var(--semantic-warning-text)' : 'var(--border-dark)'} />
       ))}
     </div>
   );
@@ -57,7 +57,7 @@ const RatingsManagementView = () => {
       }}>
         <div>
           <h1 style={{ fontSize: 'var(--heading-xl)', fontWeight: '700', color: 'var(--text-main)', margin: '0 0 4px 0', display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Star size={28} color="#f59e0b" fill="#f59e0b" /> Ratings Management
+            <Star size={28} color="var(--semantic-warning-text)" fill="var(--semantic-warning-text)" /> Ratings Management
           </h1>
           <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', margin: 0 }}>
             Monitor trust and reliability across network participants based on post-trip reviews.
@@ -65,19 +65,19 @@ const RatingsManagementView = () => {
         </div>
         
         <div style={{ display: 'flex', gap: '16px' }}>
-           <div style={{ padding: '12px 16px', borderRadius: '12px', backgroundColor: '#f8fafc', border: '1px solid var(--border-medium)', minWidth: '120px' }}>
+           <div style={{ padding: '12px 16px', borderRadius: '12px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', minWidth: '120px' }}>
              <p style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', margin: '0 0 4px 0' }}>Network Avg</p>
              <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px' }}>
                 <span style={{ fontSize: '20px', fontWeight: '700', color: 'var(--text-main)' }}>4.2</span>
-                <span style={{ fontSize: '13px', color: '#10b981', display: 'flex', alignItems: 'center' }}><ArrowUpRight size={14}/> 0.1</span>
+                <span style={{ fontSize: '13px', color: 'var(--semantic-success-text)', display: 'flex', alignItems: 'center' }}><ArrowUpRight size={14}/> 0.1</span>
              </div>
            </div>
            
-           <div style={{ padding: '12px 16px', borderRadius: '12px', backgroundColor: '#fef2f2', border: '1px solid #fecaca', minWidth: '120px' }}>
-             <p style={{ fontSize: '11px', fontWeight: '600', color: '#dc2626', textTransform: 'uppercase', margin: '0 0 4px 0' }}>Low Ratings (This Wk)</p>
+           <div style={{ padding: '12px 16px', borderRadius: '12px', backgroundColor: 'var(--semantic-error-bg)', border: '1px solid var(--semantic-error-bg)', minWidth: '120px' }}>
+             <p style={{ fontSize: '11px', fontWeight: '600', color: 'var(--semantic-error-text)', textTransform: 'uppercase', margin: '0 0 4px 0' }}>Low Ratings (This Wk)</p>
              <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px' }}>
-                <span style={{ fontSize: '20px', fontWeight: '700', color: '#991b1b' }}>14</span>
-                <span style={{ fontSize: '13px', color: '#dc2626', display: 'flex', alignItems: 'center' }}><ArrowUpRight size={14}/> 3</span>
+                <span style={{ fontSize: '20px', fontWeight: '700', color: 'var(--semantic-error-text)' }}>14</span>
+                <span style={{ fontSize: '13px', color: 'var(--semantic-error-text)', display: 'flex', alignItems: 'center' }}><ArrowUpRight size={14}/> 3</span>
              </div>
            </div>
         </div>
@@ -126,7 +126,7 @@ const RatingsManagementView = () => {
         <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--border-light)', display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap' }}>
           <div style={{ 
             position: 'relative', width: '300px', display: 'flex', alignItems: 'center',
-            backgroundColor: '#f8fafc', border: '1px solid var(--border-medium)', borderRadius: '8px',
+            backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '8px',
             padding: '8px 12px'
           }}>
             <Search size={16} color="var(--text-lighter)" />
@@ -149,7 +149,7 @@ const RatingsManagementView = () => {
                 style={{
                   padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: ratingFilter === filter ? '600' : '500',
                   border: ratingFilter === filter ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-                  backgroundColor: ratingFilter === filter ? 'var(--primary-light)' : 'white',
+                  backgroundColor: ratingFilter === filter ? 'var(--primary-light)' : 'var(--card-bg)',
                   color: ratingFilter === filter ? 'var(--primary-blue)' : 'var(--text-muted)',
                   cursor: 'pointer', transition: 'all 0.15s'
                 }}
@@ -201,7 +201,7 @@ const RatingsManagementView = () => {
                    <td style={{ padding: '16px 24px' }}>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                          <StarRating rating={rev.rating} />
-                         <div style={{ backgroundColor: '#f8fafc', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-light)', display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                         <div style={{ backgroundColor: 'var(--bg-color)', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-light)', display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
                             <MessageCircle size={14} color="var(--text-muted)" style={{ marginTop: '2px', flexShrink: 0 }} />
                             <span style={{ fontSize: '13px', color: 'var(--text-main)', lineHeight: '1.4' }}>"{rev.comment}"</span>
                          </div>

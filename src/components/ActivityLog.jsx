@@ -79,7 +79,7 @@ const ActivityLog = () => {
               width: '14px',
               height: '14px',
               borderRadius: '50%',
-              backgroundColor: index === 0 ? 'var(--primary-blue)' : 'white',
+              backgroundColor: index === 0 ? 'var(--primary-blue)' : 'var(--card-bg)',
               border: index === 0 ? '3px solid var(--primary-light)' : '2px solid var(--border-medium)',
               marginTop: '2px',
               marginRight: '12px',

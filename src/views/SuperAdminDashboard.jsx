@@ -23,44 +23,44 @@ const LOAD_VOLUME_DATA = [
 ];
 
 const USER_DISTRIBUTION = [
-  { name: 'Transporters (Fleet Owners)', value: 4500, color: '#3b82f6' },
+  { name: 'Transporters (Fleet Owners)', value: 4500, color: 'var(--semantic-info-text)' },
   { name: 'Brokers', value: 2100, color: '#8b5cf6' },
-  { name: 'Companies (Consignors)', value: 1200, color: '#10b981' },
+  { name: 'Companies (Consignors)', value: 1200, color: 'var(--semantic-success-text)' },
 ];
 
 const TICKET_DISTRIBUTION = [
-  { name: 'KYC & Compliance', value: 45, color: '#f59e0b' },
-  { name: 'Payment Disputes', value: 30, color: '#ef4444' },
+  { name: 'KYC & Compliance', value: 45, color: 'var(--semantic-warning-text)' },
+  { name: 'Payment Disputes', value: 30, color: 'var(--semantic-error-text)' },
   { name: 'Tech / App Bugs', value: 15, color: '#6366f1' },
-  { name: 'General Queries', value: 10, color: '#94a3b8' },
+  { name: 'General Queries', value: 10, color: 'var(--text-lighter)' },
 ];
 
 const ALERTS = [
-  { id: 1, type: 'kyc', message: '3 new transporter companies await KYC verification.', time: '10 mins ago', color: '#f59e0b', bg: '#fffbeb' },
-  { id: 2, type: 'payment', message: 'Settlement failure for Trip #TR-99021 (Amount: ₹45,000).', time: '1 hr ago', color: '#ef4444', bg: '#fef2f2' },
+  { id: 1, type: 'kyc', message: '3 new transporter companies await KYC verification.', time: '10 mins ago', color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
+  { id: 2, type: 'payment', message: 'Settlement failure for Trip #TR-99021 (Amount: ₹45,000).', time: '1 hr ago', color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
   { id: 3, type: 'system', message: 'High API latency detected from payment gateway partner.', time: '2 hrs ago', color: '#8b5cf6', bg: '#ede9fe' },
 ];
 
 const ACTIVITY_FEED = [
-  { id: 1, action: 'New Load Posted', detail: 'ABC Logistics posted a 20MT load (Delhi → Mumbai)', time: 'Just now', icon: Truck, color: '#3b82f6', bg: '#eff6ff' },
-  { id: 2, action: 'Trip Completed', detail: 'Ramesh Fleet delivered Load #LD-8821 in Pune.', time: '12 mins ago', icon: FileCheck, color: '#10b981', bg: '#ecfdf5' },
-  { id: 3, action: 'User Disputed', detail: 'Ticket #DIS10002 raised for damage claims.', time: '45 mins ago', icon: AlertTriangle, color: '#ef4444', bg: '#fef2f2' },
+  { id: 1, action: 'New Load Posted', detail: 'ABC Logistics posted a 20MT load (Delhi → Mumbai)', time: 'Just now', icon: Truck, color: 'var(--semantic-info-text)', bg: 'var(--semantic-info-bg)' },
+  { id: 2, action: 'Trip Completed', detail: 'Ramesh Fleet delivered Load #LD-8821 in Pune.', time: '12 mins ago', icon: FileCheck, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
+  { id: 3, action: 'User Disputed', detail: 'Ticket #DIS10002 raised for damage claims.', time: '45 mins ago', icon: AlertTriangle, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
   { id: 4, action: 'User Onboarded', detail: 'XYZ Transports completed OTP verification.', time: '1 hr ago', icon: Users, color: '#8b5cf6', bg: '#ede9fe' },
 ];
 
 const TOP_PERFORMERS = [
-  { id: 1, name: 'Ramesh Fleet Services', role: 'Transporter', stat: '142 Trips', color: '#10b981' },
-  { id: 2, name: 'ABC Logistics Pvt Ltd', role: 'Company', stat: '89 Loads', color: '#3b82f6' },
+  { id: 1, name: 'Ramesh Fleet Services', role: 'Transporter', stat: '142 Trips', color: 'var(--semantic-success-text)' },
+  { id: 2, name: 'ABC Logistics Pvt Ltd', role: 'Company', stat: '89 Loads', color: 'var(--semantic-info-text)' },
   { id: 3, name: 'SK Transport Corp', role: 'Broker', stat: '56 Matches', color: '#8b5cf6' },
 ];
 
 const STAT_OPTIONS = [
-  { label: 'Active Trips', value: '2,481', subtext: 'In-transit right now', icon: Truck, color: '#3b82f6', bg: '#eff6ff' },
-  { label: 'Pending KYC', value: '142', subtext: 'Requires admin review', icon: FileCheck, color: '#f59e0b', bg: '#fffbeb' },
-  { label: 'Monthly GMV', value: '₹4.2 Cr', subtext: '+12% from last month', icon: DollarSign, color: '#10b981', bg: '#ecfdf5' },
-  { label: 'Open Escalations', value: '18', subtext: 'Needs immediate action', icon: AlertTriangle, color: '#ef4444', bg: '#fef2f2' },
-  { label: 'Total Users', value: '7,800', subtext: 'Registered entities', icon: Users, color: '#8b5cf6', bg: '#ede9fe' },
-  { label: 'System Uptime', value: '99.9%', subtext: 'Last 30 days', icon: Activity, color: '#10b981', bg: '#ecfdf5' },
+  { label: 'Active Trips', value: '2,481', subtext: 'In-transit right now', icon: Truck, color: 'var(--semantic-info-text)', bg: 'var(--semantic-info-bg)' },
+  { label: 'Pending KYC', value: '142', subtext: 'Requires admin review', icon: FileCheck, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
+  { label: 'Monthly GMV', value: '₹4.2 Cr', subtext: '+12% from last month', icon: DollarSign, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
+  { label: 'Open Escalations', value: '18', subtext: 'Needs immediate action', icon: AlertTriangle, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
+  { label: 'Total Users', value: '7,800', subtext: 'Registered entities', icon: Users, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
+  { label: 'System Uptime', value: '99.9%', subtext: 'Last 30 days', icon: Activity, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
 ];
 
 const ALL_CHART_OPTIONS = [
@@ -102,19 +102,19 @@ const StatCard = ({ opt, onChangeLabel, activeStats = [] }) => {
         onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         style={{
           position: 'absolute', top: '12px', right: '12px', width: '24px', height: '24px', borderRadius: '6px',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f1f5f9',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--bg-color)',
           border: '1px solid var(--border-light)', color: 'var(--text-lighter)', cursor: 'pointer',
           opacity: isHovered || isDropdownOpen ? 1 : 0, transition: 'opacity 0.15s, background-color 0.15s', zIndex: 2
         }}
         onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.color = 'var(--primary-blue)'; }}
-        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.color = 'var(--text-lighter)'; }}
+        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.color = 'var(--text-lighter)'; }}
       >
         <Pencil size={11} />
       </button>
 
       {isDropdownOpen && (
         <div style={{
-          position: 'absolute', top: '40px', right: '10px', width: '200px', backgroundColor: 'white',
+          position: 'absolute', top: '40px', right: '10px', width: '200px', backgroundColor: 'var(--card-bg)',
           border: '1px solid var(--border-medium)', borderRadius: '10px', boxShadow: 'var(--shadow-md)',
           zIndex: 20, padding: '4px'
         }}>
@@ -129,14 +129,14 @@ const StatCard = ({ opt, onChangeLabel, activeStats = [] }) => {
                   backgroundColor: 'transparent', borderRadius: '6px',
                   cursor: 'pointer', transition: 'background-color 0.1s'
                 }}
-                onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#f8fafc'}
+                onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--bg-color)'}
                 onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
               >
                 {o.label}
               </button>
             ))
           ) : (
-            <div style={{ padding: '12px', fontSize: '12px', color: '#94a3b8', textAlign: 'center' }}>
+            <div style={{ padding: '12px', fontSize: '12px', color: 'var(--text-lighter)', textAlign: 'center' }}>
               All metrics are currently displayed.
             </div>
           )}
@@ -144,11 +144,11 @@ const StatCard = ({ opt, onChangeLabel, activeStats = [] }) => {
       )}
 
       <div>
-        <span style={{ fontSize: '13px', fontWeight: '600', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{opt.label}</span>
+        <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{opt.label}</span>
         <div style={{ fontSize: '28px', fontWeight: '700', color: 'var(--text-main)', marginTop: '8px', marginBottom: '4px' }}>{opt.value}</div>
         <span style={{ fontSize: '12px', fontWeight: '500', color: 'var(--text-muted)' }}>{opt.subtext}</span>
       </div>
-      <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: opt.bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: opt.bg || (opt.color + '1A'), display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <Icon size={24} color={opt.color} />
       </div>
     </div>
@@ -189,30 +189,30 @@ const ChartCard = ({ title, subtitle, icon: Icon, allOptions, activeKey, current
         onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         style={{
           position: 'absolute', top: '14px', right: '14px', width: '26px', height: '26px', borderRadius: '6px',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f1f5f9',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--bg-color)',
           border: '1px solid var(--border-light)', color: 'var(--text-lighter)', cursor: 'pointer',
           opacity: isHovered || isDropdownOpen ? 1 : 0, transition: 'opacity 0.15s, background-color 0.15s', zIndex: 2
         }}
         onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.color = 'var(--primary-blue)'; }}
-        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.color = 'var(--text-lighter)'; }}
+        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.color = 'var(--text-lighter)'; }}
       >
         <Pencil size={11} />
       </button>
 
       {isDropdownOpen && (
         <div style={{
-          position: 'absolute', top: '44px', right: '14px', width: '260px', backgroundColor: 'white',
+          position: 'absolute', top: '44px', right: '14px', width: '260px', backgroundColor: 'var(--card-bg)',
           border: '1px solid var(--border-medium)', borderRadius: '12px', boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
           zIndex: 30, padding: '6px', maxHeight: '380px', overflowY: 'auto',
         }}>
           {currentType === 'graph' && (
             <>
-              <div style={{ padding: '6px 10px 4px', fontSize: '10px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ padding: '6px 10px 4px', fontSize: '10px', fontWeight: '700', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <BarChart2 size={11} /> Graphs
               </div>
               {Object.entries(graphGroups).map(([group, items]) => (
                 <React.Fragment key={group}>
-                  <div style={{ padding: '4px 10px 2px', fontSize: '10px', fontWeight: '600', color: '#cbd5e1', letterSpacing: '0.3px' }}>{group}</div>
+                  <div style={{ padding: '4px 10px 2px', fontSize: '10px', fontWeight: '600', color: 'var(--border-dark)', letterSpacing: '0.3px' }}>{group}</div>
                   {items.map(o => (
                     <button
                       key={o.key}
@@ -224,7 +224,7 @@ const ChartCard = ({ title, subtitle, icon: Icon, allOptions, activeKey, current
                         backgroundColor: o.key === activeKey ? 'var(--primary-light)' : 'transparent',
                         borderRadius: '6px', cursor: 'pointer', transition: 'background-color 0.1s',
                       }}
-                      onMouseOver={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+                      onMouseOver={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
                       onMouseOut={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = 'transparent'; }}
                     >
                       {o.label}
@@ -237,12 +237,12 @@ const ChartCard = ({ title, subtitle, icon: Icon, allOptions, activeKey, current
 
           {currentType === 'pie' && (
             <>
-              <div style={{ padding: '6px 10px 4px', fontSize: '10px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ padding: '6px 10px 4px', fontSize: '10px', fontWeight: '700', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <PieChartIcon size={11} /> Pie Charts
               </div>
               {Object.entries(pieGroups).map(([group, items]) => (
                 <React.Fragment key={group}>
-                  <div style={{ padding: '4px 10px 2px', fontSize: '10px', fontWeight: '600', color: '#cbd5e1', letterSpacing: '0.3px' }}>{group}</div>
+                  <div style={{ padding: '4px 10px 2px', fontSize: '10px', fontWeight: '600', color: 'var(--border-dark)', letterSpacing: '0.3px' }}>{group}</div>
                   {items.map(o => (
                     <button
                       key={o.key}
@@ -254,7 +254,7 @@ const ChartCard = ({ title, subtitle, icon: Icon, allOptions, activeKey, current
                         backgroundColor: o.key === activeKey ? 'var(--primary-light)' : 'transparent',
                         borderRadius: '6px', cursor: 'pointer', transition: 'background-color 0.1s',
                       }}
-                      onMouseOver={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+                      onMouseOver={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
                       onMouseOut={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = 'transparent'; }}
                     >
                       {o.label}
@@ -273,7 +273,7 @@ const ChartCard = ({ title, subtitle, icon: Icon, allOptions, activeKey, current
         </div>
         <div>
           <h3 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>{title}</h3>
-          {subtitle && <span style={{ fontSize: '12px', color: '#94a3b8' }}>{subtitle}</span>}
+          {subtitle && <span style={{ fontSize: '12px', color: 'var(--text-lighter)' }}>{subtitle}</span>}
         </div>
       </div>
       <div style={{ flex: 1, minHeight: '260px', width: '100%' }}>
@@ -286,12 +286,12 @@ const ChartCard = ({ title, subtitle, icon: Icon, allOptions, activeKey, current
 const CustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
     return (
-      <div style={{ backgroundColor: 'white', border: '1px solid #e2e8f0', padding: '12px', borderRadius: '8px', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)' }}>
-        <p style={{ margin: '0 0 8px 0', fontSize: '12px', fontWeight: '600', color: '#64748b' }}>{label}</p>
+      <div style={{ backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', padding: '12px', borderRadius: '8px', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)' }}>
+        <p style={{ margin: '0 0 8px 0', fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>{label}</p>
         {payload.map((entry, index) => (
           <div key={index} style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
             <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: entry.color }} />
-            <span style={{ fontSize: '13px', color: '#334155' }}>{entry.name}: <span style={{ fontWeight: '600' }}>{entry.value.toLocaleString()}</span></span>
+            <span style={{ fontSize: '13px', color: 'var(--text-main)' }}>{entry.name}: <span style={{ fontWeight: '600' }}>{entry.value.toLocaleString()}</span></span>
           </div>
         ))}
       </div>
@@ -341,12 +341,12 @@ const SuperAdminDashboard = () => {
       return (
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={LOAD_VOLUME_DATA} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-            <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#94a3b8' }} dy={10} />
-            <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#94a3b8' }} />
-            <RechartsTooltip content={<CustomTooltip />} cursor={{ fill: '#f8fafc' }} />
-            <Bar dataKey="posted" name="Loads Posted" fill="#3b82f6" radius={[4, 4, 0, 0]} maxBarSize={40} />
-            <Bar dataKey="completed" name="Trips Completed" fill="#10b981" radius={[4, 4, 0, 0]} maxBarSize={40} />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke='var(--bg-color)' />
+            <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--text-lighter)' }} dy={10} />
+            <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--text-lighter)' }} />
+            <RechartsTooltip content={<CustomTooltip />} cursor={{ fill: 'var(--bg-color)' }} />
+            <Bar dataKey="posted" name="Loads Posted" fill="var(--semantic-info-text)" radius={[4, 4, 0, 0]} maxBarSize={40} />
+            <Bar dataKey="completed" name="Trips Completed" fill="var(--semantic-success-text)" radius={[4, 4, 0, 0]} maxBarSize={40} />
           </BarChart>
         </ResponsiveContainer>
       );
@@ -355,12 +355,12 @@ const SuperAdminDashboard = () => {
       return (
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={REVENUE_DATA} margin={{ top: 10, right: 10, left: -5, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-            <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#94a3b8' }} dy={10} />
-            <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#94a3b8' }} tickFormatter={(val) => `₹${val/100000}L`} />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke='var(--bg-color)' />
+            <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--text-lighter)' }} dy={10} />
+            <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--text-lighter)' }} tickFormatter={(val) => `₹${val/100000}L`} />
             <RechartsTooltip content={<CustomTooltip />} />
-            <Line type="monotone" dataKey="revenue" name="Total GMV" stroke="#8b5cf6" strokeWidth={3} dot={{ r: 4, strokeWidth: 2 }} activeDot={{ r: 6 }} />
-            <Line type="monotone" dataKey="margin" name="Platform Margin" stroke="#f59e0b" strokeWidth={3} dot={{ r: 4, strokeWidth: 2 }} activeDot={{ r: 6 }} />
+            <Line type="monotone" dataKey="revenue" name="Total GMV" stroke="#8b5cf6" strokeWidth={3} dot={{ r: 4, strokeWidth: 2 }} activeDot={{ r: 6, stroke: 'var(--card-bg)', strokeWidth: 2 }} />
+            <Line type="monotone" dataKey="margin" name="Platform Margin" stroke="var(--semantic-warning-text)" strokeWidth={3} dot={{ r: 4, strokeWidth: 2 }} activeDot={{ r: 6, stroke: 'var(--card-bg)', strokeWidth: 2 }} />
           </LineChart>
         </ResponsiveContainer>
       );
@@ -377,7 +377,7 @@ const SuperAdminDashboard = () => {
               {USER_DISTRIBUTION.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
             </Pie>
             <RechartsTooltip content={<CustomTooltip />} />
-            <Legend layout="vertical" verticalAlign="middle" align="right" iconType="circle" wrapperStyle={{ fontSize: '12px', color: '#64748b' }} />
+            <Legend layout="vertical" verticalAlign="middle" align="right" iconType="circle" wrapperStyle={{ fontSize: '12px', color: 'var(--text-muted)' }} />
           </PieChart>
         </ResponsiveContainer>
       );
@@ -390,7 +390,7 @@ const SuperAdminDashboard = () => {
               {TICKET_DISTRIBUTION.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
             </Pie>
             <RechartsTooltip content={<CustomTooltip />} />
-            <Legend layout="vertical" verticalAlign="middle" align="right" iconType="circle" wrapperStyle={{ fontSize: '12px', color: '#64748b' }} />
+            <Legend layout="vertical" verticalAlign="middle" align="right" iconType="circle" wrapperStyle={{ fontSize: '12px', color: 'var(--text-muted)' }} />
           </PieChart>
         </ResponsiveContainer>
       );
@@ -441,7 +441,7 @@ const SuperAdminDashboard = () => {
     <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div style={{ padding: '20px', borderBottom: '1px solid var(--border-light)' }}>
         <h3 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <AlertTriangle size={16} color="#ef4444" /> Requires Attention
+          <AlertTriangle size={16} color="var(--semantic-error-text)" /> Requires Attention
         </h3>
       </div>
       <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px', flex: 1, overflowY: 'auto' }}>
@@ -450,7 +450,7 @@ const SuperAdminDashboard = () => {
             <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: alert.color, marginTop: '6px', flexShrink: 0 }} />
             <div>
               <p style={{ fontSize: '13px', color: 'var(--text-main)', lineHeight: '1.5', margin: '0 0 4px 0', fontWeight: '500' }}>{alert.message}</p>
-              <span style={{ fontSize: '11px', color: '#94a3b8' }}>{alert.time}</span>
+              <span style={{ fontSize: '11px', color: 'var(--text-lighter)' }}>{alert.time}</span>
             </div>
           </div>
         ))}
@@ -468,7 +468,7 @@ const SuperAdminDashboard = () => {
           <div key={p.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 0', borderBottom: idx !== TOP_PERFORMERS.length - 1 ? '1px solid var(--border-light)' : 'none' }}>
             <div>
               <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', display: 'block' }}>{p.name}</span>
-              <span style={{ fontSize: '11px', color: '#94a3b8' }}>{p.role}</span>
+              <span style={{ fontSize: '11px', color: 'var(--text-lighter)' }}>{p.role}</span>
             </div>
             <span style={{ fontSize: '12px', fontWeight: '700', color: p.color, backgroundColor: `${p.color}15`, padding: '4px 8px', borderRadius: '6px' }}>{p.stat}</span>
           </div>
@@ -481,9 +481,9 @@ const SuperAdminDashboard = () => {
     <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div style={{ padding: '20px', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h3 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Activity size={16} color="#3b82f6" /> Live Activity Feed
+          <Activity size={16} color="var(--semantic-info-text)" /> Live Activity Feed
         </h3>
-        <button style={{ background: 'none', border: 'none', color: '#3b82f6', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}>View All</button>
+        <button style={{ background: 'none', border: 'none', color: 'var(--semantic-info-text)', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}>View All</button>
       </div>
       <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '24px', flex: 1, overflowY: 'auto' }}>
         {ACTIVITY_FEED.map((item, idx) => {
@@ -497,7 +497,7 @@ const SuperAdminDashboard = () => {
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
                   <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)' }}>{item.action}</span>
-                  <span style={{ fontSize: '11px', color: '#94a3b8' }}>• {item.time}</span>
+                  <span style={{ fontSize: '11px', color: 'var(--text-lighter)' }}>• {item.time}</span>
                 </div>
                 <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0, lineHeight: '1.5' }}>{item.detail}</p>
               </div>
@@ -509,12 +509,18 @@ const SuperAdminDashboard = () => {
   );
 
   const renderQuickActionsWidget = () => (
-    <div style={{ backgroundColor: 'var(--primary-light)', borderRadius: 'var(--card-radius)', border: '1px solid #bfdbfe', padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px', height: '100%' }}>
-      <h3 style={{ fontSize: '14px', fontWeight: '700', color: '#1e40af', margin: 0 }}>Quick Actions</h3>
-      <button style={{ width: '100%', padding: '10px', backgroundColor: 'white', border: '1px solid #93c5fd', borderRadius: '8px', color: '#3b82f6', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer' }}>
+    <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px', height: '100%', boxShadow: 'var(--shadow-sm)' }}>
+      <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>Quick Actions</h3>
+      <button style={{ width: '100%', padding: '10px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '8px', color: 'var(--primary-blue)', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer', transition: 'all 0.2s' }}
+        onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.borderColor = 'var(--primary-blue)'; }}
+        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.borderColor = 'var(--border-medium)'; }}
+      >
         <Plus size={16} /> Add Internal User
       </button>
-      <button style={{ width: '100%', padding: '10px', backgroundColor: 'white', border: '1px solid #93c5fd', borderRadius: '8px', color: '#3b82f6', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer' }}>
+      <button style={{ width: '100%', padding: '10px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '8px', color: 'var(--primary-blue)', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer', transition: 'all 0.2s' }}
+        onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.borderColor = 'var(--primary-blue)'; }}
+        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.borderColor = 'var(--border-medium)'; }}
+      >
         <FileCheck size={16} /> Bulk KYC Approval
       </button>
     </div>
@@ -608,7 +614,7 @@ const SuperAdminDashboard = () => {
             <button 
               onClick={() => setIsLayoutDropdownOpen(!isLayoutDropdownOpen)}
               style={{
-                padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--border-medium)', backgroundColor: '#f8fafc',
+                padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)',
                 color: 'var(--text-main)', fontSize: '13px', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px'
               }}
             >
@@ -618,7 +624,7 @@ const SuperAdminDashboard = () => {
             </button>
             {isLayoutDropdownOpen && (
               <div style={{
-                position: 'absolute', top: 'calc(100% + 8px)', right: 0, width: '200px', backgroundColor: 'white',
+                position: 'absolute', top: 'calc(100% + 8px)', right: 0, width: '200px', backgroundColor: 'var(--card-bg)',
                 border: '1px solid var(--border-medium)', borderRadius: '10px', boxShadow: 'var(--shadow-md)', zIndex: 50, padding: '4px'
               }}>
                 {[
@@ -634,7 +640,7 @@ const SuperAdminDashboard = () => {
                       backgroundColor: currentLayout === l.id ? 'var(--primary-light)' : 'transparent', borderRadius: '6px',
                       border: 'none', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: '4px'
                     }}
-                    onMouseOver={(e) => { if (currentLayout !== l.id) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+                    onMouseOver={(e) => { if (currentLayout !== l.id) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
                     onMouseOut={(e) => { if (currentLayout !== l.id) e.currentTarget.style.backgroundColor = 'transparent'; }}
                   >
                     <span style={{ fontSize: '13px', fontWeight: currentLayout === l.id ? '600' : '500', color: currentLayout === l.id ? 'var(--primary-blue)' : 'var(--text-main)' }}>
@@ -650,8 +656,8 @@ const SuperAdminDashboard = () => {
           <div style={{ width: '1px', height: '24px', backgroundColor: 'var(--border-medium)', margin: '0 4px' }} />
 
           <button style={{
-            padding: '8px 16px', borderRadius: '8px', border: '1px solid #e2e8f0', backgroundColor: 'white',
-            color: '#64748b', fontSize: '13px', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px'
+            padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)',
+            color: 'var(--text-muted)', fontSize: '13px', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px'
           }}>
             <Download size={14} /> Export Report
           </button>

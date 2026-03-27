@@ -67,7 +67,7 @@ const SettingsView = ({ userRole }) => {
                 }}
                 onMouseOver={(e) => {
                   if (!isActive) {
-                    e.currentTarget.style.backgroundColor = '#f1f5f9';
+                    e.currentTarget.style.backgroundColor = 'var(--bg-color)';
                   }
                 }}
                 onMouseOut={(e) => {
@@ -126,15 +126,15 @@ const ProfileTab = ({ userRole }) => {
         {/* Avatar Section */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px' }}>
           <div style={{ 
-            width: '140px', height: '140px', borderRadius: '50%', backgroundColor: '#f1f5f9',
-            border: '4px solid white', boxShadow: 'var(--shadow-md)', position: 'relative',
+            width: '140px', height: '140px', borderRadius: '50%', backgroundColor: 'var(--bg-color)',
+            border: '4px solid var(--border-medium)', boxShadow: 'var(--shadow-md)', position: 'relative',
             display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary-blue)',
             fontSize: '48px', fontWeight: '700', letterSpacing: '-2px'
           }}>
             AS
             <button style={{
               position: 'absolute', bottom: '4px', right: '4px', width: '36px', height: '36px',
-              backgroundColor: 'white', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              backgroundColor: 'var(--card-bg)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
               boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-light)', color: 'var(--text-main)',
               cursor: 'pointer', transition: 'all 0.2s'
             }} onMouseOver={(e) => e.currentTarget.style.color = 'var(--primary-blue)'} onMouseOut={(e) => e.currentTarget.style.color = 'var(--text-main)'}>
@@ -166,12 +166,12 @@ const ProfileTab = ({ userRole }) => {
               <InputGroup label="Current Password" type="password" defaultValue="********" />
               <InputGroup label="New Password" type="password" placeholder="Leave blank to keep current" />
             </div>
-            <div style={{ marginTop: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px', backgroundColor: '#fafbfc', borderRadius: '10px', border: '1px solid var(--border-light)' }}>
+            <div style={{ marginTop: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px', backgroundColor: 'var(--bg-color)', borderRadius: '10px', border: '1px solid var(--border-light)' }}>
               <div>
                 <h4 style={{ fontSize: 'var(--body-md)', fontWeight: '600', color: 'var(--text-main)' }}>Two-Factor Authentication</h4>
                 <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', marginTop: '2px' }}>Add an extra layer of security to your account.</p>
               </div>
-              <button style={{ padding: '8px 16px', backgroundColor: 'white', border: '1px solid var(--border-medium)', borderRadius: '8px', fontSize: 'var(--body-sm)', fontWeight: '600', cursor: 'pointer', transition: 'all 0.2s' }}>
+              <button style={{ padding: '8px 16px', backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', borderRadius: '8px', fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-main)', cursor: 'pointer', transition: 'all 0.2s' }}>
                 Enable 2FA
               </button>
             </div>
@@ -201,7 +201,8 @@ const InputGroup = ({ label, placeholder, defaultValue, type = "text", icon }) =
         style={{
           width: '100%', padding: `10px 14px ${icon ? '10px 36px' : ''}`,
           borderRadius: '8px', border: '1px solid var(--border-medium)',
-          fontSize: 'var(--body-md)', color: 'var(--text-main)', outline: 'none', transition: 'border-color 0.2s'
+          fontSize: 'var(--body-md)', color: 'var(--text-main)', outline: 'none', transition: 'border-color 0.2s',
+          backgroundColor: 'var(--bg-color)'
         }}
         onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--primary-blue)'; e.currentTarget.style.boxShadow = '0 0 0 3px var(--primary-light)'; }}
         onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--border-medium)'; e.currentTarget.style.boxShadow = 'none'; }}
@@ -237,7 +238,7 @@ const TeamTab = () => {
       </div>
 
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', border: '1px solid var(--border-medium)', borderRadius: '12px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 2fr 1.5fr 1fr 1fr 0.5fr', padding: '14px 20px', borderBottom: '1px solid var(--border-medium)', backgroundColor: '#fafbfc' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '2fr 2fr 1.5fr 1fr 1fr 0.5fr', padding: '14px 20px', borderBottom: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)' }}>
           <span style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Name</span>
           <span style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Email</span>
           <span style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Group</span>
@@ -262,8 +263,8 @@ const TeamTab = () => {
               </div>
               <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-main)', fontWeight: '500' }}>{member.role}</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <div style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: member.status === 'Active' ? '#10b981' : '#f59e0b' }} />
-                <span style={{ fontSize: 'var(--body-sm)', fontWeight: '500', color: member.status === 'Active' ? '#059669' : '#d97706' }}>{member.status}</span>
+                <div style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: member.status === 'Active' ? 'var(--semantic-success-text)' : 'var(--semantic-warning-text)' }} />
+                <span style={{ fontSize: 'var(--body-sm)', fontWeight: '500', color: member.status === 'Active' ? 'var(--semantic-success-text)' : 'var(--semantic-warning-text)' }}>{member.status}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
                 <button style={{ padding: '4px', backgroundColor: 'transparent', border: 'none', color: 'var(--text-lighter)', cursor: 'pointer' }}><Edit2 size={14} /></button>
@@ -287,33 +288,33 @@ const RatesTab = () => {
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
-        <div style={{ padding: '24px', backgroundColor: '#fafbfc', borderRadius: '12px', border: '1px solid var(--border-medium)' }}>
+        <div style={{ padding: '24px', backgroundColor: 'var(--bg-color)', borderRadius: '12px', border: '1px solid var(--border-medium)' }}>
           <h3 style={{ fontSize: 'var(--heading-md)', fontWeight: '600', color: 'var(--text-main)', marginBottom: '16px' }}>Global Commission</h3>
           <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', marginBottom: '20px' }}>Apply a standard flat fee percentage collected by the platform on every successful trip completion.</p>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{ position: 'relative', width: '140px' }}>
-              <input type="number" defaultValue={5.0} style={{ width: '100%', padding: '10px 14px 10px 32px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '18px', fontWeight: '600', color: 'var(--primary-blue)', outline: 'none' }} />
+              <input type="number" defaultValue={5.0} style={{ width: '100%', padding: '10px 14px 10px 32px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '18px', fontWeight: '600', color: 'var(--primary-blue)', outline: 'none', backgroundColor: 'var(--bg-color)' }} />
               <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', fontWeight: '600', color: 'var(--text-lighter)' }}>%</span>
             </div>
             <button style={{ padding: '10px 20px', backgroundColor: 'var(--primary-blue)', color: 'white', border: 'none', borderRadius: '8px', fontWeight: '600', fontSize: 'var(--body-sm)', cursor: 'pointer' }}>Update Rate</button>
           </div>
         </div>
 
-        <div style={{ padding: '24px', backgroundColor: '#fafbfc', borderRadius: '12px', border: '1px solid var(--border-medium)' }}>
+        <div style={{ padding: '24px', backgroundColor: 'var(--bg-color)', borderRadius: '12px', border: '1px solid var(--border-medium)' }}>
           <h3 style={{ fontSize: 'var(--heading-md)', fontWeight: '600', color: 'var(--text-main)', marginBottom: '16px' }}>Platform Processing Fee</h3>
           <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', marginBottom: '20px' }}>A fixed service fee charged to companies for advanced payment processing and KYC compliance.</p>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{ position: 'relative', width: '140px' }}>
-              <input type="number" defaultValue={250} style={{ width: '100%', padding: '10px 14px 10px 42px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '18px', fontWeight: '600', color: 'var(--text-main)', outline: 'none' }} />
+              <input type="number" defaultValue={250} style={{ width: '100%', padding: '10px 14px 10px 42px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '18px', fontWeight: '600', color: 'var(--text-main)', outline: 'none', backgroundColor: 'var(--bg-color)' }} />
               <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', fontWeight: '600', color: 'var(--text-lighter)' }}>AED</span>
             </div>
-            <button style={{ padding: '10px 20px', backgroundColor: 'white', color: 'var(--text-main)', border: '1px solid var(--border-medium)', borderRadius: '8px', fontWeight: '600', fontSize: 'var(--body-sm)', cursor: 'pointer' }}>Update Fee</button>
+            <button style={{ padding: '10px 20px', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', border: '1px solid var(--border-medium)', borderRadius: '8px', fontWeight: '600', fontSize: 'var(--body-sm)', cursor: 'pointer' }}>Update Fee</button>
           </div>
         </div>
       </div>
 
       <div style={{ border: '1px solid var(--border-medium)', borderRadius: '12px', overflow: 'hidden' }}>
-        <div style={{ padding: '16px 20px', backgroundColor: '#fafbfc', borderBottom: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ padding: '16px 20px', backgroundColor: 'var(--bg-color)', borderBottom: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h3 style={{ fontSize: 'var(--heading-md)', fontWeight: '600', color: 'var(--text-main)' }}>Standard Vehicle Base Rates</h3>
           <button style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--primary-blue)', backgroundColor: 'transparent', border: 'none', cursor: 'pointer' }}>
             <Plus size={14} /> Add Category
@@ -341,7 +342,7 @@ const RatesTab = () => {
                   <span style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-main)' }}>{v.rate} AED</span>
                   <span style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block' }}>{v.unit}</span>
                 </div>
-                <button style={{ padding: '6px', backgroundColor: '#f1f5f9', color: 'var(--text-lighter)', border: 'none', borderRadius: '6px', cursor: 'pointer' }}><Edit2 size={14} /></button>
+                <button style={{ padding: '6px', backgroundColor: 'var(--bg-color)', color: 'var(--text-lighter)', border: 'none', borderRadius: '6px', cursor: 'pointer' }}><Edit2 size={14} /></button>
               </div>
             </div>
           ))}
@@ -360,13 +361,13 @@ const SecurityTab = () => {
         <p style={{ fontSize: 'var(--body-md)', color: 'var(--text-muted)' }}>Manage system-wide alerts, maintenance toggles, and data security.</p>
       </div>
 
-      <div style={{ border: '1px solid var(--accent-red-bg)', backgroundColor: '#fff5f5', borderRadius: '12px', padding: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ border: '1px solid var(--accent-red-bg)', backgroundColor: 'var(--semantic-error-bg)', borderRadius: '12px', padding: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
           <h3 style={{ fontSize: 'var(--heading-md)', fontWeight: '600', color: 'var(--accent-red-text)', marginBottom: '4px' }}>Maintenance Mode</h3>
           <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-main)' }}>Locks out all non-admin users. Use only during critical updates.</p>
         </div>
-        <div style={{ width: '44px', height: '24px', backgroundColor: '#e2e8f0', borderRadius: '12px', position: 'relative', cursor: 'pointer' }}>
-          <div style={{ width: '20px', height: '20px', backgroundColor: 'white', borderRadius: '50%', position: 'absolute', top: '2px', left: '2px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }} />
+        <div style={{ width: '44px', height: '24px', backgroundColor: 'var(--border-medium)', borderRadius: '12px', position: 'relative', cursor: 'pointer' }}>
+          <div style={{ width: '20px', height: '20px', backgroundColor: 'var(--card-bg)', borderRadius: '50%', position: 'absolute', top: '2px', left: '2px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }} />
         </div>
       </div>
 
@@ -393,13 +394,13 @@ const SecurityTab = () => {
 };
 
 const NotificationToggle = ({ title, desc, on }) => (
-  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px', backgroundColor: 'white' }}>
+  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px', backgroundColor: 'var(--card-bg)' }}>
     <div>
       <h4 style={{ fontSize: 'var(--body-md)', fontWeight: '600', color: 'var(--text-main)' }}>{title}</h4>
       <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', marginTop: '2px' }}>{desc}</p>
     </div>
-    <div style={{ width: '40px', height: '22px', backgroundColor: on ? 'var(--primary-blue)' : '#e2e8f0', borderRadius: '12px', position: 'relative', cursor: 'pointer', transition: 'background-color 0.2s' }}>
-      <div style={{ width: '18px', height: '18px', backgroundColor: 'white', borderRadius: '50%', position: 'absolute', top: '2px', left: on ? '20px' : '2px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', transition: 'left 0.2s' }} />
+    <div style={{ width: '40px', height: '22px', backgroundColor: on ? 'var(--primary-blue)' : 'var(--border-medium)', borderRadius: '12px', position: 'relative', cursor: 'pointer', transition: 'background-color 0.2s' }}>
+      <div style={{ width: '18px', height: '18px', backgroundColor: 'var(--card-bg)', borderRadius: '50%', position: 'absolute', top: '2px', left: on ? '20px' : '2px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', transition: 'left 0.2s' }} />
     </div>
   </div>
 );
@@ -418,7 +419,7 @@ const CompanyDetailsTab = ({ userRole }) => {
         </p>
       </div>
 
-      <div style={{ padding: '24px', backgroundColor: '#fafbfc', borderRadius: '12px', border: '1px solid var(--border-medium)' }}>
+      <div style={{ padding: '24px', backgroundColor: 'var(--bg-color)', borderRadius: '12px', border: '1px solid var(--border-medium)' }}>
         <h3 style={{ fontSize: 'var(--heading-md)', fontWeight: '600', color: 'var(--text-main)', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
           {isTransporter ? <Truck size={18} color="var(--primary-blue)" /> : <Building size={18} color="var(--primary-blue)" />}
           {isTransporter ? 'Transport Business Info' : 'Business Information'}
@@ -431,7 +432,7 @@ const CompanyDetailsTab = ({ userRole }) => {
         </div>
       </div>
 
-      <div style={{ padding: '24px', backgroundColor: '#fafbfc', borderRadius: '12px', border: '1px solid var(--border-medium)' }}>
+      <div style={{ padding: '24px', backgroundColor: 'var(--bg-color)', borderRadius: '12px', border: '1px solid var(--border-medium)' }}>
         <h3 style={{ fontSize: 'var(--heading-md)', fontWeight: '600', color: 'var(--text-main)', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <MapPin size={18} color="#8b5cf6" />
           Registered Address
@@ -446,9 +447,9 @@ const CompanyDetailsTab = ({ userRole }) => {
 
       {isTransporter && (
         <div style={{ border: '1px solid var(--border-medium)', borderRadius: '12px', overflow: 'hidden' }}>
-          <div style={{ padding: '16px 20px', backgroundColor: '#fafbfc', borderBottom: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ padding: '16px 20px', backgroundColor: 'var(--bg-color)', borderBottom: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <h3 style={{ fontSize: 'var(--heading-md)', fontWeight: '600', color: 'var(--text-main)' }}>Registered Vehicles</h3>
-            <span style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: '#94a3b8' }}>3 vehicles</span>
+            <span style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-lighter)' }}>3 vehicles</span>
           </div>
           <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {[
@@ -458,7 +459,7 @@ const CompanyDetailsTab = ({ userRole }) => {
             ].map((v, i) => (
               <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', border: '1px solid var(--border-light)', borderRadius: '10px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                  <div style={{ padding: '10px', backgroundColor: '#f0fdf4', color: '#22c55e', borderRadius: '10px' }}>
+                  <div style={{ padding: '10px', backgroundColor: 'var(--semantic-success-bg)', color: 'var(--semantic-success-text)', borderRadius: '10px' }}>
                     <Truck size={20} />
                   </div>
                   <div>
@@ -467,8 +468,8 @@ const CompanyDetailsTab = ({ userRole }) => {
                   </div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <div style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: v.status === 'Active' ? '#10b981' : '#f59e0b' }} />
-                  <span style={{ fontSize: 'var(--body-sm)', fontWeight: '500', color: v.status === 'Active' ? '#059669' : '#d97706' }}>{v.status}</span>
+                  <div style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: v.status === 'Active' ? 'var(--semantic-success-text)' : 'var(--semantic-warning-text)' }} />
+                  <span style={{ fontSize: 'var(--body-sm)', fontWeight: '500', color: v.status === 'Active' ? 'var(--semantic-success-text)' : 'var(--semantic-warning-text)' }}>{v.status}</span>
                 </div>
               </div>
             ))}

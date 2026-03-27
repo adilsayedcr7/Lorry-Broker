@@ -77,7 +77,7 @@ const DocumentViewerModal = ({ document, onClose }) => {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          backgroundColor: '#f8fafc',
+          backgroundColor: 'var(--bg-color)',
           flexShrink: 0
         }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -92,7 +92,7 @@ const DocumentViewerModal = ({ document, onClose }) => {
               {document.number && (
                 <div style={{ 
                   display: 'flex', alignItems: 'center', gap: '8px', 
-                  backgroundColor: 'white', padding: '4px 10px', 
+                  backgroundColor: 'var(--card-bg)', padding: '4px 10px', 
                   borderRadius: '6px', border: '1px solid var(--border-medium)',
                   boxShadow: 'var(--shadow-sm)'
                 }}>
@@ -124,11 +124,11 @@ const DocumentViewerModal = ({ document, onClose }) => {
             style={{ 
               width: '36px', height: '36px', borderRadius: '50%',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              backgroundColor: '#e2e8f0', color: 'var(--text-main)',
+              backgroundColor: 'var(--border-medium)', color: 'var(--text-main)',
               border: 'none', cursor: 'pointer', transition: 'background-color 0.2s'
             }}
-            onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#cbd5e1'}
-            onMouseOut={(e) => e.currentTarget.style.backgroundColor = '#e2e8f0'}
+            onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--border-dark)'}
+            onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'var(--border-medium)'}
           >
             <X size={18} />
           </button>
@@ -138,12 +138,12 @@ const DocumentViewerModal = ({ document, onClose }) => {
         <div style={{
           flex: 1,
           padding: '24px',
-          backgroundColor: '#f8fafc',
+          backgroundColor: 'var(--bg-color)',
           overflowY: 'auto'
         }}>
           <div style={{
             height: '100%',
-            backgroundColor: 'white',
+            backgroundColor: 'var(--card-bg)',
             border: '1px solid var(--border-medium)',
             borderRadius: '12px',
             boxShadow: 'var(--shadow-sm)',
@@ -170,7 +170,7 @@ const DocumentViewerModal = ({ document, onClose }) => {
         <div style={{
           padding: '12px 24px',
           borderTop: '1px solid var(--border-light)',
-          backgroundColor: '#fafbfe',
+          backgroundColor: 'var(--bg-color)',
           display: 'flex',
           gap: '10px',
           alignItems: 'center',
@@ -184,28 +184,28 @@ const DocumentViewerModal = ({ document, onClose }) => {
             placeholder="Add a comment about this document..."
             style={{
               flex: 1, padding: '10px 14px', borderRadius: '10px',
-              border: '1px solid #e2e8f0', fontSize: '13px',
-              outline: 'none', backgroundColor: 'white',
+              border: '1px solid var(--border-medium)', fontSize: '13px',
+              outline: 'none', backgroundColor: 'var(--card-bg)',
               color: 'var(--text-main)', fontFamily: 'inherit',
               transition: 'border-color 0.2s',
             }}
-            onFocus={(e) => { e.currentTarget.style.borderColor = '#93c5fd'; }}
-            onBlur={(e) => { e.currentTarget.style.borderColor = '#e2e8f0'; }}
+            onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--semantic-info-border)'; }}
+            onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--border-medium)'; }}
           />
           <button
             onClick={handleSubmitComment}
             disabled={!comment.trim()}
             style={{
               padding: '10px 16px', borderRadius: '10px',
-              backgroundColor: comment.trim() ? '#3b82f6' : '#e2e8f0',
-              color: comment.trim() ? 'white' : '#94a3b8',
+              backgroundColor: comment.trim() ? 'var(--semantic-info-text)' : 'var(--border-medium)',
+              color: comment.trim() ? 'white' : 'var(--text-lighter)',
               border: 'none', cursor: comment.trim() ? 'pointer' : 'not-allowed',
               display: 'flex', alignItems: 'center', gap: '6px',
               fontSize: '13px', fontWeight: '600',
               transition: 'all 0.2s',
             }}
-            onMouseOver={(e) => { if (comment.trim()) e.currentTarget.style.backgroundColor = '#2563eb'; }}
-            onMouseOut={(e) => { if (comment.trim()) e.currentTarget.style.backgroundColor = '#3b82f6'; }}
+            onMouseOver={(e) => { if (comment.trim()) e.currentTarget.style.backgroundColor = 'var(--semantic-info-text)'; }}
+            onMouseOut={(e) => { if (comment.trim()) e.currentTarget.style.backgroundColor = 'var(--semantic-info-text)'; }}
           >
             <Send size={14} />
             {commentSent ? 'Sent!' : 'Send'}
@@ -219,7 +219,7 @@ const DocumentViewerModal = ({ document, onClose }) => {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          backgroundColor: 'white',
+          backgroundColor: 'var(--card-bg)',
           flexShrink: 0
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -230,7 +230,7 @@ const DocumentViewerModal = ({ document, onClose }) => {
                 width: '34px', height: '34px', borderRadius: '8px',
                 border: '1px solid var(--border-medium)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                backgroundColor: 'white',
+                backgroundColor: 'var(--card-bg)',
                 color: currentPage === 1 ? 'var(--disabled-text)' : 'var(--text-main)',
                 cursor: currentPage === 1 ? 'not-allowed' : 'pointer'
               }}
@@ -247,7 +247,7 @@ const DocumentViewerModal = ({ document, onClose }) => {
                 width: '34px', height: '34px', borderRadius: '8px',
                 border: '1px solid var(--border-medium)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                backgroundColor: 'white',
+                backgroundColor: 'var(--card-bg)',
                 color: currentPage === totalPages ? 'var(--disabled-text)' : 'var(--text-main)',
                 cursor: currentPage === totalPages ? 'not-allowed' : 'pointer'
               }}
@@ -261,11 +261,11 @@ const DocumentViewerModal = ({ document, onClose }) => {
             padding: '8px 16px', borderRadius: '8px',
             border: '1px solid var(--border-medium)',
             color: 'var(--text-main)', fontSize: 'var(--body-sm)',
-            fontWeight: '500', backgroundColor: 'white',
+            fontWeight: '500', backgroundColor: 'var(--card-bg)',
             cursor: 'pointer', transition: 'background-color 0.2s'
           }}
-          onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#f8fafc'}
-          onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'white'}
+          onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--bg-color)'}
+          onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'var(--card-bg)'}
           >
             <Download size={14} /> Download
           </button>

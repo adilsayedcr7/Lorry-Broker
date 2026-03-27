@@ -2,7 +2,7 @@ import React from 'react';
 import Sidebar from './Sidebar';
 import TopNavbar from './TopNavbar';
 
-const Layout = ({ children, activePage, onNavigate, onLogout, userRole = 'admin' }) => {
+const Layout = ({ children, activePage, onNavigate, onLogout, userRole = 'admin', isDarkMode, toggleTheme }) => {
   return (
     <div style={{ 
       display: 'flex', 
@@ -18,9 +18,10 @@ const Layout = ({ children, activePage, onNavigate, onLogout, userRole = 'admin'
         display: 'flex', 
         flexDirection: 'column',
         gap: 'var(--island-gap)',
-        minWidth: 0
+        minWidth: 0,
+        contain: 'layout style',
       }}>
-        <TopNavbar onNavigate={onNavigate} onLogout={onLogout} userRole={userRole} />
+        <TopNavbar onNavigate={onNavigate} onLogout={onLogout} userRole={userRole} isDarkMode={isDarkMode} toggleTheme={toggleTheme} />
         <main style={{ 
           flex: 1,
           display: 'flex',

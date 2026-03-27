@@ -3,12 +3,12 @@ import { Search, ChevronDown, Download, Clock, MapPin, Truck, AlertTriangle, Shi
 
 const STATUSES = ['Active', 'Completed', 'Cancelled', 'Stuck / Delayed', 'Payment Pending', 'Unassigned'];
 const STATUS_COLORS = {
-  'Active': { dot: '#3b82f6', bg: '#eff6ff', text: '#2563eb' },
-  'Completed': { dot: '#10b981', bg: '#ecfdf5', text: '#059669' },
-  'Cancelled': { dot: '#ef4444', bg: '#fef2f2', text: '#dc2626' },
-  'Stuck / Delayed': { dot: '#f59e0b', bg: '#fffbeb', text: '#d97706' },
-  'Payment Pending': { dot: '#8b5cf6', bg: '#f5f3ff', text: '#7c3aed' },
-  'Unassigned': { dot: '#64748b', bg: '#f8fafc', text: '#475569' },
+  'Active': { dot: 'var(--semantic-info-text)', bg: 'var(--semantic-info-bg)', text: 'var(--semantic-info-text)' },
+  'Completed': { dot: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)', text: 'var(--semantic-success-text)' },
+  'Cancelled': { dot: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)', text: 'var(--semantic-error-text)' },
+  'Stuck / Delayed': { dot: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)', text: 'var(--semantic-warning-text)' },
+  'Payment Pending': { dot: 'var(--primary-blue)', bg: 'var(--primary-light)', text: 'var(--primary-blue)' },
+  'Unassigned': { dot: 'var(--text-muted)', bg: 'var(--bg-color)', text: 'var(--text-muted)' },
 };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -126,12 +126,12 @@ const TripsManagementView = () => {
         </div>
         <button style={{
           padding: '10px 18px', borderRadius: '8px', border: '1px solid var(--border-medium)',
-          backgroundColor: 'white', color: 'var(--text-main)', fontSize: '13px', fontWeight: '600',
+          backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', fontSize: '13px', fontWeight: '600',
           cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px',
           boxShadow: '0 1px 2px rgba(0,0,0,0.05)', transition: 'all 0.2s'
         }}
-        onMouseOver={(e) => { e.currentTarget.style.backgroundColor = '#f8fafc'; }}
-        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'white'; }}
+        onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
+        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--card-bg)'; }}
         >
           <Download size={16} /> Export Report
         </button>
@@ -173,7 +173,7 @@ const TripsManagementView = () => {
           {/* Search */}
           <div style={{ 
             position: 'relative', width: '280px', display: 'flex', alignItems: 'center',
-            backgroundColor: '#f8fafc', border: '1px solid var(--border-medium)', borderRadius: '8px',
+            backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '8px',
             padding: '8px 12px', transition: 'all 0.2s'
           }}>
             <Search size={16} color="var(--text-lighter)" />
@@ -237,15 +237,15 @@ const TripsManagementView = () => {
                   onMouseLeave={() => setHoveredRow(null)}
                   style={{ 
                     borderBottom: '1px solid var(--border-light)',
-                    backgroundColor: hoveredRow === trip.id ? '#f8fafc' : 'transparent',
+                    backgroundColor: hoveredRow === trip.id ? 'var(--bg-color)' : 'transparent',
                     transition: 'background-color 0.15s'
                   }}
                 >
                   <td style={{ padding: '16px 12px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                       <span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>{trip.id}</span>
-                      {trip.isBlacklisted && <span style={{ fontSize: '11px', color: '#dc2626', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: '500' }}><ShieldAlert size={12}/> Blacklisted Entity</span>}
-                      {trip.isModified && <span style={{ fontSize: '11px', color: '#d97706', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: '500' }}><Edit3 size={12}/> Admin Modified</span>}
+                      {trip.isBlacklisted && <span style={{ fontSize: '11px', color: 'var(--semantic-error-text)', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: '500' }}><ShieldAlert size={12}/> Blacklisted Entity</span>}
+                      {trip.isModified && <span style={{ fontSize: '11px', color: 'var(--semantic-warning-text)', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: '500' }}><Edit3 size={12}/> Admin Modified</span>}
                     </div>
                   </td>
                   <td style={{ padding: '16px 12px' }}>
@@ -360,7 +360,7 @@ const FilterDropdown = ({ label, options, value, onChange }) => {
           border: value ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
           fontSize: 'var(--body-sm)', fontWeight: value ? '600' : '500',
           color: value ? 'var(--primary-blue)' : 'var(--text-muted)',
-          backgroundColor: value ? 'var(--primary-light)' : 'white',
+          backgroundColor: value ? 'var(--primary-light)' : 'var(--card-bg)',
           cursor: 'pointer', transition: 'all 0.2s'
         }}
       >
@@ -370,7 +370,7 @@ const FilterDropdown = ({ label, options, value, onChange }) => {
         <div style={{
           position: 'absolute', top: '40px', left: 0, zIndex: 30,
           width: 'max-content', minWidth: '160px',
-          backgroundColor: 'white', border: '1px solid var(--border-medium)',
+          backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)',
           borderRadius: '10px', boxShadow: 'var(--shadow-lg)', padding: '6px',
         }}>
           <button
@@ -380,7 +380,7 @@ const FilterDropdown = ({ label, options, value, onChange }) => {
               fontWeight: '400', color: 'var(--text-lighter)',
               borderRadius: '6px', cursor: 'pointer', transition: 'background-color 0.1s'
             }}
-            onMouseOver={(e) => { e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+            onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
             onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
           >
             Clear Filter
@@ -395,7 +395,7 @@ const FilterDropdown = ({ label, options, value, onChange }) => {
                 backgroundColor: o === value ? 'var(--primary-light)' : 'transparent',
                 borderRadius: '6px', cursor: 'pointer', transition: 'background-color 0.1s'
               }}
-              onMouseOver={(e) => { if (o !== value) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+              onMouseOver={(e) => { if (o !== value) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
               onMouseOut={(e) => { if (o !== value) e.currentTarget.style.backgroundColor = 'transparent'; }}
             >
               {o}
@@ -434,13 +434,13 @@ const PaginationBtn = ({ children, active, disabled, onClick }) => (
       minWidth: '30px', height: '30px', borderRadius: active ? '50%' : '8px',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       backgroundColor: active ? 'var(--primary-blue)' : 'transparent',
-      color: active ? 'white' : disabled ? 'var(--disabled-text)' : 'var(--text-main)',
+      color: active ? 'var(--card-bg)' : disabled ? 'var(--disabled-text)' : 'var(--text-main)',
       fontSize: 'var(--body-sm)', fontWeight: active ? '600' : '500',
       cursor: disabled ? 'not-allowed' : 'pointer',
       border: active ? 'none' : disabled ? 'none' : '1px solid var(--border-light)',
       transition: 'all 0.15s'
     }}
-    onMouseOver={(e) => { if (!active && !disabled) e.currentTarget.style.backgroundColor = '#f1f5f9'; }}
+    onMouseOver={(e) => { if (!active && !disabled) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
     onMouseOut={(e) => { if (!active && !disabled) e.currentTarget.style.backgroundColor = 'transparent'; }}
   >
     {children}

@@ -2,30 +2,41 @@ import React, { useState } from 'react';
 import { ArrowLeft, Send, Paperclip, X, CheckCircle, Clock, FileText, AlertTriangle, HelpCircle, Shield, Zap, ChevronRight } from 'lucide-react';
 
 const CATEGORIES = [
-  { value: 'REF', label: 'Refund (REF)' },
-  { value: 'INC', label: 'Support / Incident (INC)' },
-  { value: 'Dispute', label: 'Dispute' },
-  { value: 'REL', label: 'Fund Release (REL)' },
+  { id: 'trips', label: 'Trips & Operations' },
+  { id: 'billing', label: 'Payment & Billing' },
+  { id: 'account', label: 'Account & Verification' },
+  { id: 'support', label: 'General / Technical Support' }
 ];
 
-const REFUND_REASONS = [
-  { value: 'trip_cancelled', label: 'Trip Cancelled' },
-  { value: 'service_not_delivered', label: 'Service Not Delivered' },
-  { value: 'overcharge', label: 'Overcharge' },
-  { value: 'duplicate_payment', label: 'Duplicate Payment' },
-  { value: 'other', label: 'Other' },
-];
+const SUB_CATEGORIES = {
+  'trips': [
+    { id: 'trip_dispute', label: 'Trip Dispute' },
+    { id: 'sos_emergency', label: 'Emergency / SOS' },
+    { id: 'cancellation', label: 'Cancellation / Reschedule' }
+  ],
+  'billing': [
+    { id: 'refund', label: 'Refund Claim' },
+    { id: 'fund_release', label: 'Fund Release/Settlement' },
+    { id: 'invoice_issue', label: 'Invoice Issue' }
+  ],
+  'account': [
+    { id: 'kyc_issue', label: 'KYC Document Reverification' },
+    { id: 'profile_update', label: 'Profile Registration' }
+  ],
+  'support': [
+    { id: 'app_bug', label: 'App Bug / Technical Issue' },
+    { id: 'general_query', label: 'General Inquiry' }
+  ]
+};
 
 const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
   const [category, setCategory] = useState('');
+  const [subCategory, setSubCategory] = useState('');
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
-  const [priority, setPriority] = useState('Medium');
   const [email, setEmail] = useState('');
+  const [isRelatedToTrip, setIsRelatedToTrip] = useState(false);
   const [tripId, setTripId] = useState('');
-  const [transactionId, setTransactionId] = useState('');
-  const [refundReason, setRefundReason] = useState('');
-  const [refundOther, setRefundOther] = useState('');
   const [showOptional, setShowOptional] = useState(false);
   const [consignmentId, setConsignmentId] = useState('');
   const [vehicleId, setVehicleId] = useState('');
@@ -35,10 +46,7 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  // Derived conditional visibility flags
-  const requiresTripId = ['REF', 'Dispute', 'INC'].includes(category);
-  const requiresTransactionId = ['REF', 'REL'].includes(category);
-  const isRefund = category === 'REF';
+  const requiresTransactionId = category === 'billing';
 
   const mockAddAttachment = () => {
     const names = ['invoice.pdf', 'screenshot.png', 'receipt.jpg', 'contract.pdf', 'photo_proof.jpg'];
@@ -53,11 +61,9 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!category || !subject.trim() || !description.trim()) return;
-    if (requiresTripId && !tripId.trim()) return;
+    if (!category || !subCategory || !subject.trim() || !description.trim()) return;
+    if (isRelatedToTrip && !tripId.trim()) return;
     if (requiresTransactionId && !transactionId.trim()) return;
-    if (isRefund && !refundReason) return;
-    if (isRefund && refundReason === 'other' && !refundOther.trim()) return;
 
     setIsSubmitting(true);
     setTimeout(() => {
@@ -70,22 +76,21 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
   };
 
   const isValid = 
-    category && 
+    category && subCategory &&
     subject.trim() && 
     description.trim() && 
-    (!requiresTripId || tripId.trim()) &&
-    (!requiresTransactionId || transactionId.trim()) &&
-    (!isRefund || (refundReason && (refundReason !== 'other' || refundOther.trim())));
+    (!isRelatedToTrip || tripId.trim()) &&
+    (!requiresTransactionId || transactionId.trim());
 
   const inputStyle = {
     width: '100%', padding: '12px 16px', borderRadius: '10px',
-    border: '1px solid #e2e8f0', fontSize: '14px', color: '#0f172a',
+    border: '1px solid var(--border-medium)', fontSize: '14px', color: 'var(--text-main)',
     outline: 'none', fontFamily: 'inherit', transition: 'border-color 0.2s, box-shadow 0.2s',
-    boxSizing: 'border-box', backgroundColor: '#fafbfe',
+    boxSizing: 'border-box', backgroundColor: 'var(--bg-color)',
   };
 
-  const focusStyle = (e) => { e.currentTarget.style.borderColor = '#93c5fd'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(147, 197, 253, 0.2)'; };
-  const blurStyle = (e) => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = 'none'; };
+  const focusStyle = (e) => { e.currentTarget.style.borderColor = 'var(--semantic-info-border)'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(147, 197, 253, 0.2)'; };
+  const blurStyle = (e) => { e.currentTarget.style.borderColor = 'var(--border-medium)'; e.currentTarget.style.boxShadow = 'none'; };
 
   if (isSubmitted) {
     return (
@@ -97,15 +102,15 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
         <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px' }}>
           <div style={{
             width: '64px', height: '64px', borderRadius: '50%',
-            backgroundColor: '#ecfdf5', display: 'flex', alignItems: 'center', justifyContent: 'center'
+            backgroundColor: 'var(--semantic-success-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center'
           }}>
-            <CheckCircle size={32} color="#10b981" />
+            <CheckCircle size={32} color="var(--semantic-success-text)" />
           </div>
-          <h2 style={{ fontSize: '22px', fontWeight: '700', color: '#0f172a' }}>Request Submitted!</h2>
-          <p style={{ fontSize: '14px', color: '#64748b', maxWidth: '360px', lineHeight: '1.6' }}>
+          <h2 style={{ fontSize: '22px', fontWeight: '700', color: 'var(--text-main)' }}>Request Submitted!</h2>
+          <p style={{ fontSize: '14px', color: 'var(--text-muted)', maxWidth: '360px', lineHeight: '1.6' }}>
             Your support request has been submitted successfully. We'll review it and get back to you shortly.
           </p>
-          <p style={{ fontSize: '13px', color: '#94a3b8' }}>Redirecting to your tickets...</p>
+          <p style={{ fontSize: '13px', color: 'var(--text-lighter)' }}>Redirecting to your tickets...</p>
         </div>
       </div>
     );
@@ -125,12 +130,12 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
           onClick={onBack}
           style={{
             width: '36px', height: '36px', borderRadius: '10px',
-            border: '1px solid var(--border-medium)', backgroundColor: 'white',
+            border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             cursor: 'pointer', color: 'var(--text-muted)', transition: 'all 0.2s'
           }}
-          onMouseOver={(e) => { e.currentTarget.style.backgroundColor = '#f8fafc'; e.currentTarget.style.color = 'var(--text-main)'; }}
-          onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'white'; e.currentTarget.style.color = 'var(--text-muted)'; }}
+          onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.color = 'var(--text-main)'; }}
+          onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--card-bg)'; e.currentTarget.style.color = 'var(--text-muted)'; }}
         >
           <ArrowLeft size={18} />
         </button>
@@ -155,111 +160,85 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
         }}>
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             
-            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '20px' }}>
-              {/* Ticket Type */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <label style={{ fontSize: '13px', fontWeight: '600', color: '#475569' }}>
-                  Ticket Type <span style={{ color: '#ef4444' }}>*</span>
-                </label>
-                <select
-                  value={category}
-                  onChange={(e) => { setCategory(e.target.value); setRefundReason(''); setRefundOther(''); }}
-                  style={{ ...inputStyle, cursor: 'pointer', appearance: 'auto' }}
-                  onFocus={focusStyle} onBlur={blurStyle}
-                >
-                  <option value="">Select a ticket type</option>
-                  {CATEGORIES.map(c => (
-                    <option key={c.value} value={c.value}>{c.label}</option>
-                  ))}
-                </select>
-              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '20px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)' }}>
+                    Category <span style={{ color: 'var(--semantic-error-text)' }}>*</span>
+                  </label>
+                  <select
+                    value={category}
+                    onChange={(e) => { setCategory(e.target.value); setSubCategory(''); }}
+                    style={{ ...inputStyle, cursor: 'pointer', appearance: 'auto' }}
+                    onFocus={focusStyle} onBlur={blurStyle}
+                  >
+                    <option value="">Select a category</option>
+                    {CATEGORIES.map(c => (
+                      <option key={c.id} value={c.id}>{c.label}</option>
+                    ))}
+                  </select>
+                </div>
 
-              {/* Priority */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <label style={{ fontSize: '13px', fontWeight: '600', color: '#475569' }}>Priority</label>
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  {['Low', 'Medium', 'High', 'Critical'].map(p => (
-                    <button
-                      key={p} type="button"
-                      onClick={() => setPriority(p)}
-                      style={{
-                        flex: 1, padding: '8px 0', borderRadius: '8px', fontSize: '12px', fontWeight: '600',
-                        border: priority === p ? 'none' : '1px solid #e2e8f0',
-                        backgroundColor: priority === p ? (p === 'Critical' ? '#fee2e2' : p === 'High' ? '#fef2f2' : p === 'Medium' ? '#fffbeb' : '#f1f5f9') : 'white',
-                        color: priority === p ? (p === 'Critical' ? '#b91c1c' : p === 'High' ? '#ef4444' : p === 'Medium' ? '#f59e0b' : '#64748b') : '#94a3b8',
-                        cursor: 'pointer', transition: 'all 0.15s'
-                      }}
-                    >
-                      {p}
-                    </button>
-                  ))}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)' }}>
+                    Subcategory <span style={{ color: 'var(--semantic-error-text)' }}>*</span>
+                  </label>
+                  <select
+                    value={subCategory}
+                    disabled={!category}
+                    onChange={(e) => setSubCategory(e.target.value)}
+                    style={{ ...inputStyle, cursor: !category ? 'not-allowed' : 'pointer', appearance: 'auto', opacity: !category ? 0.6 : 1 }}
+                    onFocus={focusStyle} onBlur={blurStyle}
+                  >
+                    <option value="">Select a subcategory</option>
+                    {category && SUB_CATEGORIES[category].map(c => (
+                      <option key={c.id} value={c.id}>{c.label}</option>
+                    ))}
+                  </select>
                 </div>
               </div>
+            {/* Optional Trip References */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', userSelect: 'none' }}>
+                <input 
+                  type="checkbox" 
+                  checked={isRelatedToTrip} 
+                  onChange={(e) => { setIsRelatedToTrip(e.target.checked); if (!e.target.checked) setTripId(''); }}
+                  style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+                />
+                <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)' }}>Is this related to any recent trip?</span>
+              </label>
+
+              {isRelatedToTrip && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingLeft: '24px' }}>
+                  <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>
+                    Trip ID <span style={{ color: 'var(--semantic-error-text)' }}>*</span>
+                  </label>
+                  <input
+                    type="text" value={tripId} onChange={(e) => setTripId(e.target.value)}
+                    placeholder="e.g. TRP-92842"
+                    style={{ ...inputStyle, width: '100%', maxWidth: '300px' }} onFocus={focusStyle} onBlur={blurStyle}
+                  />
+                </div>
+              )}
             </div>
 
-            {/* Refund Reason Conditional */}
-            {isRefund && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', backgroundColor: '#fef2f2', padding: '16px', borderRadius: '10px', border: '1px solid #fecaca' }}>
-                <label style={{ fontSize: '13px', fontWeight: '600', color: '#991b1b' }}>
-                  Refund Reason <span style={{ color: '#ef4444' }}>*</span>
+            {requiresTransactionId && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)' }}>
+                  Transaction ID <span style={{ color: 'var(--semantic-error-text)' }}>*</span>
                 </label>
-                <select
-                  value={refundReason}
-                  onChange={(e) => setRefundReason(e.target.value)}
-                  style={{ ...inputStyle, borderColor: '#fecaca', backgroundColor: 'white', cursor: 'pointer', appearance: 'auto' }}
-                  onFocus={focusStyle} onBlur={(e) => { e.currentTarget.style.borderColor = '#fecaca'; e.currentTarget.style.boxShadow = 'none'; }}
-                >
-                  <option value="">Select reason</option>
-                  {REFUND_REASONS.map(r => (
-                    <option key={r.value} value={r.value}>{r.label}</option>
-                  ))}
-                </select>
-
-                {refundReason === 'other' && (
-                  <input
-                    type="text" value={refundOther} onChange={(e) => setRefundOther(e.target.value)}
-                    placeholder="Specify other reason..."
-                    style={{ ...inputStyle, marginTop: '8px', borderColor: '#fecaca', backgroundColor: 'white' }} 
-                    onFocus={focusStyle} onBlur={(e) => { e.currentTarget.style.borderColor = '#fecaca'; e.currentTarget.style.boxShadow = 'none'; }}
-                  />
-                )}
-              </div>
-            )}
-
-            {/* Conditional IDs */}
-            {(requiresTripId || requiresTransactionId) && (
-              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '20px' }}>
-                {requiresTripId && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#475569' }}>
-                      Trip ID <span style={{ color: '#ef4444' }}>*</span>
-                    </label>
-                    <input
-                      type="text" value={tripId} onChange={(e) => setTripId(e.target.value)}
-                      placeholder="e.g. TRP-92842"
-                      style={inputStyle} onFocus={focusStyle} onBlur={blurStyle}
-                    />
-                  </div>
-                )}
-                {requiresTransactionId && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    <label style={{ fontSize: '13px', fontWeight: '600', color: '#475569' }}>
-                      Transaction ID <span style={{ color: '#ef4444' }}>*</span>
-                    </label>
-                    <input
-                      type="text" value={transactionId} onChange={(e) => setTransactionId(e.target.value)}
-                      placeholder="e.g. TXN-94928"
-                      style={inputStyle} onFocus={focusStyle} onBlur={blurStyle}
-                    />
-                  </div>
-                )}
+                <input
+                  type="text" value={transactionId} onChange={(e) => setTransactionId(e.target.value)}
+                  placeholder="e.g. TXN-94928"
+                  style={inputStyle} onFocus={focusStyle} onBlur={blurStyle}
+                />
               </div>
             )}
 
             {/* Subject */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600', color: '#475569' }}>
-                Subject <span style={{ color: '#ef4444' }}>*</span>
+              <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)' }}>
+                Subject <span style={{ color: 'var(--semantic-error-text)' }}>*</span>
               </label>
               <input
                 type="text" value={subject} onChange={(e) => setSubject(e.target.value)}
@@ -270,8 +249,8 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
 
             {/* Description */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600', color: '#475569' }}>
-                Description <span style={{ color: '#ef4444' }}>*</span>
+              <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)' }}>
+                Description <span style={{ color: 'var(--semantic-error-text)' }}>*</span>
               </label>
               <textarea
                 value={description} onChange={(e) => setDescription(e.target.value)}
@@ -285,7 +264,7 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
             {/* Optional References Wrapper */}
             <div style={{ 
               border: '1px solid var(--border-medium)', borderRadius: '10px', 
-              overflow: 'hidden', backgroundColor: showOptional ? '#f8fafc' : 'transparent',
+              overflow: 'hidden', backgroundColor: showOptional ? 'var(--bg-color)' : 'transparent',
               transition: 'background-color 0.2s'
             }}>
               <button 
@@ -306,21 +285,21 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
                   <div style={{ width: '100%', height: '1px', backgroundColor: 'var(--border-light)' }} />
                   
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    <label style={{ fontSize: '12px', fontWeight: '600', color: '#64748b' }}>Alternative Contact Email</label>
+                    <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>Alternative Contact Email</label>
                     <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="If different from account email" style={inputStyle} onFocus={focusStyle} onBlur={blurStyle} />
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)', gap: '12px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                      <label style={{ fontSize: '12px', fontWeight: '600', color: '#64748b' }}>Consignment ID</label>
+                      <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>Consignment ID</label>
                       <input type="text" value={consignmentId} onChange={(e) => setConsignmentId(e.target.value)} placeholder="CSG-..." style={inputStyle} onFocus={focusStyle} onBlur={blurStyle} />
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                      <label style={{ fontSize: '12px', fontWeight: '600', color: '#64748b' }}>Vehicle ID</label>
+                      <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>Vehicle ID</label>
                       <input type="text" value={vehicleId} onChange={(e) => setVehicleId(e.target.value)} placeholder="KL-XX-..." style={inputStyle} onFocus={focusStyle} onBlur={blurStyle} />
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                      <label style={{ fontSize: '12px', fontWeight: '600', color: '#64748b' }}>Driver ID</label>
+                      <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>Driver ID</label>
                       <input type="text" value={driverId} onChange={(e) => setDriverId(e.target.value)} placeholder="DRV-..." style={inputStyle} onFocus={focusStyle} onBlur={blurStyle} />
                     </div>
                   </div>
@@ -330,7 +309,7 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
 
             {/* Attachments */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600', color: '#475569' }}>Attachments</label>
+              <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)' }}>Attachments</label>
               
               {attachments.length > 0 && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
@@ -338,13 +317,13 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
                     <div key={a.id} style={{
                       display: 'flex', alignItems: 'center', gap: '8px',
                       padding: '8px 12px', borderRadius: '8px',
-                      backgroundColor: '#f1f5f9', border: '1px solid #e2e8f0'
+                      backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)'
                     }}>
-                      <Paperclip size={14} color="#64748b" />
-                      <span style={{ fontSize: '12px', fontWeight: '500', color: '#475569' }}>{a.name}</span>
-                      <span style={{ fontSize: '11px', color: '#94a3b8' }}>({a.size})</span>
+                      <Paperclip size={14} color='var(--text-muted)' />
+                      <span style={{ fontSize: '12px', fontWeight: '500', color: 'var(--text-muted)' }}>{a.name}</span>
+                      <span style={{ fontSize: '11px', color: 'var(--text-lighter)' }}>({a.size})</span>
                       <button type="button" onClick={() => removeAttachment(a.id)} style={{
-                        background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8',
+                        background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-lighter)',
                         display: 'flex', padding: 0
                       }}>
                         <X size={14} />
@@ -359,20 +338,20 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
                 onClick={mockAddAttachment}
                 style={{
                   padding: '10px 16px', borderRadius: '8px',
-                  border: '1px dashed #cbd5e1', backgroundColor: 'white',
-                  fontSize: '13px', color: '#64748b', cursor: 'pointer',
+                  border: '1px dashed var(--border-dark)', backgroundColor: 'var(--card-bg)',
+                  fontSize: '13px', color: 'var(--text-muted)', cursor: 'pointer',
                   display: 'flex', alignItems: 'center', gap: '8px',
                   transition: 'all 0.15s', width: 'fit-content'
                 }}
-                onMouseOver={(e) => { e.currentTarget.style.borderColor = '#93c5fd'; e.currentTarget.style.color = '#3b82f6'; }}
-                onMouseOut={(e) => { e.currentTarget.style.borderColor = '#cbd5e1'; e.currentTarget.style.color = '#64748b'; }}
+                onMouseOver={(e) => { e.currentTarget.style.borderColor = 'var(--semantic-info-border)'; e.currentTarget.style.color = 'var(--semantic-info-text)'; }}
+                onMouseOut={(e) => { e.currentTarget.style.borderColor = 'var(--border-dark)'; e.currentTarget.style.color = 'var(--text-muted)'; }}
               >
                 <Paperclip size={14} />
                 Add Attachment
               </button>
             </div>
 
-            <div style={{ height: '1px', backgroundColor: '#f1f5f9' }} />
+            <div style={{ height: '1px', backgroundColor: 'var(--bg-color)' }} />
 
             {/* Submit */}
             <button
@@ -380,16 +359,16 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
               disabled={!isValid || isSubmitting}
               style={{
                 padding: '14px 24px', borderRadius: '10px',
-                backgroundColor: isValid && !isSubmitting ? '#3b82f6' : '#e2e8f0',
-                color: isValid && !isSubmitting ? 'white' : '#94a3b8',
+                backgroundColor: isValid && !isSubmitting ? 'var(--semantic-info-text)' : 'var(--border-medium)',
+                color: isValid && !isSubmitting ? 'white' : 'var(--text-lighter)',
                 border: 'none', fontSize: '15px', fontWeight: '600',
                 cursor: isValid && !isSubmitting ? 'pointer' : 'not-allowed',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
                 width: '100%', transition: 'all 0.2s',
                 boxShadow: isValid && !isSubmitting ? '0 2px 8px rgba(59, 130, 246, 0.25)' : 'none'
               }}
-              onMouseOver={(e) => { if (isValid && !isSubmitting) e.currentTarget.style.backgroundColor = '#2563eb'; }}
-              onMouseOut={(e) => { if (isValid && !isSubmitting) e.currentTarget.style.backgroundColor = '#3b82f6'; }}
+              onMouseOver={(e) => { if (isValid && !isSubmitting) e.currentTarget.style.backgroundColor = 'var(--semantic-info-text)'; }}
+              onMouseOut={(e) => { if (isValid && !isSubmitting) e.currentTarget.style.backgroundColor = 'var(--semantic-info-text)'; }}
             >
               <Send size={16} />
               {isSubmitting ? 'Submitting...' : 'Submit Request'}
@@ -409,21 +388,21 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
             padding: '24px 28px'
           }}>
             <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Clock size={16} color="#3b82f6" />
+              <Clock size={16} color="var(--semantic-info-text)" />
               Expected Response Times
             </h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {[
-                { label: 'High Priority', time: '2–4 hours', color: '#ef4444', bg: '#fef2f2' },
-                { label: 'Medium Priority', time: '12–24 hours', color: '#f59e0b', bg: '#fffbeb' },
-                { label: 'Low Priority', time: '24–48 hours', color: '#64748b', bg: '#f1f5f9' },
+                { label: 'High Priority', time: '2–4 hours', color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
+                { label: 'Medium Priority', time: '12–24 hours', color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
+                { label: 'Low Priority', time: '24–48 hours', color: 'var(--text-muted)', bg: 'var(--bg-color)' },
               ].map(item => (
                 <div key={item.label} style={{
                   display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                   padding: '10px 14px', borderRadius: '8px', backgroundColor: item.bg,
                 }}>
                   <span style={{ fontSize: '13px', fontWeight: '600', color: item.color }}>{item.label}</span>
-                  <span style={{ fontSize: '12px', fontWeight: '500', color: '#64748b' }}>{item.time}</span>
+                  <span style={{ fontSize: '12px', fontWeight: '500', color: 'var(--text-muted)' }}>{item.time}</span>
                 </div>
               ))}
             </div>
@@ -448,8 +427,8 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
                 { icon: <Zap size={15} />, text: 'A clear subject line helps our team respond faster' },
               ].map((tip, i) => (
                 <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                  <div style={{ color: '#94a3b8', flexShrink: 0, marginTop: '1px' }}>{tip.icon}</div>
-                  <span style={{ fontSize: '13px', color: '#64748b', lineHeight: '1.5' }}>{tip.text}</span>
+                  <div style={{ color: 'var(--text-lighter)', flexShrink: 0, marginTop: '1px' }}>{tip.icon}</div>
+                  <span style={{ fontSize: '13px', color: 'var(--text-muted)', lineHeight: '1.5' }}>{tip.text}</span>
                 </div>
               ))}
             </div>
@@ -457,16 +436,16 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
 
           {/* Need Help */}
           <div style={{
-            backgroundColor: '#eff6ff', borderRadius: 'var(--card-radius)',
-            border: '1px solid #bfdbfe', padding: '20px 24px',
+            backgroundColor: 'var(--semantic-info-bg)', borderRadius: 'var(--card-radius)',
+            border: '1px solid var(--semantic-info-border)', padding: '20px 24px',
             display: 'flex', alignItems: 'flex-start', gap: '12px'
           }}>
-            <HelpCircle size={20} color="#3b82f6" style={{ flexShrink: 0, marginTop: '1px' }} />
+            <HelpCircle size={20} color="var(--semantic-info-text)" style={{ flexShrink: 0, marginTop: '1px' }} />
             <div>
-              <p style={{ fontSize: '13px', fontWeight: '600', color: '#1e40af', marginBottom: '4px' }}>
+              <p style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '4px' }}>
                 Need immediate help?
               </p>
-              <p style={{ fontSize: '12px', color: '#3b82f6', lineHeight: '1.6' }}>
+              <p style={{ fontSize: '12px', color: 'var(--semantic-info-text)', lineHeight: '1.6' }}>
                 Call us at <strong>+91 12345 67890</strong> or email{' '}
                 <strong>support@lorrybroker.in</strong> for urgent matters.
               </p>

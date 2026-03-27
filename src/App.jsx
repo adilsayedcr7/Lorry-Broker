@@ -1,32 +1,34 @@
-import React, { useState } from 'react';
+import React, { useState, Suspense } from 'react';
 import Layout from './components/Layout';
 import TicketLayout from './components/TicketLayout';
-import KYCView from './views/KYCView';
-import SupportTicketView from './views/SupportTicketView';
-import FundReleaseTicketView from './views/FundReleaseTicketView';
-import RefundTicketView from './views/RefundTicketView';
-import TicketListingPage from './views/TicketListingPage';
-import CompanyListingPage from './views/CompanyListingPage';
-import TransporterListingPage from './views/TransporterListingPage';
-import DriverListingPage from './views/DriverListingPage';
-import NotificationListingPage from './views/NotificationListingPage';
-import EntityDetailView from './views/EntityDetailView';
-import SettingsView from './views/SettingsView';
-import LoginView from './views/LoginView';
-import UserLoginView from './views/UserLoginView';
-import UserTicketListingPage from './views/UserTicketListingPage';
-import RaiseTicketForm from './views/RaiseTicketForm';
-import UserTicketDetailView from './views/UserTicketDetailView';
-import SuperAdminDashboard from './views/SuperAdminDashboard';
-import TripsManagementView from './views/TripsManagementView';
-import LiveTrackingView from './views/LiveTrackingView';
-import LoadMonitoringView from './views/LoadMonitoringView';
-import ExceptionsControlsView from './views/ExceptionsControlsView';
-import KYCVerificationView from './views/KYCVerificationView';
-import DocumentControlView from './views/DocumentControlView';
-import BankVerificationView from './views/BankVerificationView';
-import RatingsManagementView from './views/RatingsManagementView';
-import ModerationView from './views/ModerationView';
+
+// Lazy-load all views for code-splitting
+const KYCView = React.lazy(() => import('./views/KYCView'));
+const SupportTicketView = React.lazy(() => import('./views/SupportTicketView'));
+const FundReleaseTicketView = React.lazy(() => import('./views/FundReleaseTicketView'));
+const RefundTicketView = React.lazy(() => import('./views/RefundTicketView'));
+const TicketListingPage = React.lazy(() => import('./views/TicketListingPage'));
+const CompanyListingPage = React.lazy(() => import('./views/CompanyListingPage'));
+const TransporterListingPage = React.lazy(() => import('./views/TransporterListingPage'));
+const DriverListingPage = React.lazy(() => import('./views/DriverListingPage'));
+const NotificationListingPage = React.lazy(() => import('./views/NotificationListingPage'));
+const EntityDetailView = React.lazy(() => import('./views/EntityDetailView'));
+const SettingsView = React.lazy(() => import('./views/SettingsView'));
+const LoginView = React.lazy(() => import('./views/LoginView'));
+const UserLoginView = React.lazy(() => import('./views/UserLoginView'));
+const UserTicketListingPage = React.lazy(() => import('./views/UserTicketListingPage'));
+const RaiseTicketForm = React.lazy(() => import('./views/RaiseTicketForm'));
+const UserTicketDetailView = React.lazy(() => import('./views/UserTicketDetailView'));
+const SuperAdminDashboard = React.lazy(() => import('./views/SuperAdminDashboard'));
+const TripsManagementView = React.lazy(() => import('./views/TripsManagementView'));
+const LiveTrackingView = React.lazy(() => import('./views/LiveTrackingView'));
+const LoadMonitoringView = React.lazy(() => import('./views/LoadMonitoringView'));
+const ExceptionsControlsView = React.lazy(() => import('./views/ExceptionsControlsView'));
+const KYCVerificationView = React.lazy(() => import('./views/KYCVerificationView'));
+const DocumentControlView = React.lazy(() => import('./views/DocumentControlView'));
+const BankVerificationView = React.lazy(() => import('./views/BankVerificationView'));
+const RatingsManagementView = React.lazy(() => import('./views/RatingsManagementView'));
+const ModerationView = React.lazy(() => import('./views/ModerationView'));
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
@@ -36,6 +38,22 @@ function App() {
     return localStorage.getItem('userRole') || 'admin';
   });
   const [loginScreen, setLoginScreen] = useState('admin'); // 'admin' | 'user'
+
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    return localStorage.getItem('theme') === 'dark';
+  });
+
+  React.useEffect(() => {
+    if (isDarkMode) {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('theme', 'dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('theme', 'light');
+    }
+  }, [isDarkMode]);
+
+  const toggleTheme = () => setIsDarkMode(!isDarkMode);
 
   // activePage for admin
   const [activePage, setActivePage] = useState(() => {
@@ -250,17 +268,23 @@ function App() {
   };
 
   if (!isAuthenticated) {
-    if (loginScreen === 'user') {
-      return <UserLoginView onLogin={handleLogin} onSwitchToAdmin={() => setLoginScreen('admin')} />;
-    }
-    return <LoginView onLogin={handleLogin} onSwitchToUser={() => setLoginScreen('user')} />;
+    return (
+      <Suspense fallback={<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', backgroundColor: 'var(--bg-color)' }}><div style={{ width: '32px', height: '32px', border: '3px solid var(--border-medium)', borderTopColor: 'var(--primary-blue)', borderRadius: '50%', animation: 'spin 0.6s linear infinite' }} /></div>}>
+        {loginScreen === 'user'
+          ? <UserLoginView onLogin={handleLogin} onSwitchToAdmin={() => setLoginScreen('admin')} />
+          : <LoginView onLogin={handleLogin} onSwitchToUser={() => setLoginScreen('user')} />
+        }
+      </Suspense>
+    );
   }
 
   const isAdminRole = userRole === 'admin';
 
   return (
-    <Layout activePage={sidebarPage} onNavigate={handleNavigate} onLogout={handleLogout} userRole={userRole}>
-      {isAdminRole ? renderAdminPage() : renderUserPage()}
+    <Layout activePage={sidebarPage} onNavigate={handleNavigate} onLogout={handleLogout} userRole={userRole} isDarkMode={isDarkMode} toggleTheme={toggleTheme}>
+      <Suspense fallback={<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, minHeight: '200px' }}><div style={{ width: '28px', height: '28px', border: '3px solid var(--border-medium)', borderTopColor: 'var(--primary-blue)', borderRadius: '50%', animation: 'spin 0.6s linear infinite' }} /></div>}>
+        {isAdminRole ? renderAdminPage() : renderUserPage()}
+      </Suspense>
     </Layout>
   );
 }

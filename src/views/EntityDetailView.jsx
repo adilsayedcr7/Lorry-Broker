@@ -6,9 +6,9 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const generateTrips = () => {
   const statuses = ['Active', 'Completed', 'Cancelled'];
   const statusColors = {
-    Active: { dot: '#f59e0b', text: '#d97706' }, // Yellow for active
-    Completed: { dot: '#10b981', text: '#059669' }, // Green for completed
-    Cancelled: { dot: '#ef4444', text: '#dc2626' }, // Red for cancelled
+    Active: { dot: 'var(--semantic-warning-text)', text: 'var(--semantic-warning-text)' }, // Yellow for active
+    Completed: { dot: 'var(--semantic-success-text)', text: 'var(--semantic-success-text)' }, // Green for completed
+    Cancelled: { dot: 'var(--semantic-error-text)', text: 'var(--semantic-error-text)' }, // Red for cancelled
   };
   const trips = [];
   for (let i = 0; i < 40; i++) {
@@ -28,17 +28,17 @@ const generateTrips = () => {
 const mockTrips = generateTrips();
 
 const mockKYCDocs = [
-  { id: 1, name: 'GSTIN.pdf', validTo: '01-01-2001', resubmission: 'Yes', status: 'Active', statusColor: '#10b981' },
-  { id: 2, name: 'PAN.pdf', validTo: '01-01-2001', resubmission: 'No', status: 'Expired', statusColor: '#ef4444' },
-  { id: 3, name: 'CIN.pdf', validTo: '01-01-2001', resubmission: 'No', status: 'Expiring in 1 month', statusColor: '#f59e0b' },
-  { id: 4, name: 'TIN.pdf', validTo: '01-01-2001', resubmission: 'No', status: 'Active', statusColor: '#10b981' },
+  { id: 1, name: 'GSTIN.pdf', validTo: '01-01-2001', resubmission: 'Yes', status: 'Active', statusColor: 'var(--semantic-success-text)' },
+  { id: 2, name: 'PAN.pdf', validTo: '01-01-2001', resubmission: 'No', status: 'Expired', statusColor: 'var(--semantic-error-text)' },
+  { id: 3, name: 'CIN.pdf', validTo: '01-01-2001', resubmission: 'No', status: 'Expiring in 1 month', statusColor: 'var(--semantic-warning-text)' },
+  { id: 4, name: 'TIN.pdf', validTo: '01-01-2001', resubmission: 'No', status: 'Active', statusColor: 'var(--semantic-success-text)' },
 ];
 
 const mockFinance = [
-  { id: 1, txnId: '1236271892', date: '01-01-2001', amount: '₹ 42,354', status: 'Active', statusColor: '#10b981' },
-  { id: 2, txnId: '1236271892', date: '01-01-2001', amount: '₹ 42,354', status: 'Expired', statusColor: '#ef4444' },
-  { id: 3, txnId: '1236271892', date: '01-01-2001', amount: '₹ 42,354', status: 'Expiring in 1 month', statusColor: '#f59e0b' },
-  { id: 4, txnId: '1236271892', date: '01-01-2001', amount: '₹ 42,354', status: 'Active', statusColor: '#10b981' },
+  { id: 1, txnId: '1236271892', date: '01-01-2001', amount: '₹ 42,354', status: 'Active', statusColor: 'var(--semantic-success-text)' },
+  { id: 2, txnId: '1236271892', date: '01-01-2001', amount: '₹ 42,354', status: 'Expired', statusColor: 'var(--semantic-error-text)' },
+  { id: 3, txnId: '1236271892', date: '01-01-2001', amount: '₹ 42,354', status: 'Expiring in 1 month', statusColor: 'var(--semantic-warning-text)' },
+  { id: 4, txnId: '1236271892', date: '01-01-2001', amount: '₹ 42,354', status: 'Active', statusColor: 'var(--semantic-success-text)' },
 ];
 
 const mockTemplates = [
@@ -105,8 +105,8 @@ const EntityDetailView = ({ entityData, onBack }) => {
           {/* Logo Placeholder */}
           <div style={{
             width: '64px', height: '64px',
-            border: '2px solid #38bdf8', // Light blue border
-            backgroundColor: '#e0f2fe',
+            border: '2px solid var(--semantic-info-text)', // Light blue border
+            backgroundColor: 'var(--semantic-info-bg)',
             borderRadius: '8px'
           }} />
           
@@ -116,8 +116,8 @@ const EntityDetailView = ({ entityData, onBack }) => {
                 {entityData?.name || 'PepsiCo Pvt. Ltd'}
               </h1>
               <span style={{ 
-                fontSize: '11px', fontWeight: '600', color: '#0ea5e9',
-                backgroundColor: '#e0f2fe', border: '1px solid #7dd3fc',
+                fontSize: '11px', fontWeight: '600', color: 'var(--semantic-info-text)',
+                backgroundColor: 'var(--semantic-info-bg)', border: '1px solid var(--semantic-info-border)',
                 padding: '2px 8px', borderRadius: '12px'
               }}>
                 KYC Verified
@@ -134,7 +134,7 @@ const EntityDetailView = ({ entityData, onBack }) => {
           
           {/* Employee / Fleet Stat */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'var(--bg-color)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               {entityData?.type === 'Heavy Vehicle Driver' ? <Users size={18} color="var(--text-main)" /> : (entityData?.type === 'Logistics Partner' ? <Truck size={18} color="var(--text-main)" /> : <Users size={18} color="var(--text-main)" />)}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -149,7 +149,7 @@ const EntityDetailView = ({ entityData, onBack }) => {
 
           {/* Inc Date / Experience Stat */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'var(--bg-color)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Building size={18} color="var(--text-main)" />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -169,11 +169,11 @@ const EntityDetailView = ({ entityData, onBack }) => {
             <span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>Active</span>
             {/* Custom Switch visually matching screenshot */}
             <div style={{
-              width: '44px', height: '24px', backgroundColor: '#10b981',
+              width: '44px', height: '24px', backgroundColor: 'var(--semantic-success-text)',
               borderRadius: '12px', position: 'relative', cursor: 'pointer'
             }}>
               <div style={{
-                width: '20px', height: '20px', backgroundColor: 'white',
+                width: '20px', height: '20px', backgroundColor: 'var(--card-bg)',
                 borderRadius: '50%', position: 'absolute', top: '2px', right: '2px',
                 boxShadow: '0 1px 3px rgba(0,0,0,0.2)'
               }} />
@@ -221,7 +221,7 @@ const EntityDetailView = ({ entityData, onBack }) => {
         <div style={{ padding: '24px 24px 0 24px' }}>
           <div style={{
             display: 'flex', overflowX: 'auto',
-            backgroundColor: '#f1f5f9', // Light Slate 100
+            backgroundColor: 'var(--bg-color)', // Light Slate 100
             borderRadius: '12px',
             padding: '6px',
             gap: '8px',
@@ -240,7 +240,7 @@ const EntityDetailView = ({ entityData, onBack }) => {
                     fontSize: '14px',
                     fontWeight: activeTab === tab ? '600' : '500',
                     color: activeTab === tab ? 'var(--text-main)' : 'var(--text-muted)',
-                    backgroundColor: activeTab === tab ? 'white' : 'transparent',
+                    backgroundColor: activeTab === tab ? 'var(--card-bg)' : 'transparent',
                     border: 'none',
                     borderRadius: '8px',
                     boxShadow: activeTab === tab ? '0 1px 3px rgba(0,0,0,0.05)' : 'none',
@@ -277,7 +277,7 @@ const EntityDetailView = ({ entityData, onBack }) => {
                 <div key={idx} style={{
                   flex: 1, padding: '16px', borderRadius: '12px',
                   border: '1px solid var(--border-medium)',
-                  backgroundColor: 'white'
+                  backgroundColor: 'var(--card-bg)'
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                     <span style={{ fontSize: '14px' }}>{stat.icon}</span>
@@ -301,7 +301,7 @@ const EntityDetailView = ({ entityData, onBack }) => {
                     border: hasFilters ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
                     fontSize: '13px', fontWeight: '500',
                     color: hasFilters ? 'var(--primary-blue)' : 'var(--text-muted)',
-                    backgroundColor: hasFilters ? 'var(--primary-light)' : 'white',
+                    backgroundColor: hasFilters ? 'var(--primary-light)' : 'var(--card-bg)',
                     cursor: 'pointer', transition: 'all 0.2s',
                     display: 'flex', alignItems: 'center', gap: '4px'
                   }}
@@ -313,7 +313,7 @@ const EntityDetailView = ({ entityData, onBack }) => {
               <div style={{
                 display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 14px', borderRadius: '8px',
                 border: searchQuery ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-                backgroundColor: searchQuery ? 'var(--primary-light)' : 'white'
+                backgroundColor: searchQuery ? 'var(--primary-light)' : 'var(--card-bg)'
               }}>
                 <Search size={14} color={searchQuery ? 'var(--primary-blue)' : 'var(--text-lighter)'} />
                 <input 
@@ -328,8 +328,7 @@ const EntityDetailView = ({ entityData, onBack }) => {
             <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
               <div style={{
                 display: 'grid', gridTemplateColumns: '25% 25% 25% 25%',
-                padding: '12px 20px', borderBottom: '2px solid var(--border-medium)',
-                flexShrink: 0
+                padding: '12px 20px', borderBottom: '1px solid var(--border-medium)', flexShrink: 0, backgroundColor: 'var(--bg-color)', borderTopLeftRadius: '10px', borderTopRightRadius: '10px'
               }}>
                 <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Trip ID <ArrowUpDown size={10} style={{display:'inline', marginLeft:'4px', opacity:0.5}}/></span>
                 <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>From</span>
@@ -345,7 +344,7 @@ const EntityDetailView = ({ entityData, onBack }) => {
                     style={{
                     display: 'grid', gridTemplateColumns: '25% 25% 25% 25%',
                     padding: '16px 20px', borderBottom: '1px solid var(--border-light)',
-                    backgroundColor: hoveredRow === idx ? '#f8fafc' : 'transparent',
+                    backgroundColor: hoveredRow === idx ? 'var(--bg-color)' : 'transparent',
                     alignItems: 'center', position: 'relative'
                   }}>
                     <span style={{ fontSize: '14px', color: 'var(--text-main)', fontWeight: '500' }}>{trip.id}</span>
@@ -360,8 +359,8 @@ const EntityDetailView = ({ entityData, onBack }) => {
                     {hoveredRow === idx && (
                       <div style={{ position: 'absolute', right: '20px', display: 'flex' }}>
                         <button style={{
-                          padding: '6px', borderRadius: '6px', border: 'none', backgroundColor: '#fee2e2',
-                          color: '#ef4444', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center'
+                          padding: '6px', borderRadius: '6px', border: 'none', backgroundColor: 'var(--semantic-error-bg)',
+                          color: 'var(--semantic-error-text)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center'
                         }}>
                           <Trash2 size={14} />
                         </button>
@@ -398,21 +397,21 @@ const EntityDetailView = ({ entityData, onBack }) => {
             
             {/* KYC Stats */}
             <div style={{ display: 'flex', gap: '16px' }}>
-              <div style={{ flex: 1, padding: '16px', borderRadius: '12px', border: '1px solid var(--border-medium)', backgroundColor: 'white' }}>
+              <div style={{ flex: 1, padding: '16px', borderRadius: '12px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                   <span style={{ fontSize: '16px' }}>📄</span>
                   <span style={{ fontSize: '13px', color: 'var(--text-main)', fontWeight: '600' }}>KYC Status</span>
                 </div>
                 <span style={{ fontSize: '20px', fontWeight: '700', color: 'var(--primary-blue)' }}>Verified</span>
               </div>
-              <div style={{ flex: 1, padding: '16px', borderRadius: '12px', border: '1px solid var(--border-medium)', backgroundColor: 'white' }}>
+              <div style={{ flex: 1, padding: '16px', borderRadius: '12px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                   <span style={{ fontSize: '16px' }}>💳</span>
                   <span style={{ fontSize: '13px', color: 'var(--text-main)', fontWeight: '600' }}>Verified on</span>
                 </div>
                 <span style={{ fontSize: '20px', fontWeight: '700', color: 'var(--primary-blue)' }}>12th December 2025</span>
               </div>
-              <div style={{ flex: 1, padding: '16px', borderRadius: '12px', border: '1px solid var(--border-medium)', backgroundColor: 'white' }}>
+              <div style={{ flex: 1, padding: '16px', borderRadius: '12px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                   <span style={{ fontSize: '16px' }}>👥</span>
                   <span style={{ fontSize: '13px', color: 'var(--text-main)', fontWeight: '600' }}>Verified by</span>
@@ -434,7 +433,7 @@ const EntityDetailView = ({ entityData, onBack }) => {
                     border: hasFilters ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
                     fontSize: '13px', fontWeight: '500',
                     color: hasFilters ? 'var(--primary-blue)' : 'var(--text-muted)',
-                    backgroundColor: hasFilters ? 'var(--primary-light)' : 'white',
+                    backgroundColor: hasFilters ? 'var(--primary-light)' : 'var(--card-bg)',
                     cursor: 'pointer', transition: 'all 0.2s',
                     display: 'flex', alignItems: 'center', gap: '4px'
                   }}
@@ -446,7 +445,7 @@ const EntityDetailView = ({ entityData, onBack }) => {
               <div style={{
                 display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 14px', borderRadius: '8px',
                 border: searchQuery ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-                backgroundColor: searchQuery ? 'var(--primary-light)' : 'white'
+                backgroundColor: searchQuery ? 'var(--primary-light)' : 'var(--card-bg)'
               }}>
                 <Search size={14} color={searchQuery ? 'var(--primary-blue)' : 'var(--text-lighter)'} />
                 <input 
@@ -478,7 +477,7 @@ const EntityDetailView = ({ entityData, onBack }) => {
                     style={{
                     display: 'grid', gridTemplateColumns: '25% 25% 25% 25%',
                     padding: '20px 20px', borderBottom: '1px solid var(--border-light)',
-                    backgroundColor: hoveredRow === `kyc_${idx}` ? '#f8fafc' : 'transparent',
+                    backgroundColor: hoveredRow === `kyc_${idx}` ? 'var(--bg-color)' : 'transparent',
                     alignItems: 'center', position: 'relative'
                   }}>
                     <span style={{ fontSize: '14px', color: 'var(--text-main)', fontWeight: '500' }}>{doc.name}</span>
@@ -500,7 +499,7 @@ const EntityDetailView = ({ entityData, onBack }) => {
                         </button>
                         <button style={{
                           padding: '6px', borderRadius: '6px', border: 'none', backgroundColor: 'transparent',
-                          color: '#ef4444', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center'
+                          color: 'var(--semantic-error-text)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center'
                         }}>
                           <Trash2 size={16} />
                         </button>
@@ -515,21 +514,21 @@ const EntityDetailView = ({ entityData, onBack }) => {
           <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px', flex: 1, minHeight: 0 }}>
             {/* Finance Stats */}
             <div style={{ display: 'flex', gap: '16px' }}>
-              <div style={{ flex: 1, padding: '16px', borderRadius: '12px', border: '1px solid var(--border-medium)', backgroundColor: 'white' }}>
+              <div style={{ flex: 1, padding: '16px', borderRadius: '12px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                   <span style={{ fontSize: '16px' }}>📄</span>
                   <span style={{ fontSize: '13px', color: 'var(--text-main)', fontWeight: '600' }}>Bank Account Verification</span>
                 </div>
                 <span style={{ fontSize: '20px', fontWeight: '700', color: 'var(--primary-blue)' }}>Verified</span>
               </div>
-              <div style={{ flex: 1, padding: '16px', borderRadius: '12px', border: '1px solid var(--border-medium)', backgroundColor: 'white' }}>
+              <div style={{ flex: 1, padding: '16px', borderRadius: '12px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                   <span style={{ fontSize: '16px' }}>💳</span>
                   <span style={{ fontSize: '13px', color: 'var(--text-main)', fontWeight: '600' }}>Escrow Balance</span>
                 </div>
                 <span style={{ fontSize: '20px', fontWeight: '700', color: 'var(--primary-blue)' }}>₹ 42,354</span>
               </div>
-              <div style={{ flex: 1, padding: '16px', borderRadius: '12px', border: '1px solid var(--border-medium)', backgroundColor: 'white' }}>
+              <div style={{ flex: 1, padding: '16px', borderRadius: '12px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                   <span style={{ fontSize: '16px' }}>👥</span>
                   <span style={{ fontSize: '13px', color: 'var(--text-main)', fontWeight: '600' }}>Total spends</span>
@@ -549,7 +548,7 @@ const EntityDetailView = ({ entityData, onBack }) => {
                   style={{
                     padding: '6px 14px', borderRadius: '6px', border: hasFilters ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
                     fontSize: '13px', fontWeight: '500', color: hasFilters ? 'var(--primary-blue)' : 'var(--text-muted)',
-                    backgroundColor: hasFilters ? 'var(--primary-light)' : 'white', cursor: 'pointer', transition: 'all 0.2s',
+                    backgroundColor: hasFilters ? 'var(--primary-light)' : 'var(--card-bg)', cursor: 'pointer', transition: 'all 0.2s',
                     display: 'flex', alignItems: 'center', gap: '4px'
                   }}
                 >
@@ -560,7 +559,7 @@ const EntityDetailView = ({ entityData, onBack }) => {
               <div style={{
                 display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 14px', borderRadius: '8px',
                 border: searchQuery ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-                backgroundColor: searchQuery ? 'var(--primary-light)' : 'white'
+                backgroundColor: searchQuery ? 'var(--primary-light)' : 'var(--card-bg)'
               }}>
                 <Search size={14} color={searchQuery ? 'var(--primary-blue)' : 'var(--text-lighter)'} />
                 <input placeholder="Search..." value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
@@ -590,7 +589,7 @@ const EntityDetailView = ({ entityData, onBack }) => {
                     style={{
                     display: 'grid', gridTemplateColumns: '25% 25% 25% 25%',
                     padding: '20px 20px', borderBottom: '1px solid var(--border-light)',
-                    backgroundColor: hoveredRow === `fin_${idx}` ? '#f8fafc' : 'transparent',
+                    backgroundColor: hoveredRow === `fin_${idx}` ? 'var(--bg-color)' : 'transparent',
                     alignItems: 'center', position: 'relative'
                   }}>
                     <span style={{ fontSize: '14px', color: 'var(--text-main)', fontWeight: '500' }}>{txn.txnId}</span>
@@ -606,7 +605,7 @@ const EntityDetailView = ({ entityData, onBack }) => {
                         <button style={{ padding: '6px', borderRadius: '6px', border: 'none', backgroundColor: 'transparent', color: 'var(--text-main)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                           <Eye size={16} />
                         </button>
-                        <button style={{ padding: '6px', borderRadius: '6px', border: 'none', backgroundColor: 'transparent', color: '#ef4444', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <button style={{ padding: '6px', borderRadius: '6px', border: 'none', backgroundColor: 'transparent', color: 'var(--semantic-error-text)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                           <Trash2 size={16} />
                         </button>
                       </div>
@@ -647,7 +646,7 @@ const EntityDetailView = ({ entityData, onBack }) => {
                   style={{
                     padding: '6px 14px', borderRadius: '6px', border: hasFilters ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
                     fontSize: '13px', fontWeight: '500', color: hasFilters ? 'var(--primary-blue)' : 'var(--text-muted)',
-                    backgroundColor: hasFilters ? 'var(--primary-light)' : 'white', cursor: 'pointer', transition: 'all 0.2s',
+                    backgroundColor: hasFilters ? 'var(--primary-light)' : 'var(--card-bg)', cursor: 'pointer', transition: 'all 0.2s',
                     display: 'flex', alignItems: 'center', gap: '4px'
                   }}
                 >
@@ -659,7 +658,7 @@ const EntityDetailView = ({ entityData, onBack }) => {
                 <div style={{
                   display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 14px', borderRadius: '8px',
                   border: searchQuery ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-                  backgroundColor: searchQuery ? 'var(--primary-light)' : 'white'
+                  backgroundColor: searchQuery ? 'var(--primary-light)' : 'var(--card-bg)'
                 }}>
                   <Search size={14} color={searchQuery ? 'var(--primary-blue)' : 'var(--text-lighter)'} />
                   <input placeholder="Search..." value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
@@ -701,7 +700,7 @@ const EntityDetailView = ({ entityData, onBack }) => {
                     style={{
                     display: 'grid', gridTemplateColumns: '30% 25% 25% 20%',
                     padding: '20px 20px', borderBottom: '1px solid var(--border-light)',
-                    backgroundColor: hoveredRow === `tpl_${idx}` ? '#f8fafc' : 'transparent',
+                    backgroundColor: hoveredRow === `tpl_${idx}` ? 'var(--bg-color)' : 'transparent',
                     alignItems: 'center', position: 'relative'
                   }}>
                     <span style={{ fontSize: '14px', color: 'var(--text-main)', fontWeight: '500' }}>{tpl.name}</span>
@@ -714,7 +713,7 @@ const EntityDetailView = ({ entityData, onBack }) => {
                         <button style={{ padding: '6px', borderRadius: '6px', border: 'none', backgroundColor: 'transparent', color: 'var(--text-main)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                           <Edit3 size={16} />
                         </button>
-                        <button style={{ padding: '6px', borderRadius: '6px', border: 'none', backgroundColor: 'transparent', color: '#ef4444', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <button style={{ padding: '6px', borderRadius: '6px', border: 'none', backgroundColor: 'transparent', color: 'var(--semantic-error-text)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                           <Trash2 size={16} />
                         </button>
                       </div>
@@ -758,7 +757,7 @@ export default EntityDetailView;
 
 const DetailRow = ({ label, value }) => (
   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-    <span style={{ fontSize: '13px', color: '#94a3b8' }}>{label}</span>
+    <span style={{ fontSize: '13px', color: 'var(--text-lighter)' }}>{label}</span>
     <span style={{ fontSize: '13px', color: 'var(--text-main)', fontWeight: '500', textAlign: 'right' }}>{value}</span>
   </div>
 );
@@ -779,13 +778,13 @@ const MonthPicker = ({ label, value, onChange }) => {
         border: value ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
         fontSize: '13px', fontWeight: value ? '500' : '400',
         color: value ? 'var(--primary-blue)' : 'var(--text-muted)',
-        backgroundColor: value ? 'var(--primary-light)' : 'white', cursor: 'pointer', minWidth: '90px'
+        backgroundColor: value ? 'var(--primary-light)' : 'var(--card-bg)', cursor: 'pointer', minWidth: '90px'
       }}>
         {value || label} <ArrowDown size={11} style={{ opacity: 0.6 }} />
       </button>
       {isOpen && (
         <div style={{
-          position: 'absolute', top: '36px', left: 0, zIndex: 20, width: '120px', backgroundColor: 'white',
+          position: 'absolute', top: '36px', left: 0, zIndex: 20, width: '120px', backgroundColor: 'var(--card-bg)',
           border: '1px solid var(--border-medium)', borderRadius: '8px', boxShadow: 'var(--shadow-md)', padding: '4px',
           maxHeight: '200px', overflowY: 'auto'
         }}>

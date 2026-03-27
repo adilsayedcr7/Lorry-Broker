@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Search, Bell, ChevronDown, User, Settings, LogOut } from 'lucide-react';
+import { Search, Bell, ChevronDown, User, Settings, LogOut, Moon, Sun } from 'lucide-react';
 
 const MOCK_NOTIFICATIONS = [
   { id: 1, text: "Hi ABClog123, your account has been created and pending approval.", time: "2m ago", read: false },
@@ -7,7 +7,7 @@ const MOCK_NOTIFICATIONS = [
   { id: 3, text: "New Transporter 'FastFreight' uploaded their KYC documents.", time: "3h ago", read: true },
 ];
 
-const TopNavbar = ({ onNavigate, onLogout }) => {
+const TopNavbar = ({ onNavigate, onLogout, isDarkMode, toggleTheme }) => {
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const notifRef = useRef(null);
@@ -85,7 +85,7 @@ const TopNavbar = ({ onNavigate, onLogout }) => {
               padding: '12px 16px 12px 48px',
               borderRadius: '24px',
               border: '1px solid var(--border-medium)',
-              backgroundColor: '#f8fafc',
+              backgroundColor: 'var(--bg-color)',
               fontSize: 'var(--body-md)',
               outline: 'none',
               transition: 'all 0.2s',
@@ -93,16 +93,39 @@ const TopNavbar = ({ onNavigate, onLogout }) => {
             }}
             onFocus={(e) => {
               e.target.style.border = '1px solid var(--primary-blue)';
-              e.target.style.backgroundColor = 'white';
+              e.target.style.backgroundColor = 'var(--card-bg)';
               e.target.style.boxShadow = '0 0 0 3px var(--primary-light)';
             }}
             onBlur={(e) => {
               e.target.style.border = '1px solid var(--border-medium)';
-              e.target.style.backgroundColor = '#f8fafc';
+              e.target.style.backgroundColor = 'var(--bg-color)';
               e.target.style.boxShadow = 'none';
             }}
           />
         </div>
+
+        {/* Theme Toggle */}
+        <button
+          onClick={toggleTheme}
+          title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          style={{
+            width: '44px',
+            height: '44px',
+            borderRadius: '50%',
+            backgroundColor: 'var(--bg-color)',
+            border: '1px solid var(--border-medium)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            transition: 'border-color 0.2s',
+            color: 'var(--text-main)'
+          }}
+          onMouseOver={(e) => e.currentTarget.style.borderColor = 'var(--text-lighter)'}
+          onMouseOut={(e) => e.currentTarget.style.borderColor = 'var(--border-medium)'}
+        >
+          {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
+        </button>
 
         {/* Notifications */}
         <div ref={notifRef} style={{ position: 'relative' }}>
@@ -110,7 +133,7 @@ const TopNavbar = ({ onNavigate, onLogout }) => {
             width: '44px',
             height: '44px',
             borderRadius: '50%',
-            backgroundColor: isNotifOpen ? 'white' : '#f8fafc',
+            backgroundColor: isNotifOpen ? 'var(--card-bg)' : 'var(--bg-color)',
             border: isNotifOpen ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
             display: 'flex',
             alignItems: 'center',
@@ -134,7 +157,7 @@ const TopNavbar = ({ onNavigate, onLogout }) => {
               height: '8px',
               backgroundColor: 'var(--accent-red-text)',
               borderRadius: '50%',
-              border: '2px solid white'
+              border: '2px solid var(--border-medium)'
             }} />
           </button>
 
@@ -144,7 +167,7 @@ const TopNavbar = ({ onNavigate, onLogout }) => {
               top: '56px',
               right: '0',
               width: '380px',
-              backgroundColor: 'white',
+              backgroundColor: 'var(--card-bg)',
               borderRadius: '20px',
               boxShadow: '0 10px 40px rgba(0,0,0,0.1)',
               border: '1px solid var(--border-medium)',
@@ -157,7 +180,7 @@ const TopNavbar = ({ onNavigate, onLogout }) => {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 20px 12px 20px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)' }}>Notifications</span>
-                  <span style={{ backgroundColor: '#ef4444', color: 'white', borderRadius: '10px', padding: '2px 6px', fontSize: '10px', fontWeight: '600' }}>02</span>
+                  <span style={{ backgroundColor: 'var(--semantic-error-text)', color: 'white', borderRadius: '10px', padding: '2px 6px', fontSize: '10px', fontWeight: '600' }}>02</span>
                 </div>
                 <button style={{ color: 'var(--text-main)', textDecoration: 'underline', fontSize: '12px', background: 'none', border: 'none', cursor: 'pointer', outline: 'none' }}>
                   Mark all as Read
@@ -168,18 +191,18 @@ const TopNavbar = ({ onNavigate, onLogout }) => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '8px 16px' }}>
                 {MOCK_NOTIFICATIONS.map((notif) => (
                   <div key={notif.id} style={{ 
-                    backgroundColor: notif.read ? 'transparent' : '#f0fdf4',
+                    backgroundColor: notif.read ? 'transparent' : 'var(--primary-light)',
                     borderRadius: '12px', padding: '12px 16px', display: 'flex', alignItems: 'flex-start', gap: '12px',
                     border: '1px solid transparent', cursor: 'pointer', transition: 'all 0.2s', position: 'relative'
                   }}
-                  onMouseOver={(e) => { e.currentTarget.style.backgroundColor = '#f8fafc'; e.currentTarget.style.borderColor = 'var(--border-light)' }}
-                  onMouseOut={(e) => { e.currentTarget.style.backgroundColor = notif.read ? 'transparent' : '#f0fdf4'; e.currentTarget.style.borderColor = 'transparent' }}
+                  onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.borderColor = 'var(--border-light)' }}
+                  onMouseOut={(e) => { e.currentTarget.style.backgroundColor = notif.read ? 'transparent' : 'var(--primary-light)'; e.currentTarget.style.borderColor = 'transparent' }}
                   onClick={() => setIsNotifOpen(false)}
                   >
                     {!notif.read && (
                       <div style={{ position: 'absolute', top: '27px', left: '6px', width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'var(--primary-blue)' }} />
                     )}
-                    <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: 'white', flexShrink: 0, boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: 'var(--card-bg)', flexShrink: 0, boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <Bell size={14} color={notif.read ? "var(--text-lighter)" : "var(--primary-blue)"} />
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -211,7 +234,7 @@ const TopNavbar = ({ onNavigate, onLogout }) => {
             display: 'flex',
             alignItems: 'center',
             gap: '12px',
-            backgroundColor: 'white',
+            backgroundColor: 'var(--card-bg)',
             padding: '6px 16px 6px 6px',
             borderRadius: '32px',
             border: isProfileOpen ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
@@ -227,7 +250,7 @@ const TopNavbar = ({ onNavigate, onLogout }) => {
               width: '36px',
               height: '36px',
               borderRadius: '50%',
-              backgroundColor: '#f1f5f9',
+              backgroundColor: 'var(--bg-color)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -250,7 +273,7 @@ const TopNavbar = ({ onNavigate, onLogout }) => {
               top: '56px',
               right: '0',
               width: '240px',
-              backgroundColor: 'white',
+              backgroundColor: 'var(--card-bg)',
               borderRadius: '16px',
               boxShadow: '0 10px 40px rgba(0,0,0,0.1)',
               border: '1px solid var(--border-medium)',
@@ -269,7 +292,7 @@ const TopNavbar = ({ onNavigate, onLogout }) => {
               
               <div style={{ height: '1px', backgroundColor: 'var(--border-light)', margin: '8px 0' }} />
               
-              <ProfileMenuItem icon={<LogOut size={16} />} label="Log out" color="var(--accent-red-text)" hoverBg="#fff5f5" onClick={() => { setIsProfileOpen(false); if(onLogout) onLogout(); }} />
+              <ProfileMenuItem icon={<LogOut size={16} />} label="Log out" color="var(--accent-red-text)" hoverBg='var(--semantic-error-bg)' onClick={() => { setIsProfileOpen(false); if(onLogout) onLogout(); }} />
             </div>
           )}
         </div>
@@ -278,7 +301,7 @@ const TopNavbar = ({ onNavigate, onLogout }) => {
   );
 };
 
-const ProfileMenuItem = ({ icon, label, onClick, color = 'var(--text-main)', hoverBg = '#f8fafc' }) => (
+const ProfileMenuItem = ({ icon, label, onClick, color = 'var(--text-main)', hoverBg = 'var(--bg-color)' }) => (
   <button
     onClick={onClick}
     style={{

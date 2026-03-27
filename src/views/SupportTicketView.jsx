@@ -38,7 +38,7 @@ const SupportTicketView = ({ onDocsViewed }) => {
   }, []);
 
   return (
-    <DetailCard icon={FileText} iconBg="#eff6ff" iconColor="#3b82f6" title="Support Details">
+    <DetailCard icon={FileText} iconBg='var(--semantic-info-bg)' iconColor="var(--semantic-info-text)" title="Support Details">
       {/* Content Area */}
       <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '28px' }}>
 
@@ -47,7 +47,7 @@ const SupportTicketView = ({ onDocsViewed }) => {
 
           {/* Basic Info Card */}
           <div style={{
-            flex: 1, backgroundColor: '#f8fafc', borderRadius: '14px',
+            flex: 1, backgroundColor: 'var(--bg-color)', borderRadius: '14px',
             padding: '20px', border: '1px solid var(--border-light)'
           }}>
             <h3 style={{
@@ -57,16 +57,16 @@ const SupportTicketView = ({ onDocsViewed }) => {
               Basic Info
             </h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <InfoRow icon={<Tag size={14} />} label="Ticket Type" value="INCIDENT" badge badgeColor="#3E63DD" badgeBg="#EBF0FF" />
+              <InfoRow icon={<Tag size={14} />} label="Ticket Type" value="INCIDENT" badge badgeColor="var(--semantic-info-text)" badgeBg='var(--semantic-info-bg)' />
               <InfoRow icon={<User size={14} />} label="User ID" value="USR-99827" />
               <InfoRow icon={<Truck size={14} />} label="Role" value="Transporter" />
-              <InfoRow icon={<AlertTriangle size={14} />} label="Priority" value="High" badge badgeColor="#EF4444" badgeBg="#FEE2E2" />
+              <InfoRow icon={<AlertTriangle size={14} />} label="Priority" value="High" badge badgeColor="var(--semantic-error-text)" badgeBg='var(--semantic-error-bg)' />
             </div>
           </div>
 
           {/* Issue Context Card */}
           <div style={{
-            flex: 1, backgroundColor: '#f8fafc', borderRadius: '14px',
+            flex: 1, backgroundColor: 'var(--bg-color)', borderRadius: '14px',
             padding: '20px', border: '1px solid var(--border-light)'
           }}>
             <h3 style={{
@@ -89,7 +89,7 @@ const SupportTicketView = ({ onDocsViewed }) => {
 
           {/* Issue Description Card */}
           <div style={{
-            flex: 1, backgroundColor: '#f8fafc', borderRadius: '14px',
+            flex: 1, backgroundColor: 'var(--bg-color)', borderRadius: '14px',
             padding: '20px', border: '1px solid var(--border-light)'
           }}>
             <h3 style={{
@@ -100,7 +100,7 @@ const SupportTicketView = ({ onDocsViewed }) => {
             </h3>
             <div style={{
               padding: '16px',
-              backgroundColor: 'white',
+              backgroundColor: 'var(--card-bg)',
               borderRadius: '10px',
               border: '1px solid var(--border-light)',
               fontSize: '13px',
@@ -132,7 +132,7 @@ const SupportTicketView = ({ onDocsViewed }) => {
 
           {/* Contact Info Card */}
           <div style={{
-            flex: 1, backgroundColor: '#f8fafc', borderRadius: '14px',
+            flex: 1, backgroundColor: 'var(--bg-color)', borderRadius: '14px',
             padding: '20px', border: '1px solid var(--border-light)'
           }}>
             <h3 style={{
@@ -191,11 +191,11 @@ const AttachmentChip = ({ name, viewed, onClick }) => (
     onClick={onClick}
     style={{
       padding: '8px 14px',
-      backgroundColor: viewed ? '#ecfdf5' : 'white',
-      border: viewed ? '1px solid #86efac' : '1px solid var(--border-medium)',
+      backgroundColor: viewed ? 'var(--semantic-success-bg)' : 'var(--card-bg)',
+      border: viewed ? '1px solid var(--semantic-success-border)' : '1px solid var(--border-medium)',
       borderRadius: '10px',
       fontSize: '12px',
-      color: viewed ? '#059669' : 'var(--text-main)',
+      color: viewed ? 'var(--semantic-success-text)' : 'var(--text-main)',
       fontWeight: '500',
       display: 'flex',
       alignItems: 'center',
@@ -204,7 +204,7 @@ const AttachmentChip = ({ name, viewed, onClick }) => (
       transition: 'all 0.2s'
     }}
     onMouseOver={(e) => { if (!viewed) { e.currentTarget.style.borderColor = 'var(--primary-blue)'; e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.color = 'var(--primary-blue)'; }}}
-    onMouseOut={(e) => { if (!viewed) { e.currentTarget.style.borderColor = 'var(--border-medium)'; e.currentTarget.style.backgroundColor = 'white'; e.currentTarget.style.color = 'var(--text-main)'; }}}
+    onMouseOut={(e) => { if (!viewed) { e.currentTarget.style.borderColor = 'var(--border-medium)'; e.currentTarget.style.backgroundColor = 'var(--card-bg)'; e.currentTarget.style.color = 'var(--text-main)'; }}}
   >
     <Paperclip size={13} />
     {name}

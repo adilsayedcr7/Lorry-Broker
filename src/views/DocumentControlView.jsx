@@ -2,9 +2,9 @@ import React, { useState, useMemo } from 'react';
 import { Search, AlertTriangle, FileWarning, FileCheck, CalendarClock, ShieldAlert, Filter, CalendarX2 } from 'lucide-react';
 
 const TABS = [
-  { id: 'Upcoming Expiry', label: 'Upcoming Expiry', icon: CalendarClock, color: '#f59e0b', bg: '#fef3c7' },
-  { id: 'Expired', label: 'Expired Documents', icon: CalendarX2, color: '#ef4444', bg: '#fee2e2' },
-  { id: 'Manual Overrides', label: 'Manual Overrides', icon: ShieldAlert, color: '#8b5cf6', bg: '#ede9fe' }
+  { id: 'Upcoming Expiry', label: 'Upcoming Expiry', icon: CalendarClock, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
+  { id: 'Expired', label: 'Expired Documents', icon: CalendarX2, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
+  { id: 'Manual Overrides', label: 'Manual Overrides', icon: ShieldAlert, color: 'var(--primary-blue)', bg: 'var(--primary-light)' }
 ];
 
 const mockDocuments = [
@@ -62,7 +62,7 @@ const DocumentControlView = () => {
       }}>
         <div>
           <h1 style={{ fontSize: 'var(--heading-xl)', fontWeight: '700', color: 'var(--text-main)', margin: '0 0 4px 0', display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <FileWarning size={28} color="#f59e0b" /> Document Control
+            <FileWarning size={28} color="var(--semantic-warning-text)" /> Document Control
           </h1>
           <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', margin: 0 }}>
             Track document validity, identify critical expirations, and manage supervisor overrides.
@@ -70,13 +70,13 @@ const DocumentControlView = () => {
         </div>
         
         <div style={{ display: 'flex', gap: '12px' }}>
-          <div style={{ padding: '12px 16px', borderRadius: '12px', backgroundColor: '#fef2f2', border: '1px solid #fecaca', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <span style={{ fontSize: '11px', fontWeight: '600', color: '#dc2626', textTransform: 'uppercase' }}>Total Expired</span>
-            <span style={{ fontSize: '20px', fontWeight: '700', color: '#991b1b' }}>3</span>
+          <div style={{ padding: '12px 16px', borderRadius: '12px', backgroundColor: 'var(--semantic-error-bg)', border: '1px solid var(--semantic-error-bg)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--semantic-error-text)', textTransform: 'uppercase' }}>Total Expired</span>
+            <span style={{ fontSize: '20px', fontWeight: '700', color: 'var(--semantic-error-text)' }}>3</span>
           </div>
-          <div style={{ padding: '12px 16px', borderRadius: '12px', backgroundColor: '#fef3c7', border: '1px solid #fde68a', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <span style={{ fontSize: '11px', fontWeight: '600', color: '#d97706', textTransform: 'uppercase' }}>Expiring &lt; 7 Days</span>
-            <span style={{ fontSize: '20px', fontWeight: '700', color: '#b45309' }}>1</span>
+          <div style={{ padding: '12px 16px', borderRadius: '12px', backgroundColor: 'var(--semantic-warning-bg)', border: '1px solid var(--semantic-warning-bg)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--semantic-warning-text)', textTransform: 'uppercase' }}>Expiring &lt; 7 Days</span>
+            <span style={{ fontSize: '20px', fontWeight: '700', color: 'var(--semantic-warning-text)' }}>1</span>
           </div>
         </div>
       </div>
@@ -119,7 +119,7 @@ const DocumentControlView = () => {
         <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--border-light)', display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap' }}>
           <div style={{ 
             position: 'relative', width: '300px', display: 'flex', alignItems: 'center',
-            backgroundColor: '#f8fafc', border: '1px solid var(--border-medium)', borderRadius: '8px',
+            backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '8px',
             padding: '8px 12px'
           }}>
             <Search size={16} color="var(--text-lighter)" />
@@ -143,7 +143,7 @@ const DocumentControlView = () => {
                     style={{
                       padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: expiryFilter === filter ? '600' : '500',
                       border: expiryFilter === filter ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-                      backgroundColor: expiryFilter === filter ? 'var(--primary-light)' : 'white',
+                      backgroundColor: expiryFilter === filter ? 'var(--primary-light)' : 'var(--card-bg)',
                       color: expiryFilter === filter ? 'var(--primary-blue)' : 'var(--text-muted)',
                       cursor: 'pointer', transition: 'all 0.15s'
                     }}
@@ -188,8 +188,8 @@ const DocumentControlView = () => {
                      <td style={{ padding: '16px 24px' }}>
                        <span style={{ 
                          padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '700',
-                         backgroundColor: doc.daysLeft < 0 ? '#fef2f2' : doc.daysLeft <= 7 ? '#fef3c7' : '#ecfdf5',
-                         color: doc.daysLeft < 0 ? '#dc2626' : doc.daysLeft <= 7 ? '#d97706' : '#059669',
+                         backgroundColor: doc.daysLeft < 0 ? 'var(--semantic-error-bg)' : doc.daysLeft <= 7 ? 'var(--semantic-warning-bg)' : 'var(--semantic-success-bg)',
+                         color: doc.daysLeft < 0 ? 'var(--semantic-error-text)' : doc.daysLeft <= 7 ? 'var(--semantic-warning-text)' : 'var(--semantic-success-text)',
                          display: 'inline-flex', alignItems: 'center', gap: '4px'
                        }}>
                          {doc.daysLeft < 0 ? <CalendarX2 size={12}/> : <CalendarClock size={12}/>}
@@ -199,15 +199,15 @@ const DocumentControlView = () => {
                      <td style={{ padding: '16px 24px', textAlign: 'center' }}>
                        {doc.daysLeft < 0 ? (
                          <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
-                           <button style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border-medium)', backgroundColor: 'white', fontSize: '12px', fontWeight: '600', color: 'var(--text-main)', cursor: 'pointer' }}>
+                           <button style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)', fontSize: '12px', fontWeight: '600', color: 'var(--text-main)', cursor: 'pointer' }}>
                              Notify
                            </button>
-                           <button style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', backgroundColor: '#fee2e2', fontSize: '12px', fontWeight: '600', color: '#b91c1c', cursor: 'pointer' }}>
+                           <button style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', backgroundColor: 'var(--semantic-error-bg)', fontSize: '12px', fontWeight: '600', color: 'var(--semantic-error-text)', cursor: 'pointer' }}>
                              Override
                            </button>
                          </div>
                        ) : (
-                         <button style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border-medium)', backgroundColor: 'white', fontSize: '12px', fontWeight: '600', color: 'var(--text-main)', cursor: 'pointer' }}>
+                         <button style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)', fontSize: '12px', fontWeight: '600', color: 'var(--text-main)', cursor: 'pointer' }}>
                            Remind Upload
                          </button>
                        )}

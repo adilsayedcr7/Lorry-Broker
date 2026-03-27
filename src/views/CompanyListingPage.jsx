@@ -1,13 +1,14 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { ListingTableLayout, TopFilterBar, PaginationStrip, StandardTable, StandardThead, StandardTh, StandardTr, StandardTd } from '../components/StandardTableLayout';
 import { Plus, Filter, Search, ChevronLeft, ChevronRight, ChevronDown, Edit3, Trash2, ArrowUpDown, ArrowUp, ArrowDown, X, Building2, Pencil } from 'lucide-react';
 
-const STAT_OPTIONS = ['Total Companies', 'Active Companies', 'Inactive Companies', 'Suspended Companies'];
+const STAT_OPTIONS = ['Total Companies', 'Active Companies', 'Inactive Companies', 'Suspended Companies', 'Total Trips', 'Avg Rating', 'New This Month', 'Verified Companies'];
 
 const STATUSES = ['Active', 'Inactive', 'Suspended'];
 const STATUS_COLORS = {
-  Active:    { dot: '#10b981', text: '#059669' },
-  Inactive:  { dot: '#94a3b8', text: '#64748b' },
-  Suspended: { dot: '#ef4444', text: '#dc2626' },
+  Active:    { dot: 'var(--semantic-success-text)', text: 'var(--semantic-success-text)' },
+  Inactive:  { dot: 'var(--text-lighter)', text: 'var(--text-muted)' },
+  Suspended: { dot: 'var(--semantic-error-text)', text: 'var(--semantic-error-text)' },
 };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -51,8 +52,7 @@ const allCompanies = generateCompanies();
 const CompanyListingPage = ({ onOpenCompany }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
-  const [hoveredRow, setHoveredRow] = useState(null);
-  const [sortField, setSortField] = useState(null);
+    const [sortField, setSortField] = useState(null);
   const [sortDir, setSortDir] = useState('asc');
   const [fromMonth, setFromMonth] = useState('');
   const [toMonth, setToMonth] = useState('');
@@ -117,9 +117,13 @@ const CompanyListingPage = ({ onOpenCompany }) => {
       'Total Companies': allCompanies.length, 
       'Active Companies': allCompanies.filter(c => c.status === 'Active').length, 
       'Inactive Companies': allCompanies.filter(c => c.status === 'Inactive').length, 
-      'Suspended Companies': allCompanies.filter(c => c.status === 'Suspended').length 
+      'Suspended Companies': allCompanies.filter(c => c.status === 'Suspended').length,
+      'Total Trips': allCompanies.reduce((sum, c) => sum + c.totalTrips, 0),
+      'Avg Rating': (allCompanies.reduce((sum, c) => sum + parseFloat(c.review), 0) / allCompanies.length).toFixed(1),
+      'New This Month': allCompanies.filter(c => c.createdDate.getMonth() === new Date().getMonth()).length,
+      'Verified Companies': allCompanies.filter(c => c.status === 'Active').length - 3,
     };
-    const mockIcons = { 'Total Companies': '🏢', 'Active Companies': '✅', 'Inactive Companies': '⏸️', 'Suspended Companies': '🚫' };
+    const mockIcons = { 'Total Companies': '🏢', 'Active Companies': '✅', 'Inactive Companies': '⏸️', 'Suspended Companies': '🚫', 'Total Trips': '🚚', 'Avg Rating': '⭐', 'New This Month': '🆕', 'Verified Companies': '✔️' };
     newStats[index] = { label: newLabel, value: mockValues[newLabel] || 0, icon: mockIcons[newLabel] || '🏢' };
     setStats(newStats);
   };
@@ -161,7 +165,7 @@ const CompanyListingPage = ({ onOpenCompany }) => {
           display: 'flex', alignItems: 'center', gap: '8px',
           padding: '10px 20px',
           backgroundColor: 'var(--primary-blue)',
-          color: 'white',
+          color: 'var(--card-bg)',
           borderRadius: '10px',
           fontWeight: '600',
           fontSize: 'var(--body-md)',
@@ -191,189 +195,109 @@ const CompanyListingPage = ({ onOpenCompany }) => {
       </div>
 
       {/* Main Table */}
-      <div style={{
-        backgroundColor: 'var(--card-bg)',
-        borderRadius: 'var(--card-radius)',
-        boxShadow: 'var(--shadow-sm)',
-        border: '1px solid var(--border-medium)',
-        display: 'flex',
-        flexDirection: 'column'
-      }}>
-        {/* Filters Row */}
-        <div style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          padding: '10px 24px',
-          borderBottom: '1px solid var(--border-light)',
-          flexShrink: 0,
-          backgroundColor: '#fafbfc'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Filter size={15} color="var(--text-lighter)" />
+      <ListingTableLayout
+        filters={
+          <TopFilterBar 
+            resultCount={filteredCompanies.length}
+            searchQuery={searchQuery}
+            onSearchChange={(q) => { setSearchQuery(q); setCurrentPage(1); }}
+            searchPlaceholder="Search by name, contact, or phone…"
+          >
             <MonthPicker label="From" value={fromMonth} onChange={(v) => { setFromMonth(v); setCurrentPage(1); }} />
             <MonthPicker label="To" value={toMonth} onChange={(v) => { setToMonth(v); setCurrentPage(1); }} />
             <button 
               onClick={clearFilters}
               style={{
-                padding: '6px 14px', borderRadius: '6px',
+                padding: '6px 14px', borderRadius: '8px',
                 border: hasFilters ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-                fontSize: 'var(--body-sm)', fontWeight: '500',
+                fontSize: '13px', fontWeight: '500',
                 color: hasFilters ? 'var(--primary-blue)' : 'var(--text-muted)',
-                backgroundColor: hasFilters ? 'var(--primary-light)' : 'white',
+                backgroundColor: hasFilters ? 'var(--primary-light)' : 'transparent',
                 cursor: 'pointer', transition: 'all 0.2s',
                 display: 'flex', alignItems: 'center', gap: '4px'
               }}
             >
               {hasFilters && <X size={12} />} Clear All
             </button>
-            {filteredCompanies.length !== allCompanies.length && (
-              <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-lighter)', fontStyle: 'italic' }}>
-                {filteredCompanies.length} result{filteredCompanies.length !== 1 ? 's' : ''}
-              </span>
-            )}
-          </div>
+          </TopFilterBar>
+        }
+        pagination={
+          <PaginationStrip
+            currentPage={currentPage}
+            totalResults={filteredCompanies.length}
+            resultsPerPage={perPage}
+            onPageChange={setCurrentPage}
+          />
+        }
+      >
+        <StandardTable>
+          <StandardThead>
+            <tr>
+              <StandardTh>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }} onClick={() => handleSort('name')}>
+                  <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Company Name</span>
+                  {sortField === 'name' ? (sortDir === 'asc' ? <ArrowUp size={14} color="var(--primary-blue)"/> : <ArrowDown size={14} color="var(--primary-blue)"/>) : <ArrowUpDown size={14} color="var(--text-lighter)"/>}
+                </div>
+              </StandardTh>
+              <StandardTh>Contact Person</StandardTh>
+              <StandardTh>Contact Number</StandardTh>
+              <StandardTh>Total Trips</StandardTh>
+              <StandardTh>Review</StandardTh>
+              <StandardTh>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }} onClick={() => handleSort('status')}>
+                  <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Status</span>
+                  {sortField === 'status' ? (sortDir === 'asc' ? <ArrowUp size={14} color="var(--primary-blue)"/> : <ArrowDown size={14} color="var(--primary-blue)"/>) : <ArrowUpDown size={14} color="var(--text-lighter)"/>}
+                </div>
+              </StandardTh>
+              <StandardTh><span /></StandardTh>
+            </tr>
+          </StandardThead>
+          <tbody>
+            {paginatedCompanies.length === 0 ? (
+              <tr>
+                <td colSpan={7} style={{ padding: '60px 24px', textAlign: 'center' }}>
+                  <p style={{ fontSize: 'var(--heading-md)', color: 'var(--text-lighter)', fontWeight: '500', marginBottom: '8px' }}>No companies found</p>
+                  <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-lighter)' }}>Try adjusting your filters or search query</p>
+                </td>
+              </tr>
+            ) : (
+              paginatedCompanies.map((company) => (
+                <StandardTr
+                  key={company.id}
+                  onClick={() => onOpenCompany && onOpenCompany(company)}
+                >
+              <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '500' }}>{company.name}</span></StandardTd>
+              <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)' }}>{company.contact}</span></StandardTd>
+              <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)' }}>{company.phone}</span></StandardTd>
+              <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)' }}>{company.totalTrips}</span></StandardTd>
+              <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)' }}>{company.review} ⭐</span></StandardTd>
+              <StandardTd><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: STATUS_COLORS[company.status]?.dot || 'var(--text-lighter)' }} /><span style={{ fontSize: 'var(--body-md)', color: STATUS_COLORS[company.status]?.text || 'var(--text-muted)', fontWeight: '500' }}>{company.status}</span></div></StandardTd>
 
-          <div style={{
-            display: 'flex', alignItems: 'center', gap: '8px',
-            padding: '6px 14px', borderRadius: '8px',
-            border: searchQuery ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-            backgroundColor: searchQuery ? 'var(--primary-light)' : 'white',
-            transition: 'all 0.2s'
-          }}>
-            <Search size={14} color={searchQuery ? 'var(--primary-blue)' : 'var(--text-lighter)'} />
-            <input 
-              placeholder="Search by name, contact, or phone…"
-              value={searchQuery}
-              onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-              style={{
-                border: 'none', outline: 'none',
-                fontSize: 'var(--body-sm)', color: 'var(--text-main)',
-                width: '200px', backgroundColor: 'transparent'
-              }}
-            />
-            {searchQuery && (
-              <button onClick={() => { setSearchQuery(''); setCurrentPage(1); }} style={{ display: 'flex', padding: '2px', color: 'var(--text-lighter)', cursor: 'pointer' }}>
-                <X size={13} />
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Table Header */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: '20% 14% 16% 12% 10% 13% 15%',
-          padding: '10px 24px',
-          borderBottom: '2px solid var(--border-medium)',
-          flexShrink: 0
-        }}>
-          <SortableHeader label="Company Name" field="name" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
-          <HeaderCell label="Contact Person" />
-          <HeaderCell label="Contact Number" />
-          <HeaderCell label="Total Trips" />
-          <HeaderCell label="Review" />
-          <SortableHeader label="Status" field="status" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
-          <span />
-        </div>
-
-        {/* Table Body */}
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          {paginatedCompanies.length === 0 ? (
-            <div style={{ padding: '60px 24px', textAlign: 'center' }}>
-              <p style={{ fontSize: 'var(--heading-md)', color: 'var(--text-lighter)', fontWeight: '500', marginBottom: '8px' }}>No companies found</p>
-              <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-lighter)' }}>Try adjusting your filters or search query</p>
-            </div>
-          ) : (
-            paginatedCompanies.map((company, idx) => (
-              <div 
-                key={company.id}
-                onClick={() => onOpenCompany && onOpenCompany(company)}
-                onMouseEnter={() => setHoveredRow(idx)}
-                onMouseLeave={() => setHoveredRow(null)}
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: '20% 14% 16% 12% 10% 13% 15%',
-                  padding: '16px 24px',
-                  borderBottom: '1px solid var(--border-light)',
-                  alignItems: 'center',
-                  cursor: 'pointer',
-                  backgroundColor: hoveredRow === idx ? '#f8fafc' : 'white',
-                  transition: 'background-color 0.1s'
-                }}
-              >
-                <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '500' }}>
-                  {company.name}
-                </span>
-                <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '400' }}>
-                  {company.contact}
-                </span>
-                <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-muted)', fontFamily: '"Space Mono", monospace', fontWeight: '400' }}>
-                  {company.phone}
-                </span>
-                <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '500' }}>
-                  {company.totalTrips}
-                </span>
-                <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '500' }}>
-                  {company.review}
-                </span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <div style={{ 
-                    width: '7px', height: '7px', borderRadius: '50%', 
-                    backgroundColor: STATUS_COLORS[company.status]?.dot || '#94a3b8',
-                    flexShrink: 0
-                  }} />
-                  <span style={{ 
-                    fontSize: 'var(--body-md)', 
-                    color: STATUS_COLORS[company.status]?.text || 'var(--text-muted)', 
-                    fontWeight: '500' 
+              <StandardTd>
+                <div className="row-actions" style={{ display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'flex-end' }}>
+                  
+                  <button style={{
+                    padding: '8px', borderRadius: '8px', border: '1px solid var(--border-medium)',
+                    backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', cursor: 'pointer',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'var(--shadow-sm)'
                   }}>
-                    {company.status}
-                  </span>
+                    <Edit3 size={16} />
+                  </button>
+                  <button style={{
+                    padding: '8px', borderRadius: '8px', border: '1px solid var(--semantic-error-bg)',
+                    backgroundColor: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)', cursor: 'pointer',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'var(--shadow-sm)'
+                  }}>
+                    <Trash2 size={16} />
+                  </button>
                 </div>
-                <div style={{ 
-                  display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'flex-end', 
-                  opacity: hoveredRow === idx ? 1 : 0, 
-                  transition: 'opacity 0.1s' 
-                }}>
-                  <IconBtn icon={<Edit3 size={13} />} hoverBg="var(--primary-light)" hoverColor="var(--primary-blue)" />
-                  <IconBtn icon={<Trash2 size={13} />} hoverBg="var(--accent-red-bg)" hoverColor="var(--accent-red-text)" />
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-
-        {/* Pagination */}
-        <div style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          padding: '10px 24px',
-          borderTop: '1px solid var(--border-medium)',
-          flexShrink: 0,
-          backgroundColor: '#fafbfc'
-        }}>
-          <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-lighter)' }}>
-            Page {currentPage} of {totalPages}
-          </span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <PageBtn disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)}>
-              <ChevronLeft size={15} />
-            </PageBtn>
-            {getPageNumbers(currentPage, totalPages).map((p, i) => (
-              p === '...' ? (
-                <span key={`d${i}`} style={{ padding: '0 4px', color: 'var(--text-lighter)', fontSize: 'var(--body-sm)' }}>…</span>
-              ) : (
-                <PageBtn key={p} active={currentPage === p} onClick={() => setCurrentPage(p)}>{p}</PageBtn>
-              )
-            ))}
-            <PageBtn disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => p + 1)}>
-              <ChevronRight size={15} />
-            </PageBtn>
-          </div>
-        </div>
-      </div>
+              </StandardTd>
+            </StandardTr>
+              ))
+            )}
+          </tbody>
+        </StandardTable>
+      </ListingTableLayout>
     </div>
   );
 };
@@ -382,45 +306,47 @@ const CompanyListingPage = ({ onOpenCompany }) => {
 
 const MonthPicker = ({ label, value, onChange }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const ref = React.useRef(null);
-  React.useEffect(() => {
-    const h = (e) => { if (ref.current && !ref.current.contains(e.target)) setIsOpen(false); };
-    document.addEventListener('mousedown', h);
-    return () => document.removeEventListener('mousedown', h);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setIsOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   return (
     <div ref={ref} style={{ position: 'relative' }}>
-      <button onClick={() => setIsOpen(!isOpen)} style={{
-        display: 'flex', alignItems: 'center', gap: '6px',
-        padding: '6px 12px', borderRadius: '6px',
-        border: value ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-        fontSize: 'var(--body-sm)', fontWeight: value ? '500' : '400',
-        color: value ? 'var(--primary-blue)' : 'var(--text-muted)',
-        backgroundColor: value ? 'var(--primary-light)' : 'white',
-        cursor: 'pointer', transition: 'all 0.2s', minWidth: '90px'
-      }}>
-        {value || label} <ChevronDown size={13} />
+      <button 
+        onClick={() => setIsOpen(!isOpen)}
+        style={{
+          display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', borderRadius: '10px',
+          border: value ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
+          fontSize: 'var(--body-sm)', fontWeight: value ? '600' : '500',
+          color: value ? 'var(--primary-blue)' : 'var(--text-muted)', backgroundColor: value ? 'var(--primary-light)' : 'var(--card-bg)',
+          cursor: 'pointer', transition: 'all 0.2s', minWidth: '100px', justifyContent: 'space-between'
+        }}
+      >
+        {value || label} <ChevronDown size={14} />
       </button>
       {isOpen && (
         <div style={{
-          position: 'absolute', top: '36px', left: 0, zIndex: 20,
-          width: '140px', backgroundColor: 'white',
-          border: '1px solid var(--border-medium)', borderRadius: '10px',
-          boxShadow: 'var(--shadow-md)', padding: '4px',
-          maxHeight: '200px', overflowY: 'auto'
+          position: 'absolute', top: '44px', left: 0, zIndex: 20, width: '160px',
+          backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', borderRadius: '12px',
+          boxShadow: 'var(--shadow-md)', padding: '6px', maxHeight: '240px', overflowY: 'auto'
         }}>
           {MONTHS.map(m => (
-            <button key={m} onClick={() => { onChange(m); setIsOpen(false); }}
+            <button
+              key={m}
+              onClick={() => { onChange(m); setIsOpen(false); }}
               style={{
-                width: '100%', textAlign: 'left', padding: '7px 12px',
-                fontSize: 'var(--body-sm)',
-                fontWeight: m === value ? '600' : '400',
-                color: m === value ? 'var(--primary-blue)' : 'var(--text-main)',
-                backgroundColor: m === value ? 'var(--primary-light)' : 'transparent',
-                borderRadius: '6px', cursor: 'pointer', transition: 'background-color 0.1s'
+                width: '100%', textAlign: 'left', padding: '8px 12px', fontSize: 'var(--body-sm)',
+                fontWeight: m === value ? '600' : '400', color: m === value ? 'var(--primary-blue)' : 'var(--text-main)',
+                backgroundColor: m === value ? 'var(--primary-light)' : 'transparent', borderRadius: '8px',
+                cursor: 'pointer', transition: 'background-color 0.1s'
               }}
-              onMouseOver={(e) => { if (m !== value) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+              onMouseOver={(e) => { if (m !== value) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
               onMouseOut={(e) => { if (m !== value) e.currentTarget.style.backgroundColor = 'transparent'; }}
             >
               {m} 2026
@@ -452,19 +378,19 @@ const SortableHeader = ({ label, field, sortField, sortDir, onSort }) => (
 );
 
 const HeaderCell = ({ label }) => (
-  <span style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+  <span style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
     {label}
   </span>
 );
 
 const IconBtn = ({ icon, hoverBg, hoverColor }) => (
   <button style={{
-    padding: '5px', borderRadius: '6px', backgroundColor: '#f1f5f9',
+    padding: '5px', borderRadius: '6px', backgroundColor: 'var(--bg-color)',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     color: 'var(--text-lighter)', transition: 'all 0.15s', cursor: 'pointer'
   }}
   onMouseOver={(e) => { e.currentTarget.style.backgroundColor = hoverBg; e.currentTarget.style.color = hoverColor; }}
-  onMouseOut={(e) => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.color = 'var(--text-lighter)'; }}
+  onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.color = 'var(--text-lighter)'; }}
   onClick={(e) => e.stopPropagation()}
   >
     {icon}
@@ -476,13 +402,13 @@ const PageBtn = ({ children, active, disabled, onClick }) => (
     minWidth: '30px', height: '30px', borderRadius: active ? '50%' : '8px',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     backgroundColor: active ? 'var(--primary-blue)' : 'transparent',
-    color: active ? 'white' : disabled ? 'var(--disabled-text)' : 'var(--text-main)',
+    color: active ? 'var(--card-bg)' : disabled ? 'var(--disabled-text)' : 'var(--text-main)',
     fontSize: 'var(--body-sm)', fontWeight: active ? '600' : '500',
     cursor: disabled ? 'not-allowed' : 'pointer',
     border: active ? 'none' : disabled ? 'none' : '1px solid var(--border-light)',
     transition: 'all 0.15s'
   }}
-  onMouseOver={(e) => { if (!active && !disabled) e.currentTarget.style.backgroundColor = '#f1f5f9'; }}
+  onMouseOver={(e) => { if (!active && !disabled) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
   onMouseOut={(e) => { if (!active && !disabled) e.currentTarget.style.backgroundColor = 'transparent'; }}
   >
     {children}
@@ -536,7 +462,7 @@ const StatCard = ({ label, value, icon, onChangeLabel, activeStats = [] }) => {
           top: '10px', right: '10px',
           width: '26px', height: '26px', borderRadius: '6px',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          backgroundColor: '#f1f5f9',
+          backgroundColor: 'var(--bg-color)',
           border: '1px solid var(--border-light)',
           color: 'var(--text-lighter)',
           cursor: 'pointer',
@@ -545,7 +471,7 @@ const StatCard = ({ label, value, icon, onChangeLabel, activeStats = [] }) => {
           zIndex: 2
         }}
         onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.color = 'var(--primary-blue)'; }}
-        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.color = 'var(--text-lighter)'; }}
+        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.color = 'var(--text-lighter)'; }}
       >
         <Pencil size={11} />
       </button>
@@ -555,7 +481,7 @@ const StatCard = ({ label, value, icon, onChangeLabel, activeStats = [] }) => {
           position: 'absolute',
           top: '40px', right: '10px',
           width: '180px',
-          backgroundColor: 'white',
+          backgroundColor: 'var(--card-bg)',
           border: '1px solid var(--border-medium)',
           borderRadius: '10px',
           boxShadow: 'var(--shadow-md)',
@@ -577,7 +503,7 @@ const StatCard = ({ label, value, icon, onChangeLabel, activeStats = [] }) => {
                 cursor: 'pointer',
                 transition: 'background-color 0.1s'
               }}
-              onMouseOver={(e) => { if (opt !== label) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+              onMouseOver={(e) => { if (opt !== label) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
               onMouseOut={(e) => { if (opt !== label) e.currentTarget.style.backgroundColor = 'transparent'; }}
             >
               {opt}

@@ -38,7 +38,7 @@ const RefundTicketView = ({ onDocsViewed }) => {
   }, []);
 
   return (
-    <DetailCard icon={RotateCcw} iconBg="#eff6ff" iconColor="#3b82f6" title="Refund Request">
+    <DetailCard icon={RotateCcw} iconBg='var(--semantic-info-bg)' iconColor="var(--semantic-info-text)" title="Refund Request">
       {/* Content Area */}
       <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
 
@@ -47,7 +47,7 @@ const RefundTicketView = ({ onDocsViewed }) => {
 
           {/* Trip & Consignment Card */}
           <div style={{
-            flex: 1, backgroundColor: '#f8fafc', borderRadius: '14px',
+            flex: 1, backgroundColor: 'var(--bg-color)', borderRadius: '14px',
             padding: '20px', border: '1px solid var(--border-light)'
           }}>
             <h3 style={{
@@ -66,7 +66,7 @@ const RefundTicketView = ({ onDocsViewed }) => {
 
           {/* Refund Amount Card */}
           <div style={{
-            flex: 1, backgroundColor: '#f8fafc', borderRadius: '14px',
+            flex: 1, backgroundColor: 'var(--bg-color)', borderRadius: '14px',
             padding: '20px', border: '1px solid var(--border-light)'
           }}>
             <h3 style={{
@@ -78,14 +78,14 @@ const RefundTicketView = ({ onDocsViewed }) => {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <InfoRow icon={<DollarSign size={14} />} label="Total Trip Amount" value="₹ 60,000" />
               <InfoRow icon={<DollarSign size={14} />} label="Amount Paid" value="₹ 60,000" />
-              <InfoRow icon={<AlertCircle size={14} />} label="Refund Type" value="Partial Refund" badge badgeColor="#D97706" badgeBg="#FEF3C7" />
+              <InfoRow icon={<AlertCircle size={14} />} label="Refund Type" value="Partial Refund" badge badgeColor="var(--semantic-warning-text)" badgeBg='var(--semantic-warning-bg)' />
             </div>
 
             {/* Highlighted Requested Amount */}
             <div style={{
               marginTop: '18px', padding: '14px 16px',
-              background: 'linear-gradient(135deg, #FEF2F2, #FEE2E2)',
-              borderRadius: '12px', border: '1px solid #FECACA',
+              background: 'linear-gradient(135deg, var(--semantic-error-bg), var(--semantic-error-bg))',
+              borderRadius: '12px', border: '1px solid var(--semantic-error-bg)',
               display: 'flex', justifyContent: 'space-between', alignItems: 'center'
             }}>
               <span style={{ fontSize: '13px', color: 'var(--accent-red-text)', fontWeight: '500' }}>Requested Amount</span>
@@ -99,7 +99,7 @@ const RefundTicketView = ({ onDocsViewed }) => {
 
           {/* Reason & Description Card */}
           <div style={{
-            flex: 1, backgroundColor: '#f8fafc', borderRadius: '14px',
+            flex: 1, backgroundColor: 'var(--bg-color)', borderRadius: '14px',
             padding: '20px', border: '1px solid var(--border-light)'
           }}>
             <h3 style={{
@@ -120,7 +120,7 @@ const RefundTicketView = ({ onDocsViewed }) => {
               </div>
               <div style={{
                 padding: '16px',
-                backgroundColor: 'white',
+                backgroundColor: 'var(--card-bg)',
                 borderRadius: '10px',
                 border: '1px solid var(--border-light)',
                 fontSize: '13px',
@@ -134,7 +134,7 @@ const RefundTicketView = ({ onDocsViewed }) => {
 
           {/* Supporting Actions Card */}
           <div style={{
-            flex: 1, backgroundColor: '#f8fafc', borderRadius: '14px',
+            flex: 1, backgroundColor: 'var(--bg-color)', borderRadius: '14px',
             padding: '20px', border: '1px solid var(--border-light)'
           }}>
             <h3 style={{
@@ -195,27 +195,27 @@ const AttachmentCard = ({ name, size, viewed, onClick }) => (
     style={{
       display: 'flex', alignItems: 'center',
       padding: '12px 16px',
-      border: viewed ? '1px solid #86efac' : '1px solid var(--border-medium)',
+      border: viewed ? '1px solid var(--semantic-success-border)' : '1px solid var(--border-medium)',
       borderRadius: '12px',
-      backgroundColor: viewed ? '#ecfdf5' : 'white',
+      backgroundColor: viewed ? 'var(--semantic-success-bg)' : 'var(--card-bg)',
       justifyContent: 'space-between', transition: 'all 0.2s', cursor: 'pointer'
     }}
     onMouseOver={(e) => { if (!viewed) { e.currentTarget.style.borderColor = 'var(--primary-blue)'; e.currentTarget.style.backgroundColor = 'var(--primary-light)'; }}}
-    onMouseOut={(e) => { if (!viewed) { e.currentTarget.style.borderColor = 'var(--border-medium)'; e.currentTarget.style.backgroundColor = 'white'; }}}
+    onMouseOut={(e) => { if (!viewed) { e.currentTarget.style.borderColor = 'var(--border-medium)'; e.currentTarget.style.backgroundColor = 'var(--card-bg)'; }}}
   >
     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
       <div style={{
-        padding: '8px', backgroundColor: viewed ? '#d1fae5' : '#EFF6FF', borderRadius: '8px',
+        padding: '8px', backgroundColor: viewed ? 'var(--semantic-success-bg)' : 'var(--semantic-info-bg)', borderRadius: '8px',
         display: 'flex', alignItems: 'center', justifyContent: 'center'
       }}>
-        <Paperclip size={15} color={viewed ? '#059669' : 'var(--primary-blue)'} />
+        <Paperclip size={15} color={viewed ? 'var(--semantic-success-text)' : 'var(--primary-blue)'} />
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-        <span style={{ fontSize: '13px', color: viewed ? '#059669' : 'var(--text-main)', fontWeight: '500' }}>{name}</span>
+        <span style={{ fontSize: '13px', color: viewed ? 'var(--semantic-success-text)' : 'var(--text-main)', fontWeight: '500' }}>{name}</span>
         <span style={{ fontSize: '11px', color: 'var(--text-lighter)' }}>{size}</span>
       </div>
     </div>
-    <span style={{ color: viewed ? '#059669' : 'var(--primary-blue)', fontSize: '12px', fontWeight: '600' }}>
+    <span style={{ color: viewed ? 'var(--semantic-success-text)' : 'var(--primary-blue)', fontSize: '12px', fontWeight: '600' }}>
       {viewed ? '✓ Viewed' : 'View'}
     </span>
   </div>

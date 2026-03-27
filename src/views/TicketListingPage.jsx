@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Plus, Filter, Search, ChevronLeft, ChevronRight, ChevronDown, Pencil, Edit3, Trash2, ArrowUpDown, ArrowUp, ArrowDown, X, PieChart as PieChartIcon, BarChart2 } from 'lucide-react';
+import { ListingTableLayout, TopFilterBar, PaginationStrip, StandardTable, StandardThead, StandardTh, StandardTr, StandardTd } from '../components/StandardTableLayout';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 import AddTicketModal from '../components/AddTicketModal';
 
@@ -72,8 +73,7 @@ const TicketListingPage = ({ onOpenTicket }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
   const [groupFilter, setGroupFilter] = useState('');
-  const [hoveredRow, setHoveredRow] = useState(null);
-  const [sortField, setSortField] = useState(null); // 'id' | 'status'
+    const [sortField, setSortField] = useState(null); // 'id' | 'status'
   const [sortDir, setSortDir] = useState('asc');
   const [fromMonth, setFromMonth] = useState('');
   const [toMonth, setToMonth] = useState('');
@@ -222,7 +222,7 @@ const TicketListingPage = ({ onOpenTicket }) => {
         <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
           <div style={{
             display: 'flex',
-            backgroundColor: '#f1f5f9',
+            backgroundColor: 'var(--bg-color)',
             padding: '4px',
             borderRadius: '12px',
             border: '1px solid var(--border-medium)'
@@ -236,7 +236,7 @@ const TicketListingPage = ({ onOpenTicket }) => {
                   fontSize: 'var(--body-md)',
                   fontWeight: activeTab === tab ? '600' : '500',
                   color: activeTab === tab ? 'var(--text-main)' : 'var(--text-muted)',
-                  backgroundColor: activeTab === tab ? 'white' : 'transparent',
+                  backgroundColor: activeTab === tab ? 'var(--card-bg)' : 'transparent',
                   borderRadius: '8px',
                   boxShadow: activeTab === tab ? 'var(--shadow-sm)' : 'none',
                   border: 'none',
@@ -250,7 +250,7 @@ const TicketListingPage = ({ onOpenTicket }) => {
                 <span style={{
                   fontSize: '11px',
                   fontWeight: '600',
-                  backgroundColor: activeTab === tab ? 'var(--primary-light)' : '#e2e8f0',
+                  backgroundColor: activeTab === tab ? 'var(--primary-light)' : 'var(--border-medium)',
                   color: activeTab === tab ? 'var(--primary-blue)' : 'var(--text-muted)',
                   padding: '2px 6px',
                   borderRadius: '10px',
@@ -265,7 +265,7 @@ const TicketListingPage = ({ onOpenTicket }) => {
             display: 'flex', alignItems: 'center', gap: '8px',
             padding: '10px 20px',
             backgroundColor: 'var(--primary-blue)',
-            color: 'white',
+            color: 'var(--card-bg)',
             borderRadius: '10px',
             fontWeight: '600',
             fontSize: 'var(--body-md)',
@@ -304,243 +304,167 @@ const TicketListingPage = ({ onOpenTicket }) => {
       />
 
       {/* Main Table Island */}
-      <div style={{
-        backgroundColor: 'var(--card-bg)',
-        borderRadius: 'var(--card-radius)',
-        boxShadow: 'var(--shadow-sm)',
-        border: '1px solid var(--border-medium)',
-        display: 'flex',
-        flexDirection: 'column',
-        overflow: 'hidden'
-      }}>
-        {/* Tabs block removed from here */}
-
-        {/* Filters */}
-        <div style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          padding: '16px 24px',
-          borderBottom: '1px solid var(--border-light)',
-          flexShrink: 0,
-          backgroundColor: '#fafbfc'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Filter size={15} color="var(--text-lighter)" />
+      <ListingTableLayout
+        filters={
+          <TopFilterBar 
+            resultCount={filteredTickets.length}
+            searchQuery={searchQuery}
+            onSearchChange={(q) => { setSearchQuery(q); setCurrentPage(1); }}
+            searchPlaceholder="Search by ID, name, or type…"
+          >
             <MonthPicker label="From" value={fromMonth} onChange={(v) => { setFromMonth(v); setCurrentPage(1); }} />
             <MonthPicker label="To" value={toMonth} onChange={(v) => { setToMonth(v); setCurrentPage(1); }} />
-            
             <div style={{ width: '1px', height: '24px', backgroundColor: 'var(--border-medium)', margin: '0 4px' }} />
-            
             <FilterDropdown label="Ticket Type" options={Array.from(new Set(allTickets.map(t => t.type)))} value={typeFilter} onChange={(v) => { setTypeFilter(v); setCurrentPage(1); }} />
             <FilterDropdown label="Assigned Group" options={['Operations', 'Support', 'Finance', 'Compliance', 'Admin']} value={groupFilter} onChange={(v) => { setGroupFilter(v); setCurrentPage(1); }} />
             <FilterDropdown label="Status" options={STATUSES} value={statusFilter} onChange={(v) => { setStatusFilter(v); setCurrentPage(1); }} />
-
             <button 
               onClick={clearFilters}
               style={{
-                padding: '8px 14px',
-                borderRadius: '6px',
+                padding: '8px 14px', borderRadius: '8px', 
                 border: hasFilters ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-                fontSize: 'var(--body-sm)',
-                fontWeight: '500',
+                fontSize: '13px', fontWeight: '500', 
                 color: hasFilters ? 'var(--primary-blue)' : 'var(--text-muted)',
-                backgroundColor: hasFilters ? 'var(--primary-light)' : 'white',
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px'
+                backgroundColor: hasFilters ? 'var(--primary-light)' : 'transparent',
+                cursor: 'pointer', transition: 'all 0.2s', display: 'flex', alignItems: 'center', gap: '4px'
               }}
             >
-              {hasFilters && <X size={12} />}
-              Clear All
+              {hasFilters && <X size={12} />} Clear All
             </button>
-            {filteredTickets.length !== allTickets.filter(t => t.role === activeTab).length && (
-              <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-lighter)', fontStyle: 'italic' }}>
-                {filteredTickets.length} result{filteredTickets.length !== 1 ? 's' : ''}
-              </span>
-            )}
-          </div>
-
-          <div style={{
-            display: 'flex', alignItems: 'center', gap: '8px',
-            padding: '6px 14px',
-            borderRadius: '8px',
-            border: searchQuery ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-            backgroundColor: searchQuery ? 'var(--primary-light)' : 'white',
-            transition: 'all 0.2s'
-          }}>
-            <Search size={14} color={searchQuery ? 'var(--primary-blue)' : 'var(--text-lighter)'} />
-            <input 
-              placeholder="Search by ID, name, or type…"
-              value={searchQuery}
-              onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-              style={{
-                border: 'none', outline: 'none',
-                fontSize: 'var(--body-sm)',
-                color: 'var(--text-main)',
-                width: '180px',
-                backgroundColor: 'transparent'
-              }}
-            />
-            {searchQuery && (
-              <button onClick={() => { setSearchQuery(''); setCurrentPage(1); }} style={{ display: 'flex', padding: '2px', color: 'var(--text-lighter)', cursor: 'pointer' }}>
-                <X size={13} />
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Table Header */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: '12% 16% 12% 12% 23% 15% 10%',
-          padding: '10px 24px',
-          borderBottom: '2px solid var(--border-medium)',
-          flexShrink: 0
-        }}>
-          <SortableHeader label="Ticket ID" field="id" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
-          <TableHeaderCell label="Caller Name" />
-          <TableHeaderCell label="Type" />
-          <TableHeaderCell label="Group" />
-          <TableHeaderCell label="Created on" />
-          <SortableHeader label="Status" field="status" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
-          <span />
-        </div>
-
-        {/* Table Body */}
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          {paginatedTickets.length === 0 ? (
-            <div style={{ padding: '60px 24px', textAlign: 'center' }}>
-              <p style={{ fontSize: 'var(--heading-md)', color: 'var(--text-lighter)', fontWeight: '500', marginBottom: '8px' }}>
-                No tickets found
-              </p>
-              <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-lighter)' }}>
-                Try adjusting your filters or search query
-              </p>
-            </div>
-          ) : (
-            paginatedTickets.map((ticket, idx) => (
-              <div 
-                key={ticket.id + idx}
-                onClick={() => onOpenTicket && onOpenTicket(ticket)}
-                onMouseEnter={() => setHoveredRow(idx)}
-                onMouseLeave={() => setHoveredRow(null)}
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: '12% 16% 12% 12% 23% 15% 10%',
-                  padding: '16px 24px',
-                  borderBottom: '1px solid var(--border-light)',
-                  alignItems: 'center',
-                  cursor: 'pointer',
-                  backgroundColor: hoveredRow === idx ? '#f8fafc' : 'white',
-                  transition: 'background-color 0.1s'
-                }}
-              >
-                <span style={{ fontSize: 'var(--body-md)', color: 'var(--primary-blue)', fontWeight: '500', fontFamily: '"Space Mono", monospace' }}>
-                  #{ticket.id}
-                </span>
-                <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '400' }}>
-                  {ticket.callerName}
-                </span>
-                <span style={{ 
-                  fontSize: 'var(--body-sm)', 
-                  color: 'var(--text-muted)', 
-                  fontWeight: '500',
-                  backgroundColor: '#f1f5f9',
-                  padding: '3px 10px',
-                  borderRadius: '6px',
-                  display: 'inline-block',
-                  width: 'fit-content'
-                }}>
-                  {ticket.type}
-                </span>
-                <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '500' }}>
-                  {ticket.assignedGroup}
-                </span>
-                <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-muted)', fontWeight: '400' }}>
-                  {ticket.createdOn}
-                </span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <div style={{ 
-                    width: '7px', height: '7px', borderRadius: '50%', 
-                    backgroundColor: STATUS_COLORS[ticket.status]?.dot || '#94a3b8',
-                    flexShrink: 0
-                  }} />
-                  <span style={{ 
-                    fontSize: 'var(--body-md)', 
-                    color: STATUS_COLORS[ticket.status]?.text || 'var(--text-muted)', 
-                    fontWeight: '500' 
-                  }}>
-                    {ticket.status}
-                  </span>
-                </div>
-                <div style={{ 
-                  display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'flex-end', 
-                  opacity: hoveredRow === idx ? 1 : 0, 
-                  transition: 'opacity 0.1s' 
-                }}>
-                  <ActionIconBtn 
-                    icon={<Edit3 size={13} />} 
-                    hoverBg="var(--primary-light)" 
-                    hoverColor="var(--primary-blue)"
-                    onClick={(e) => { e.stopPropagation(); }}
-                  />
-                  <ActionIconBtn 
-                    icon={<Trash2 size={13} />}
-                    hoverBg="var(--accent-red-bg)" 
-                    hoverColor="var(--accent-red-text)"
-                    onClick={(e) => { e.stopPropagation(); }}
-                  />
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-
-        {/* Pagination */}
-        <div style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          padding: '10px 24px',
-          borderTop: '1px solid var(--border-medium)',
-          flexShrink: 0,
-          backgroundColor: '#fafbfc'
-        }}>
-          <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-lighter)' }}>
-            Showing {Math.min((currentPage - 1) * perPage + 1, filteredTickets.length)}–{Math.min(currentPage * perPage, filteredTickets.length)} of {filteredTickets.length} tickets
-          </span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <PaginationBtn 
-              disabled={currentPage === 1} 
-              onClick={() => setCurrentPage(p => p - 1)}
-            >
-              <ChevronLeft size={15} />
-            </PaginationBtn>
-            {getPageNumbers(currentPage, totalPages).map((p, i) => (
-              p === '...' ? (
-                <span key={`dots-${i}`} style={{ padding: '0 4px', color: 'var(--text-lighter)', fontSize: 'var(--body-sm)' }}>…</span>
+          </TopFilterBar>
+        }
+        pagination={
+          <PaginationStrip
+            currentPage={currentPage}
+            totalResults={filteredTickets.length}
+            resultsPerPage={perPage}
+            onPageChange={setCurrentPage}
+          />
+        }
+      >
+        {/* Data Table */}
+        <div style={{ flex: 1, overflow: 'auto', padding: '0 24px' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '1000px' }}>
+            <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--card-bg)', zIndex: 10 }}>
+              <tr>
+                <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)' }}>
+                  <SortableHeader label="Ticket ID" field="id" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
+                </th>
+                <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)' }}>
+                  <TableHeaderCell label="Caller Name" />
+                </th>
+                <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)' }}>
+                  <TableHeaderCell label="Type" />
+                </th>
+                <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)' }}>
+                  <TableHeaderCell label="Group" />
+                </th>
+                <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)' }}>
+                  <TableHeaderCell label="Created on" />
+                </th>
+                <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)' }}>
+                  <SortableHeader label="Status" field="status" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
+                </th>
+                <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)' }}>
+                  <span />
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {paginatedTickets.length === 0 ? (
+                <tr>
+                  <td colSpan={7} style={{ padding: '60px 24px', textAlign: 'center' }}>
+                    <p style={{ fontSize: 'var(--heading-md)', color: 'var(--text-lighter)', fontWeight: '500', marginBottom: '8px' }}>
+                      No tickets found
+                    </p>
+                    <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-lighter)' }}>
+                      Try adjusting your filters or search query
+                    </p>
+                  </td>
+                </tr>
               ) : (
-                <PaginationBtn 
-                  key={p}
-                  active={currentPage === p}
-                  onClick={() => setCurrentPage(p)}
-                >
-                  {p}
-                </PaginationBtn>
-              )
-            ))}
-            <PaginationBtn 
-              disabled={currentPage === totalPages}
-              onClick={() => setCurrentPage(p => p + 1)}
-            >
-              <ChevronRight size={15} />
-            </PaginationBtn>
-          </div>
+                paginatedTickets.map((ticket, idx) => (
+                  <tr key={ticket.id + idx} className="hoverable-row" onClick={() => onOpenTicket && onOpenTicket(ticket)}
+                    
+                    
+                    style={{
+                      borderBottom: '1px solid var(--border-light)',
+                      cursor: 'pointer',
+                      backgroundColor: 'var(--card-bg)',
+                      transition: 'background-color 0.1s'
+                    }}
+                  >
+                    <td style={{ padding: '16px 12px' }}>
+                      <span style={{ fontSize: 'var(--body-md)', color: 'var(--primary-blue)', fontWeight: '500', fontFamily: '"Space Mono", monospace' }}>
+                        #{ticket.id}
+                      </span>
+                    </td>
+                    <td style={{ padding: '16px 12px' }}>
+                      <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '400' }}>
+                        {ticket.callerName}
+                      </span>
+                    </td>
+                    <td style={{ padding: '16px 12px' }}>
+                      <span style={{ 
+                        fontSize: 'var(--body-sm)', color: 'var(--text-muted)', fontWeight: '500',
+                        backgroundColor: 'var(--bg-color)', padding: '3px 10px', borderRadius: '6px',
+                        display: 'inline-block', width: 'fit-content'
+                      }}>
+                        {ticket.type}
+                      </span>
+                    </td>
+                    <td style={{ padding: '16px 12px' }}>
+                      <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '500' }}>
+                        {ticket.assignedGroup}
+                      </span>
+                    </td>
+                    <td style={{ padding: '16px 12px' }}>
+                      <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-muted)', fontWeight: '400' }}>
+                        {ticket.createdOn}
+                      </span>
+                    </td>
+                    <td style={{ padding: '16px 12px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <div style={{ 
+                          width: '7px', height: '7px', borderRadius: '50%', 
+                          backgroundColor: STATUS_COLORS[ticket.status]?.dot || 'var(--text-lighter)',
+                          flexShrink: 0
+                        }} />
+                        <span style={{ 
+                          fontSize: 'var(--body-md)', 
+                          color: STATUS_COLORS[ticket.status]?.text || 'var(--text-muted)', 
+                          fontWeight: '500' 
+                        }}>
+                          {ticket.status}
+                        </span>
+                      </div>
+                    </td>
+                    <td style={{ padding: '16px 12px' }}>
+                      <div className="row-actions" style={{ 
+                        display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'flex-end'
+                      }}>
+                        <ActionIconBtn 
+                          icon={<Edit3 size={13} />} 
+                          hoverBg="var(--primary-light)" 
+                          hoverColor="var(--primary-blue)"
+                          onClick={(e) => { e.stopPropagation(); }}
+                        />
+                        <ActionIconBtn 
+                          icon={<Trash2 size={13} />}
+                          hoverBg="var(--accent-red-bg)" 
+                          hoverColor="var(--accent-red-text)"
+                          onClick={(e) => { e.stopPropagation(); }}
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
-      </div>
+
+        </ListingTableLayout>
       <AddTicketModal 
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
@@ -578,7 +502,7 @@ const MonthPicker = ({ label, value, onChange }) => {
           fontSize: 'var(--body-sm)',
           fontWeight: value ? '500' : '400',
           color: value ? 'var(--primary-blue)' : 'var(--text-muted)',
-          backgroundColor: value ? 'var(--primary-light)' : 'white',
+          backgroundColor: value ? 'var(--primary-light)' : 'var(--card-bg)',
           cursor: 'pointer',
           transition: 'all 0.2s',
           minWidth: '90px'
@@ -590,7 +514,7 @@ const MonthPicker = ({ label, value, onChange }) => {
         <div style={{
           position: 'absolute', top: '36px', left: 0, zIndex: 20,
           width: '140px',
-          backgroundColor: 'white',
+          backgroundColor: 'var(--card-bg)',
           border: '1px solid var(--border-medium)',
           borderRadius: '10px',
           boxShadow: 'var(--shadow-md)',
@@ -655,7 +579,7 @@ const TableHeaderCell = ({ label }) => (
 const ActionIconBtn = ({ icon, hoverBg, hoverColor, onClick }) => (
   <button 
     style={{
-      padding: '5px', borderRadius: '6px', backgroundColor: '#f1f5f9',
+      padding: '5px', borderRadius: '6px', backgroundColor: 'var(--bg-color)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       color: 'var(--text-lighter)', transition: 'all 0.15s', cursor: 'pointer'
     }}
@@ -676,7 +600,7 @@ const PaginationBtn = ({ children, active, disabled, onClick }) => (
       borderRadius: active ? '50%' : '8px',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       backgroundColor: active ? 'var(--primary-blue)' : 'transparent',
-      color: active ? 'white' : disabled ? 'var(--disabled-text)' : 'var(--text-main)',
+      color: active ? 'var(--card-bg)' : disabled ? 'var(--disabled-text)' : 'var(--text-main)',
       fontSize: 'var(--body-sm)',
       fontWeight: active ? '600' : '500',
       cursor: disabled ? 'not-allowed' : 'pointer',
@@ -726,7 +650,7 @@ const FilterDropdown = ({ label, options, value, onChange }) => {
           border: value ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
           fontSize: 'var(--body-sm)', fontWeight: value ? '600' : '500',
           color: value ? 'var(--primary-blue)' : 'var(--text-muted)',
-          backgroundColor: value ? 'var(--primary-light)' : 'white',
+          backgroundColor: value ? 'var(--primary-light)' : 'var(--card-bg)',
           cursor: 'pointer', transition: 'all 0.2s'
         }}
       >
@@ -736,7 +660,7 @@ const FilterDropdown = ({ label, options, value, onChange }) => {
         <div style={{
           position: 'absolute', top: '40px', left: 0, zIndex: 30,
           width: 'max-content', minWidth: '160px',
-          backgroundColor: 'white', border: '1px solid var(--border-medium)',
+          backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)',
           borderRadius: '10px', boxShadow: 'var(--shadow-lg)', padding: '6px',
           maxHeight: '300px', overflowY: 'auto'
         }}>
@@ -933,7 +857,7 @@ const TicketCharts = ({ activeTab, tickets, onFilterStatus, onFilterType }) => {
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border-light)" />
             <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} dy={8} />
             <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} />
-            <RechartsTooltip contentStyle={{ borderRadius: '10px', border: '1px solid #e2e8f0', boxShadow: '0 4px 16px rgba(0,0,0,0.08)', fontSize: '12px' }} />
+            <RechartsTooltip cursor={{ fill: 'var(--primary-light)', opacity: 0.3 }} contentStyle={{ borderRadius: '10px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', boxShadow: '0 4px 16px rgba(0,0,0,0.15)', fontSize: '12px' }} />
             <Bar dataKey="tickets" fill="#f59e0b" radius={[4, 4, 0, 0]} maxBarSize={32} />
           </BarChart>
         </ResponsiveContainer>
@@ -948,7 +872,7 @@ const TicketCharts = ({ activeTab, tickets, onFilterStatus, onFilterType }) => {
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border-light)" />
             <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} dy={8} />
             <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} />
-            <RechartsTooltip contentStyle={{ borderRadius: '10px', border: '1px solid #e2e8f0', boxShadow: '0 4px 16px rgba(0,0,0,0.08)', fontSize: '12px' }} />
+            <RechartsTooltip cursor={{ fill: 'var(--primary-light)', opacity: 0.3 }} contentStyle={{ borderRadius: '10px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', boxShadow: '0 4px 16px rgba(0,0,0,0.15)', fontSize: '12px' }} />
             <Legend iconType="circle" iconSize={4} formatter={renderLegendText} wrapperStyle={{ fontSize: '10px', display: 'flex', justifyContent: 'center' }} />
             {keys.map((k, i) => (
               <Bar key={k} dataKey={k} stackId={isStacked ? 'a' : undefined} fill={STATUS_CHART_COLORS[k] || PALETTE[i % PALETTE.length]} radius={isStacked ? [0, 0, 0, 0] : [3, 3, 0, 0]} maxBarSize={isStacked ? 28 : 20} />
@@ -964,7 +888,7 @@ const TicketCharts = ({ activeTab, tickets, onFilterStatus, onFilterType }) => {
           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border-light)" />
           <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} dy={8} />
           <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} />
-          <RechartsTooltip cursor={{ fill: 'var(--primary-light)', opacity: 0.4 }} contentStyle={{ borderRadius: '10px', border: '1px solid #e2e8f0', boxShadow: '0 4px 16px rgba(0,0,0,0.08)', fontSize: '12px' }} />
+          <RechartsTooltip cursor={{ fill: 'var(--primary-light)', opacity: 0.4 }} contentStyle={{ borderRadius: '10px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', boxShadow: '0 4px 16px rgba(0,0,0,0.15)', fontSize: '12px' }} />
           <Bar dataKey="tickets" fill="var(--primary-blue)" radius={[4, 4, 0, 0]} maxBarSize={32} />
         </BarChart>
       </ResponsiveContainer>
@@ -987,7 +911,7 @@ const TicketCharts = ({ activeTab, tickets, onFilterStatus, onFilterType }) => {
           <Pie data={data} cx="38%" cy="50%" innerRadius={40} outerRadius={62} paddingAngle={3} dataKey="value" stroke="none" style={{ outline: 'none' }}>
             {data.map((_, i) => <Cell key={i} fill={colors[i % colors.length]} style={{ outline: 'none' }} />)}
           </Pie>
-          <RechartsTooltip contentStyle={{ borderRadius: '10px', border: '1px solid #e2e8f0', boxShadow: '0 4px 16px rgba(0,0,0,0.08)', fontSize: '12px' }} />
+          <RechartsTooltip contentStyle={{ borderRadius: '10px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', boxShadow: '0 4px 16px rgba(0,0,0,0.15)', fontSize: '12px' }} />
           <Legend layout="vertical" verticalAlign="middle" align="right" iconType="circle" iconSize={6} formatter={renderLegendText} wrapperStyle={{ fontSize: '10px', lineHeight: '16px', left: '65%', width: 'auto' }} />
         </PieChart>
       </ResponsiveContainer>
@@ -1056,7 +980,7 @@ const ChartCard = ({ title, subtitle, icon, allOptions, activeKey, currentType, 
         onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         style={{
           position: 'absolute', top: '14px', right: '14px', width: '26px', height: '26px', borderRadius: '6px',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f1f5f9',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--bg-color)',
           border: '1px solid var(--border-light)', color: 'var(--text-lighter)', cursor: 'pointer',
           opacity: isHovered ? 1 : 0, transition: 'opacity 0.15s, background-color 0.15s', zIndex: 2
         }}
@@ -1068,7 +992,7 @@ const ChartCard = ({ title, subtitle, icon, allOptions, activeKey, currentType, 
 
       {isDropdownOpen && (
         <div style={{
-          position: 'absolute', top: '44px', right: '14px', width: '260px', backgroundColor: 'white',
+          position: 'absolute', top: '44px', right: '14px', width: '260px', backgroundColor: 'var(--card-bg)',
           border: '1px solid var(--border-medium)', borderRadius: '12px', boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
           zIndex: 30, padding: '6px', maxHeight: '380px', overflowY: 'auto',
         }}>
@@ -1180,7 +1104,7 @@ const StatCard = ({ label, value, icon, onChangeLabel, activeStats = [] }) => {
         onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         style={{
           position: 'absolute', top: '10px', right: '10px', width: '26px', height: '26px', borderRadius: '6px',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f1f5f9',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--bg-color)',
           border: '1px solid var(--border-light)', color: 'var(--text-lighter)', cursor: 'pointer',
           opacity: isHovered ? 1 : 0, transition: 'opacity 0.15s, background-color 0.15s', zIndex: 2
         }}
@@ -1192,7 +1116,7 @@ const StatCard = ({ label, value, icon, onChangeLabel, activeStats = [] }) => {
 
       {isDropdownOpen && (
         <div style={{
-          position: 'absolute', top: '40px', right: '10px', width: '200px', backgroundColor: 'white',
+          position: 'absolute', top: '40px', right: '10px', width: '200px', backgroundColor: 'var(--card-bg)',
           border: '1px solid var(--border-medium)', borderRadius: '10px', boxShadow: 'var(--shadow-md)',
           zIndex: 20, padding: '4px'
         }}>

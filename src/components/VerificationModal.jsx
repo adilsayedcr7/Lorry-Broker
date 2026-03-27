@@ -86,7 +86,7 @@ const VerificationModal = ({ documents, onClose, onComplete, initialIndex = 0 })
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          backgroundColor: '#f8fafc',
+          backgroundColor: 'var(--bg-color)',
           flexShrink: 0
         }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -94,7 +94,7 @@ const VerificationModal = ({ documents, onClose, onComplete, initialIndex = 0 })
               <button 
                 onClick={handlePrevious} 
                 disabled={currentIndex === 0}
-                style={{ background: 'none', border: 'none', cursor: currentIndex === 0 ? 'not-allowed' : 'pointer', color: currentIndex === 0 ? '#cbd5e1' : 'var(--text-main)', padding: '4px', display: 'flex' }}
+                style={{ background: 'none', border: 'none', cursor: currentIndex === 0 ? 'not-allowed' : 'pointer', color: currentIndex === 0 ? 'var(--border-dark)' : 'var(--text-main)', padding: '4px', display: 'flex' }}
               >
                 <ChevronLeft size={20} />
               </button>
@@ -106,7 +106,7 @@ const VerificationModal = ({ documents, onClose, onComplete, initialIndex = 0 })
                   if (currentIndex < totalDocs - 1) setCurrentIndex(currentIndex + 1);
                 }} 
                 disabled={currentIndex === totalDocs - 1}
-                style={{ background: 'none', border: 'none', cursor: currentIndex === totalDocs - 1 ? 'not-allowed' : 'pointer', color: currentIndex === totalDocs - 1 ? '#cbd5e1' : 'var(--text-main)', padding: '4px', display: 'flex' }}
+                style={{ background: 'none', border: 'none', cursor: currentIndex === totalDocs - 1 ? 'not-allowed' : 'pointer', color: currentIndex === totalDocs - 1 ? 'var(--border-dark)' : 'var(--text-main)', padding: '4px', display: 'flex' }}
               >
                 <ChevronRight size={20} />
               </button>
@@ -124,12 +124,12 @@ const VerificationModal = ({ documents, onClose, onComplete, initialIndex = 0 })
             style={{ 
               width: '36px', height: '36px', borderRadius: '50%',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              backgroundColor: '#e2e8f0', color: 'var(--text-main)',
+              backgroundColor: 'var(--border-medium)', color: 'var(--text-main)',
               fontSize: '18px', border: 'none', cursor: 'pointer',
               transition: 'background-color 0.2s'
             }}
-            onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#cbd5e1'}
-            onMouseOut={(e) => e.currentTarget.style.backgroundColor = '#e2e8f0'}
+            onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--border-dark)'}
+            onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'var(--border-medium)'}
           >
             ×
           </button>
@@ -160,12 +160,12 @@ const VerificationModal = ({ documents, onClose, onComplete, initialIndex = 0 })
             padding: '28px',
             display: 'flex',
             flexDirection: 'column',
-            backgroundColor: '#f8fafc'
+            backgroundColor: 'var(--bg-color)'
           }}>
             {/* Document viewer */}
             <div style={{
               flex: 1,
-              backgroundColor: 'white',
+              backgroundColor: 'var(--card-bg)',
               border: '1px solid var(--border-medium)',
               borderRadius: '12px',
               boxShadow: 'var(--shadow-sm)',
@@ -193,7 +193,7 @@ const VerificationModal = ({ documents, onClose, onComplete, initialIndex = 0 })
                   style={{
                     width: '34px', height: '34px', borderRadius: '8px', border: '1px solid var(--border-medium)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    backgroundColor: 'white', color: currentPage === 1 ? 'var(--disabled-text)' : 'var(--text-main)',
+                    backgroundColor: 'var(--card-bg)', color: currentPage === 1 ? 'var(--disabled-text)' : 'var(--text-main)',
                     cursor: currentPage === 1 ? 'not-allowed' : 'pointer'
                   }}
                 >
@@ -208,7 +208,7 @@ const VerificationModal = ({ documents, onClose, onComplete, initialIndex = 0 })
                   style={{
                     width: '34px', height: '34px', borderRadius: '8px', border: '1px solid var(--border-medium)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    backgroundColor: 'white', color: currentPage === totalPages ? 'var(--disabled-text)' : 'var(--text-main)',
+                    backgroundColor: 'var(--card-bg)', color: currentPage === totalPages ? 'var(--disabled-text)' : 'var(--text-main)',
                     cursor: currentPage === totalPages ? 'not-allowed' : 'pointer'
                   }}
                 >
@@ -220,10 +220,10 @@ const VerificationModal = ({ documents, onClose, onComplete, initialIndex = 0 })
                 display: 'flex', alignItems: 'center', gap: '8px',
                 padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--border-medium)',
                 color: 'var(--text-main)', fontSize: 'var(--body-sm)', fontWeight: '500', 
-                backgroundColor: 'white', transition: 'background-color 0.2s', cursor: 'pointer'
+                backgroundColor: 'var(--card-bg)', transition: 'background-color 0.2s', cursor: 'pointer'
               }}
-              onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#f8fafc'}
-              onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'white'}
+              onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--bg-color)'}
+              onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'var(--card-bg)'}
               >
                 <Download size={14} /> Download
               </button>
@@ -236,7 +236,7 @@ const VerificationModal = ({ documents, onClose, onComplete, initialIndex = 0 })
             padding: '28px',
             display: 'flex',
             flexDirection: 'column',
-            backgroundColor: 'white',
+            backgroundColor: 'var(--card-bg)',
             flexShrink: 0
           }}>
             <h3 style={{ fontSize: 'var(--heading-md)', fontWeight: '700', color: 'var(--text-main)', marginBottom: '8px' }}>
@@ -247,9 +247,9 @@ const VerificationModal = ({ documents, onClose, onComplete, initialIndex = 0 })
             </p>
 
             {currentDoc.number && (
-               <div style={{ marginBottom: '20px', padding: '16px', backgroundColor: '#f8fafc', borderRadius: '10px', border: '1px solid var(--border-medium)' }}>
+               <div style={{ marginBottom: '20px', padding: '16px', backgroundColor: 'var(--bg-color)', borderRadius: '10px', border: '1px solid var(--border-medium)' }}>
                  <p style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-muted)', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Applicant Entered ID Number</p>
-                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', backgroundColor: 'white', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-medium)', boxShadow: 'var(--shadow-sm)' }}>
+                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', backgroundColor: 'var(--card-bg)', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-medium)', boxShadow: 'var(--shadow-sm)' }}>
                     <span style={{ fontSize: '18px', fontWeight: '600', color: 'var(--text-main)', fontFamily: '"Space Mono", monospace', letterSpacing: '1px' }}>
                       {isNumberVisible ? currentDoc.number : maskDocNumber(currentDoc.number)}
                     </span>
@@ -260,7 +260,7 @@ const VerificationModal = ({ documents, onClose, onComplete, initialIndex = 0 })
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         color: 'var(--primary-blue)', padding: '6px', transition: 'background-color 0.2s'
                       }}
-                      onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#dbeafe'}
+                      onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--semantic-info-bg)'}
                       onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'var(--primary-light)'}
                       title={isNumberVisible ? "Hide ID Number" : "Show ID Number"}
                     >
@@ -300,7 +300,7 @@ const VerificationModal = ({ documents, onClose, onComplete, initialIndex = 0 })
                 padding: '14px',
                 borderRadius: '10px',
                 border: matchStatus === 'no' ? '2px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-                backgroundColor: matchStatus === 'no' ? 'white' : '#f8fafc',
+                backgroundColor: matchStatus === 'no' ? 'var(--card-bg)' : 'var(--bg-color)',
                 fontSize: 'var(--body-md)',
                 resize: 'none',
                 outline: 'none',
@@ -317,7 +317,7 @@ const VerificationModal = ({ documents, onClose, onComplete, initialIndex = 0 })
                 style={{
                   width: '100%',
                   padding: '14px',
-                  backgroundColor: matchStatus === 'yes' ? 'var(--primary-blue)' : '#bfdbfe',
+                  backgroundColor: matchStatus === 'yes' ? 'var(--primary-blue)' : 'var(--semantic-info-border)',
                   color: 'white',
                   borderRadius: '10px',
                   fontWeight: '600',
@@ -336,7 +336,7 @@ const VerificationModal = ({ documents, onClose, onComplete, initialIndex = 0 })
                 style={{
                   width: '100%',
                   padding: '14px',
-                  backgroundColor: (matchStatus === 'no' && rejectionReason.trim()) ? '#b91c1c' : '#fca5a5',
+                  backgroundColor: (matchStatus === 'no' && rejectionReason.trim()) ? 'var(--semantic-error-text)' : 'var(--semantic-error-bg)',
                   color: 'white',
                   borderRadius: '10px',
                   fontWeight: '600',
@@ -368,7 +368,7 @@ const CustomCheckbox = ({ label, checked, onChange }) => (
       padding: '10px 12px',
       borderRadius: '10px',
       border: checked ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-      backgroundColor: checked ? 'var(--primary-light)' : 'white',
+      backgroundColor: checked ? 'var(--primary-light)' : 'var(--card-bg)',
       transition: 'all 0.2s'
     }}
     onMouseOver={(e) => { if (!checked) e.currentTarget.style.borderColor = 'var(--text-lighter)'; }}
@@ -379,7 +379,7 @@ const CustomCheckbox = ({ label, checked, onChange }) => (
       height: '20px',
       border: checked ? '2px solid var(--primary-blue)' : '2px solid var(--text-lighter)',
       borderRadius: '5px',
-      backgroundColor: checked ? 'var(--primary-blue)' : 'white',
+      backgroundColor: checked ? 'var(--primary-blue)' : 'var(--card-bg)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',

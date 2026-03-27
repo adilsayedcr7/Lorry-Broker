@@ -5,9 +5,9 @@ import CompanyProfileModal from './CompanyProfileModal';
 /* 
  * Wrapper for all new detail cards to ensure consistency.
  */
-export const DetailCard = ({ icon: Icon, iconBg = '#f1f5f9', iconColor = 'var(--text-main)', title, rightContent, children }) => (
+export const DetailCard = ({ icon: Icon, iconBg = 'var(--bg-color)', iconColor = 'var(--text-main)', title, rightContent, children }) => (
   <div style={{
-    backgroundColor: '#ffffff',
+    backgroundColor: 'var(--card-bg)',
     borderRadius: '16px',
     border: '1px solid var(--border-medium)',
     display: 'flex',
@@ -63,16 +63,16 @@ export const CompanyDetailsCard = ({ company }) => {
 
   return (
     <>
-    <DetailCard icon={Building2} iconBg="#eff6ff" iconColor="#3b82f6" title="Company Details">
+    <DetailCard icon={Building2} iconBg='var(--semantic-info-bg)' iconColor="var(--semantic-info-text)" title="Company Details">
       
       {/* Top Profile Section */}
       <div style={{ padding: '24px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-light)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
           <div style={{ 
             width: '64px', height: '64px', borderRadius: '16px', 
-            backgroundColor: '#f8fafc', border: '1px solid var(--border-medium)',
+            backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: '20px', fontWeight: '700', color: '#3b82f6'
+            fontSize: '20px', fontWeight: '700', color: 'var(--semantic-info-text)'
           }}>
             {getInitials(data.name)}
           </div>
@@ -82,7 +82,7 @@ export const CompanyDetailsCard = ({ company }) => {
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '4px' }}>
               <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{data.email}</span>
               <span style={{ 
-                padding: '2px 8px', backgroundColor: '#dcfce7', color: '#16a34a', 
+                padding: '2px 8px', backgroundColor: 'var(--semantic-success-bg)', color: 'var(--semantic-success-text)', 
                 borderRadius: '12px', fontSize: '12px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px' 
               }}>
                 ✓ OTP Verified
@@ -143,7 +143,7 @@ export const CompanyDetailsCard = ({ company }) => {
       {/* Internal Note — Editable */}
       <div style={{ padding: '0 20px 20px 20px' }}>
         <div style={{ height: '1px', backgroundColor: 'var(--border-light)', margin: '0 -20px 16px -20px' }} />
-        <span style={{ fontSize: '11px', fontWeight: '600', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px', display: 'block' }}>
+        <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px', display: 'block' }}>
           INTERNAL NOTE
         </span>
         <textarea
@@ -151,13 +151,13 @@ export const CompanyDetailsCard = ({ company }) => {
           onChange={(e) => setInternalNote(e.target.value)}
           placeholder="Click to add an internal note..."
           style={{ 
-            width: '100%', padding: '12px 16px', borderRadius: '8px', border: '1px solid #e2e8f0',
-            backgroundColor: '#fafbfe', fontSize: '13px', color: 'var(--text-main)', lineHeight: '1.6',
+            width: '100%', padding: '12px 16px', borderRadius: '8px', border: '1px solid var(--border-medium)',
+            backgroundColor: 'var(--bg-color)', fontSize: '13px', color: 'var(--text-main)', lineHeight: '1.6',
             fontFamily: 'inherit', resize: 'none', outline: 'none', minHeight: '44px',
             transition: 'border-color 0.2s, box-shadow 0.2s', boxSizing: 'border-box',
           }}
-          onFocus={(e) => { e.currentTarget.style.borderColor = '#93c5fd'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(147, 197, 253, 0.15)'; }}
-          onBlur={(e) => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = 'none'; }}
+          onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--semantic-info-border)'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(147, 197, 253, 0.15)'; }}
+          onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--border-medium)'; e.currentTarget.style.boxShadow = 'none'; }}
           rows={2}
         />
       </div>
@@ -166,11 +166,11 @@ export const CompanyDetailsCard = ({ company }) => {
       <button 
         onClick={() => setShowProfile(true)}
         style={{
-          width: '100%', padding: '16px', backgroundColor: '#f8fafc', border: 'none', borderTop: '1px solid var(--border-light)',
-          color: '#3b82f6', fontSize: '14px', fontWeight: '600', cursor: 'pointer', transition: 'background-color 0.2s'
+          width: '100%', padding: '16px', backgroundColor: 'var(--bg-color)', border: 'none', borderTop: '1px solid var(--border-light)',
+          color: 'var(--semantic-info-text)', fontSize: '14px', fontWeight: '600', cursor: 'pointer', transition: 'background-color 0.2s'
         }}
-        onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#f1f5f9'}
-        onMouseOut={(e) => e.currentTarget.style.backgroundColor = '#f8fafc'}
+        onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--bg-color)'}
+        onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'var(--bg-color)'}
       >
         View full profile
       </button>
@@ -195,10 +195,10 @@ export const VerificationDocsCard = ({ documents, onStartVerification, onView, o
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
         <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Progress</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <div style={{ width: '60px', height: '6px', backgroundColor: '#e2e8f0', borderRadius: '3px', overflow: 'hidden' }}>
+          <div style={{ width: '60px', height: '6px', backgroundColor: 'var(--border-medium)', borderRadius: '3px', overflow: 'hidden' }}>
             <div style={{ 
               width: `${(verifiedCount / totalCount) * 100}%`, height: '100%', 
-              backgroundColor: pendingCount === 0 ? '#10b981' : '#10b981',
+              backgroundColor: pendingCount === 0 ? 'var(--semantic-success-text)' : 'var(--semantic-success-text)',
               borderRadius: '3px', transition: 'width 0.3s'
             }} />
           </div>
@@ -213,20 +213,20 @@ export const VerificationDocsCard = ({ documents, onStartVerification, onView, o
             type: 'verification_started',
             message: `Started SLA timer for complete document pack review.`, 
             tag: 'Timer Started',
-            tagColor: '#3b82f6',
-            color: '#3b82f6',
-            bg: '#eff6ff',
+            tagColor: 'var(--semantic-info-text)',
+            color: 'var(--semantic-info-text)',
+            bg: 'var(--semantic-info-bg)',
             user: 'Adil' 
           } }));
         }}
         style={{
-          padding: '8px 16px', backgroundColor: pendingCount === 0 ? '#e2e8f0' : '#2563eb',
-          color: pendingCount === 0 ? '#94a3b8' : 'white', borderRadius: '8px', border: 'none',
+          padding: '8px 16px', backgroundColor: pendingCount === 0 ? 'var(--border-medium)' : 'var(--semantic-info-text)',
+          color: pendingCount === 0 ? 'var(--text-lighter)' : 'white', borderRadius: '8px', border: 'none',
           fontSize: '13px', fontWeight: '600', cursor: pendingCount === 0 ? 'not-allowed' : 'pointer',
           transition: 'all 0.2s'
         }}
-        onMouseOver={(e) => { if(pendingCount > 0) e.currentTarget.style.backgroundColor = '#1d4ed8'; }}
-        onMouseOut={(e) => { if(pendingCount > 0) e.currentTarget.style.backgroundColor = '#2563eb'; }}
+        onMouseOver={(e) => { if(pendingCount > 0) e.currentTarget.style.backgroundColor = 'var(--semantic-info-text)'; }}
+        onMouseOut={(e) => { if(pendingCount > 0) e.currentTarget.style.backgroundColor = 'var(--semantic-info-text)'; }}
       >
         Start Verification
       </button>
@@ -234,44 +234,44 @@ export const VerificationDocsCard = ({ documents, onStartVerification, onView, o
   );
 
   return (
-    <DetailCard icon={Shield} iconBg="#dcfce7" iconColor="#16a34a" title="Verification Documents" rightContent={rightContent}>
+    <DetailCard icon={Shield} iconBg='var(--semantic-success-bg)' iconColor="var(--semantic-success-text)" title="Verification Documents" rightContent={rightContent}>
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         {documents.map((doc, idx) => (
           <div key={idx} style={{
             display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px',
-            borderBottom: idx < documents.length - 1 ? '1px solid #f8fafc' : 'none',
-            backgroundColor: idx % 2 === 0 ? '#fffcfc' : 'white' // faint alternating tint like screenshot
+            borderBottom: idx < documents.length - 1 ? '1px solid var(--bg-color)' : 'none',
+            backgroundColor: idx % 2 === 0 ? 'var(--card-bg)' : 'var(--card-bg)' // faint alternating tint like screenshot
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', width: '35%' }}>
               <div style={{ 
                 padding: '4px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: '700',
-                backgroundColor: doc.type === 'GSTIN' ? '#fee2e2' : '#e0e7ff',
-                color: doc.type === 'GSTIN' ? '#b91c1c' : '#4338ca',
+                backgroundColor: doc.type === 'GSTIN' ? 'var(--semantic-error-bg)' : 'var(--primary-light)',
+                color: doc.type === 'GSTIN' ? 'var(--semantic-error-text)' : 'var(--primary-blue)',
                 minWidth: '60px', textAlign: 'center'
               }}>
                 {doc.type}
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 12px', border: '1px solid #e2e8f0', borderRadius: '20px', backgroundColor: 'white' }}>
-                <FileText size={14} color="#64748b" />
-                <span style={{ fontSize: '13px', fontWeight: '500', color: '#334155' }}>{doc.filename}</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 12px', border: '1px solid var(--border-medium)', borderRadius: '20px', backgroundColor: 'var(--card-bg)' }}>
+                <FileText size={14} color='var(--text-muted)' />
+                <span style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-main)' }}>{doc.filename}</span>
               </div>
             </div>
 
-            <div style={{ width: '15%', color: '#94a3b8', fontSize: '13px', fontWeight: '500' }}>
+            <div style={{ width: '15%', color: 'var(--text-lighter)', fontSize: '13px', fontWeight: '500' }}>
               {doc.size}
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', width: '25%' }}>
-              <span style={{ fontSize: '12px', color: '#94a3b8' }}>Uploaded</span>
-              <span style={{ fontSize: '13px', color: '#64748b', fontWeight: '500' }}>{doc.uploaded}</span>
+              <span style={{ fontSize: '12px', color: 'var(--text-lighter)' }}>Uploaded</span>
+              <span style={{ fontSize: '13px', color: 'var(--text-muted)', fontWeight: '500' }}>{doc.uploaded}</span>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '25%' }}>
               <div style={{
                 display: 'flex', alignItems: 'center', gap: '4px', padding: '4px 12px', borderRadius: '20px',
-                border: doc.status === 'Rejected' ? '1px solid #fca5a5' : (doc.status === 'Pending' ? '1px solid #cbd5e1' : '1px solid #86efac'),
-                backgroundColor: 'white',
-                color: doc.status === 'Rejected' ? '#dc2626' : (doc.status === 'Pending' ? '#64748b' : '#16a34a'),
+                border: doc.status === 'Rejected' ? '1px solid var(--semantic-error-bg)' : (doc.status === 'Pending' ? '1px solid var(--border-dark)' : '1px solid var(--semantic-success-border)'),
+                backgroundColor: 'var(--card-bg)',
+                color: doc.status === 'Rejected' ? 'var(--semantic-error-text)' : (doc.status === 'Pending' ? 'var(--text-muted)' : 'var(--semantic-success-text)'),
                 fontSize: '12px', fontWeight: '600'
               }}>
                 {doc.status === 'Rejected' && <XCircle size={12} />}
@@ -284,10 +284,10 @@ export const VerificationDocsCard = ({ documents, onStartVerification, onView, o
                     title="Mock User Resubmit"
                     onClick={() => onResubmit && onResubmit(doc)}
                     style={{ 
-                      background: 'none', border: 'none', cursor: 'pointer', color: '#f59e0b', padding: '6px', borderRadius: '6px',
+                      background: 'none', border: 'none', cursor: 'pointer', color: 'var(--semantic-warning-text)', padding: '6px', borderRadius: '6px',
                       display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background-color 0.2s'
                     }}
-                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#fef3c7'}
+                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--semantic-warning-bg)'}
                     onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                   >
                     <RotateCw size={16} />
@@ -301,17 +301,17 @@ export const VerificationDocsCard = ({ documents, onStartVerification, onView, o
                       type: 'docViewed',
                       message: `Individually viewed ${doc.type} document.`, 
                       tag: 'Viewed',
-                      tagColor: '#6366f1',
-                      color: '#6366f1',
-                      bg: '#eef2ff',
+                      tagColor: 'var(--primary-blue)',
+                      color: 'var(--primary-blue)',
+                      bg: 'var(--semantic-info-bg)',
                       user: 'Adil' 
                     } }));
                   }}
                   style={{ 
-                    background: 'none', border: 'none', cursor: 'pointer', color: '#3b82f6', padding: '6px', borderRadius: '6px',
+                    background: 'none', border: 'none', cursor: 'pointer', color: 'var(--semantic-info-text)', padding: '6px', borderRadius: '6px',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background-color 0.2s'
                   }}
-                  onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#eff6ff'}
+                  onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--semantic-info-bg)'}
                   onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                 >
                   <Eye size={16} />
@@ -330,13 +330,13 @@ export const VerificationDocsCard = ({ documents, onStartVerification, onView, o
  * 3. Activity Log Card — Event-Driven
  *
  * EVENT TEMPLATES (saved for use when triggered):
- *   - created:    { type: 'created',    title: 'Ticket created',               tag: 'Created',   icon: FileText,    color: '#3b82f6', bg: '#eff6ff' }
- *   - viewed:     { type: 'viewed',     title: 'Ticket viewed',                                  icon: Eye,         color: '#64748b', bg: '#f1f5f9' }
- *   - uploaded:   { type: 'uploaded',   title: 'Documents uploaded',            tag: 'Uploaded',  icon: Upload,      color: '#10b981', bg: '#dcfce7', tagColor: '#16a34a' }
- *   - rejected:   { type: 'rejected',   title: 'GSTIN certificate rejected',   tag: 'Rejected',  icon: XCircle,     color: '#ef4444', bg: '#fee2e2', tagColor: '#dc2626' }
- *   - awaiting:   { type: 'awaiting',   title: 'Sent for resubmission',        tag: 'Awaiting',  icon: RefreshCcw,  color: '#f59e0b', bg: '#fef3c7', tagColor: '#64748b' }
- *   - reassigned: { type: 'reassigned', title: 'Ticket reassigned',                              icon: UserCircle2, color: '#8b5cf6', bg: '#ede9fe' }
- *   - docViewed:  { type: 'docViewed',  title: 'Document ID viewed',           tag: 'Viewed',    icon: Eye,         color: '#6366f1', bg: '#eef2ff', tagColor: '#6366f1' }
+ *   - created:    { type: 'created',    title: 'Ticket created',               tag: 'Created',   icon: FileText,    color: 'var(--semantic-info-text)', bg: 'var(--semantic-info-bg)' }
+ *   - viewed:     { type: 'viewed',     title: 'Ticket viewed',                                  icon: Eye,         color: 'var(--text-muted)', bg: 'var(--bg-color)' }
+ *   - uploaded:   { type: 'uploaded',   title: 'Documents uploaded',            tag: 'Uploaded',  icon: Upload,      color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)', tagColor: 'var(--semantic-success-text)' }
+ *   - rejected:   { type: 'rejected',   title: 'GSTIN certificate rejected',   tag: 'Rejected',  icon: XCircle,     color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)', tagColor: 'var(--semantic-error-text)' }
+ *   - awaiting:   { type: 'awaiting',   title: 'Sent for resubmission',        tag: 'Awaiting',  icon: RefreshCcw,  color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)', tagColor: 'var(--text-muted)' }
+ *   - reassigned: { type: 'reassigned', title: 'Ticket reassigned',                              icon: UserCircle2, color: 'var(--primary-blue)', bg: 'var(--primary-light)' }
+ *   - docViewed:  { type: 'docViewed',  title: 'Document ID viewed',           tag: 'Viewed',    icon: Eye,         color: 'var(--primary-blue)', bg: 'var(--semantic-info-bg)', tagColor: 'var(--primary-blue)' }
  */
 export const ActivityLogCard = () => {
   const formatTime = () => {
@@ -354,7 +354,7 @@ export const ActivityLogCard = () => {
   };
 
   const [events, setEvents] = React.useState([
-    { type: 'created', title: 'Ticket created', time: '4:27 PM', date: formatDate(), tag: 'Created', user: 'System', icon: FileText, color: '#3b82f6', bg: '#eff6ff' }
+    { type: 'created', title: 'Ticket created', time: '4:27 PM', date: formatDate(), tag: 'Created', user: 'System', icon: FileText, color: 'var(--semantic-info-text)', bg: 'var(--semantic-info-bg)' }
   ]);
 
   React.useEffect(() => {
@@ -366,11 +366,11 @@ export const ActivityLogCard = () => {
         time: formatTime(),
         date: formatDate(),
         tag: detail.tag || 'Viewed',
-        tagColor: detail.tagColor || '#6366f1',
+        tagColor: detail.tagColor || 'var(--primary-blue)',
         user: detail.user || 'Adil Sayed (Admin)',
         icon: Eye,
-        color: detail.color || '#6366f1',
-        bg: detail.bg || '#eef2ff',
+        color: detail.color || 'var(--primary-blue)',
+        bg: detail.bg || 'var(--semantic-info-bg)',
       };
       setEvents(prev => [newEvent, ...prev]);
     };
@@ -394,7 +394,7 @@ export const ActivityLogCard = () => {
 
   return (
     <div style={{
-      backgroundColor: '#ffffff',
+      backgroundColor: 'var(--card-bg)',
       borderRadius: '16px',
       border: '1px solid var(--border-medium)',
       display: 'flex',
@@ -405,7 +405,7 @@ export const ActivityLogCard = () => {
     }}>
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '16px 20px', borderBottom: '1px solid var(--border-light)', flexShrink: 0 }}>
-        <div style={{ width: '32px', height: '32px', borderRadius: '8px', backgroundColor: '#fff7ed', color: '#ea580c', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ width: '32px', height: '32px', borderRadius: '8px', backgroundColor: 'var(--semantic-warning-bg)', color: 'var(--semantic-warning-text)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <RefreshCcw size={16} />
         </div>
         <span style={{ fontSize: '16px', fontWeight: '600', color: 'var(--text-main)' }}>Activity Log</span>
@@ -414,7 +414,7 @@ export const ActivityLogCard = () => {
       {/* Scrollable Body */}
       <div style={{ padding: '0 20px', display: 'flex', flexDirection: 'column', overflowY: 'auto', flex: 1, minHeight: 0 }}>
         {grouped.length === 0 && (
-          <div style={{ padding: '40px 0', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
+          <div style={{ padding: '40px 0', textAlign: 'center', color: 'var(--text-lighter)', fontSize: '13px' }}>
             No activity yet
           </div>
         )}
@@ -422,7 +422,7 @@ export const ActivityLogCard = () => {
           <div key={gIdx} style={{ display: 'flex', flexDirection: 'column' }}>
             {/* Date Separator */}
             <div style={{ display: 'flex', alignItems: 'center', margin: '20px 0 16px 0' }}>
-              <span style={{ fontSize: '11px', fontWeight: '600', color: '#94a3b8', letterSpacing: '1px', marginRight: '16px', whiteSpace: 'nowrap' }}>{dayGroup.date}</span>
+              <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-lighter)', letterSpacing: '1px', marginRight: '16px', whiteSpace: 'nowrap' }}>{dayGroup.date}</span>
               <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-light)' }} />
             </div>
 
@@ -436,7 +436,7 @@ export const ActivityLogCard = () => {
                   <div key={eIdx} style={{ display: 'flex', position: 'relative', marginBottom: isLast ? '20px' : '0' }}>
                     {/* Vertical Line */}
                     {!isLast && (
-                      <div style={{ position: 'absolute', left: '16px', top: '32px', bottom: '-16px', width: '2px', backgroundColor: '#e2e8f0' }} />
+                      <div style={{ position: 'absolute', left: '16px', top: '32px', bottom: '-16px', width: '2px', backgroundColor: 'var(--border-medium)' }} />
                     )}
                     
                     {/* Icon */}
@@ -452,16 +452,16 @@ export const ActivityLogCard = () => {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', paddingBottom: '24px' }}>
                       <span style={{ fontSize: '15px', fontWeight: '500', color: 'var(--text-main)' }}>{ev.title}</span>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: '13px', color: '#94a3b8' }}>{ev.time}</span>
+                        <span style={{ fontSize: '13px', color: 'var(--text-lighter)' }}>{ev.time}</span>
                         {ev.tag && (
                           <span style={{ 
-                            padding: '2px 8px', borderRadius: '12px', border: `1px solid #e2e8f0`,
-                            fontSize: '11px', fontWeight: '500', color: ev.tagColor || '#64748b' 
+                            padding: '2px 8px', borderRadius: '12px', border: `1px solid var(--border-medium)`,
+                            fontSize: '11px', fontWeight: '500', color: ev.tagColor || 'var(--text-muted)' 
                           }}>
                             {ev.tag}
                           </span>
                         )}
-                        <span style={{ fontSize: '13px', color: '#94a3b8' }}>· {ev.user}</span>
+                        <span style={{ fontSize: '13px', color: 'var(--text-lighter)' }}>· {ev.user}</span>
                       </div>
                     </div>
                   </div>

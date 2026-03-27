@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { ListingTableLayout, TopFilterBar, PaginationStrip, StandardTable, StandardThead, StandardTh, StandardTr, StandardTd } from '../components/StandardTableLayout';
 import { Filter, Search, ChevronLeft, ChevronRight, ChevronDown, Bell, Check, Trash2, ArrowUpDown, ArrowUp, ArrowDown, X, Pencil } from 'lucide-react';
 
 const STAT_OPTIONS = ['Total Notifications', 'Unread', 'System Alerts', 'Account Updates'];
@@ -43,8 +44,7 @@ const allNotifications = generateNotifications();
 const NotificationListingPage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
-  const [hoveredRow, setHoveredRow] = useState(null);
-  const [sortField, setSortField] = useState('date');
+    const [sortField, setSortField] = useState('date');
   const [sortDir, setSortDir] = useState('desc');
   const [fromMonth, setFromMonth] = useState('');
   const [toMonth, setToMonth] = useState('');
@@ -146,12 +146,12 @@ const NotificationListingPage = () => {
         </div>
         <button style={{
           display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 20px',
-          backgroundColor: 'white', color: 'var(--text-main)', borderRadius: '10px',
+          backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', borderRadius: '10px',
           fontWeight: '600', fontSize: 'var(--body-md)', border: '1px solid var(--border-medium)',
           transition: 'all 0.2s', cursor: 'pointer', boxShadow: 'var(--shadow-sm)'
         }}
-        onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#f8fafc'}
-        onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'white'}
+        onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--bg-color)'}
+        onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'var(--card-bg)'}
         >
           <Check size={16} /> Mark all as read
         </button>
@@ -169,168 +169,113 @@ const NotificationListingPage = () => {
       </div>
 
       {/* Main Content Island */}
-      <div style={{
-        backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
-        boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
-        display: 'flex', flexDirection: 'column'
-      }}>
-        
-        {/* Filter Bar */}
-        <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <Filter size={16} color="var(--text-muted)" />
-            <MonthPicker label="From" value={fromMonth} onChange={(v) => { setFromMonth(v); setCurrentPage(1); }} />
-            <MonthPicker label="To" value={toMonth} onChange={(v) => { setToMonth(v); setCurrentPage(1); }} />
+        <ListingTableLayout
+          filters={
+            <TopFilterBar 
+            resultCount={filteredNotifications.length}
+            searchQuery={searchQuery}
+            onSearchChange={(q) => { setSearchQuery(q); setCurrentPage(1); }}
+            searchPlaceholder="Search notifications by message..."
+          >
+            <FilterDropdown label="Category" options={['All', ...CATEGORIES]} value={categoryFilter} onChange={(v) => { setCategoryFilter(v); setCurrentPage(1); }} />
+            <FilterDropdown label="Date Range" options={['All', 'Today', 'Yesterday', 'Last 7 Days', 'Last 30 Days', 'Custom Range']} value={dateFilter} onChange={(v) => { setDateFilter(v); setCurrentPage(1); }} />
+            <FilterDropdown label="Status" options={STATUSES} value={statusFilter} onChange={(v) => { setStatusFilter(v); setCurrentPage(1); }} />
+
             <button 
               onClick={clearFilters}
               style={{
-                padding: '8px 16px', borderRadius: '8px', border: hasFilters ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-                fontSize: 'var(--body-sm)', fontWeight: '500', color: hasFilters ? 'var(--primary-blue)' : 'var(--text-muted)',
-                backgroundColor: hasFilters ? 'var(--primary-light)' : 'white', cursor: 'pointer', transition: 'all 0.2s',
-                display: 'flex', alignItems: 'center', gap: '6px'
+                padding: '6px 14px', borderRadius: '8px', border: hasFilters ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
+                fontSize: '13px', fontWeight: '500', color: hasFilters ? 'var(--primary-blue)' : 'var(--text-muted)',
+                backgroundColor: hasFilters ? 'var(--primary-light)' : 'transparent', cursor: 'pointer', transition: 'all 0.2s',
+                display: 'flex', alignItems: 'center', gap: '4px'
               }}
             >
-              {hasFilters && <X size={14} />} Clear All
+              {hasFilters && <X size={12} />} Clear All
             </button>
-          </div>
+          </TopFilterBar>
+          }
+          pagination={
+          <PaginationStrip
+            currentPage={currentPage}
+            totalResults={filteredNotifications.length}
+            resultsPerPage={perPage}
+            onPageChange={setCurrentPage}
+          />
+          }
+        >
+          <StandardTable>
+            <StandardThead>
+              <tr>
+                <StandardTh>
+                  <span style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Category</span>
+                </StandardTh>
+                <StandardTh>
+                  <span style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Message</span>
+                </StandardTh>
+                <StandardTh>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }} onClick={() => handleSort('date')}>
+                    <span style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Date & Time</span>
+                    {sortField === 'date' ? (sortDir === 'asc' ? <ArrowUp size={14} color="var(--primary-blue)"/> : <ArrowDown size={14} color="var(--primary-blue)"/>) : <ArrowUpDown size={14} color="var(--text-lighter)"/>}
+                  </div>
+                </StandardTh>
+                <StandardTh>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }} onClick={() => handleSort('status')}>
+                    <span style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Status</span>
+                    {sortField === 'status' ? (sortDir === 'asc' ? <ArrowUp size={14} color="var(--primary-blue)"/> : <ArrowDown size={14} color="var(--primary-blue)"/>) : <ArrowUpDown size={14} color="var(--text-lighter)"/>}
+                  </div>
+                </StandardTh>
+              </tr>
+            </StandardThead>
+            <tbody>
+              {paginatedNotifications.map((notif) => (
+                <StandardTr 
+                  key={notif.id}
+                  
+                  
+                  style={{
+                    backgroundColor: notif.read ? 'var(--card-bg)' : 'var(--primary-light)',
+                    position: 'relative'
+                  }}
+                >
+                  <StandardTd style={{ verticalAlign: 'middle', padding: '20px 24px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ fontSize: '16px' }}>{CATEGORY_ICONS[notif.category]}</span>
+                      <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-muted)', fontWeight: '500' }}>{notif.category}</span>
+                    </div>
+                  </StandardTd>
+                  <StandardTd style={{ verticalAlign: 'middle', padding: '20px 24px' }}>
+                    <span style={{ fontSize: 'var(--body-md)', color: notif.read ? 'var(--text-main)' : 'var(--text-main)', fontWeight: notif.read ? '400' : '600', display: 'flex', alignItems: 'center', paddingRight: '12px' }}>
+                      {notif.message}
+                    </span>
+                  </StandardTd>
+                  <StandardTd style={{ verticalAlign: 'middle', padding: '20px 24px' }}>
+                    <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-muted)', display: 'flex', alignItems: 'center' }}>
+                      {formatDate(notif.createdDate)}
+                    </span>
+                  </StandardTd>
+                  <StandardTd style={{ verticalAlign: 'middle', padding: '20px 24px' }}>
+                    <span style={{
+                      padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600', display: 'inline-flex', alignItems: 'center',
+                      backgroundColor: notif.read ? 'var(--bg-color)' : 'var(--semantic-success-bg)',
+                      color: notif.read ? 'var(--text-muted)' : 'var(--semantic-success-text)'
+                    }}>
+                      {notif.read ? 'Read' : 'New'}
+                    </span>
+                  </StandardTd>
+                </StandardTr>
+              ))}
 
-          <div style={{
-            display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 16px', borderRadius: '10px',
-            border: searchQuery ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-            backgroundColor: searchQuery ? 'var(--primary-light)' : 'white', width: '320px', transition: 'all 0.2s'
-          }}>
-            <Search size={16} color={searchQuery ? 'var(--primary-blue)' : 'var(--text-lighter)'} />
-            <input 
-              placeholder="Search notifications by message..."
-              value={searchQuery}
-              onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-              style={{ border: 'none', outline: 'none', fontSize: 'var(--body-md)', color: 'var(--text-main)', width: '100%', backgroundColor: 'transparent' }}
-            />
-          </div>
-        </div>
-
-        {/* Table Header */}
-        <div style={{
-          display: 'grid', gridTemplateColumns: '1fr 3fr 1.5fr 1fr',
-          padding: '16px 24px', borderBottom: '2px solid var(--border-light)', backgroundColor: '#fcfcfd'
-        }}>
-          <span style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Category</span>
-          <span style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Message</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }} onClick={() => handleSort('date')}>
-            <span style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Date & Time</span>
-            {sortField === 'date' ? (sortDir === 'asc' ? <ArrowUp size={14} color="var(--primary-blue)"/> : <ArrowDown size={14} color="var(--primary-blue)"/>) : <ArrowUpDown size={14} color="var(--text-lighter)"/>}
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }} onClick={() => handleSort('status')}>
-            <span style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Status</span>
-            {sortField === 'status' ? (sortDir === 'asc' ? <ArrowUp size={14} color="var(--primary-blue)"/> : <ArrowDown size={14} color="var(--primary-blue)"/>) : <ArrowUpDown size={14} color="var(--text-lighter)"/>}
-          </div>
-        </div>
-
-        {/* Table Body */}
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          {paginatedNotifications.map((notif) => (
-            <div 
-              key={notif.id}
-              onMouseEnter={() => setHoveredRow(notif.id)}
-              onMouseLeave={() => setHoveredRow(null)}
-              style={{
-                display: 'grid', gridTemplateColumns: '1fr 3fr 1.5fr 1fr',
-                padding: '20px 24px', borderBottom: '1px solid var(--border-light)',
-                backgroundColor: hoveredRow === notif.id ? '#f8fafc' : (notif.read ? 'transparent' : '#f0fdf4'),
-                transition: 'background-color 0.15s', cursor: 'default', position: 'relative'
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '16px' }}>{CATEGORY_ICONS[notif.category]}</span>
-                <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-muted)', fontWeight: '500' }}>{notif.category}</span>
-              </div>
-              <span style={{ fontSize: 'var(--body-md)', color: notif.read ? 'var(--text-main)' : 'var(--text-main)', fontWeight: notif.read ? '400' : '600', display: 'flex', alignItems: 'center', paddingRight: '12px' }}>
-                {notif.message}
-              </span>
-              <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-muted)', display: 'flex', alignItems: 'center' }}>
-                {formatDate(notif.createdDate)}
-              </span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                {!notif.read && <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'var(--primary-blue)' }} />}
-                <span style={{ fontSize: 'var(--body-md)', color: notif.read ? 'var(--text-muted)' : 'var(--primary-blue)', fontWeight: notif.read ? '400' : '600' }}>
-                  {notif.read ? 'Read' : 'Unread'}
-                </span>
-              </div>
-
-              {/* Hover Actions */}
-              {hoveredRow === notif.id && (
-                <div style={{
-                  position: 'absolute', right: '24px', top: '50%', transform: 'translateY(-50%)',
-                  display: 'flex', gap: '8px', backgroundColor: hoveredRow === notif.id ? '#f8fafc' : 'transparent',
-                  paddingLeft: '12px'
-                }}>
-                  {!notif.read && (
-                    <button style={{
-                      padding: '8px', borderRadius: '8px', border: '1px solid var(--border-medium)',
-                      backgroundColor: 'white', color: 'var(--text-main)', cursor: 'pointer',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'var(--shadow-sm)'
-                    }} title="Mark as read">
-                      <Check size={16} />
-                    </button>
-                  )}
-                  <button style={{
-                    padding: '8px', borderRadius: '8px', border: '1px solid #fecaca',
-                    backgroundColor: '#fef2f2', color: '#ef4444', cursor: 'pointer',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'var(--shadow-sm)'
-                  }} title="Delete notification">
-                    <Trash2 size={16} />
-                  </button>
-                </div>
+              {paginatedNotifications.length === 0 && (
+                <tr>
+                  <td colSpan={4} style={{ padding: '60px 24px', textAlign: 'center' }}>
+                    <p style={{ fontSize: 'var(--heading-md)', color: 'var(--text-lighter)', fontWeight: '500', marginBottom: '8px' }}>No notifications found</p>
+                    <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-lighter)' }}>Try adjusting your filters or search query</p>
+                  </td>
+                </tr>
               )}
-            </div>
-          ))}
-          {paginatedNotifications.length === 0 && (
-            <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
-              No notifications found matching your filters.
-            </div>
-          )}
-        </div>
-
-        {/* Pagination */}
-        <div style={{
-          padding: '16px 24px', borderTop: '1px solid var(--border-light)',
-          display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '16px',
-          backgroundColor: 'white'
-        }}>
-          <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-lighter)' }}>
-            Page {currentPage} of {totalPages}
-          </span>
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <button 
-              disabled={currentPage === 1}
-              onClick={() => setCurrentPage(p => p - 1)}
-              style={{
-                width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                border: '1px solid var(--border-medium)', borderRadius: '10px',
-                backgroundColor: currentPage === 1 ? '#f8fafc' : 'white',
-                color: currentPage === 1 ? 'var(--text-lighter)' : 'var(--text-main)',
-                cursor: currentPage === 1 ? 'not-allowed' : 'pointer', transition: 'all 0.2s'
-              }}
-            >
-              <ChevronLeft size={16} />
-            </button>
-            <button 
-              disabled={currentPage === totalPages}
-              onClick={() => setCurrentPage(p => p + 1)}
-              style={{
-                width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                border: '1px solid var(--border-medium)', borderRadius: '10px',
-                backgroundColor: currentPage === totalPages ? '#f8fafc' : 'white',
-                color: currentPage === totalPages ? 'var(--text-lighter)' : 'var(--text-main)',
-                cursor: currentPage === totalPages ? 'not-allowed' : 'pointer', transition: 'all 0.2s'
-              }}
-            >
-              <ChevronRight size={16} />
-            </button>
-          </div>
-        </div>
-
-      </div>
+            </tbody>
+          </StandardTable>
+        </ListingTableLayout>
     </div>
   );
 };
@@ -357,7 +302,7 @@ const MonthPicker = ({ label, value, onChange }) => {
           display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', borderRadius: '10px',
           border: value ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
           fontSize: 'var(--body-sm)', fontWeight: value ? '600' : '500',
-          color: value ? 'var(--primary-blue)' : 'var(--text-muted)', backgroundColor: value ? 'var(--primary-light)' : 'white',
+          color: value ? 'var(--primary-blue)' : 'var(--text-muted)', backgroundColor: value ? 'var(--primary-light)' : 'var(--card-bg)',
           cursor: 'pointer', transition: 'all 0.2s', minWidth: '100px', justifyContent: 'space-between'
         }}
       >
@@ -366,7 +311,7 @@ const MonthPicker = ({ label, value, onChange }) => {
       {isOpen && (
         <div style={{
           position: 'absolute', top: '44px', left: 0, zIndex: 20, width: '160px',
-          backgroundColor: 'white', border: '1px solid var(--border-medium)', borderRadius: '12px',
+          backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', borderRadius: '12px',
           boxShadow: 'var(--shadow-md)', padding: '6px', maxHeight: '240px', overflowY: 'auto'
         }}>
           {MONTHS.map(m => (
@@ -379,7 +324,7 @@ const MonthPicker = ({ label, value, onChange }) => {
                 backgroundColor: m === value ? 'var(--primary-light)' : 'transparent', borderRadius: '8px',
                 cursor: 'pointer', transition: 'background-color 0.1s'
               }}
-              onMouseOver={(e) => { if (m !== value) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+              onMouseOver={(e) => { if (m !== value) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
               onMouseOut={(e) => { if (m !== value) e.currentTarget.style.backgroundColor = 'transparent'; }}
             >
               {m} 2026
@@ -420,19 +365,19 @@ const StatCard = ({ label, value, icon, onChangeLabel, activeStats = [] }) => {
         onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         style={{
           position: 'absolute', top: '10px', right: '10px', width: '26px', height: '26px', borderRadius: '6px',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f1f5f9',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--bg-color)',
           border: '1px solid var(--border-light)', color: 'var(--text-lighter)', cursor: 'pointer',
           opacity: isHovered ? 1 : 0, transition: 'opacity 0.15s, background-color 0.15s', zIndex: 2
         }}
         onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.color = 'var(--primary-blue)'; }}
-        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.color = 'var(--text-lighter)'; }}
+        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.color = 'var(--text-lighter)'; }}
       >
         <Pencil size={11} />
       </button>
 
       {isDropdownOpen && (
         <div style={{
-          position: 'absolute', top: '40px', right: '10px', width: '200px', backgroundColor: 'white',
+          position: 'absolute', top: '40px', right: '10px', width: '200px', backgroundColor: 'var(--card-bg)',
           border: '1px solid var(--border-medium)', borderRadius: '10px', boxShadow: 'var(--shadow-md)',
           zIndex: 20, padding: '4px'
         }}>
@@ -446,7 +391,7 @@ const StatCard = ({ label, value, icon, onChangeLabel, activeStats = [] }) => {
                 backgroundColor: opt === label ? 'var(--primary-light)' : 'transparent', borderRadius: '6px',
                 cursor: 'pointer', transition: 'background-color 0.1s'
               }}
-              onMouseOver={(e) => { if (opt !== label) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+              onMouseOver={(e) => { if (opt !== label) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
               onMouseOut={(e) => { if (opt !== label) e.currentTarget.style.backgroundColor = 'transparent'; }}
             >
               {opt}

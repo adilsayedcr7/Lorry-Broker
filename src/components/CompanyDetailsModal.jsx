@@ -36,7 +36,7 @@ const CompanyDetailsModal = ({ onClose }) => {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          backgroundColor: '#f8fafc',
+          backgroundColor: 'var(--bg-color)',
           flexShrink: 0
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -53,7 +53,7 @@ const CompanyDetailsModal = ({ onClose }) => {
               </h2>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px' }}>
                 <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>Company ID: ABClog123</span>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '4px', backgroundColor: '#dcfce7', color: '#166534', padding: '2px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: '600' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: '4px', backgroundColor: 'var(--semantic-success-bg)', color: '#166534', padding: '2px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: '600' }}>
                   <CheckCircle2 size={12} /> Verified
                 </span>
               </div>
@@ -65,11 +65,11 @@ const CompanyDetailsModal = ({ onClose }) => {
             style={{ 
               width: '36px', height: '36px', borderRadius: '50%',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              backgroundColor: '#e2e8f0', color: 'var(--text-main)',
+              backgroundColor: 'var(--border-medium)', color: 'var(--text-main)',
               border: 'none', cursor: 'pointer', transition: 'background-color 0.2s'
             }}
-            onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#cbd5e1'}
-            onMouseOut={(e) => e.currentTarget.style.backgroundColor = '#e2e8f0'}
+            onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--border-dark)'}
+            onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'var(--border-medium)'}
           >
             <X size={18} />
           </button>
@@ -84,7 +84,7 @@ const CompanyDetailsModal = ({ onClose }) => {
               <h3 style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Phone size={16} color="var(--primary-blue)" /> Contact Information
               </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', backgroundColor: '#f8fafc', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', backgroundColor: 'var(--bg-color)', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
                 <InfoItem label="Primary Mobile" value="+91 98765 43210" isMonospace />
                 <InfoItem label="Alternate Mobile" value="+91 91234 56780" isMonospace />
                 <InfoItem label="Email Address" value="contact@abclogistics.com" />
@@ -97,7 +97,7 @@ const CompanyDetailsModal = ({ onClose }) => {
               <h3 style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <FileText size={16} color="var(--primary-blue)" /> Registration Details
               </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', backgroundColor: '#f8fafc', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', backgroundColor: 'var(--bg-color)', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
                 <InfoItem label="Company PAN" value="ABCDE1234F" isMonospace />
                 <InfoItem label="GSTIN" value="22AAAAA0000A1Z5" isMonospace />
                 <InfoItem label="CIN Number" value="U12345MH2026PTC123456" isMonospace />
@@ -112,7 +112,7 @@ const CompanyDetailsModal = ({ onClose }) => {
               <h3 style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <MapPin size={16} color="var(--primary-blue)" /> Registered Address
               </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', backgroundColor: '#f8fafc', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', backgroundColor: 'var(--bg-color)', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
                 <p style={{ fontSize: '13px', color: 'var(--text-main)', lineHeight: '1.6', margin: 0 }}>
                   Unit 405, 4th Floor, Lodha Excelus,<br />
                   Apollo Mills Compound, NM Joshi Marg,<br />
@@ -127,7 +127,7 @@ const CompanyDetailsModal = ({ onClose }) => {
               <h3 style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Truck size={16} color="var(--primary-blue)" /> Operational Overview
               </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', backgroundColor: '#f8fafc', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', backgroundColor: 'var(--bg-color)', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
                 <InfoItem label="Fleet Size" value="45 Trucks" />
                 <InfoItem label="Active Drivers" value="62 Drivers" />
                 <InfoItem label="Total Trips" value="1,240 Trips" />

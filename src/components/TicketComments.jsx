@@ -72,20 +72,20 @@ const TicketComments = () => {
             minHeight: '120px',
             borderRadius: '12px',
             border: '1px solid var(--border-medium)',
-            backgroundColor: '#fafbfc',
+            backgroundColor: 'var(--bg-color)',
             transition: 'all 0.2s',
             overflow: 'hidden'
           }}
           onFocus={(e) => {
             e.currentTarget.style.border = '1px solid var(--primary-blue)';
             e.currentTarget.style.boxShadow = '0 0 0 3px var(--primary-light)';
-            e.currentTarget.style.backgroundColor = 'white';
+            e.currentTarget.style.backgroundColor = 'var(--card-bg)';
           }}
           onBlur={(e) => {
             if (!e.currentTarget.contains(e.relatedTarget)) {
               e.currentTarget.style.border = '1px solid var(--border-medium)';
               e.currentTarget.style.boxShadow = 'none';
-              e.currentTarget.style.backgroundColor = '#fafbfc';
+              e.currentTarget.style.backgroundColor = 'var(--bg-color)';
             }
           }}
           tabIndex={-1}
@@ -114,7 +114,7 @@ const TicketComments = () => {
                 style={{
                   display: 'flex', alignItems: 'center', gap: '8px',
                   padding: '8px 20px', borderRadius: '8px',
-                  backgroundColor: newComment.trim() ? 'var(--primary-blue)' : '#e2e8f0',
+                  backgroundColor: newComment.trim() ? 'var(--primary-blue)' : 'var(--border-medium)',
                   color: newComment.trim() ? 'white' : 'var(--text-lighter)',
                   fontWeight: '600', fontSize: 'var(--body-sm)',
                   border: 'none', cursor: newComment.trim() ? 'pointer' : 'not-allowed',
@@ -146,10 +146,10 @@ const TicketComments = () => {
             {/* Avatar */}
             <div style={{ 
               width: '36px', height: '36px', borderRadius: '50%', 
-              backgroundColor: comment.isSystem ? '#f1f5f9' : 'var(--primary-light)', 
+              backgroundColor: comment.isSystem ? 'var(--bg-color)' : 'var(--primary-light)', 
               color: comment.isSystem ? 'var(--text-muted)' : 'var(--primary-blue)',
               display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-              zIndex: 1, border: '2px solid white'
+              zIndex: 1, border: '2px solid var(--border-medium)'
             }}>
               <User size={16} />
             </div>
@@ -169,7 +169,7 @@ const TicketComments = () => {
               </div>
               <div style={{ 
                 fontSize: 'var(--body-sm)', color: 'var(--text-main)', lineHeight: '1.5',
-                backgroundColor: comment.isSystem ? '#f8fafc' : 'white',
+                backgroundColor: comment.isSystem ? 'var(--bg-color)' : 'var(--card-bg)',
                 padding: comment.isSystem ? '12px' : '0',
                 borderRadius: comment.isSystem ? '8px' : '0',
                 border: comment.isSystem ? '1px solid var(--border-light)' : 'none'

@@ -4,13 +4,13 @@ import { Search, ChevronDown, Download, MapPin, Truck, AlertCircle, Package, Ind
 const LOAD_TYPES = ['Untouched', 'Private', 'Failed', 'Rejected', 'Expired', 'High-Value', 'Fragile'];
 
 const STATUS_COLORS = {
-  'Untouched': { dot: '#64748b', bg: '#f8fafc', text: '#475569' },
-  'Private': { dot: '#8b5cf6', bg: '#f5f3ff', text: '#7c3aed' },
-  'Failed': { dot: '#ef4444', bg: '#fef2f2', text: '#dc2626' },
-  'Rejected': { dot: '#f97316', bg: '#fff7ed', text: '#ea580c' },
-  'Expired': { dot: '#111827', bg: '#f3f4f6', text: '#374151' },
-  'High-Value': { dot: '#10b981', bg: '#ecfdf5', text: '#059669' },
-  'Fragile': { dot: '#3b82f6', bg: '#eff6ff', text: '#2563eb' },
+  'Untouched': { dot: 'var(--text-muted)', bg: 'var(--bg-color)', text: 'var(--text-muted)' },
+  'Private': { dot: 'var(--primary-blue)', bg: 'var(--primary-light)', text: 'var(--primary-blue)' },
+  'Failed': { dot: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)', text: 'var(--semantic-error-text)' },
+  'Rejected': { dot: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)', text: 'var(--semantic-warning-text)' },
+  'Expired': { dot: 'var(--text-main)', bg: 'var(--bg-color)', text: 'var(--text-main)' },
+  'High-Value': { dot: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)', text: 'var(--semantic-success-text)' },
+  'Fragile': { dot: 'var(--semantic-info-text)', bg: 'var(--semantic-info-bg)', text: 'var(--semantic-info-text)' },
 };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -131,12 +131,12 @@ const LoadMonitoringView = () => {
         </div>
         <button style={{
           padding: '10px 18px', borderRadius: '8px', border: '1px solid var(--border-medium)',
-          backgroundColor: 'white', color: 'var(--text-main)', fontSize: '13px', fontWeight: '600',
+          backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', fontSize: '13px', fontWeight: '600',
           cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px',
           boxShadow: '0 1px 2px rgba(0,0,0,0.05)', transition: 'all 0.2s'
         }}
-        onMouseOver={(e) => { e.currentTarget.style.backgroundColor = '#f8fafc'; }}
-        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'white'; }}
+        onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
+        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--card-bg)'; }}
         >
           <Download size={16} /> Export Data
         </button>
@@ -169,7 +169,7 @@ const LoadMonitoringView = () => {
               {tab}
               <span style={{ 
                 padding: '2px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: '600',
-                backgroundColor: activeTab === tab ? 'var(--primary-light)' : '#f1f5f9',
+                backgroundColor: activeTab === tab ? 'var(--primary-light)' : 'var(--bg-color)',
                 color: activeTab === tab ? 'var(--primary-blue)' : 'var(--text-lighter)'
               }}>
                 {loadCounts[tab]}
@@ -186,7 +186,7 @@ const LoadMonitoringView = () => {
           {/* Search */}
           <div style={{ 
             position: 'relative', width: '320px', display: 'flex', alignItems: 'center',
-            backgroundColor: '#f8fafc', border: '1px solid var(--border-medium)', borderRadius: '8px',
+            backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '8px',
             padding: '8px 12px', transition: 'all 0.2s'
           }}>
             <Search size={16} color="var(--text-lighter)" />
@@ -244,7 +244,7 @@ const LoadMonitoringView = () => {
                   onMouseLeave={() => setHoveredRow(null)}
                   style={{ 
                     borderBottom: '1px solid var(--border-light)',
-                    backgroundColor: hoveredRow === load.id ? '#f8fafc' : 'transparent',
+                    backgroundColor: hoveredRow === load.id ? 'var(--bg-color)' : 'transparent',
                     transition: 'background-color 0.15s'
                   }}
                 >
@@ -264,7 +264,7 @@ const LoadMonitoringView = () => {
                   </td>
                   <td style={{ padding: '16px 12px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <span style={{ fontSize: '14px', fontWeight: '700', color: load.status === 'High-Value' ? '#059669' : 'var(--text-main)' }}>
+                      <span style={{ fontSize: '14px', fontWeight: '700', color: load.status === 'High-Value' ? 'var(--semantic-success-text)' : 'var(--text-main)' }}>
                         {formatCurrency(load.price)}
                       </span>
                     </div>
@@ -377,13 +377,13 @@ const PaginationBtn = ({ children, active, disabled, onClick }) => (
       minWidth: '30px', height: '30px', borderRadius: active ? '50%' : '8px',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       backgroundColor: active ? 'var(--primary-blue)' : 'transparent',
-      color: active ? 'white' : disabled ? 'var(--disabled-text)' : 'var(--text-main)',
+      color: active ? 'var(--card-bg)' : disabled ? 'var(--disabled-text)' : 'var(--text-main)',
       fontSize: 'var(--body-sm)', fontWeight: active ? '600' : '500',
       cursor: disabled ? 'not-allowed' : 'pointer',
       border: active ? 'none' : disabled ? 'none' : '1px solid var(--border-light)',
       transition: 'all 0.15s'
     }}
-    onMouseOver={(e) => { if (!active && !disabled) e.currentTarget.style.backgroundColor = '#f1f5f9'; }}
+    onMouseOver={(e) => { if (!active && !disabled) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
     onMouseOut={(e) => { if (!active && !disabled) e.currentTarget.style.backgroundColor = 'transparent'; }}
   >
     {children}

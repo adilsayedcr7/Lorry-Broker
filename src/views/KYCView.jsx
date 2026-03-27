@@ -19,9 +19,9 @@ const KYCView = ({ onVerificationChange }) => {
   const allVerified = pendingCount === 0 && verifiedCount > 0;
 
   const getStatusColor = (status) => {
-    if (status === 'Verified') return { color: '#059669', bg: '#D1FAE5' };
-    if (status === 'Rejected') return { color: '#DC2626', bg: '#FEE2E2' };
-    return { color: 'var(--text-muted)', bg: '#F3F4F6' };
+    if (status === 'Verified') return { color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' };
+    if (status === 'Rejected') return { color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' };
+    return { color: 'var(--text-muted)', bg: 'var(--bg-color)' };
   };
 
   const handleVerificationComplete = (updatedDocs) => {

@@ -20,12 +20,12 @@ const mockBankData = [
 
 const getStatusColor = (status) => {
   switch (status) {
-    case 'Success': return { bg: '#d1fae5', text: '#059669' };
-    case 'Mismatch': return { bg: '#fef3c7', text: '#d97706' };
-    case 'Re-Verify': return { bg: '#dbeafe', text: '#2563eb' };
-    case 'Flagged': return { bg: '#fee2e2', text: '#dc2626' };
-    case 'Failed': return { bg: '#f1f5f9', text: '#475569' };
-    default: return { bg: '#f1f5f9', text: '#64748b' };
+    case 'Success': return { bg: 'var(--semantic-success-bg)', text: 'var(--semantic-success-text)' };
+    case 'Mismatch': return { bg: 'var(--semantic-warning-bg)', text: 'var(--semantic-warning-text)' };
+    case 'Re-Verify': return { bg: 'var(--semantic-info-bg)', text: 'var(--semantic-info-text)' };
+    case 'Flagged': return { bg: 'var(--semantic-error-bg)', text: 'var(--semantic-error-text)' };
+    case 'Failed': return { bg: 'var(--bg-color)', text: 'var(--text-muted)' };
+    default: return { bg: 'var(--bg-color)', text: 'var(--text-muted)' };
   }
 };
 
@@ -101,7 +101,7 @@ const BankVerificationView = () => {
         <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--border-light)' }}>
           <div style={{ 
             position: 'relative', width: '320px', display: 'flex', alignItems: 'center',
-            backgroundColor: '#f8fafc', border: '1px solid var(--border-medium)', borderRadius: '8px',
+            backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '8px',
             padding: '8px 12px', transition: 'all 0.2s'
           }}>
             <Search size={16} color="var(--text-lighter)" />
@@ -135,7 +135,7 @@ const BankVerificationView = () => {
               {filteredData.map(row => {
                 const badgeStyle = getStatusColor(row.status);
                 return (
-                  <tr key={row.id} style={{ borderBottom: '1px solid var(--border-light)', transition: 'background-color 0.15s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = '#f8fafc'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'transparent'}>
+                  <tr key={row.id} style={{ borderBottom: '1px solid var(--border-light)', transition: 'background-color 0.15s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = 'var(--bg-color)'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'transparent'}>
                     <td style={{ padding: '16px 24px', fontSize: '13px', fontWeight: '600', color: 'var(--text-main)' }}>{row.id}</td>
                     
                     <td style={{ padding: '16px 24px', fontSize: '14px', fontWeight: '500', color: 'var(--text-main)' }}>
@@ -151,9 +151,9 @@ const BankVerificationView = () => {
 
                     <td style={{ padding: '16px 24px' }}>
                       {row.bankName === 'Account Closed' ? (
-                         <span style={{ fontSize: '13px', color: '#dc2626', fontWeight: '500' }}><XCircle size={12}/> Account Does Not Exist</span>
+                         <span style={{ fontSize: '13px', color: 'var(--semantic-error-text)', fontWeight: '500' }}><XCircle size={12}/> Account Does Not Exist</span>
                       ) : (
-                         <span style={{ fontSize: '14px', fontWeight: '500', color: row.status === 'Mismatch' ? '#d97706' : 'var(--text-main)' }}>{row.bankName}</span>
+                         <span style={{ fontSize: '14px', fontWeight: '500', color: row.status === 'Mismatch' ? 'var(--semantic-warning-text)' : 'var(--text-main)' }}>{row.bankName}</span>
                       )}
                     </td>
 
@@ -165,9 +165,9 @@ const BankVerificationView = () => {
 
                     <td style={{ padding: '16px 24px', textAlign: 'center' }}>
                       {row.status === 'Success' ? (
-                        <CheckCircle2 size={18} color="#10b981" />
+                        <CheckCircle2 size={18} color="var(--semantic-success-text)" />
                       ) : row.status === 'Failed' ? (
-                        <button style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #fecaca', backgroundColor: '#fef2f2', fontSize: '12px', fontWeight: '600', color: '#dc2626', cursor: 'pointer' }}>
+                        <button style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--semantic-error-bg)', backgroundColor: 'var(--semantic-error-bg)', fontSize: '12px', fontWeight: '600', color: 'var(--semantic-error-text)', cursor: 'pointer' }}>
                           Mark Invalid
                         </button>
                       ) : (
@@ -175,7 +175,7 @@ const BankVerificationView = () => {
                            <button style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', backgroundColor: 'var(--primary-blue)', fontSize: '12px', fontWeight: '600', color: 'white', cursor: 'pointer' }}>
                              Manual Approve
                            </button>
-                           <button style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border-medium)', backgroundColor: 'white', fontSize: '12px', fontWeight: '600', color: 'var(--text-main)', cursor: 'pointer' }}>
+                           <button style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)', fontSize: '12px', fontWeight: '600', color: 'var(--text-main)', cursor: 'pointer' }}>
                              Reject
                            </button>
                         </div>
