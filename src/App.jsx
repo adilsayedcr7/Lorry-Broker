@@ -29,6 +29,7 @@ const DocumentControlView = React.lazy(() => import('./views/DocumentControlView
 const BankVerificationView = React.lazy(() => import('./views/BankVerificationView'));
 const RatingsManagementView = React.lazy(() => import('./views/RatingsManagementView'));
 const ModerationView = React.lazy(() => import('./views/ModerationView'));
+const InvoicesView = React.lazy(() => import('./views/InvoicesView'));
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
@@ -216,6 +217,8 @@ function App() {
         return <EntityDetailView entityData={selectedEntity} onBack={handleBackToEntityList} />;
       case 'settings':
         return <SettingsView userRole={userRole} />;
+      case 'invoices':
+        return <InvoicesView />;
       default:
         return (
           <div style={{
