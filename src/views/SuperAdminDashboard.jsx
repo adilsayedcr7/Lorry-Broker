@@ -61,6 +61,9 @@ const STAT_OPTIONS = [
   { label: 'Open Escalations', value: '18', subtext: 'Needs immediate action', icon: AlertTriangle, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
   { label: 'Total Users', value: '7,800', subtext: 'Registered entities', icon: Users, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
   { label: 'System Uptime', value: '99.9%', subtext: 'Last 30 days', icon: Activity, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
+  { label: 'Avg Trip Value', value: '₹14.5k', subtext: 'Per successfully completed trip', icon: DollarSign, color: '#8b5cf6', bg: '#f5f3ff' },
+  { label: 'Fleet Utilization', value: '82%', subtext: 'Active vs Registered vehicles', icon: Truck, color: 'var(--semantic-info-text)', bg: 'var(--semantic-info-bg)' },
+  { label: 'Carrier Growth', value: '+42', subtext: 'New transporters this week', icon: Users, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
 ];
 
 const ALL_CHART_OPTIONS = [
@@ -118,8 +121,8 @@ const StatCard = ({ opt, onChangeLabel, activeStats = [] }) => {
           border: '1px solid var(--border-medium)', borderRadius: '10px', boxShadow: 'var(--shadow-md)',
           zIndex: 20, padding: '4px'
         }}>
-          {STAT_OPTIONS.filter(o => !activeStats.includes(o.label)).length > 0 ? (
-            STAT_OPTIONS.filter(o => !activeStats.includes(o.label)).map(o => (
+          {STAT_OPTIONS.filter(o => !activeStats.some(s => s.label === o.label)).length > 0 ? (
+            STAT_OPTIONS.filter(o => !activeStats.some(s => s.label === o.label)).map(o => (
               <button
                 key={o.label}
                 onClick={() => { onChangeLabel(o); setIsDropdownOpen(false); }}

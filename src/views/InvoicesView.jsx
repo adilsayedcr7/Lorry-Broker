@@ -5,6 +5,10 @@ import {
   AlertTriangle, Building, Truck, Shield, ArrowUpDown, ArrowUp, ArrowDown,
   ChevronLeft, ChevronRight, MoreVertical, Printer, Mail
 } from 'lucide-react';
+import EditableStatCard from '../components/EditableStatCard';
+
+const STAT_OPTIONS_INVOICES = ['Total Invoices', 'Paid', 'Pending', 'Overdue', 'Avg Invoice Value', 'Total Value'];
+const STAT_OPTIONS_GST = ['Total GST Collected', 'Filed (GSTR-1)', 'Mismatches', 'Not Filed', 'Total ITC', 'Pending Filing'];
 
 // --- Mock Invoice Data ---
 const ALL_INVOICES = [
@@ -74,6 +78,27 @@ const InvoicesView = () => {
   const totalPending = ALL_INVOICES.filter(i => i.status === 'Pending').length;
   const totalOverdue = ALL_INVOICES.filter(i => i.status === 'Overdue').length;
 
+  const [invoiceStats, setInvoiceStats] = useState([
+    { label: 'Total Invoices', value: totalInvoiced, icon: <FileText size={22} />, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
+    { label: 'Paid', value: totalPaid, icon: <CheckCircle size={22} />, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
+    { label: 'Pending', value: totalPending, icon: <Clock size={22} />, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
+    { label: 'Overdue', value: totalOverdue, icon: <AlertTriangle size={22} />, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
+  ]);
+
+  const handleInvoiceStatChange = (index, newLabel) => {
+    const newStats = [...invoiceStats];
+    const mockData = {
+      'Total Invoices': { value: totalInvoiced, icon: <FileText size={22}/>, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
+      'Paid': { value: totalPaid, icon: <CheckCircle size={22}/>, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
+      'Pending': { value: totalPending, icon: <Clock size={22}/>, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
+      'Overdue': { value: totalOverdue, icon: <AlertTriangle size={22}/>, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
+      'Avg Invoice Value': { value: '₹1.2L', icon: <DollarSign size={22}/>, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
+      'Total Value': { value: '₹9.4L', icon: <FileText size={22}/>, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
+    };
+    newStats[index] = { label: newLabel, ...mockData[newLabel] };
+    setInvoiceStats(newStats);
+  };
+
   if (activeTab === 'gst') return <GSTReconciliationTab onBack={() => setActiveTab('all')} />;
 
   return (
@@ -111,26 +136,20 @@ const InvoicesView = () => {
       </div>
 
       {/* Summary Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--island-gap)' }}>
-        {[
-          { label: 'Total Invoices', value: totalInvoiced, icon: FileText, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
-          { label: 'Paid', value: totalPaid, icon: CheckCircle, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
-          { label: 'Pending', value: totalPending, icon: Clock, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
-          { label: 'Overdue', value: totalOverdue, icon: AlertTriangle, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
-        ].map((s, i) => (
-          <div key={i} style={{
-            backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '20px 24px',
-            boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
-            display: 'flex', alignItems: 'center', gap: '16px'
-          }}>
-            <div style={{ padding: '12px', backgroundColor: s.bg, borderRadius: '12px', color: s.color }}>
-              <s.icon size={22} />
-            </div>
-            <div>
-              <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', fontWeight: '500' }}>{s.label}</p>
-              <h3 style={{ fontSize: '24px', fontWeight: '700', color: 'var(--text-main)', marginTop: '2px' }}>{s.value}</h3>
-            </div>
-          </div>
+      <div style={{ display: 'flex', gap: 'var(--island-gap)' }}>
+        {invoiceStats.map((s, idx) => (
+          <EditableStatCard 
+            key={idx}
+            variant="lucide"
+            label={s.label}
+            value={s.value}
+            icon={s.icon}
+            color={s.color}
+            bg={s.bg}
+            options={STAT_OPTIONS_INVOICES}
+            onChangeLabel={(newLabel) => handleInvoiceStatChange(idx, newLabel)}
+            activeStats={invoiceStats.map(stat => stat.label)}
+          />
         ))}
       </div>
 
@@ -351,6 +370,27 @@ const GST_MISMATCHES = [
 ];
 
 const GSTReconciliationTab = ({ onBack }) => {
+  const [gstStats, setGstStats] = useState([
+    { label: 'Total GST Collected', value: '₹1,33,936', subtitle: 'This quarter', icon: <DollarSign size={22}/>, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
+    { label: 'Filed (GSTR-1)', value: '₹1,31,060', subtitle: 'Submitted', icon: <CheckCircle size={22}/>, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
+    { label: 'Mismatches', value: '2', subtitle: 'Need review', icon: <AlertTriangle size={22}/>, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
+    { label: 'Not Filed', value: '1', subtitle: 'Pending filing', icon: <XCircle size={22}/>, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
+  ]);
+
+  const handleGstStatChange = (index, newLabel) => {
+    const newStats = [...gstStats];
+    const mockData = {
+      'Total GST Collected': { value: '₹1,33,936', subtitle: 'This quarter', icon: <DollarSign size={22}/>, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
+      'Filed (GSTR-1)': { value: '₹1,31,060', subtitle: 'Submitted', icon: <CheckCircle size={22}/>, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
+      'Mismatches': { value: '2', subtitle: 'Need review', icon: <AlertTriangle size={22}/>, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
+      'Not Filed': { value: '1', subtitle: 'Pending filing', icon: <XCircle size={22}/>, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
+      'Total ITC': { value: '₹45,200', subtitle: 'Input Tax Credit', icon: <RefreshCcw size={22}/>, color: 'var(--semantic-info-text)', bg: 'var(--semantic-info-bg)' },
+      'Pending Filing': { value: '₹2,876', subtitle: 'Draft state', icon: <FileText size={22}/>, color: 'var(--text-main)', bg: 'var(--border-medium)' },
+    };
+    newStats[index] = { label: newLabel, ...mockData[newLabel] };
+    setGstStats(newStats);
+  };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', height: '100%', minHeight: 0 }}>
 
@@ -397,27 +437,21 @@ const GSTReconciliationTab = ({ onBack }) => {
       </div>
 
       {/* Summary Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--island-gap)' }}>
-        {[
-          { label: 'Total GST Collected', value: '₹1,33,936', subtitle: 'This quarter', icon: DollarSign, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
-          { label: 'Filed (GSTR-1)', value: '₹1,31,060', subtitle: 'Submitted', icon: CheckCircle, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
-          { label: 'Mismatches', value: '2', subtitle: 'Need review', icon: AlertTriangle, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
-          { label: 'Not Filed', value: '1', subtitle: 'Pending filing', icon: XCircle, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
-        ].map((s, i) => (
-          <div key={i} style={{
-            backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '20px 24px',
-            boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
-            display: 'flex', alignItems: 'center', gap: '16px'
-          }}>
-            <div style={{ padding: '12px', backgroundColor: s.bg, borderRadius: '12px', color: s.color }}>
-              <s.icon size={22} />
-            </div>
-            <div>
-              <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', fontWeight: '500' }}>{s.label}</p>
-              <h3 style={{ fontSize: '22px', fontWeight: '700', color: 'var(--text-main)', marginTop: '2px' }}>{s.value}</h3>
-              <p style={{ fontSize: '11px', color: 'var(--text-lighter)', marginTop: '2px' }}>{s.subtitle}</p>
-            </div>
-          </div>
+      <div style={{ display: 'flex', gap: 'var(--island-gap)' }}>
+        {gstStats.map((s, idx) => (
+          <EditableStatCard 
+            key={idx}
+            variant="lucide"
+            label={s.label}
+            value={s.value}
+            subtitle={s.subtitle}
+            icon={s.icon}
+            color={s.color}
+            bg={s.bg}
+            options={STAT_OPTIONS_GST}
+            onChangeLabel={(newLabel) => handleGstStatChange(idx, newLabel)}
+            activeStats={gstStats.map(stat => stat.label)}
+          />
         ))}
       </div>
 

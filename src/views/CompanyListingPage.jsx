@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { ListingTableLayout, TopFilterBar, PaginationStrip, StandardTable, StandardThead, StandardTh, StandardTr, StandardTd } from '../components/StandardTableLayout';
 import { Plus, Filter, Search, ChevronLeft, ChevronRight, ChevronDown, Edit3, Trash2, ArrowUpDown, ArrowUp, ArrowDown, X, Building2, Pencil } from 'lucide-react';
+import EditableStatCard from '../components/EditableStatCard';
 
 const STAT_OPTIONS = ['Total Companies', 'Active Companies', 'Inactive Companies', 'Suspended Companies', 'Total Trips', 'Avg Rating', 'New This Month', 'Verified Companies'];
 
@@ -183,11 +184,12 @@ const CompanyListingPage = ({ onOpenCompany }) => {
       {/* Stat Cards */}
       <div style={{ display: 'flex', gap: 'var(--island-gap)', flexShrink: 0 }}>
         {stats.map((stat, idx) => (
-          <StatCard 
+          <EditableStatCard 
             key={idx} 
             label={stat.label} 
             value={stat.value} 
-            icon={stat.icon} 
+            icon={stat.icon}
+            options={STAT_OPTIONS}
             onChangeLabel={(newLabel) => handleStatChange(idx, newLabel)} 
             activeStats={stats.map(s => s.label)}
           />
@@ -425,104 +427,6 @@ const getPageNumbers = (current, total) => {
   return pages;
 };
 
-const StatCard = ({ label, value, icon, onChangeLabel, activeStats = [] }) => {
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
-  const dropdownRef = useRef(null);
 
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) setIsDropdownOpen(false);
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  return (
-    <div 
-      ref={dropdownRef}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      style={{
-        flex: 1,
-        backgroundColor: 'var(--card-bg)',
-        borderRadius: 'var(--card-radius)',
-        padding: '16px 20px',
-        boxShadow: 'var(--shadow-sm)',
-        border: isHovered ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-        position: 'relative',
-        transition: 'all 0.2s',
-        cursor: 'default'
-      }}
-    >
-      <button 
-        onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-        style={{
-          position: 'absolute',
-          top: '10px', right: '10px',
-          width: '26px', height: '26px', borderRadius: '6px',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          backgroundColor: 'var(--bg-color)',
-          border: '1px solid var(--border-light)',
-          color: 'var(--text-lighter)',
-          cursor: 'pointer',
-          opacity: isHovered ? 1 : 0,
-          transition: 'opacity 0.15s, background-color 0.15s',
-          zIndex: 2
-        }}
-        onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.color = 'var(--primary-blue)'; }}
-        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.color = 'var(--text-lighter)'; }}
-      >
-        <Pencil size={11} />
-      </button>
-
-      {isDropdownOpen && (
-        <div style={{
-          position: 'absolute',
-          top: '40px', right: '10px',
-          width: '180px',
-          backgroundColor: 'var(--card-bg)',
-          border: '1px solid var(--border-medium)',
-          borderRadius: '10px',
-          boxShadow: 'var(--shadow-md)',
-          zIndex: 20,
-          padding: '4px',
-        }}>
-          {STAT_OPTIONS.filter(opt => !activeStats.includes(opt)).map(opt => (
-            <button
-              key={opt}
-              onClick={() => { onChangeLabel(opt); setIsDropdownOpen(false); }}
-              style={{
-                width: '100%', textAlign: 'left',
-                padding: '8px 12px',
-                fontSize: 'var(--body-sm)',
-                fontWeight: opt === label ? '600' : '400',
-                color: opt === label ? 'var(--primary-blue)' : 'var(--text-main)',
-                backgroundColor: opt === label ? 'var(--primary-light)' : 'transparent',
-                borderRadius: '6px',
-                cursor: 'pointer',
-                transition: 'background-color 0.1s'
-              }}
-              onMouseOver={(e) => { if (opt !== label) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
-              onMouseOut={(e) => { if (opt !== label) e.currentTarget.style.backgroundColor = 'transparent'; }}
-            >
-              {opt}
-            </button>
-          ))}
-        </div>
-      )}
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-        <span style={{ fontSize: '14px' }}>{icon}</span>
-        <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', fontWeight: '400' }}>
-          {label}
-        </span>
-      </div>
-      <span style={{ fontSize: 'var(--heading-xl)', fontWeight: '700', color: 'var(--primary-blue)' }}>
-        {value}
-      </span>
-    </div>
-  );
-};
 
 export default CompanyListingPage;

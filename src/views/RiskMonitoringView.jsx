@@ -4,6 +4,9 @@ import {
   ArrowUp, ArrowDown, UserX, Truck, User, FileX, BarChart2, ShieldAlert,
   Eye, Bell, Ban, Mail
 } from 'lucide-react';
+import EditableStatCard from '../components/EditableStatCard';
+
+const STAT_OPTIONS = ['Critical Risks', 'High Cancel Rate', 'Poor Ratings', 'POD Disputes', 'Suspended Pending', 'Warning Issued Users', 'Total Monitoring'];
 
 const TABS = [
   { id: 'cancellations', label: 'High Cancellation Users', icon: UserX },
@@ -61,12 +64,27 @@ const RiskMonitoringView = () => {
     'Monitoring': { bg: 'var(--semantic-info-bg)', color: 'var(--semantic-info-text)' },
   };
 
-  const summaryStats = [
-    { label: 'Critical Risks', value: '12', subtitle: 'Action required immediately', icon: ShieldAlert, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
-    { label: 'High Cancel Rate', value: '8', subtitle: '>20% cancellation', icon: UserX, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
-    { label: 'Poor Ratings', value: '24', subtitle: 'Average < 2.5 stars', icon: BarChart2, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
-    { label: 'POD Disputes', value: '15', subtitle: 'Multiple rejections', icon: FileX, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
-  ];
+  const [summaryStats, setSummaryStats] = useState([
+    { label: 'Critical Risks', value: '12', subtitle: 'Action required immediately', icon: <ShieldAlert size={22} />, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
+    { label: 'High Cancel Rate', value: '8', subtitle: '>20% cancellation', icon: <UserX size={22} />, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
+    { label: 'Poor Ratings', value: '24', subtitle: 'Average < 2.5 stars', icon: <BarChart2 size={22} />, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
+    { label: 'POD Disputes', value: '15', subtitle: 'Multiple rejections', icon: <FileX size={22} />, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
+  ]);
+
+  const handleStatChange = (index, newLabel) => {
+    const newStats = [...summaryStats];
+    const mockData = {
+      'Critical Risks': { value: '12', subtitle: 'Action required immediately', icon: <ShieldAlert size={22} />, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
+      'High Cancel Rate': { value: '8', subtitle: '>20% cancellation', icon: <UserX size={22} />, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
+      'Poor Ratings': { value: '24', subtitle: 'Average < 2.5 stars', icon: <BarChart2 size={22} />, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
+      'POD Disputes': { value: '15', subtitle: 'Multiple rejections', icon: <FileX size={22} />, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
+      'Suspended Pending': { value: '5', subtitle: 'Requires review', icon: <Ban size={22} />, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
+      'Warning Issued Users': { value: '42', subtitle: 'Last 7 days', icon: <Mail size={22} />, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
+      'Total Monitoring': { value: '108', subtitle: 'Active flags open', icon: <Eye size={22} />, color: 'var(--semantic-info-text)', bg: 'var(--semantic-info-bg)' },
+    };
+    newStats[index] = { label: newLabel, ...mockData[newLabel] };
+    setSummaryStats(newStats);
+  };
 
   const renderTable = () => {
     let headers = [];
@@ -229,22 +247,21 @@ const RiskMonitoringView = () => {
       </div>
 
       {/* Summary Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--island-gap)' }}>
-        {summaryStats.map((s, i) => (
-          <div key={i} style={{
-            backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '20px 24px',
-            boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
-            display: 'flex', alignItems: 'center', gap: '16px'
-          }}>
-            <div style={{ padding: '12px', backgroundColor: s.bg, borderRadius: '12px', color: s.color }}>
-              <s.icon size={22} />
-            </div>
-            <div>
-              <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', fontWeight: '500' }}>{s.label}</p>
-              <h3 style={{ fontSize: '24px', fontWeight: '700', color: 'var(--text-main)', marginTop: '2px' }}>{s.value}</h3>
-              <p style={{ fontSize: '11px', color: 'var(--text-lighter)', marginTop: '2px' }}>{s.subtitle}</p>
-            </div>
-          </div>
+      <div style={{ display: 'flex', gap: 'var(--island-gap)' }}>
+        {summaryStats.map((s, idx) => (
+          <EditableStatCard 
+            key={idx}
+            variant="lucide"
+            label={s.label}
+            value={s.value}
+            subtitle={s.subtitle}
+            icon={s.icon}
+            color={s.color}
+            bg={s.bg}
+            options={STAT_OPTIONS}
+            onChangeLabel={(newLabel) => handleStatChange(idx, newLabel)}
+            activeStats={summaryStats.map(stat => stat.label)}
+          />
         ))}
       </div>
 

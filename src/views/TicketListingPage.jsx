@@ -3,6 +3,7 @@ import { Plus, Filter, Search, ChevronLeft, ChevronRight, ChevronDown, Pencil, E
 import { ListingTableLayout, TopFilterBar, PaginationStrip, StandardTable, StandardThead, StandardTh, StandardTr, StandardTd } from '../components/StandardTableLayout';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 import AddTicketModal from '../components/AddTicketModal';
+import EditableStatCard from '../components/EditableStatCard';
 
 const TICKET_TYPES = [
   { prefix: 'CON', type: 'Company Onboarding', label: 'Offline Doc' },
@@ -22,7 +23,10 @@ const STATUS_COLORS = {
   Rejected: { dot: '#ef4444', bg: '#fef2f2', text: '#dc2626' },
 };
 
-const STAT_OPTIONS = ['Total Tickets', 'Open Tickets', 'Closed Tickets', 'Pending Tickets', 'On Hold', 'Rejected Tickets', 'Approved Tickets'];
+const STAT_OPTIONS = [
+  'Total Tickets', 'Open Tickets', 'Closed Tickets', 'Pending Tickets', 'On Hold', 'Rejected Tickets', 'Approved Tickets',
+  'Assigned to Operations', 'Assigned to Support', 'Assigned to Finance', 'Assigned to Compliance', 'Assigned to Admin'
+];
 const ROLE_GROUPS = ['Operations', 'Support', 'Finance', 'Compliance', 'Admin'];
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -284,11 +288,12 @@ const TicketListingPage = ({ onOpenTicket }) => {
       {/* Stat Cards */}
       <div style={{ display: 'flex', gap: 'var(--island-gap)', flexShrink: 0 }}>
         {stats.map((stat, idx) => (
-          <StatCard 
+          <EditableStatCard 
             key={idx} 
             label={stat.label} 
             value={stat.value}
             icon={stat.icon}
+            options={STAT_OPTIONS}
             onChangeLabel={(newLabel) => handleStatChange(idx, newLabel)}
             activeStats={stats.map(s => s.label)}
           />
@@ -1070,120 +1075,6 @@ const ChartCard = ({ title, subtitle, icon, allOptions, activeKey, currentType, 
         </div>
       </div>
       {children}
-    </div>
-  );
-};
-
-const StatCard = ({ label, value, icon, onChangeLabel, activeStats = [] }) => {
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
-  const [expandedGroups, setExpandedGroups] = useState(false);
-  const dropdownRef = useRef(null);
-
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) setIsDropdownOpen(false);
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  return (
-    <div 
-      ref={dropdownRef}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      style={{
-        flex: 1, backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
-        padding: '16px 20px', boxShadow: 'var(--shadow-sm)',
-        border: isHovered ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-        position: 'relative', transition: 'all 0.2s', cursor: 'default'
-      }}
-    >
-      <button 
-        onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-        style={{
-          position: 'absolute', top: '10px', right: '10px', width: '26px', height: '26px', borderRadius: '6px',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--bg-color)',
-          border: '1px solid var(--border-light)', color: 'var(--text-lighter)', cursor: 'pointer',
-          opacity: isHovered ? 1 : 0, transition: 'opacity 0.15s, background-color 0.15s', zIndex: 2
-        }}
-        onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.color = 'var(--primary-blue)'; }}
-        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.color = 'var(--text-lighter)'; }}
-      >
-        <Pencil size={11} />
-      </button>
-
-      {isDropdownOpen && (
-        <div style={{
-          position: 'absolute', top: '40px', right: '10px', width: '200px', backgroundColor: 'var(--card-bg)',
-          border: '1px solid var(--border-medium)', borderRadius: '10px', boxShadow: 'var(--shadow-md)',
-          zIndex: 20, padding: '4px'
-        }}>
-          {STAT_OPTIONS.filter(opt => !activeStats.includes(opt)).map(opt => (
-            <button
-              key={opt}
-              onClick={() => { onChangeLabel(opt); setIsDropdownOpen(false); }}
-              style={{
-                width: '100%', textAlign: 'left', padding: '8px 12px', fontSize: 'var(--body-sm)',
-                fontWeight: opt === label ? '600' : '400', color: opt === label ? 'var(--primary-blue)' : 'var(--text-main)',
-                backgroundColor: opt === label ? 'var(--primary-light)' : 'transparent', borderRadius: '6px',
-                cursor: 'pointer', transition: 'background-color 0.1s'
-              }}
-              onMouseOver={(e) => { if (opt !== label) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
-              onMouseOut={(e) => { if (opt !== label) e.currentTarget.style.backgroundColor = 'transparent'; }}
-            >
-              {opt}
-            </button>
-          ))}
-          
-          <div style={{ height: '1px', backgroundColor: 'var(--border-light)', margin: '4px 0' }} />
-          
-          <button
-              onClick={(e) => { e.stopPropagation(); setExpandedGroups(!expandedGroups); }}
-              style={{
-                width: '100%', textAlign: 'left', padding: '8px 12px', fontSize: 'var(--body-sm)',
-                fontWeight: '500', color: 'var(--text-main)',
-                backgroundColor: 'transparent', borderRadius: '6px',
-                cursor: 'pointer', transition: 'background-color 0.1s',
-                display: 'flex', justifyContent: 'space-between', alignItems: 'center'
-              }}
-              onMouseOver={(e) => { e.currentTarget.style.backgroundColor = '#f8fafc'; }}
-              onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
-            >
-              Assigned Group <ChevronRight size={14} style={{ transform: expandedGroups ? 'rotate(90deg)' : 'none', transition: 'transform 0.2s', color: 'var(--text-lighter)' }} />
-          </button>
-          
-          {expandedGroups && ROLE_GROUPS.map(grp => {
-             const grpLabel = `Assigned to ${grp}`;
-             if (activeStats.includes(grpLabel)) return null;
-             return (
-               <button
-                 key={grp}
-                 onClick={() => { onChangeLabel(grpLabel); setIsDropdownOpen(false); }}
-                 style={{
-                   width: '100%', textAlign: 'left', padding: '8px 12px 8px 24px', fontSize: 'var(--body-sm)',
-                   fontWeight: grpLabel === label ? '600' : '400', color: grpLabel === label ? 'var(--primary-blue)' : 'var(--text-main)',
-                   backgroundColor: grpLabel === label ? 'var(--primary-light)' : 'transparent', borderRadius: '6px',
-                   cursor: 'pointer', transition: 'background-color 0.1s',
-                   position: 'relative'
-                 }}
-                 onMouseOver={(e) => { if (grpLabel !== label) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
-                 onMouseOut={(e) => { if (grpLabel !== label) e.currentTarget.style.backgroundColor = 'transparent'; }}
-               >
-                 <div style={{ position: 'absolute', left: '12px', top: '16px', width: '4px', height: '4px', backgroundColor: 'var(--border-medium)', borderRadius: '50%' }} />
-                 {grp}
-               </button>
-             )
-          })}
-        </div>
-      )}
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-        <span style={{ fontSize: '14px' }}>{icon}</span>
-        <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', fontWeight: '400' }}>{label}</span>
-      </div>
-      <span style={{ fontSize: 'var(--heading-xl)', fontWeight: '700', color: 'var(--text-main)' }}>{value}</span>
     </div>
   );
 };

@@ -1,10 +1,12 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { ListingTableLayout, TopFilterBar, PaginationStrip, StandardTable, StandardThead, StandardTh, StandardTr, StandardTd } from '../components/StandardTableLayout';
 import { Filter, Search, ChevronLeft, ChevronRight, ChevronDown, Bell, Check, Trash2, ArrowUpDown, ArrowUp, ArrowDown, X, Pencil } from 'lucide-react';
+import EditableStatCard from '../components/EditableStatCard';
 
 const STAT_OPTIONS = ['Total Notifications', 'Unread', 'System Alerts', 'Account Updates'];
 
 const CATEGORIES = ['System', 'Account', 'Ticket', 'KYC'];
+const STATUSES = ['All', 'Read', 'Unread'];
 const CATEGORY_ICONS = {
   System: '⚠️',
   Account: '👤',
@@ -48,6 +50,9 @@ const NotificationListingPage = () => {
   const [sortDir, setSortDir] = useState('desc');
   const [fromMonth, setFromMonth] = useState('');
   const [toMonth, setToMonth] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('All');
+  const [dateFilter, setDateFilter] = useState('All');
+  const [statusFilter, setStatusFilter] = useState('All');
 
   const perPage = 10;
 
@@ -61,6 +66,23 @@ const NotificationListingPage = () => {
       }
       if (toMonth) {
         if (n.createdDate.getMonth() > MONTHS.indexOf(toMonth)) return false;
+      }
+      if (categoryFilter !== 'All') {
+        if (n.category !== categoryFilter) return false;
+      }
+      if (statusFilter !== 'All') {
+        const isRead = n.read;
+        if (statusFilter === 'Read' && !isRead) return false;
+        if (statusFilter === 'Unread' && isRead) return false;
+      }
+      // Date filter logic (Today, Yesterday, etc.) - simple mock implementation for now
+      if (dateFilter !== 'All' && dateFilter !== 'Custom Range') {
+        const now = new Date();
+        const diffDays = Math.floor((now - n.createdDate) / (1000 * 60 * 60 * 24));
+        if (dateFilter === 'Today' && diffDays !== 0) return false;
+        if (dateFilter === 'Yesterday' && diffDays !== 1) return false;
+        if (dateFilter === 'Last 7 Days' && diffDays > 7) return false;
+        if (dateFilter === 'Last 30 Days' && diffDays > 30) return false;
       }
       return true;
     });
@@ -90,8 +112,16 @@ const NotificationListingPage = () => {
     setCurrentPage(1);
   };
 
-  const clearFilters = () => { setFromMonth(''); setToMonth(''); setSearchQuery(''); setCurrentPage(1); };
-  const hasFilters = fromMonth || toMonth || searchQuery;
+  const clearFilters = () => { 
+    setFromMonth(''); 
+    setToMonth(''); 
+    setSearchQuery(''); 
+    setCategoryFilter('All');
+    setDateFilter('All');
+    setStatusFilter('All');
+    setCurrentPage(1); 
+  };
+  const hasFilters = fromMonth || toMonth || searchQuery || categoryFilter !== 'All' || dateFilter !== 'All' || statusFilter !== 'All';
 
   const formatDate = (date) => {
     return `${MONTHS[date.getMonth()]} ${date.getDate().toString().padStart(2, '0')}, ${date.getFullYear()} at ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
@@ -160,8 +190,12 @@ const NotificationListingPage = () => {
       {/* Stat Cards */}
       <div style={{ display: 'flex', gap: 'var(--island-gap)', flexShrink: 0 }}>
         {stats.map((stat, idx) => (
-          <StatCard 
-            key={idx} label={stat.label} value={stat.value} icon={stat.icon} 
+          <EditableStatCard 
+            key={idx} 
+            label={stat.label} 
+            value={stat.value} 
+            icon={stat.icon} 
+            options={STAT_OPTIONS}
             onChangeLabel={(newLabel) => handleStatChange(idx, newLabel)} 
             activeStats={stats.map(s => s.label)}
           />
@@ -296,7 +330,7 @@ const MonthPicker = ({ label, value, onChange }) => {
 
   return (
     <div ref={ref} style={{ position: 'relative' }}>
-      <button 
+      <button
         onClick={() => setIsOpen(!isOpen)}
         style={{
           display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', borderRadius: '10px',
@@ -336,75 +370,57 @@ const MonthPicker = ({ label, value, onChange }) => {
   );
 };
 
-const StatCard = ({ label, value, icon, onChangeLabel, activeStats = [] }) => {
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
-  const dropdownRef = useRef(null);
+const FilterDropdown = ({ label, options, value, onChange }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const ref = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) setIsDropdownOpen(false);
+      if (ref.current && !ref.current.contains(e.target)) setIsOpen(false);
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   return (
-    <div 
-      ref={dropdownRef}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      style={{
-        flex: 1, backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
-        padding: '16px 20px', boxShadow: 'var(--shadow-sm)',
-        border: isHovered ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-        position: 'relative', transition: 'all 0.2s', cursor: 'default'
-      }}
-    >
+    <div ref={ref} style={{ position: 'relative' }}>
       <button 
-        onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+        onClick={() => setIsOpen(!isOpen)}
         style={{
-          position: 'absolute', top: '10px', right: '10px', width: '26px', height: '26px', borderRadius: '6px',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--bg-color)',
-          border: '1px solid var(--border-light)', color: 'var(--text-lighter)', cursor: 'pointer',
-          opacity: isHovered ? 1 : 0, transition: 'opacity 0.15s, background-color 0.15s', zIndex: 2
+          display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', borderRadius: '10px',
+          border: value && value !== 'All' ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
+          fontSize: 'var(--body-sm)', fontWeight: value && value !== 'All' ? '600' : '500',
+          color: value && value !== 'All' ? 'var(--primary-blue)' : 'var(--text-muted)', 
+          backgroundColor: value && value !== 'All' ? 'var(--primary-light)' : 'var(--card-bg)',
+          cursor: 'pointer', transition: 'all 0.2s', minWidth: '100px', justifyContent: 'space-between'
         }}
-        onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.color = 'var(--primary-blue)'; }}
-        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.color = 'var(--text-lighter)'; }}
       >
-        <Pencil size={11} />
+        {value || label} <ChevronDown size={14} />
       </button>
-
-      {isDropdownOpen && (
+      {isOpen && (
         <div style={{
-          position: 'absolute', top: '40px', right: '10px', width: '200px', backgroundColor: 'var(--card-bg)',
-          border: '1px solid var(--border-medium)', borderRadius: '10px', boxShadow: 'var(--shadow-md)',
-          zIndex: 20, padding: '4px'
+          position: 'absolute', top: '44px', left: 0, zIndex: 20, width: '180px',
+          backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', borderRadius: '12px',
+          boxShadow: 'var(--shadow-md)', padding: '6px'
         }}>
-          {STAT_OPTIONS.filter(opt => !activeStats.includes(opt)).map(opt => (
+          {options.map(opt => (
             <button
               key={opt}
-              onClick={() => { onChangeLabel(opt); setIsDropdownOpen(false); }}
+              onClick={() => { onChange(opt); setIsOpen(false); }}
               style={{
                 width: '100%', textAlign: 'left', padding: '8px 12px', fontSize: 'var(--body-sm)',
-                fontWeight: opt === label ? '600' : '400', color: opt === label ? 'var(--primary-blue)' : 'var(--text-main)',
-                backgroundColor: opt === label ? 'var(--primary-light)' : 'transparent', borderRadius: '6px',
+                fontWeight: opt === value ? '600' : '400', color: opt === value ? 'var(--primary-blue)' : 'var(--text-main)',
+                backgroundColor: opt === value ? 'var(--primary-light)' : 'transparent', borderRadius: '8px',
                 cursor: 'pointer', transition: 'background-color 0.1s'
               }}
-              onMouseOver={(e) => { if (opt !== label) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
-              onMouseOut={(e) => { if (opt !== label) e.currentTarget.style.backgroundColor = 'transparent'; }}
+              onMouseOver={(e) => { if (opt !== value) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
+              onMouseOut={(e) => { if (opt !== value) e.currentTarget.style.backgroundColor = 'transparent'; }}
             >
               {opt}
             </button>
           ))}
         </div>
       )}
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-        <span style={{ fontSize: '14px' }}>{icon}</span>
-        <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', fontWeight: '400' }}>{label}</span>
-      </div>
-      <span style={{ fontSize: 'var(--heading-xl)', fontWeight: '700', color: 'var(--primary-blue)' }}>{value}</span>
     </div>
   );
 };
