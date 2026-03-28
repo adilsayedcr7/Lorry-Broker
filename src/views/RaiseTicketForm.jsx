@@ -203,13 +203,13 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
                   type="checkbox" 
                   checked={isRelatedToTrip} 
                   onChange={(e) => { setIsRelatedToTrip(e.target.checked); if (!e.target.checked) setTripId(''); }}
-                  style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+                  style={{ margin: 0 }}
                 />
                 <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)' }}>Is this related to any recent trip?</span>
               </label>
 
               {isRelatedToTrip && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingLeft: '24px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>
                     Trip ID <span style={{ color: 'var(--semantic-error-text)' }}>*</span>
                   </label>
@@ -381,73 +381,90 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
           flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', overflowY: 'auto'
         }}>
 
-          {/* Response Times */}
+          {/* What Happens Next? Timeline */}
           <div style={{
             backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
             boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
             padding: '24px 28px'
           }}>
             <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Clock size={16} color="var(--semantic-info-text)" />
-              Expected Response Times
+              <Zap size={16} color="var(--semantic-info-text)" />
+              What Happens Next?
             </h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
               {[
-                { label: 'High Priority', time: '2–4 hours', color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
-                { label: 'Medium Priority', time: '12–24 hours', color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
-                { label: 'Low Priority', time: '24–48 hours', color: 'var(--text-muted)', bg: 'var(--bg-color)' },
-              ].map(item => (
-                <div key={item.label} style={{
-                  display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                  padding: '10px 14px', borderRadius: '8px', backgroundColor: item.bg,
-                }}>
-                  <span style={{ fontSize: '13px', fontWeight: '600', color: item.color }}>{item.label}</span>
-                  <span style={{ fontSize: '12px', fontWeight: '500', color: 'var(--text-muted)' }}>{item.time}</span>
+                { step: '1', title: 'Ticket Submitted', desc: 'Your request is assigned to a specialist.', active: true },
+                { step: '2', title: 'Verification', desc: 'We review your details and documents.', active: false },
+                { step: '3', title: 'Resolution', desc: 'Expected within 24–48 working hours.', active: false },
+              ].map((item, i, arr) => (
+                <div key={i} style={{ display: 'flex', gap: '16px', position: 'relative' }}>
+                  {i < arr.length - 1 && (
+                    <div style={{
+                      position: 'absolute', left: '11px', top: '24px', bottom: '-4px',
+                      width: '2px', backgroundColor: 'var(--border-medium)'
+                    }} />
+                  )}
+                  <div style={{
+                    width: '24px', height: '24px', borderRadius: '50%',
+                    backgroundColor: item.active ? 'var(--semantic-info-bg)' : 'var(--bg-color)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    border: '2px solid' + (item.active ? ' var(--semantic-info-text)' : ' var(--border-medium)'),
+                    zIndex: 1
+                  }}>
+                    <span style={{ fontSize: '11px', fontWeight: '700', color: item.active ? 'var(--semantic-info-text)' : 'var(--text-lighter)' }}>{item.step}</span>
+                  </div>
+                  <div style={{ paddingBottom: '20px' }}>
+                    <p style={{ fontSize: '13px', fontWeight: '600', color: item.active ? 'var(--text-main)' : 'var(--text-muted)' }}>{item.title}</p>
+                    <p style={{ fontSize: '11px', color: 'var(--text-lighter)', marginTop: '2px' }}>{item.desc}</p>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Submission Guidelines */}
+          {/* Submission Guidelines Checklist */}
           <div style={{
             backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
             boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
             padding: '24px 28px'
           }}>
             <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <HelpCircle size={16} color="#8b5cf6" />
-              Submission Guidelines
+              <CheckCircle size={16} color="var(--semantic-success-text)" />
+              Submission Checklist
             </h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               {[
-                { icon: <FileText size={15} />, text: 'Include relevant order or trip IDs in the description' },
-                { icon: <Paperclip size={15} />, text: 'Attach screenshots or documents that support your request' },
-                { icon: <AlertTriangle size={15} />, text: 'Use High priority only for urgent business-blocking issues' },
-                { icon: <Shield size={15} />, text: 'Do not share sensitive passwords or tokens in description' },
-                { icon: <Zap size={15} />, text: 'A clear subject line helps our team respond faster' },
-              ].map((tip, i) => (
-                <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                  <div style={{ color: 'var(--text-lighter)', flexShrink: 0, marginTop: '1px' }}>{tip.icon}</div>
-                  <span style={{ fontSize: '13px', color: 'var(--text-muted)', lineHeight: '1.5' }}>{tip.text}</span>
+                'Mention the relevant Trip ID',
+                'Upload clear, uncropped documents',
+                'Avoid sensitive info (passwords, etc)',
+                'Describe the exact issue sequence',
+                'Mark urgent issues clearly'
+              ].map((text, i) => (
+                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <div style={{
+                    width: '18px', height: '18px', borderRadius: '5px',
+                    backgroundColor: 'var(--semantic-success-bg)', display: 'flex',
+                    alignItems: 'center', justifyContent: 'center'
+                  }}>
+                    <div style={{ width: '4px', height: '8px', borderRight: '2px solid var(--semantic-success-text)', borderBottom: '2px solid var(--semantic-success-text)', transform: 'rotate(45deg) translate(-1px, -1px)' }} />
+                  </div>
+                  <span style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>{text}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Need Help */}
+          {/* Direct Support Contact */}
           <div style={{
-            backgroundColor: 'var(--semantic-info-bg)', borderRadius: 'var(--card-radius)',
-            border: '1px solid var(--semantic-info-border)', padding: '20px 24px',
-            display: 'flex', alignItems: 'flex-start', gap: '12px'
+            backgroundColor: 'var(--primary-light)', borderRadius: 'var(--card-radius)',
+            padding: '20px 24px', display: 'flex', alignItems: 'flex-start', gap: '12px',
+            border: '1px solid var(--primary-blue)'
           }}>
-            <HelpCircle size={20} color="var(--semantic-info-text)" style={{ flexShrink: 0, marginTop: '1px' }} />
+            <HelpCircle size={20} color="var(--primary-blue)" style={{ flexShrink: 0, marginTop: '2px' }} />
             <div>
-              <p style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '4px' }}>
-                Need immediate help?
-              </p>
-              <p style={{ fontSize: '12px', color: 'var(--semantic-info-text)', lineHeight: '1.6' }}>
-                Call us at <strong>+91 12345 67890</strong> or email{' '}
-                <strong>support@lorrybroker.in</strong> for urgent matters.
+              <p style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '4px' }}>Still have questions?</p>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: '1.6' }}>
+                Contact us directly at <span style={{ color: 'var(--primary-blue)', fontWeight: '600' }}>support@lorrybroker.in</span> or call <span style={{ color: 'var(--primary-blue)', fontWeight: '600' }}>+91 12345 67890</span>.
               </p>
             </div>
           </div>

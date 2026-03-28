@@ -4,6 +4,7 @@ import { Ticket, Search, Filter, PlusCircle, Clock, CheckCircle, XCircle, AlertC
 
 // Mock tickets raised by the user
 const MOCK_USER_TICKETS = [
+  { id: 'KYC-ONB-001', type: 'Account', subject: 'Company KYC Onboarding', status: 'in_progress', priority: 'High', date: 'Mar 15, 2026', lastUpdate: '1 hour ago' },
   { id: 'INC0000045', type: 'Support', subject: 'Unable to upload vehicle documents', status: 'pending', priority: 'High', date: 'Mar 24, 2026', lastUpdate: '2 hours ago' },
   { id: 'DIS0000012', type: 'Dispute', subject: 'Payment discrepancy for trip #TR-4521', status: 'in_progress', priority: 'High', date: 'Mar 22, 2026', lastUpdate: '1 day ago' },
   { id: 'REF0000008', type: 'Refund', subject: 'Overcharged for platform fee', status: 'completed', priority: 'Medium', date: 'Mar 18, 2026', lastUpdate: '5 days ago' },

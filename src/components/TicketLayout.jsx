@@ -26,7 +26,7 @@ const TicketLayout = ({ children, ticketData, allVerified = false, hasAnyRejecte
           alignItems: 'stretch',
           marginBottom: 'var(--island-gap)',
         }}>
-          {/* Left: Company Details + Verification Docs */}
+          {/* Left Column: DETERMINES THE HEIGHT of this row */}
           <div style={{ 
             flex: 1,
             display: 'flex', 
@@ -38,17 +38,23 @@ const TicketLayout = ({ children, ticketData, allVerified = false, hasAnyRejecte
             {children}
           </div>
           
-          {/* Right: Assignee + Activity Log — stretches to match left, never taller */}
+          {/* Right Column: MATCHES height of left column, handles internal scrolling */}
           <div style={{ 
             width: '340px', 
             flexShrink: 0, 
-            display: 'flex', 
-            flexDirection: 'column', 
-            gap: 'var(--island-gap)',
-            overflow: 'hidden',
+            position: 'relative', // Context for absolute child
           }}>
-            <AssigneeCard />
-            <ActivityLogCard />
+            <div style={{
+              position: 'absolute',
+              top: 0, bottom: 0, left: 0, right: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 'var(--island-gap)',
+              overflow: 'hidden'
+            }}>
+              <AssigneeCard />
+              <ActivityLogCard />
+            </div>
           </div>
         </div>
 

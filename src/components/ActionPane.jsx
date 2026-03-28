@@ -106,9 +106,7 @@ const ActionPane = ({ allVerified = false, hasAnyRejected = false, isKYC = true,
                 id="sendExternal" 
                 checked={sendExternal}
                 onChange={(e) => setSendExternal(e.target.checked)}
-                style={{
-                  width: '15px', height: '15px', cursor: 'pointer', accentColor: 'var(--semantic-info-text)'
-                }}
+                style={{ margin: 0 }}
               />
               <label htmlFor="sendExternal" style={{ fontSize: '13px', color: 'var(--text-muted)', cursor: 'pointer', userSelect: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
                 Send note to external user <Send size={12} color='var(--text-lighter)' />

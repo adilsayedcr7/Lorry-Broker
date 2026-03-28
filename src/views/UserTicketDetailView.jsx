@@ -22,13 +22,25 @@ const MOCK_ATTACHMENTS = [
 ];
 
 const UserTicketDetailView = ({ ticket, onBack }) => {
+  const isKYCOnbording = ticket?.id === 'KYC-ONB-001';
+
   const [viewingDoc, setViewingDoc] = useState(null);
   const [zoom, setZoom] = useState(1);
   const [commentText, setCommentText] = useState('');
-  const [userNotes, setUserNotes] = useState([
+  
+  const initialNotes = isKYCOnbording ? [
+    { id: 1, message: 'Welcome to Lorry Broker! Your onboarding ticket has been created. Please ensure all your KYC documents are uploaded in the profile section for verification.', actor: 'System', date: 'Mar 15, 2026 · 10:00 AM', from: 'admin' },
+    { id: 2, message: 'Hi! I will be your onboarding specialist. I noticed your GSTIN certificate is a bit blurry. Could you please re-upload a clearer version?', actor: 'Sarah R. (Onboarding)', date: 'Mar 15, 2026 · 11:30 AM', from: 'admin' },
+  ] : [
     { id: 1, message: 'We are looking into your issue. Our team is reviewing the attached documents and will provide an update shortly.', actor: 'Sarah R. (Admin)', date: 'Mar 24, 2026 · 11:30 AM', from: 'admin' },
     { id: 2, message: 'We have identified the issue with your document upload. A fix is being deployed.', actor: 'Rajesh K. (Tech Support)', date: 'Mar 24, 2026 · 2:15 PM', from: 'admin' },
-  ]);
+  ];
+
+  const [userNotes, setUserNotes] = useState(initialNotes);
+
+  useEffect(() => {
+    setUserNotes(initialNotes);
+  }, [ticket?.id]);
 
   if (!ticket) return null;
 
@@ -159,9 +171,11 @@ const UserTicketDetailView = ({ ticket, onBack }) => {
                 <div>
                   <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Description</span>
                   <p style={{ fontSize: '14px', color: 'var(--text-muted)', lineHeight: '1.8', marginTop: '6px' }}>
-                    I am facing an issue with {ticket.subject.toLowerCase()}. This has been affecting my operations 
-                    and I need this resolved at the earliest. I have attached relevant documents for reference.
-                    Please look into this matter and provide a resolution as soon as possible.
+                    {isKYCOnbording ? (
+                      "This is your automated KYC Onboarding ticket. Use this space to communicate with our verification team, ask questions about document requirements, or get updates on your account activation status. Our team will guide you through the process here."
+                    ) : (
+                      `I am facing an issue with ${ticket.subject.toLowerCase()}. This has been affecting my operations and I need this resolved at the earliest. I have attached relevant documents for reference. Please look into this matter and provide a resolution as soon as possible.`
+                    )}
                   </p>
                 </div>
               </div>
