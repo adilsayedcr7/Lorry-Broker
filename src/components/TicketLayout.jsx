@@ -38,13 +38,14 @@ const TicketLayout = ({ children, ticketData, allVerified = false, hasAnyRejecte
             {children}
           </div>
           
-          {/* Right: Assignee + Activity Log — stretches to match left */}
+          {/* Right: Assignee + Activity Log — stretches to match left, never taller */}
           <div style={{ 
             width: '340px', 
             flexShrink: 0, 
             display: 'flex', 
             flexDirection: 'column', 
             gap: 'var(--island-gap)',
+            overflow: 'hidden',
           }}>
             <AssigneeCard />
             <ActivityLogCard />
