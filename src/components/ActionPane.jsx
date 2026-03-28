@@ -52,7 +52,7 @@ const ActionPane = ({ allVerified = false, hasAnyRejected = false, isKYC = true,
 
   return (
     <DetailCard icon={ClipboardCheck} iconBg="var(--primary-light)" iconColor="var(--primary-blue)" title="Action Panel" style={style}>
-      <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px', flex: 1 }}>
+      <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
         
         {actionTaken ? (
           /* Action completed state */
@@ -71,146 +71,144 @@ const ActionPane = ({ allVerified = false, hasAnyRejected = false, isKYC = true,
             </div>
           </div>
         ) : (
-          <>
-            {/* Add a note */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                  ADD A NOTE {!isKYC && <span style={{ color: 'var(--semantic-error-text)' }}>*</span>}
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {/* Add Note Section (Framed) */}
+            <div style={{ 
+              backgroundColor: 'var(--bg-color)', 
+              border: '1px solid var(--border-medium)', 
+              borderRadius: '12px', 
+              padding: '18px',
+              display: 'flex', flexDirection: 'column', gap: '16px',
+              flex: 1
+            }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                  Add a Note {!isKYC && <span style={{ color: 'var(--semantic-error-text)' }}>*</span>}
                 </span>
-                {!isKYC && note.trim().length === 0 && allVerified && (
-                  <span style={{ fontSize: '10px', color: 'var(--semantic-error-text)', fontWeight: '500' }}>Required to take action</span>
-                )}
+                  {!isKYC && note.trim().length === 0 && allVerified && (
+                    <span style={{ fontSize: '10px', color: 'var(--semantic-error-text)', fontWeight: '500' }}>Required to take action</span>
+                  )}
+                </div>
+                <textarea 
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder={isKYC ? "Add a note before taking action" : "Add a note (required for this ticket type)"}
+                  style={{
+                    width: '100%', minHeight: '80px', flex: 1, padding: '12px',
+                    borderRadius: '10px', border: '1px solid var(--border-medium)',
+                    backgroundColor: 'var(--card-bg)', fontSize: '13px',
+                    resize: 'none', outline: 'none', color: 'var(--text-main)',
+                    fontFamily: 'inherit', transition: 'border-color 0.2s',
+                    boxSizing: 'border-box'
+                  }}
+                  onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--semantic-info-border)'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(147, 197, 253, 0.2)'; }}
+                  onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--border-medium)'; e.currentTarget.style.boxShadow = 'none'; }}
+                />
               </div>
-              <textarea 
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder={isKYC ? "Add a note before taking action" : "Add a note (required for this ticket type)"}
-                style={{
-                  width: '100%', minHeight: '70px', flex: 1, padding: '12px',
-                  borderRadius: '10px', border: '1px solid var(--border-medium)',
-                  backgroundColor: 'var(--bg-color)', fontSize: '13px',
-                  resize: 'none', outline: 'none', color: 'var(--text-main)',
-                  fontFamily: 'inherit', transition: 'border-color 0.2s',
-                  boxSizing: 'border-box'
+
+              {/* Checkbox */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <input 
+                  type="checkbox" 
+                  id="sendExternal" 
+                  checked={sendExternal}
+                  onChange={(e) => setSendExternal(e.target.checked)}
+                  style={{ margin: 0 }}
+                />
+                <label htmlFor="sendExternal" style={{ fontSize: '13px', color: 'var(--text-muted)', cursor: 'pointer', userSelect: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  Send note to external user <Send size={12} color='var(--text-lighter)' />
+                </label>
+              </div>
+
+              {/* Send Note Button */}
+              <button
+                disabled={!note.trim()}
+                onClick={() => {
+                  if (!note.trim()) return;
+                  window.dispatchEvent(new CustomEvent('addActionNote', {
+                    detail: { content: note.trim(), action: 'note', isExternal: sendExternal }
+                  }));
+                  window.dispatchEvent(new CustomEvent('addTicketAudit', {
+                    detail: { message: `Posted ${sendExternal ? 'external' : 'internal'} note — "${note.trim()}"` }
+                  }));
+                  setNote('');
                 }}
-                onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--semantic-info-border)'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(147, 197, 253, 0.2)'; }}
-                onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--border-medium)'; e.currentTarget.style.boxShadow = 'none'; }}
-              />
-            </div>
-
-            {/* Checkbox */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <input 
-                type="checkbox" 
-                id="sendExternal" 
-                checked={sendExternal}
-                onChange={(e) => setSendExternal(e.target.checked)}
-                style={{ margin: 0 }}
-              />
-              <label htmlFor="sendExternal" style={{ fontSize: '13px', color: 'var(--text-muted)', cursor: 'pointer', userSelect: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                Send note to external user <Send size={12} color='var(--text-lighter)' />
-              </label>
-            </div>
-
-            {/* Send Note Button */}
-            <button
-              disabled={!note.trim()}
-              onClick={() => {
-                if (!note.trim()) return;
-                window.dispatchEvent(new CustomEvent('addActionNote', {
-                  detail: { content: note.trim(), action: 'note', isExternal: sendExternal }
-                }));
-                window.dispatchEvent(new CustomEvent('addTicketAudit', {
-                  detail: { message: `Posted ${sendExternal ? 'external' : 'internal'} note — "${note.trim()}"` }
-                }));
-                setNote('');
-              }}
-              style={{
-                width: '100%', padding: '10px', borderRadius: '8px',
-                border: '1px solid var(--border-medium)',
-                backgroundColor: note.trim() ? 'var(--bg-color)' : 'var(--bg-color)',
-                color: note.trim() ? 'var(--primary-blue)' : 'var(--text-lighter)',
-                fontSize: '13px', fontWeight: '600',
-                cursor: note.trim() ? 'pointer' : 'not-allowed',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-                transition: 'all 0.2s', opacity: note.trim() ? 1 : 0.5,
-              }}
-              onMouseOver={(e) => { if (note.trim()) { e.currentTarget.style.borderColor = 'var(--primary-blue)'; e.currentTarget.style.backgroundColor = 'var(--primary-light)'; } }}
-              onMouseOut={(e) => { e.currentTarget.style.borderColor = 'var(--border-medium)'; e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
-            >
-              <Send size={14} />
-              {sendExternal ? 'Send Note to User' : 'Add Internal Note'}
-            </button>
-
-            <div style={{ height: '1px', backgroundColor: 'var(--bg-color)' }} />
-
-            {/* Action Buttons */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              
-              {hasAnyRejected ? (
-                <button 
-                  disabled={!buttonsEnabled}
-                  onClick={() => handleAction('resubmission')}
-                  style={{
-                    width: '100%', padding: '12px', borderRadius: '10px',
-                    backgroundColor: 'var(--semantic-info-text)', color: 'white', border: 'none',
-                    fontSize: '14px', fontWeight: '600', 
-                    cursor: buttonsEnabled ? 'pointer' : 'not-allowed',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-                    transition: 'background-color 0.2s',
-                    boxShadow: buttonsEnabled ? '0 2px 4px rgba(37, 99, 235, 0.2)' : 'none',
-                    ...(buttonsEnabled ? {} : disabledStyle),
-                  }}
-                  onMouseOver={(e) => { if (buttonsEnabled) e.currentTarget.style.backgroundColor = 'var(--semantic-info-text)'; }}
-                  onMouseOut={(e) => { if (buttonsEnabled) e.currentTarget.style.backgroundColor = 'var(--semantic-info-text)'; }}
-                >
-                  <RotateCcw size={16} />
-                  Send for Resubmission
-                </button>
-              ) : (
-                <button 
-                  disabled={!buttonsEnabled}
-                  onClick={() => handleAction('approved')}
-                  style={{
-                    width: '100%', padding: '12px', borderRadius: '10px',
-                    backgroundColor: 'var(--semantic-success-text)', color: 'white', border: 'none',
-                    fontSize: '14px', fontWeight: '600', 
-                    cursor: buttonsEnabled ? 'pointer' : 'not-allowed',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-                    transition: 'background-color 0.2s',
-                    boxShadow: buttonsEnabled ? '0 2px 4px rgba(16, 185, 129, 0.2)' : 'none',
-                    ...(buttonsEnabled ? {} : disabledStyle),
-                  }}
-                  onMouseOver={(e) => { if (buttonsEnabled) e.currentTarget.style.backgroundColor = 'var(--semantic-success-text)'; }}
-                  onMouseOut={(e) => { if (buttonsEnabled) e.currentTarget.style.backgroundColor = 'var(--semantic-success-text)'; }}
-                >
-                  <CheckCircle size={16} />
-                  Approve Ticket
-                </button>
-              )}
-              
-              <button 
-                disabled={!buttonsEnabled}
-                onClick={() => handleAction('rejected')}
                 style={{
                   width: '100%', padding: '12px', borderRadius: '10px',
-                  backgroundColor: 'var(--semantic-error-text)', color: 'white', border: 'none',
+                  backgroundColor: note.trim() ? (sendExternal ? 'var(--primary-blue)' : 'var(--semantic-warning-text)') : 'var(--disabled-bg)',
+                  color: note.trim() ? 'white' : 'var(--disabled-text)', 
+                  fontSize: '13px', fontWeight: '700', cursor: note.trim() ? 'pointer' : 'not-allowed',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', 
+                  transition: 'all 0.2s',
+                  boxShadow: note.trim() ? '0 2px 8px rgba(0,0,0,0.1)' : 'none',
+                  border: note.trim() ? 'none' : '1px solid var(--border-medium)'
+                }}
+              >
+                <Send size={14} />
+                {sendExternal ? "Add External Note" : "Add Internal Note"}
+              </button>
+            </div>
+
+          {/* Action Buttons */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {hasAnyRejected ? (
+              <button 
+                disabled={!buttonsEnabled}
+                onClick={() => handleAction('resubmission')}
+                style={{
+                  width: '100%', padding: '12px', borderRadius: '10px',
+                  backgroundColor: 'var(--semantic-info-text)', color: 'white', border: 'none',
                   fontSize: '14px', fontWeight: '600', 
                   cursor: buttonsEnabled ? 'pointer' : 'not-allowed',
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
                   transition: 'background-color 0.2s',
-                  boxShadow: buttonsEnabled ? '0 2px 4px rgba(239, 68, 68, 0.2)' : 'none',
+                  boxShadow: buttonsEnabled ? '0 2px 4px rgba(37, 99, 235, 0.2)' : 'none',
                   ...(buttonsEnabled ? {} : disabledStyle),
                 }}
-                onMouseOver={(e) => { if (buttonsEnabled) e.currentTarget.style.backgroundColor = 'var(--semantic-error-text)'; }}
-                onMouseOut={(e) => { if (buttonsEnabled) e.currentTarget.style.backgroundColor = 'var(--semantic-error-text)'; }}
               >
-                <XCircle size={16} />
-                Reject Ticket
+                <RotateCcw size={16} />
+                Send for Resubmission
               </button>
-            </div>
-          </>
+            ) : (
+              <button 
+                disabled={!buttonsEnabled}
+                onClick={() => handleAction('approved')}
+                style={{
+                  width: '100%', padding: '12px', borderRadius: '10px',
+                  backgroundColor: 'var(--semantic-success-text)', color: 'white', border: 'none',
+                  fontSize: '14px', fontWeight: '600', 
+                  cursor: buttonsEnabled ? 'pointer' : 'not-allowed',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+                  transition: 'background-color 0.2s',
+                  boxShadow: buttonsEnabled ? '0 2px 4px rgba(16, 185, 129, 0.2)' : 'none',
+                  ...(buttonsEnabled ? {} : disabledStyle),
+                }}
+              >
+                <CheckCircle size={16} />
+                Approve Ticket
+              </button>
+            )}
+            
+            <button 
+              disabled={!buttonsEnabled}
+              onClick={() => handleAction('rejected')}
+              style={{
+                width: '100%', padding: '12px', borderRadius: '10px',
+                backgroundColor: 'var(--semantic-error-text)', color: 'white', border: 'none',
+                fontSize: '14px', fontWeight: '600', 
+                cursor: buttonsEnabled ? 'pointer' : 'not-allowed',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+                transition: 'background-color 0.2s',
+                boxShadow: buttonsEnabled ? '0 2px 4px rgba(239, 68, 68, 0.2)' : 'none',
+                ...(buttonsEnabled ? {} : disabledStyle),
+              }}
+            >
+              <XCircle size={16} />
+              Reject Ticket
+            </button>
+          </div>
+          </div>
         )}
 
       </div>
