@@ -5,22 +5,50 @@ import {
 } from 'lucide-react';
 
 const MOCK_TEMPLATE_DATA = [
-  { id: 'REC-001', title: 'Route Verification #884', entity: 'FastFreight Corp', date: 'Mar 24, 09:30 AM', status: 'Pending', type: 'Verification' },
-  { id: 'REC-002', title: 'Payment Dispute (TRP-902)', entity: 'Singh Transport', date: 'Mar 24, 11:15 AM', status: 'Active', type: 'Dispute' },
-  { id: 'REC-003', title: 'Driver KYC Upload', entity: 'Suresh Kumar', date: 'Mar 23, 14:00 PM', status: 'Review', type: 'KYC' },
-  { id: 'REC-004', title: 'Insurance Claim #404', entity: 'ABC Logistics', date: 'Mar 23, 16:45 PM', status: 'Active', type: 'Claim' },
-  { id: 'REC-005', title: 'Platform Fee Dispute', entity: 'Mohammed Ali', date: 'Mar 22, 10:20 AM', status: 'Pending', type: 'Dispute' }
+  { id: 'TKT-8842', title: 'Route Verification Failed', type: 'Verification', department: 'Help Desk', assignedTo: 'Unassigned', date: 'Mar 24, 09:30 AM' },
+  { id: 'TKT-9021', title: 'Payment Dispute (TRP-902)', type: 'Dispute', department: 'Finance', assignedTo: 'Sarah Jenkins', date: 'Mar 24, 11:15 AM' },
+  { id: 'TKT-4412', title: 'Driver KYC Upload Issue', type: 'KYC', department: 'Operations', assignedTo: 'Ramesh Patel', date: 'Mar 23, 14:00 PM' },
+  { id: 'TKT-4045', title: 'Insurance Claim Denied', type: 'Claim', department: 'Legal / Compliance', assignedTo: 'Unassigned', date: 'Mar 23, 16:45 PM' },
+  { id: 'TKT-0932', title: 'Platform Fee Refund Request', type: 'Refund', department: 'Finance', assignedTo: 'Amit Kumar', date: 'Mar 22, 10:20 AM' }
 ];
+
+const DEPARTMENTS = ['Help Desk', 'Operations', 'Finance', 'Legal / Compliance', 'Admin'];
+const ASSIGNEES = {
+  'Help Desk': ['Unassigned', 'Helpdesk Agent 1', 'Helpdesk Agent 2'],
+  'Operations': ['Unassigned', 'Ramesh Patel', 'Suresh Gupta'],
+  'Finance': ['Unassigned', 'Sarah Jenkins', 'Amit Kumar'],
+  'Legal / Compliance': ['Unassigned', 'Compliance Officer 1'],
+  'Admin': ['Unassigned', 'Super Admin']
+};
 
 const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedItem, setSelectedItem] = useState(null);
+  const [listData, setListData] = useState(MOCK_TEMPLATE_DATA);
 
-  const filteredData = MOCK_TEMPLATE_DATA.filter(item => 
+  const filteredData = listData.filter(item => 
     item.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-    item.entity.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    item.department.toLowerCase().includes(searchQuery.toLowerCase()) ||
     item.id.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  const handleDepartmentChange = (id, newDept) => {
+    setListData(prev => prev.map(item => 
+      item.id === id ? { ...item, department: newDept, assignedTo: 'Unassigned' } : item
+    ));
+    if (selectedItem?.id === id) {
+      setSelectedItem(prev => ({ ...prev, department: newDept, assignedTo: 'Unassigned' }));
+    }
+  };
+
+  const handleAssigneeChange = (id, newAssignee) => {
+    setListData(prev => prev.map(item => 
+      item.id === id ? { ...item, assignedTo: newAssignee } : item
+    ));
+    if (selectedItem?.id === id) {
+      setSelectedItem(prev => ({ ...prev, assignedTo: newAssignee }));
+    }
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 'var(--island-gap)', overflow: 'hidden' }}>
@@ -87,9 +115,10 @@ const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack }) => {
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
               <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--card-bg)', zIndex: 1, borderBottom: '1px solid var(--border-medium)' }}>
                 <tr>
-                  <th style={{ padding: '12px 20px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Record Info</th>
-                  <th style={{ padding: '12px 20px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Date & Type</th>
-                  {!selectedItem && <th style={{ padding: '12px 20px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Status</th>}
+                  <th style={{ padding: '12px 20px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Ticket ID</th>
+                  <th style={{ padding: '12px 20px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Type</th>
+                  <th style={{ padding: '12px 20px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Department</th>
+                  {!selectedItem && <th style={{ padding: '12px 20px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Assigned To</th>}
                   <th style={{ padding: '12px 20px', width: '40px' }}></th>
                 </tr>
               </thead>
@@ -107,22 +136,31 @@ const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack }) => {
                   >
                     <td style={{ padding: '16px 20px' }}>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                        <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-main)' }}>{item.id}</span>
-                        <span style={{ fontSize: '13px', color: 'var(--text-main)' }}>{item.title}</span>
-                        <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{item.entity}</span>
+                        <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--primary-blue)' }}>{item.id}</span>
+                        <span style={{ fontSize: '13px', color: 'var(--text-main)', maxWidth: '180px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.title}</span>
                       </div>
                     </td>
                     <td style={{ padding: '16px 20px' }}>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                         <span style={{ fontSize: '13px', color: 'var(--text-main)' }}>{item.date}</span>
-                         <span style={{ fontSize: '12px', display: 'inline-flex', padding: '2px 8px', backgroundColor: 'var(--bg-color)', color: 'var(--text-muted)', borderRadius: '4px', alignSelf: 'flex-start' }}>{item.type}</span>
-                      </div>
+                      <span style={{ fontSize: '12px', display: 'inline-flex', padding: '4px 8px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', color: 'var(--text-main)', borderRadius: '6px', fontWeight: '500' }}>{item.type}</span>
+                    </td>
+                    <td style={{ padding: '16px 20px' }} onClick={e => e.stopPropagation()}>
+                      <select 
+                        value={item.department}
+                        onChange={(e) => handleDepartmentChange(item.id, e.target.value)}
+                        style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', fontSize: '13px', outline: 'none', cursor: 'pointer', maxWidth: '140px' }}
+                      >
+                        {DEPARTMENTS.map(dept => <option key={dept} value={dept}>{dept}</option>)}
+                      </select>
                     </td>
                     {!selectedItem && (
-                      <td style={{ padding: '16px 20px' }}>
-                        <span style={{ fontSize: '12px', fontWeight: '600', color: item.status === 'Active' ? 'var(--semantic-success-text)' : '#f59e0b' }}>
-                          {item.status}
-                        </span>
+                      <td style={{ padding: '16px 20px' }} onClick={e => e.stopPropagation()}>
+                        <select 
+                          value={item.assignedTo}
+                          onChange={(e) => handleAssigneeChange(item.id, e.target.value)}
+                          style={{ padding: '6px 10px', borderRadius: '6px', border: item.assignedTo === 'Unassigned' ? '1px dashed #f59e0b' : '1px solid var(--border-medium)', backgroundColor: item.assignedTo === 'Unassigned' ? 'var(--bg-color)' : 'var(--card-bg)', color: item.assignedTo === 'Unassigned' ? '#f59e0b' : 'var(--text-main)', fontSize: '13px', outline: 'none', cursor: 'pointer', maxWidth: '140px', fontWeight: item.assignedTo === 'Unassigned' ? '600' : '400' }}
+                        >
+                          {(ASSIGNEES[item.department] || ['Unassigned']).map(person => <option key={person} value={person}>{person}</option>)}
+                        </select>
                       </td>
                     )}
                     <td style={{ padding: '16px 20px', textAlign: 'right', color: 'var(--text-muted)' }}>
@@ -166,15 +204,15 @@ const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack }) => {
               
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '600' }}>Involved Entity</span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', color: 'var(--text-main)', fontWeight: '500' }}>
-                    <User size={14} /> {selectedItem.entity}
+                  <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '600' }}>Department</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', color: 'var(--text-main)', fontWeight: '600' }}>
+                    <MapPin size={14} /> {selectedItem.department}
                   </div>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '600' }}>Current Status</span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', color: selectedItem.status === 'Active' ? 'var(--semantic-success-text)' : '#f59e0b', fontWeight: '600' }}>
-                    <CheckCircle2 size={14} /> {selectedItem.status} Stage
+                  <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '600' }}>Assigned Owner</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', color: selectedItem.assignedTo === 'Unassigned' ? '#f59e0b' : 'var(--text-main)', fontWeight: selectedItem.assignedTo === 'Unassigned' ? '700' : '500' }}>
+                    <User size={14} /> {selectedItem.assignedTo}
                   </div>
                 </div>
               </div>
@@ -193,9 +231,9 @@ const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack }) => {
                   <div style={{ position: 'absolute', top: '10px', bottom: '10px', left: '15px', width: '2px', backgroundColor: 'var(--border-medium)' }} />
                   
                   {[
-                    { title: 'Status updated to ' + selectedItem.status, time: '2 hours ago' },
-                    { title: 'System flagged record', time: selectedItem.date },
-                    { title: 'Record initiated', time: 'Yesterday' }
+                    { title: selectedItem.assignedTo === 'Unassigned' ? 'Ticket moved to Unassigned queue' : `Ticket assigned to ${selectedItem.assignedTo}`, time: '2 hours ago' },
+                    { title: `Routed to ${selectedItem.department} department`, time: '3 hours ago' },
+                    { title: 'Ticket originally submitted', time: selectedItem.date }
                   ].map((evt, i) => (
                     <div key={i} style={{ display: 'flex', gap: '16px', position: 'relative', zIndex: 1 }}>
                       <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
