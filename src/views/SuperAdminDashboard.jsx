@@ -24,7 +24,7 @@ const LOAD_VOLUME_DATA = [
 
 const USER_DISTRIBUTION = [
   { name: 'Transporters (Fleet Owners)', value: 4500, color: 'var(--semantic-info-text)' },
-  { name: 'Brokers', value: 2100, color: '#8b5cf6' },
+  { name: 'Drivers', value: 2100, color: '#8b5cf6' },
   { name: 'Companies (Consignors)', value: 1200, color: 'var(--semantic-success-text)' },
 ];
 
@@ -55,7 +55,7 @@ const ACTIVITY_FEED = [
 const TOP_PERFORMERS = [
   { id: 1, name: 'Ramesh Fleet Services', role: 'Transporter', stat: '142 Trips', color: 'var(--semantic-success-text)' },
   { id: 2, name: 'ABC Logistics Pvt Ltd', role: 'Company', stat: '89 Loads', color: 'var(--semantic-info-text)' },
-  { id: 3, name: 'SK Transport Corp', role: 'Broker', stat: '56 Matches', color: '#8b5cf6' },
+  { id: 3, name: 'SK Transport Corp', role: 'Driver', stat: '56 Matches', color: '#8b5cf6' },
 ];
 
 const STAT_OPTIONS = [
@@ -831,16 +831,6 @@ const SuperAdminDashboard = ({ userRole = 'superadmin' }) => {
               color: 'var(--text-muted)', fontSize: '13px', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px'
             }}>
               <Download size={14} /> Export Report
-            </button>
-          )}
-          
-          {canViewSystemConfig && (
-            <button style={{
-              padding: '8px 16px', borderRadius: '8px', border: 'none', backgroundColor: 'var(--primary-blue)',
-              color: 'white', fontSize: '13px', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px',
-              boxShadow: '0 4px 12px rgba(59, 130, 246, 0.25)'
-            }}>
-              <Settings size={14} /> System Config
             </button>
           )}
         </div>

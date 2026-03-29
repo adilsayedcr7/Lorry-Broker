@@ -85,7 +85,7 @@ const LoginView = ({ onLogin, onSwitchToUser }) => {
               textAlign: 'center', color: 'white'
             }}>
               <h1 style={{ fontSize: '32px', fontWeight: '700', marginBottom: '8px', letterSpacing: '-0.5px' }}>
-                Lorry Broker
+                Lorry Driver
               </h1>
               <p style={{ fontSize: '15px', fontWeight: '400', color: 'rgba(255,255,255,0.8)' }}>
                 Connecting Freight. Delivering the Future.
@@ -335,7 +335,7 @@ const LoginView = ({ onLogin, onSwitchToUser }) => {
             textAlign: 'center', fontSize: '11px', color: 'var(--text-lighter)',
             display: 'flex', justifyContent: 'center', gap: '6px'
           }}>
-            <span>© 2026 Lorry Broker. Internal System Only.</span>
+            <span>© 2026 Lorry Driver. Internal System Only.</span>
             <span>|</span>
             <span style={{ cursor: 'pointer' }}>Privacy Policy</span>
             <span>|</span>

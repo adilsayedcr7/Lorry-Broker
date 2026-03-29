@@ -22,8 +22,22 @@ const SettingsView = ({ userRole }) => {
     { id: 'userNotifications', label: 'Notifications', icon: <Bell size={18} /> },
   ];
 
-  const tabs = isUser ? userTabs : adminTabs;
-  const [activeTab, setActiveTab] = useState('profile');
+  const isTabAllowed = (tabId) => {
+    if (userRole === 'superadmin') return true;
+    if (tabId === 'profile') return true;
+    if (tabId === 'team') return false; // Super only
+    if (tabId === 'rates') return ['admin', 'manager', 'finance'].includes(userRole);
+    if (tabId === 'security') return ['admin', 'manager'].includes(userRole);
+    if (tabId === 'platformConfig') return false; // Super only
+    if (tabId === 'featureToggles') return false; // Super only
+    if (tabId === 'slaThresholds') return ['admin', 'manager', 'helpdesk'].includes(userRole);
+    if (tabId === 'regionCity') return ['admin', 'manager'].includes(userRole);
+    if (tabId === 'languages') return ['admin'].includes(userRole);
+    return false;
+  };
+
+  const tabs = isUser ? userTabs : adminTabs.filter(t => isTabAllowed(t.id));
+  const [activeTab, setActiveTab] = useState(tabs[0]?.id || 'profile');
 
   return (
     <div style={{ display: 'flex', gap: 'var(--island-gap)', height: '100%', minHeight: 0 }}>
@@ -294,7 +308,7 @@ const RatesTab = () => {
     <div style={{ padding: '32px', display: 'flex', flexDirection: 'column', gap: '32px' }}>
       <div>
         <h2 style={{ fontSize: 'var(--heading-xl)', fontWeight: '700', color: 'var(--text-main)', marginBottom: '8px' }}>Platform Rates & Pricing</h2>
-        <p style={{ fontSize: 'var(--body-md)', color: 'var(--text-muted)' }}>Configure standard brokerage commissions and base vehicle rates.</p>
+        <p style={{ fontSize: 'var(--body-md)', color: 'var(--text-muted)' }}>Configure standard driver commissions and base vehicle rates.</p>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
@@ -553,8 +567,8 @@ const PlatformConfigTab = () => {
             <Building size={18} color="var(--primary-blue)" /> Branding
           </h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <InputGroup label="Platform Name" defaultValue="Lorry Broker" icon={<Building size={16} />} />
-            <InputGroup label="Support Email" defaultValue="support@lorrybroker.in" icon={<Mail size={16} />} />
+            <InputGroup label="Platform Name" defaultValue="Lorry Driver" icon={<Building size={16} />} />
+            <InputGroup label="Support Email" defaultValue="support@lorrydriver.in" icon={<Mail size={16} />} />
             <InputGroup label="Support Phone" defaultValue="+91 484 123 4567" icon={<Phone size={16} />} />
           </div>
         </div>

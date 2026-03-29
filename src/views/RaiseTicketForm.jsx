@@ -565,7 +565,7 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
             <div>
               <p style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '4px' }}>Still have questions?</p>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: '1.6' }}>
-                Contact us directly at <span style={{ color: 'var(--primary-blue)', fontWeight: '600' }}>support@lorrybroker.in</span> or call <span style={{ color: 'var(--primary-blue)', fontWeight: '600' }}>+91 12345 67890</span>.
+                Contact us directly at <span style={{ color: 'var(--primary-blue)', fontWeight: '600' }}>support@lorrydriver.in</span> or call <span style={{ color: 'var(--primary-blue)', fontWeight: '600' }}>+91 12345 67890</span>.
               </p>
             </div>
           </div>

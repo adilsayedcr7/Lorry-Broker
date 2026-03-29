@@ -29,7 +29,7 @@ const UserTicketDetailView = ({ ticket, onBack }) => {
   const [commentText, setCommentText] = useState('');
   
   const initialNotes = isKYCOnbording ? [
-    { id: 1, message: 'Welcome to Lorry Broker! Your onboarding ticket has been created. Please ensure all your KYC documents are uploaded in the profile section for verification.', actor: 'System', date: 'Mar 15, 2026 · 10:00 AM', from: 'admin' },
+    { id: 1, message: 'Welcome to Lorry Driver! Your onboarding ticket has been created. Please ensure all your KYC documents are uploaded in the profile section for verification.', actor: 'System', date: 'Mar 15, 2026 · 10:00 AM', from: 'admin' },
     { id: 2, message: 'Hi! I will be your onboarding specialist. I noticed your GSTIN certificate is a bit blurry. Could you please re-upload a clearer version?', actor: 'Sarah R. (Onboarding)', date: 'Mar 15, 2026 · 11:30 AM', from: 'admin' },
   ] : [
     { id: 1, message: 'We are looking into your issue. Our team is reviewing the attached documents and will provide an update shortly.', actor: 'Sarah R. (Admin)', date: 'Mar 24, 2026 · 11:30 AM', from: 'admin' },
@@ -274,7 +274,7 @@ const UserTicketDetailView = ({ ticket, onBack }) => {
                   Need to add more information?
                 </p>
                 <p style={{ fontSize: '12px', color: 'var(--semantic-info-text)', lineHeight: '1.5' }}>
-                  Contact us at <strong>support@lorrybroker.in</strong> or call <strong>+91 12345 67890</strong> referencing ticket <strong>{ticket.id}</strong>.
+                  Contact us at <strong>support@lorrydriver.in</strong> or call <strong>+91 12345 67890</strong> referencing ticket <strong>{ticket.id}</strong>.
                 </p>
               </div>
             </div>

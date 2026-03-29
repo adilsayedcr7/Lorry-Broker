@@ -225,7 +225,7 @@ const UserLoginView = ({ onLogin, onSwitchToAdmin }) => {
             textAlign: 'center', fontSize: '11px', color: 'var(--text-lighter)',
             display: 'flex', justifyContent: 'center', gap: '6px'
           }}>
-            <span>© 2026 Lorry Broker.</span>
+            <span>© 2026 Lorry Driver.</span>
             <span>|</span>
             <span style={{ cursor: 'pointer' }}>Privacy Policy</span>
             <span>|</span>
