@@ -35,6 +35,9 @@ const RiskMonitoringView = React.lazy(() => import('./views/RiskMonitoringView')
 const AnalyticsDashboardView = React.lazy(() => import('./views/AnalyticsDashboardView'));
 const ReportsView = React.lazy(() => import('./views/ReportsView'));
 const ExportsView = React.lazy(() => import('./views/ExportsView'));
+const AdminUsersRolesView = React.lazy(() => import('./views/AdminUsersRolesView'));
+const AdminAuditLogsView = React.lazy(() => import('./views/AdminAuditLogsView'));
+const AdminPoliciesView = React.lazy(() => import('./views/AdminPoliciesView'));
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
@@ -232,6 +235,12 @@ function App() {
         return <ReportsView userRole={userRole} />;
       case 'dataExports':
         return <ExportsView userRole={userRole} />;
+      case 'adminUsersRoles':
+        return <AdminUsersRolesView userRole={userRole} />;
+      case 'adminAuditLogs':
+        return <AdminAuditLogsView userRole={userRole} />;
+      case 'adminPolicies':
+        return <AdminPoliciesView userRole={userRole} />;
       default:
         return (
           <div style={{
