@@ -6,14 +6,15 @@ import {
 
 const MOCK_TEMPLATE_DATA = [
   { id: 'TKT-8842', title: 'Route Verification Failed', type: 'Verification', department: 'Help Desk', assignedTo: 'Unassigned', date: 'Mar 24, 09:30 AM' },
-  { id: 'TKT-9021', title: 'Payment Dispute (TRP-902)', type: 'Dispute', department: 'Finance', assignedTo: 'Sarah Jenkins', date: 'Mar 24, 11:15 AM' },
-  { id: 'TKT-4412', title: 'Driver KYC Upload Issue', type: 'KYC', department: 'Operations', assignedTo: 'Ramesh Patel', date: 'Mar 23, 14:00 PM' },
-  { id: 'TKT-4045', title: 'Insurance Claim Denied', type: 'Claim', department: 'Legal / Compliance', assignedTo: 'Unassigned', date: 'Mar 23, 16:45 PM' },
-  { id: 'TKT-0932', title: 'Platform Fee Refund Request', type: 'Refund', department: 'Finance', assignedTo: 'Amit Kumar', date: 'Mar 22, 10:20 AM' }
+  { id: 'TKT-9021', title: 'Payment Dispute (TRP-902)', type: 'Dispute', department: 'Unassigned', assignedTo: 'Unassigned', date: 'Mar 24, 11:15 AM' },
+  { id: 'TKT-4412', title: 'Driver KYC Upload Issue', type: 'KYC', department: 'Help Desk', assignedTo: 'Helpdesk Agent 1', date: 'Mar 23, 14:00 PM' },
+  { id: 'TKT-4045', title: 'Insurance Claim Denied', type: 'Claim', department: 'Unassigned', assignedTo: 'Unassigned', date: 'Mar 23, 16:45 PM' },
+  { id: 'TKT-0932', title: 'Platform Fee Refund Request', type: 'Refund', department: 'Help Desk', assignedTo: 'Unassigned', date: 'Mar 22, 10:20 AM' }
 ];
 
-const DEPARTMENTS = ['Help Desk', 'Operations', 'Finance', 'Legal / Compliance', 'Admin'];
+const DEPARTMENTS = ['Unassigned', 'Help Desk', 'Operations', 'Finance', 'Legal / Compliance', 'Admin'];
 const ASSIGNEES = {
+  'Unassigned': ['Unassigned'],
   'Help Desk': ['Unassigned', 'Helpdesk Agent 1', 'Helpdesk Agent 2'],
   'Operations': ['Unassigned', 'Ramesh Patel', 'Suresh Gupta'],
   'Finance': ['Unassigned', 'Sarah Jenkins', 'Amit Kumar'],
