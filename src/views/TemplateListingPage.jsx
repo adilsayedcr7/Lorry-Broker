@@ -145,11 +145,11 @@ const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack }) => {
                       <span style={{ fontSize: '12px', display: 'inline-flex', padding: '4px 8px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', color: 'var(--text-main)', borderRadius: '6px', fontWeight: '500' }}>{item.type}</span>
                     </td>
                     <td style={{ padding: '16px 20px' }} onClick={e => e.stopPropagation()}>
-                      <div style={{ position: 'relative', display: 'inline-block' }}>
+                      <div style={{ position: 'relative', display: 'inline-block', width: '160px' }}>
                         <select 
                           value={item.department}
                           onChange={(e) => handleDepartmentChange(item.id, e.target.value)}
-                          style={{ appearance: 'none', padding: '6px 32px 6px 12px', borderRadius: '6px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', fontSize: '13px', outline: 'none', cursor: 'pointer', minWidth: '120px', fontWeight: '500' }}
+                          style={{ appearance: 'none', padding: '6px 32px 6px 12px', borderRadius: '6px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', fontSize: '13px', outline: 'none', cursor: 'pointer', width: '100%', fontWeight: '500', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}
                         >
                           {DEPARTMENTS.map(dept => <option key={dept} value={dept}>{dept}</option>)}
                         </select>
@@ -158,11 +158,11 @@ const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack }) => {
                     </td>
                     {!selectedItem && (
                       <td style={{ padding: '16px 20px' }} onClick={e => e.stopPropagation()}>
-                        <div style={{ position: 'relative', display: 'inline-block' }}>
+                        <div style={{ position: 'relative', display: 'inline-block', width: '160px' }}>
                           <select 
                             value={item.assignedTo}
                             onChange={(e) => handleAssigneeChange(item.id, e.target.value)}
-                            style={{ appearance: 'none', padding: '6px 32px 6px 12px', borderRadius: '6px', border: item.assignedTo === 'Unassigned' ? '1px dashed #f59e0b' : '1px solid var(--border-medium)', backgroundColor: item.assignedTo === 'Unassigned' ? 'var(--bg-color)' : 'var(--card-bg)', color: item.assignedTo === 'Unassigned' ? '#f59e0b' : 'var(--text-main)', fontSize: '13px', outline: 'none', cursor: 'pointer', minWidth: '140px', fontWeight: item.assignedTo === 'Unassigned' ? '600' : '500' }}
+                            style={{ appearance: 'none', padding: '6px 32px 6px 12px', borderRadius: '6px', border: item.assignedTo === 'Unassigned' ? '1px dashed #f59e0b' : '1px solid var(--border-medium)', backgroundColor: item.assignedTo === 'Unassigned' ? 'var(--bg-color)' : 'var(--card-bg)', color: item.assignedTo === 'Unassigned' ? '#f59e0b' : 'var(--text-main)', fontSize: '13px', outline: 'none', cursor: 'pointer', width: '100%', fontWeight: item.assignedTo === 'Unassigned' ? '600' : '500', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}
                           >
                             {(ASSIGNEES[item.department] || ['Unassigned']).map(person => <option key={person} value={person}>{person}</option>)}
                           </select>
