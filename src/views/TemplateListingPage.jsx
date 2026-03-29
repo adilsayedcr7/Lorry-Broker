@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   ArrowLeft, Search, Filter, Download, MoreVertical, 
-  MapPin, Clock, FileText, CheckCircle2, ChevronRight, User
+  MapPin, Clock, FileText, CheckCircle2, ChevronRight, User, ChevronDown
 } from 'lucide-react';
 
 const MOCK_TEMPLATE_DATA = [
@@ -145,23 +145,29 @@ const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack }) => {
                       <span style={{ fontSize: '12px', display: 'inline-flex', padding: '4px 8px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', color: 'var(--text-main)', borderRadius: '6px', fontWeight: '500' }}>{item.type}</span>
                     </td>
                     <td style={{ padding: '16px 20px' }} onClick={e => e.stopPropagation()}>
-                      <select 
-                        value={item.department}
-                        onChange={(e) => handleDepartmentChange(item.id, e.target.value)}
-                        style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', fontSize: '13px', outline: 'none', cursor: 'pointer', maxWidth: '140px' }}
-                      >
-                        {DEPARTMENTS.map(dept => <option key={dept} value={dept}>{dept}</option>)}
-                      </select>
+                      <div style={{ position: 'relative', display: 'inline-block' }}>
+                        <select 
+                          value={item.department}
+                          onChange={(e) => handleDepartmentChange(item.id, e.target.value)}
+                          style={{ appearance: 'none', padding: '6px 32px 6px 12px', borderRadius: '6px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', fontSize: '13px', outline: 'none', cursor: 'pointer', minWidth: '120px', fontWeight: '500' }}
+                        >
+                          {DEPARTMENTS.map(dept => <option key={dept} value={dept}>{dept}</option>)}
+                        </select>
+                        <ChevronDown size={14} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: 'var(--text-muted)' }} />
+                      </div>
                     </td>
                     {!selectedItem && (
                       <td style={{ padding: '16px 20px' }} onClick={e => e.stopPropagation()}>
-                        <select 
-                          value={item.assignedTo}
-                          onChange={(e) => handleAssigneeChange(item.id, e.target.value)}
-                          style={{ padding: '6px 10px', borderRadius: '6px', border: item.assignedTo === 'Unassigned' ? '1px dashed #f59e0b' : '1px solid var(--border-medium)', backgroundColor: item.assignedTo === 'Unassigned' ? 'var(--bg-color)' : 'var(--card-bg)', color: item.assignedTo === 'Unassigned' ? '#f59e0b' : 'var(--text-main)', fontSize: '13px', outline: 'none', cursor: 'pointer', maxWidth: '140px', fontWeight: item.assignedTo === 'Unassigned' ? '600' : '400' }}
-                        >
-                          {(ASSIGNEES[item.department] || ['Unassigned']).map(person => <option key={person} value={person}>{person}</option>)}
-                        </select>
+                        <div style={{ position: 'relative', display: 'inline-block' }}>
+                          <select 
+                            value={item.assignedTo}
+                            onChange={(e) => handleAssigneeChange(item.id, e.target.value)}
+                            style={{ appearance: 'none', padding: '6px 32px 6px 12px', borderRadius: '6px', border: item.assignedTo === 'Unassigned' ? '1px dashed #f59e0b' : '1px solid var(--border-medium)', backgroundColor: item.assignedTo === 'Unassigned' ? 'var(--bg-color)' : 'var(--card-bg)', color: item.assignedTo === 'Unassigned' ? '#f59e0b' : 'var(--text-main)', fontSize: '13px', outline: 'none', cursor: 'pointer', minWidth: '140px', fontWeight: item.assignedTo === 'Unassigned' ? '600' : '500' }}
+                          >
+                            {(ASSIGNEES[item.department] || ['Unassigned']).map(person => <option key={person} value={person}>{person}</option>)}
+                          </select>
+                          <ChevronDown size={14} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: item.assignedTo === 'Unassigned' ? '#f59e0b' : 'var(--text-muted)' }} />
+                        </div>
                       </td>
                     )}
                     <td style={{ padding: '16px 20px', textAlign: 'right', color: 'var(--text-muted)' }}>
