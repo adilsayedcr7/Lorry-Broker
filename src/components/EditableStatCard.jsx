@@ -11,6 +11,7 @@ const EditableStatCard = ({
   options = [], 
   activeStats = [],
   onChangeLabel,
+  onClickCard, // New prop for drill-down navigation
   // New style variant for pages like Invoices that have different card structure
   variant = 'default' 
 }) => {
@@ -33,19 +34,23 @@ const EditableStatCard = ({
       ref={dropdownRef}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      onClick={(e) => {
+        if (!isDropdownOpen && onClickCard) onClickCard(label);
+      }}
       style={{
         flex: 1, backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
         padding: variant === 'lucide' ? '20px 24px' : '16px 20px', 
-        boxShadow: 'var(--shadow-sm)',
+        boxShadow: isHovered ? 'var(--shadow-md)' : 'var(--shadow-sm)',
         border: isHovered ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-        position: 'relative', transition: 'all 0.2s', cursor: 'default',
+        position: 'relative', transition: 'all 0.2s', cursor: onClickCard ? 'pointer' : 'default',
+        transform: isHovered && onClickCard ? 'translateY(-2px)' : 'none',
         display: variant === 'lucide' ? 'flex' : 'block',
         alignItems: variant === 'lucide' ? 'center' : 'stretch',
         gap: variant === 'lucide' ? '16px' : '0'
       }}
     >
       <button 
-        onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+        onClick={(e) => { e.stopPropagation(); setIsDropdownOpen(!isDropdownOpen); }}
         style={{
           position: 'absolute', top: '10px', right: '10px', width: '26px', height: '26px', borderRadius: '6px',
           display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--bg-color)',

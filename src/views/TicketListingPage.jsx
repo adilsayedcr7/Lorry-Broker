@@ -70,7 +70,7 @@ const daySuffix = (d) => {
 
 const allTickets = generateTickets();
 
-const TicketListingPage = ({ onOpenTicket }) => {
+const TicketListingPage = ({ onOpenTicket, onStatDrillDown }) => {
   const [ticketsList, setTicketsList] = useState(allTickets);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('All');
@@ -295,6 +295,7 @@ const TicketListingPage = ({ onOpenTicket }) => {
             icon={stat.icon}
             options={STAT_OPTIONS}
             onChangeLabel={(newLabel) => handleStatChange(idx, newLabel)}
+            onClickCard={(label) => onStatDrillDown && onStatDrillDown(label)}
             activeStats={stats.map(s => s.label)}
           />
         ))}

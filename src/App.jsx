@@ -45,6 +45,7 @@ const FinancePayoutsView = React.lazy(() => import('./views/FinancePayoutsView')
 const SystemIntegrationsView = React.lazy(() => import('./views/SystemIntegrationsView'));
 const SystemNotificationsView = React.lazy(() => import('./views/SystemNotificationsView'));
 const SystemDataManagementView = React.lazy(() => import('./views/SystemDataManagementView'));
+const TemplateListingPage = React.lazy(() => import('./views/TemplateListingPage'));
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
@@ -81,6 +82,7 @@ function App() {
   const [hasAnyRejected, setHasAnyRejected] = useState(false);
   const [selectedTicket, setSelectedTicket] = useState(null);
   const [selectedEntity, setSelectedEntity] = useState(null);
+  const [statDrillDownContext, setStatDrillDownContext] = useState(null);
 
   const handleNavigate = (pageId) => {
     setActivePage(pageId);
@@ -181,6 +183,11 @@ function App() {
     setSelectedTicket(null);
   };
 
+  const handleStatDrillDown = (statLabel) => {
+    setStatDrillDownContext(statLabel);
+    setActivePage('statDrillDown');
+  };
+
   // Determine sidebar active page
   const sidebarPage = activePage === 'ticketDetail' ? (selectedTicket && selectedTicket.id.startsWith('KYC') ? 'kycVerification' : 'tickets') : (
     activePage === 'entityDetail' ? (
@@ -213,7 +220,7 @@ function App() {
       case 'moderation':
         return <ModerationView />;
       case 'tickets':
-        return <TicketListingPage onOpenTicket={handleOpenTicket} />;
+        return <TicketListingPage onOpenTicket={handleOpenTicket} onStatDrillDown={handleStatDrillDown} />;
       case 'ticketDetail':
         return (
           <TicketLayout ticketData={getTicketData()} allVerified={allDocsVerified} hasAnyRejected={hasAnyRejected} isKYC={activeTicketType === 'kyc'} onBack={handleBackToListing}>
@@ -262,6 +269,8 @@ function App() {
         return <SystemNotificationsView userRole={userRole} />;
       case 'systemData':
         return <SystemDataManagementView userRole={userRole} />;
+      case 'statDrillDown':
+        return <TemplateListingPage subsetLabel={statDrillDownContext} onBack={() => setActivePage('tickets')} />;
       default:
         return (
           <div style={{
