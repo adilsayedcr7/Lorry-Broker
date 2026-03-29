@@ -20,6 +20,7 @@ const UserTicketListingPage = React.lazy(() => import('./views/UserTicketListing
 const RaiseTicketForm = React.lazy(() => import('./views/RaiseTicketForm'));
 const UserTicketDetailView = React.lazy(() => import('./views/UserTicketDetailView'));
 const SuperAdminDashboard = React.lazy(() => import('./views/SuperAdminDashboard'));
+const UserDashboard = React.lazy(() => import('./views/UserDashboard'));
 const TripsManagementView = React.lazy(() => import('./views/TripsManagementView'));
 const LiveTrackingView = React.lazy(() => import('./views/LiveTrackingView'));
 const LoadMonitoringView = React.lazy(() => import('./views/LoadMonitoringView'));
@@ -57,10 +58,10 @@ function App() {
 
   const toggleTheme = () => setIsDarkMode(!isDarkMode);
 
-  // activePage for admin
   const [activePage, setActivePage] = useState(() => {
-    const role = localStorage.getItem('userRole') || 'admin';
-    return role === 'admin' ? 'dashboard' : 'userTickets';
+    const role = localStorage.getItem('userRole') || 'superadmin';
+    const isInternalAdmin = ['superadmin', 'admin', 'manager', 'finance', 'helpdesk'].includes(role);
+    return 'dashboard';
   });
   const [activeTicketType, setActiveTicketType] = useState('kyc');
   const [allDocsVerified, setAllDocsVerified] = useState(false);
@@ -77,7 +78,7 @@ function App() {
   const handleLogin = (keepLogged, role = 'admin') => {
     setIsAuthenticated(true);
     setUserRole(role);
-    setActivePage(role === 'admin' ? 'dashboard' : 'userTickets');
+    setActivePage('dashboard');
     if (keepLogged) {
       localStorage.setItem('isAuthenticated', 'true');
       localStorage.setItem('userRole', role);
@@ -179,7 +180,7 @@ function App() {
   const renderAdminPage = () => {
     switch (activePage) {
       case 'dashboard':
-        return <SuperAdminDashboard />;
+        return <SuperAdminDashboard userRole={userRole} />;
       case 'trips':
         return <TripsManagementView />;
       case 'liveTracking':
@@ -245,6 +246,8 @@ function App() {
   // --- USER pages ---
   const renderUserPage = () => {
     switch (activePage) {
+      case 'dashboard':
+        return <UserDashboard userRole={userRole} />;
       case 'userTickets':
         return <UserTicketListingPage userRole={userRole} onOpenTicket={handleOpenUserTicket} onRaiseTicket={() => setActivePage('raiseTicket')} />;
       case 'userTicketDetail':
@@ -284,7 +287,7 @@ function App() {
     );
   }
 
-  const isAdminRole = userRole === 'admin';
+  const isAdminRole = ['superadmin', 'admin', 'manager', 'finance', 'helpdesk'].includes(userRole);
 
   return (
     <Layout activePage={sidebarPage} onNavigate={handleNavigate} onLogout={handleLogout} userRole={userRole} isDarkMode={isDarkMode} toggleTheme={toggleTheme}>

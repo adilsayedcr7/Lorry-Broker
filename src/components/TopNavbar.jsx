@@ -1,30 +1,46 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Search, Bell, ChevronDown, User, Settings, LogOut, Moon, Sun } from 'lucide-react';
 
-const MOCK_NOTIFICATIONS = [
-  { id: 1, text: "Hi ABClog123, your account has been created and pending approval.", time: "2m ago", read: false },
-  { id: 2, text: "Ticket #12483982 has been moved to Finance Review.", time: "1h ago", read: false },
-  { id: 3, text: "New Transporter 'FastFreight' uploaded their KYC documents.", time: "3h ago", read: true },
+const RAW_NOTIFICATIONS = [
+  { id: 1, type: 'kyc', text: "New Transporter 'FastFreight' uploaded their KYC documents.", time: "2m ago", read: false },
+  { id: 2, type: 'dispute', text: "Dispute raised: Ticket #12483982.", time: "1h ago", read: false },
+  { id: 3, type: 'payment', text: "Settlement Failure: Payout to Driver #D-8422 failed.", time: "3h ago", read: true },
+  { id: 4, type: 'sos', text: "SOS Alert: Vehicle MP09CD1234 off-route.", time: "4h ago", read: false },
+  { id: 5, type: 'unattended', text: "Trip #T-882 pending assignment for 6 hours.", time: "5h ago", read: false },
 ];
 
-const TopNavbar = ({ onNavigate, onLogout, isDarkMode, toggleTheme }) => {
+const TopNavbar = ({ onNavigate, onLogout, userRole = 'admin', isDarkMode, toggleTheme }) => {
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const notifRef = useRef(null);
-  const profileRef = useRef(null);
+  const nRef = useRef(null);
+  const pRef = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
-      if (notifRef.current && !notifRef.current.contains(e.target)) {
-        setIsNotifOpen(false);
-      }
-      if (profileRef.current && !profileRef.current.contains(e.target)) {
-        setIsProfileOpen(false);
-      }
+      if (nRef.current && !nRef.current.contains(e.target)) setIsNotifOpen(false);
+      if (pRef.current && !pRef.current.contains(e.target)) setIsProfileOpen(false);
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  const isSuper = userRole === 'superadmin';
+  const isAdmin = userRole === 'admin';
+  const isManager = userRole === 'manager';
+  const isFinance = userRole === 'finance';
+  const isHelpdesk = userRole === 'helpdesk';
+
+  const roleLabels = { superadmin: 'Super Admin', admin: 'Platform Admin', manager: 'Operations Manager', finance: 'Finance Officer', helpdesk: 'Help Desk' };
+  
+  const MOCK_NOTIFICATIONS = RAW_NOTIFICATIONS.filter(n => {
+    if (n.type === 'kyc') return !isFinance;
+    if (n.type === 'payment') return !isHelpdesk;
+    if (n.type === 'sos' || n.type === 'unattended') return isSuper || isAdmin || isHelpdesk; 
+    return true;
+  });
+
+  const canViewActiveTripsStat = !isFinance;
+  const canViewFailedTxStat = isSuper || isFinance;
 
   return (
     <header style={{
@@ -79,27 +95,33 @@ const TopNavbar = ({ onNavigate, onLogout, isDarkMode, toggleTheme }) => {
           }} />
           <input 
             type="text"
-            placeholder="Search tickets, users, or IDs…"
+            readOnly={isFinance}
+            placeholder={isFinance ? "Global Search (View Only)" : "Search tickets, users, or IDs…"}
             style={{
               width: '100%',
               padding: '12px 16px 12px 48px',
               borderRadius: '24px',
               border: '1px solid var(--border-medium)',
-              backgroundColor: 'var(--bg-color)',
+              backgroundColor: isFinance ? 'var(--card-bg)' : 'var(--bg-color)',
               fontSize: 'var(--body-md)',
               outline: 'none',
               transition: 'all 0.2s',
-              color: 'var(--text-main)'
+              color: isFinance ? 'var(--text-muted)' : 'var(--text-main)',
+              cursor: isFinance ? 'not-allowed' : 'text'
             }}
             onFocus={(e) => {
-              e.target.style.border = '1px solid var(--primary-blue)';
-              e.target.style.backgroundColor = 'var(--card-bg)';
-              e.target.style.boxShadow = '0 0 0 3px var(--primary-light)';
+              if (!isFinance) {
+                e.target.style.border = '1px solid var(--primary-blue)';
+                e.target.style.backgroundColor = 'var(--card-bg)';
+                e.target.style.boxShadow = '0 0 0 3px var(--primary-light)';
+              }
             }}
             onBlur={(e) => {
-              e.target.style.border = '1px solid var(--border-medium)';
-              e.target.style.backgroundColor = 'var(--bg-color)';
-              e.target.style.boxShadow = 'none';
+              if (!isFinance) {
+                e.target.style.border = '1px solid var(--border-medium)';
+                e.target.style.backgroundColor = 'var(--bg-color)';
+                e.target.style.boxShadow = 'none';
+              }
             }}
           />
         </div>
@@ -128,7 +150,7 @@ const TopNavbar = ({ onNavigate, onLogout, isDarkMode, toggleTheme }) => {
         </button>
 
         {/* Notifications */}
-        <div ref={notifRef} style={{ position: 'relative' }}>
+        <div ref={nRef} style={{ position: 'relative' }}>
           <button style={{
             width: '44px',
             height: '44px',
@@ -180,7 +202,11 @@ const TopNavbar = ({ onNavigate, onLogout, isDarkMode, toggleTheme }) => {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 20px 12px 20px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)' }}>Notifications</span>
-                  <span style={{ backgroundColor: 'var(--semantic-error-text)', color: 'white', borderRadius: '10px', padding: '2px 6px', fontSize: '10px', fontWeight: '600' }}>02</span>
+                  {MOCK_NOTIFICATIONS.length > 0 && (
+                    <span style={{ backgroundColor: 'var(--semantic-error-text)', color: 'white', borderRadius: '10px', padding: '2px 6px', fontSize: '10px', fontWeight: '600' }}>
+                      {MOCK_NOTIFICATIONS.filter(n => !n.read).length}
+                    </span>
+                  )}
                 </div>
                 <button style={{ color: 'var(--text-main)', textDecoration: 'underline', fontSize: '12px', background: 'none', border: 'none', cursor: 'pointer', outline: 'none' }}>
                   Mark all as Read
@@ -229,7 +255,7 @@ const TopNavbar = ({ onNavigate, onLogout, isDarkMode, toggleTheme }) => {
         </div>
 
         {/* Profile */}
-        <div ref={profileRef} style={{ position: 'relative' }}>
+        <div ref={pRef} style={{ position: 'relative' }}>
           <div style={{
             display: 'flex',
             alignItems: 'center',
@@ -262,7 +288,7 @@ const TopNavbar = ({ onNavigate, onLogout, isDarkMode, toggleTheme }) => {
             </div>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <span style={{ fontSize: 'var(--body-md)', fontWeight: '600', color: 'var(--text-main)', lineHeight: '1.2' }}>LorryB</span>
-              <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>Admin</span>
+              <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>{roleLabels[userRole] || 'Admin'}</span>
             </div>
             <ChevronDown size={16} color="var(--text-muted)" style={{ marginLeft: '8px', transition: 'transform 0.2s', transform: isProfileOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
           </div>
@@ -283,8 +309,8 @@ const TopNavbar = ({ onNavigate, onLogout, isDarkMode, toggleTheme }) => {
               padding: '8px'
             }}>
               <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-light)', marginBottom: '8px', display: 'flex', flexDirection: 'column' }}>
-                <span style={{ fontSize: 'var(--body-md)', fontWeight: '600', color: 'var(--text-main)' }}>Signed in as</span>
-                <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>lorryb@example.com</span>
+                <span style={{ fontSize: 'var(--body-md)', fontWeight: '600', color: 'var(--text-main)' }}>{roleLabels[userRole] || 'Admin'}</span>
+                <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>{userRole}@lorry.com</span>
               </div>
               
               <ProfileMenuItem icon={<User size={16} />} label="My Profile" onClick={() => { setIsProfileOpen(false); if(onNavigate) onNavigate('settings'); }} />

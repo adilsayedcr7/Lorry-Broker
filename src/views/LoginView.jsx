@@ -22,7 +22,16 @@ const LoginView = ({ onLogin, onSwitchToUser }) => {
         setViewState('locked');
       } else {
         setViewState('default');
-        onLogin && onLogin(keepLogged, 'admin');
+        
+        // Mock RBAC logic
+        let roleString = 'admin'; // fallback
+        if (email === 'superadmin@lorry.com') roleString = 'superadmin';
+        else if (email === 'admin@lorry.com') roleString = 'admin';
+        else if (email === 'manager@lorry.com') roleString = 'manager';
+        else if (email === 'finance@lorry.com') roleString = 'finance';
+        else if (email === 'helpdesk@lorry.com') roleString = 'helpdesk';
+
+        onLogin && onLogin(keepLogged, roleString);
       }
     }, 1500);
   };

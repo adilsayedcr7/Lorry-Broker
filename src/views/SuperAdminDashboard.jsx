@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Truck, FileCheck, DollarSign, AlertTriangle, Users, BarChart2, PieChart as PieChartIcon, Activity, ChevronRight, Download, Plus, Settings, Pencil, LayoutGrid } from 'lucide-react';
+import { Truck, FileCheck, DollarSign, AlertTriangle, Users, BarChart2, PieChart as PieChartIcon, Activity, ChevronRight, Download, Plus, Settings, Pencil, LayoutGrid, Clock, Wallet, XCircle } from 'lucide-react';
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 
 // --- MOCK DATA ---
@@ -36,16 +36,20 @@ const TICKET_DISTRIBUTION = [
 ];
 
 const ALERTS = [
-  { id: 1, type: 'kyc', message: '3 new transporter companies await KYC verification.', time: '10 mins ago', color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
-  { id: 2, type: 'payment', message: 'Settlement failure for Trip #TR-99021 (Amount: ₹45,000).', time: '1 hr ago', color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
-  { id: 3, type: 'system', message: 'High API latency detected from payment gateway partner.', time: '2 hrs ago', color: '#8b5cf6', bg: '#ede9fe' },
+  { id: 1, type: 'kyc', message: '3 new transporter companies await KYC verification.', time: '10 mins ago', color: 'var(--semantic-warning-text)' },
+  { id: 2, type: 'settlement', message: 'Settlement failure for Trip #TR-99021 (Amount: ₹45,000).', time: '1 hr ago', color: 'var(--semantic-error-text)' },
+  { id: 3, type: 'latency', message: 'High API latency detected from payment gateway partner.', time: '2 hrs ago', color: '#8b5cf6' },
+  { id: 4, type: 'expired', message: 'Insurance documents for 5 vehicles have expired today.', time: '4 hrs ago', color: 'var(--semantic-warning-text)' },
+  { id: 5, type: 'sos', message: 'Driver #D-822 triggered SOS button on Trip #T-990.', time: 'Just now', color: 'var(--semantic-error-text)' },
+  { id: 6, type: 'stuck', message: 'Trip #T-882 pending assignment for 6 hours.', time: '3 hrs ago', color: 'var(--semantic-info-text)' },
+  { id: 7, type: 'fraud', message: 'High-risk flag: Duplicate RC detected for MP09CD1234.', time: '5 hrs ago', color: 'var(--semantic-error-text)' },
 ];
 
 const ACTIVITY_FEED = [
   { id: 1, action: 'New Load Posted', detail: 'ABC Logistics posted a 20MT load (Delhi → Mumbai)', time: 'Just now', icon: Truck, color: 'var(--semantic-info-text)', bg: 'var(--semantic-info-bg)' },
   { id: 2, action: 'Trip Completed', detail: 'Ramesh Fleet delivered Load #LD-8821 in Pune.', time: '12 mins ago', icon: FileCheck, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
   { id: 3, action: 'User Disputed', detail: 'Ticket #DIS10002 raised for damage claims.', time: '45 mins ago', icon: AlertTriangle, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
-  { id: 4, action: 'User Onboarded', detail: 'XYZ Transports completed OTP verification.', time: '1 hr ago', icon: Users, color: '#8b5cf6', bg: '#ede9fe' },
+  { id: 4, action: 'User Onboarded', detail: 'XYZ Transports completed OTP verification.', time: '1 hr ago', icon: Users, color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.15)' },
 ];
 
 const TOP_PERFORMERS = [
@@ -56,25 +60,33 @@ const TOP_PERFORMERS = [
 
 const STAT_OPTIONS = [
   { label: 'Active Trips', value: '2,481', subtext: 'In-transit right now', icon: Truck, color: 'var(--semantic-info-text)', bg: 'var(--semantic-info-bg)' },
+  { label: 'Pending Assignment', value: '342', subtext: 'Trips awaiting drivers', icon: Clock, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
   { label: 'Pending KYC', value: '142', subtext: 'Requires admin review', icon: FileCheck, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
   { label: 'Monthly GMV', value: '₹4.2 Cr', subtext: '+12% from last month', icon: DollarSign, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
   { label: 'Open Escalations', value: '18', subtext: 'Needs immediate action', icon: AlertTriangle, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
   { label: 'Total Users', value: '7,800', subtext: 'Registered entities', icon: Users, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
   { label: 'System Uptime', value: '99.9%', subtext: 'Last 30 days', icon: Activity, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
-  { label: 'Avg Trip Value', value: '₹14.5k', subtext: 'Per successfully completed trip', icon: DollarSign, color: '#8b5cf6', bg: '#f5f3ff' },
-  { label: 'Fleet Utilization', value: '82%', subtext: 'Active vs Registered vehicles', icon: Truck, color: 'var(--semantic-info-text)', bg: 'var(--semantic-info-bg)' },
-  { label: 'Carrier Growth', value: '+42', subtext: 'New transporters this week', icon: Users, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
+  { label: 'Failed Transactions', value: '24', subtext: 'Today', icon: XCircle, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
+  { label: 'Platform Revenue', value: '₹1.1L', subtext: 'Commission collected today', icon: Wallet, color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.15)' },
 ];
 
 const ALL_CHART_OPTIONS = [
   { key: 'load_volume', label: 'Load Volume Tracking', type: 'graph', group: 'Operations' },
-  { key: 'revenue', label: 'Revenue & Margin Growth', type: 'graph', group: 'Finance' },
+  { key: 'revenue_growth', label: 'Revenue & Margin Growth', type: 'graph', group: 'Finance' },
   { key: 'user_dist', label: 'User Distribution', type: 'pie', group: 'Demographics' },
   { key: 'ticket_dist', label: 'Support Ticket Categories', type: 'pie', group: 'Support' },
+  { key: 'heatmap', label: 'Load Demand vs Driver Supply Heatmap', type: 'graph', group: 'Operations' },
+  { key: 'avg_cost', label: 'Avg Cost per KM', type: 'graph', group: 'Finance' },
+  { key: 'ontime_delivery', label: 'On-Time Delivery Performance %', type: 'graph', group: 'Operations' },
+  { key: 'escrow_flow', label: 'Escrow Flow', type: 'graph', group: 'Finance' },
+  { key: 'dispute_trend', label: 'Dispute Trend (Monthly)', type: 'graph', group: 'Support' },
+  { key: 'platform_fee', label: 'Platform Fee collected', type: 'graph', group: 'Finance' },
+  { key: 'fleet_utilisation', label: 'Fleet Utilisation %', type: 'pie', group: 'Operations' },
+  { key: 'kyc_approval', label: 'KYC Approval Rate', type: 'pie', group: 'Demographics' },
 ];
 
 // --- REUSABLE UI COMPONENTS ---
-const StatCard = ({ opt, onChangeLabel, activeStats = [] }) => {
+const StatCard = ({ userRole, opt, onChangeLabel, activeStats = [] }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const dropdownRef = useRef(null);
@@ -88,6 +100,16 @@ const StatCard = ({ opt, onChangeLabel, activeStats = [] }) => {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  const isMetricAllowed = (label) => {
+    if (userRole === 'superadmin') return true;
+    if (['Active Trips', 'Pending Assignment', 'Total Users'].includes(label)) return ['admin', 'manager', 'helpdesk'].includes(userRole);
+    if (['Pending KYC'].includes(label)) return ['admin', 'manager', 'helpdesk'].includes(userRole);
+    if (['Open Escalations'].includes(label)) return true;
+    if (['Monthly GMV', 'Failed Transactions', 'Platform Revenue'].includes(label)) return userRole === 'finance';
+    if (['System Uptime'].includes(label)) return false; 
+    return true;
+  };
 
   return (
     <div 
@@ -121,8 +143,8 @@ const StatCard = ({ opt, onChangeLabel, activeStats = [] }) => {
           border: '1px solid var(--border-medium)', borderRadius: '10px', boxShadow: 'var(--shadow-md)',
           zIndex: 20, padding: '4px'
         }}>
-          {STAT_OPTIONS.filter(o => !activeStats.some(s => s.label === o.label)).length > 0 ? (
-            STAT_OPTIONS.filter(o => !activeStats.some(s => s.label === o.label)).map(o => (
+          {STAT_OPTIONS.filter(o => isMetricAllowed(o.label) && !activeStats.includes(o.label)).length > 0 ? (
+            STAT_OPTIONS.filter(o => isMetricAllowed(o.label) && !activeStats.includes(o.label)).map(o => (
               <button
                 key={o.label}
                 onClick={() => { onChangeLabel(o); setIsDropdownOpen(false); }}
@@ -158,10 +180,31 @@ const StatCard = ({ opt, onChangeLabel, activeStats = [] }) => {
   );
 };
 
-const ChartCard = ({ title, subtitle, icon: Icon, allOptions, activeKey, currentType, onSelect, children }) => {
+const ChartCard = ({ userRole, title, subtitle, icon: Icon, allOptions, activeKey, currentType, onSelect, children }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const dropdownRef = useRef(null);
+
+  const isMetricAllowed = (label) => {
+    if (userRole === 'superadmin') return true;
+    if (['Active Trips', 'Pending Assignment', 'Total Users'].includes(label)) return ['admin', 'manager', 'helpdesk'].includes(userRole);
+    if (['Pending KYC'].includes(label)) return ['admin', 'manager', 'helpdesk'].includes(userRole);
+    if (['Open Escalations'].includes(label)) return true;
+    if (['Monthly GMV', 'Failed Transactions', 'Platform Revenue'].includes(label)) return userRole === 'finance';
+    if (['System Uptime'].includes(label)) return false; 
+    return true;
+  };
+
+  const isChartAllowed = (key) => {
+    if (userRole === 'superadmin') return true;
+    if (['load_volume', 'user_dist', 'dispute_trend', 'ontime_delivery'].includes(key)) return ['admin', 'manager', 'helpdesk'].includes(userRole);
+    if (['revenue_growth', 'escrow_flow', 'platform_fee', 'avg_cost'].includes(key)) return userRole === 'finance';
+    if (key === 'ticket_dist') return ['admin', 'manager', 'helpdesk'].includes(userRole);
+    if (key === 'heatmap') return ['admin', 'manager'].includes(userRole);
+    if (key === 'fleet_utilisation') return ['admin', 'manager'].includes(userRole);
+    if (key === 'kyc_approval') return ['admin', 'helpdesk'].includes(userRole);
+    return true;
+  };
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -191,7 +234,7 @@ const ChartCard = ({ title, subtitle, icon: Icon, allOptions, activeKey, current
       <button 
         onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         style={{
-          position: 'absolute', top: '14px', right: '14px', width: '26px', height: '26px', borderRadius: '6px',
+          position: 'absolute', top: '12px', right: '12px', width: '24px', height: '24px', borderRadius: '6px',
           display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--bg-color)',
           border: '1px solid var(--border-light)', color: 'var(--text-lighter)', cursor: 'pointer',
           opacity: isHovered || isDropdownOpen ? 1 : 0, transition: 'opacity 0.15s, background-color 0.15s', zIndex: 2
@@ -213,28 +256,32 @@ const ChartCard = ({ title, subtitle, icon: Icon, allOptions, activeKey, current
               <div style={{ padding: '6px 10px 4px', fontSize: '10px', fontWeight: '700', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <BarChart2 size={11} /> Graphs
               </div>
-              {Object.entries(graphGroups).map(([group, items]) => (
-                <React.Fragment key={group}>
-                  <div style={{ padding: '4px 10px 2px', fontSize: '10px', fontWeight: '600', color: 'var(--border-dark)', letterSpacing: '0.3px' }}>{group}</div>
-                  {items.map(o => (
-                    <button
-                      key={o.key}
-                      onClick={() => { onSelect(o.key, 'graph'); setIsDropdownOpen(false); }}
-                      style={{
-                        width: '100%', textAlign: 'left', padding: '7px 12px', fontSize: '12px',
-                        fontWeight: o.key === activeKey ? '600' : '400',
-                        color: o.key === activeKey ? 'var(--primary-blue)' : 'var(--text-main)',
-                        backgroundColor: o.key === activeKey ? 'var(--primary-light)' : 'transparent',
-                        borderRadius: '6px', cursor: 'pointer', transition: 'background-color 0.1s',
-                      }}
-                      onMouseOver={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
-                      onMouseOut={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = 'transparent'; }}
-                    >
-                      {o.label}
-                    </button>
-                  ))}
-                </React.Fragment>
-              ))}
+              {Object.entries(graphGroups).map(([group, items]) => {
+                const allowedItems = items.filter(o => isChartAllowed(o.key));
+                if (allowedItems.length === 0) return null;
+                return (
+                  <React.Fragment key={group}>
+                    <div style={{ padding: '4px 10px 2px', fontSize: '10px', fontWeight: '600', color: 'var(--border-dark)', letterSpacing: '0.3px' }}>{group}</div>
+                    {allowedItems.map(o => (
+                      <button
+                        key={o.key}
+                        onClick={() => { onSelect(o.key, 'graph'); setIsDropdownOpen(false); }}
+                        style={{
+                          width: '100%', textAlign: 'left', padding: '7px 12px', fontSize: '12px',
+                          fontWeight: o.key === activeKey ? '600' : '400',
+                          color: o.key === activeKey ? 'var(--primary-blue)' : 'var(--text-main)',
+                          backgroundColor: o.key === activeKey ? 'var(--primary-light)' : 'transparent',
+                          borderRadius: '6px', cursor: 'pointer', transition: 'background-color 0.1s',
+                        }}
+                        onMouseOver={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
+                        onMouseOut={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = 'transparent'; }}
+                      >
+                        {o.label}
+                      </button>
+                    ))}
+                  </React.Fragment>
+                );
+              })}
             </>
           )}
 
@@ -243,28 +290,32 @@ const ChartCard = ({ title, subtitle, icon: Icon, allOptions, activeKey, current
               <div style={{ padding: '6px 10px 4px', fontSize: '10px', fontWeight: '700', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <PieChartIcon size={11} /> Pie Charts
               </div>
-              {Object.entries(pieGroups).map(([group, items]) => (
-                <React.Fragment key={group}>
-                  <div style={{ padding: '4px 10px 2px', fontSize: '10px', fontWeight: '600', color: 'var(--border-dark)', letterSpacing: '0.3px' }}>{group}</div>
-                  {items.map(o => (
-                    <button
-                      key={o.key}
-                      onClick={() => { onSelect(o.key, 'pie'); setIsDropdownOpen(false); }}
-                      style={{
-                        width: '100%', textAlign: 'left', padding: '7px 12px', fontSize: '12px',
-                        fontWeight: o.key === activeKey ? '600' : '400',
-                        color: o.key === activeKey ? 'var(--primary-blue)' : 'var(--text-main)',
-                        backgroundColor: o.key === activeKey ? 'var(--primary-light)' : 'transparent',
-                        borderRadius: '6px', cursor: 'pointer', transition: 'background-color 0.1s',
-                      }}
-                      onMouseOver={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
-                      onMouseOut={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = 'transparent'; }}
-                    >
-                      {o.label}
-                    </button>
-                  ))}
-                </React.Fragment>
-              ))}
+              {Object.entries(pieGroups).map(([group, items]) => {
+                const allowedItems = items.filter(o => isChartAllowed(o.key));
+                if (allowedItems.length === 0) return null;
+                return (
+                  <React.Fragment key={group}>
+                    <div style={{ padding: '4px 10px 2px', fontSize: '10px', fontWeight: '600', color: 'var(--border-dark)', letterSpacing: '0.3px' }}>{group}</div>
+                    {allowedItems.map(o => (
+                      <button
+                        key={o.key}
+                        onClick={() => { onSelect(o.key, 'pie'); setIsDropdownOpen(false); }}
+                        style={{
+                          width: '100%', textAlign: 'left', padding: '7px 12px', fontSize: '12px',
+                          fontWeight: o.key === activeKey ? '600' : '400',
+                          color: o.key === activeKey ? 'var(--primary-blue)' : 'var(--text-main)',
+                          backgroundColor: o.key === activeKey ? 'var(--primary-light)' : 'transparent',
+                          borderRadius: '6px', cursor: 'pointer', transition: 'background-color 0.1s',
+                        }}
+                        onMouseOver={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
+                        onMouseOut={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = 'transparent'; }}
+                      >
+                        {o.label}
+                      </button>
+                    ))}
+                  </React.Fragment>
+                );
+              })}
             </>
           )}
         </div>
@@ -304,7 +355,7 @@ const CustomTooltip = ({ active, payload, label }) => {
 };
 
 // --- DASHBOARD PAGE ---
-const SuperAdminDashboard = () => {
+const SuperAdminDashboard = ({ userRole = 'superadmin' }) => {
   const [currentLayout, setCurrentLayout] = useState('grid');
   const [isLayoutDropdownOpen, setIsLayoutDropdownOpen] = useState(false);
   const layoutDropdownRef = useRef(null);
@@ -317,27 +368,89 @@ const SuperAdminDashboard = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Use all 6 stat options for the grid layout
-  const [activeStats, setActiveStats] = useState([
-    STAT_OPTIONS[0], STAT_OPTIONS[1], STAT_OPTIONS[2], 
-    STAT_OPTIONS[3], STAT_OPTIONS[4], STAT_OPTIONS[5]
-  ]);
+  // RBAC Setup
+  const isSuper = userRole === 'superadmin';
+  const isAdmin = userRole === 'admin';
+  const isManager = userRole === 'manager';
+  const isFinance = userRole === 'finance';
+  const isHelpdesk = userRole === 'helpdesk';
 
-  const [activeGraphs, setActiveGraphs] = useState([
-    { key: 'load_volume', type: 'graph' },
-    { key: 'revenue', type: 'graph' }
-  ]);
+  // Permission Logic
+  const canViewAlerts = true; // Everyone sees alerts
+  const canViewTopPerformers = isAdmin || isManager || isSuper;
+  const canViewActivityFeed = isAdmin || isManager || isSuper || isHelpdesk;
+  const canViewQuickActions = true;
+  const canAddInternalUser = isSuper;
+  const canBulkApproveKYC = isSuper || isAdmin || isHelpdesk;
+  const canExportReport = isSuper || isFinance || isAdmin;
+  const canResolveSOS = isSuper || isAdmin || isManager || isHelpdesk;
+  const canViewViewEscalated = isSuper || isHelpdesk || isAdmin;
+  const canViewSystemConfig = isSuper;
 
-  const [activePies, setActivePies] = useState([
-    { key: 'user_dist', type: 'pie' },
-    { key: 'ticket_dist', type: 'pie' }
-  ]);
+  // Role-Based Access for KPI Metrics
+  const isMetricAllowed = (label) => {
+    if (isSuper) return true;
+    if (['Active Trips', 'Pending Assignment', 'Total Users'].includes(label)) return isAdmin || isManager || isHelpdesk;
+    if (['Pending KYC'].includes(label)) return isAdmin || isManager || isHelpdesk;
+    if (['Open Escalations'].includes(label)) return true;
+    if (['Monthly GMV', 'Failed Transactions', 'Platform Revenue'].includes(label)) return isFinance;
+    if (['System Uptime'].includes(label)) return false; 
+    return true;
+  };
+
+  // Role-Based Access for Charts
+  const isChartAllowed = (key) => {
+    if (isSuper) return true;
+    if (['load_volume', 'user_dist', 'dispute_trend', 'ontime_delivery'].includes(key)) return isAdmin || isManager || isHelpdesk;
+    if (['revenue_growth', 'escrow_flow', 'platform_fee', 'avg_cost'].includes(key)) return isFinance;
+    if (key === 'ticket_dist') return isAdmin || isManager || isHelpdesk;
+    if (key === 'heatmap') return isAdmin || isManager;
+    if (key === 'fleet_utilisation') return isAdmin || isManager;
+    if (key === 'kyc_approval') return isAdmin || isHelpdesk;
+    return true;
+  };
+
+  // Resolve Default Dashbaord Content based on Role
+  const getDefaultStatsForRole = () => {
+    const allowed = STAT_OPTIONS.filter(opt => isMetricAllowed(opt.label));
+    if (allowed.length === 0) return Array(6).fill(STAT_OPTIONS[0]);
+    const slots = [];
+    for(let i=0; i<6; i++) {
+        slots.push(allowed[i % allowed.length]);
+    }
+    return slots;
+  };
+
+  const getDefaultChartsForRole = (type) => {
+    const allowed = ALL_CHART_OPTIONS.filter(opt => opt.type === type && isChartAllowed(opt.key));
+    if (allowed.length === 0) {
+      // Return placeholders if nothing allowed
+      return Array(2).fill(ALL_CHART_OPTIONS.find(o => o.type === type) || ALL_CHART_OPTIONS[0]);
+    }
+    const slots = [];
+    const count = 2; 
+    for(let i=0; i<count; i++) {
+        slots.push(allowed[i % allowed.length]);
+    }
+    return slots;
+  };
+
+  const [activeStats, setActiveStats] = useState(() => getDefaultStatsForRole());
+  const [activeGraphs, setActiveGraphs] = useState(() => getDefaultChartsForRole('graph'));
+  const [activePies, setActivePies] = useState(() => getDefaultChartsForRole('pie'));
 
   const handleStatChange = (index, newOpt) => {
     const newStats = [...activeStats];
     newStats[index] = newOpt;
     setActiveStats(newStats);
   };
+
+  // Sync state when role changes
+  useEffect(() => {
+    setActiveStats(getDefaultStatsForRole());
+    setActiveGraphs(getDefaultChartsForRole('graph'));
+    setActivePies(getDefaultChartsForRole('pie'));
+  }, [userRole]);
 
   const renderGraph = (key) => {
     if (key === 'load_volume') {
@@ -347,14 +460,14 @@ const SuperAdminDashboard = () => {
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke='var(--bg-color)' />
             <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--text-lighter)' }} dy={10} />
             <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--text-lighter)' }} />
-            <RechartsTooltip content={<CustomTooltip />} cursor={{ fill: 'var(--bg-color)' }} />
+            <RechartsTooltip content={<CustomTooltip />} cursor={{ fill: 'var(--text-main)', fillOpacity: 0.05 }} />
             <Bar dataKey="posted" name="Loads Posted" fill="var(--semantic-info-text)" radius={[4, 4, 0, 0]} maxBarSize={40} isAnimationActive={false} />
             <Bar dataKey="completed" name="Trips Completed" fill="var(--semantic-success-text)" radius={[4, 4, 0, 0]} maxBarSize={40} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       );
     }
-    if (key === 'revenue') {
+    if (key === 'revenue_growth') {
       return (
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={REVENUE_DATA} margin={{ top: 10, right: 10, left: -5, bottom: 0 }}>
@@ -368,47 +481,46 @@ const SuperAdminDashboard = () => {
         </ResponsiveContainer>
       );
     }
+    if (key === 'heatmap' || key === 'ontime_delivery' || key === 'escrow_flow' || key === 'dispute_trend' || key === 'avg_cost' || key === 'platform_fee') {
+      // Functional placeholders for the remaining metrics using variations of the same data for now
+      return (
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={LOAD_VOLUME_DATA} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke='var(--bg-color)' />
+            <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--text-lighter)' }} dy={10} />
+            <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--text-lighter)' }} />
+            <RechartsTooltip content={<CustomTooltip />} cursor={{ fill: 'var(--text-main)', fillOpacity: 0.05 }} />
+            <Bar dataKey="posted" fill={key === 'heatmap' ? 'var(--semantic-error-text)' : 'var(--primary-blue)'} radius={[4, 4, 0, 0]} maxBarSize={40} isAnimationActive={false} />
+          </BarChart>
+        </ResponsiveContainer>
+      );
+    }
     return null;
   };
 
   const renderPie = (key) => {
-    if (key === 'user_dist') {
-      return (
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Pie data={USER_DISTRIBUTION} cx="50%" cy="50%" innerRadius={70} outerRadius={100} paddingAngle={2} dataKey="value" stroke="none" isAnimationActive={false}>
-              {USER_DISTRIBUTION.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
-            </Pie>
-            <RechartsTooltip content={<CustomTooltip />} />
-            <Legend layout="vertical" verticalAlign="middle" align="right" iconType="circle" wrapperStyle={{ fontSize: '12px', color: 'var(--text-muted)' }} />
-          </PieChart>
-        </ResponsiveContainer>
-      );
-    }
-    if (key === 'ticket_dist') {
-      return (
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Pie data={TICKET_DISTRIBUTION} cx="50%" cy="50%" innerRadius={70} outerRadius={100} paddingAngle={2} dataKey="value" stroke="none" isAnimationActive={false}>
-              {TICKET_DISTRIBUTION.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
-            </Pie>
-            <RechartsTooltip content={<CustomTooltip />} />
-            <Legend layout="vertical" verticalAlign="middle" align="right" iconType="circle" wrapperStyle={{ fontSize: '12px', color: 'var(--text-muted)' }} />
-          </PieChart>
-        </ResponsiveContainer>
-      );
-    }
-    return null;
+    const data = (key === 'user_dist' || key === 'kyc_approval') ? USER_DISTRIBUTION : TICKET_DISTRIBUTION;
+    return (
+      <ResponsiveContainer width="100%" height="100%">
+        <PieChart>
+          <Pie data={data} cx="50%" cy="50%" innerRadius={70} outerRadius={100} paddingAngle={2} dataKey="value" stroke="none" isAnimationActive={false}>
+            {data.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
+          </Pie>
+          <RechartsTooltip content={<CustomTooltip />} />
+          <Legend layout="vertical" verticalAlign="middle" align="right" iconType="circle" wrapperStyle={{ fontSize: '12px', color: 'var(--text-muted)' }} />
+        </PieChart>
+      </ResponsiveContainer>
+    );
   };
 
   // --- REUSABLE WIDGET BLOCKS ---
   const renderGraphsBlock = () => (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '20px' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: 'var(--island-gap)' }}>
       {activeGraphs.map((card, idx) => {
         const opt = ALL_CHART_OPTIONS.find(o => o.key === card.key);
         return (
           <ChartCard 
-            key={idx} title={opt?.label || ''} subtitle={opt?.group || ''} icon={BarChart2}
+            key={idx} userRole={userRole} title={opt?.label || ''} subtitle={opt?.group || ''} icon={BarChart2}
             allOptions={ALL_CHART_OPTIONS} activeKey={card.key} currentType={card.type}
             onSelect={(newKey, newType) => {
               const newGraphs = [...activeGraphs]; newGraphs[idx] = { key: newKey, type: newType }; setActiveGraphs(newGraphs);
@@ -422,12 +534,12 @@ const SuperAdminDashboard = () => {
   );
 
   const renderPiesBlock = (extraStyles = {}) => (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '20px', ...extraStyles }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: 'var(--island-gap)', ...extraStyles }}>
       {activePies.map((card, idx) => {
         const opt = ALL_CHART_OPTIONS.find(o => o.key === card.key);
         return (
           <ChartCard 
-            key={idx} title={opt?.label || ''} subtitle={opt?.group || ''} icon={PieChartIcon}
+            key={idx} userRole={userRole} title={opt?.label || ''} subtitle={opt?.group || ''} icon={PieChartIcon}
             allOptions={ALL_CHART_OPTIONS} activeKey={card.key} currentType={card.type}
             onSelect={(newKey, newType) => {
               const newPies = [...activePies]; newPies[idx] = { key: newKey, type: newType }; setActivePies(newPies);
@@ -440,15 +552,31 @@ const SuperAdminDashboard = () => {
     </div>
   );
 
-  const renderAlertsWidget = () => (
+  const renderAlertsWidget = () => {
+    if (!canViewAlerts) return null;
+    
+    const filteredAlerts = ALERTS.filter(alert => {
+      if (alert.type === 'kyc') return isSuper || isAdmin || isManager || isHelpdesk;
+      if (alert.type === 'settlement') return isSuper || isFinance;
+      if (alert.type === 'latency') return isSuper;
+      if (alert.type === 'expired') return isSuper || isAdmin || isManager || isHelpdesk;
+      if (alert.type === 'sos') return isSuper || isAdmin || isManager || isHelpdesk;
+      if (alert.type === 'stuck') return isSuper || isAdmin || isManager || isHelpdesk;
+      if (alert.type === 'fraud') return isSuper || isAdmin;
+      return true;
+    });
+
+    if (filteredAlerts.length === 0) return null;
+
+    return (
     <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div style={{ padding: '20px', borderBottom: '1px solid var(--border-light)' }}>
         <h3 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
           <AlertTriangle size={16} color="var(--semantic-error-text)" /> Requires Attention
         </h3>
       </div>
-      <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px', flex: 1, overflowY: 'auto' }}>
-        {ALERTS.map(alert => (
+      <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px', flex: 1, overflowY: 'auto', maxHeight: '255px' }}>
+        {filteredAlerts.map(alert => (
           <div key={alert.id} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
             <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: alert.color, marginTop: '6px', flexShrink: 0 }} />
             <div>
@@ -459,14 +587,17 @@ const SuperAdminDashboard = () => {
         ))}
       </div>
     </div>
-  );
+    );
+  };
 
-  const renderTopPerformersWidget = () => (
-    <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', boxShadow: 'var(--shadow-sm)', height: '100%' }}>
+  const renderTopPerformersWidget = () => {
+    if (!canViewTopPerformers) return null;
+    return (
+    <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', boxShadow: 'var(--shadow-sm)', height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-light)' }}>
         <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>Top Performers</h3>
       </div>
-      <div style={{ padding: '12px 20px' }}>
+      <div style={{ padding: '12px 20px', flex: 1, overflowY: 'auto' }}>
         {TOP_PERFORMERS.map((p, idx) => (
           <div key={p.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 0', borderBottom: idx !== TOP_PERFORMERS.length - 1 ? '1px solid var(--border-light)' : 'none' }}>
             <div>
@@ -478,9 +609,12 @@ const SuperAdminDashboard = () => {
         ))}
       </div>
     </div>
-  );
+    );
+  };
 
-  const renderActivityFeedWidget = () => (
+  const renderActivityFeedWidget = () => {
+    if (!canViewActivityFeed) return null;
+    return (
     <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div style={{ padding: '20px', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h3 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -509,34 +643,69 @@ const SuperAdminDashboard = () => {
         })}
       </div>
     </div>
-  );
+    );
+  };
 
-  const renderQuickActionsWidget = () => (
-    <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px', height: '100%', boxShadow: 'var(--shadow-sm)' }}>
-      <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>Quick Actions</h3>
-      <button style={{ width: '100%', padding: '10px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '8px', color: 'var(--primary-blue)', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer', transition: 'all 0.2s' }}
-        onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.borderColor = 'var(--primary-blue)'; }}
-        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.borderColor = 'var(--border-medium)'; }}
-      >
-        <Plus size={16} /> Add Internal User
-      </button>
-      <button style={{ width: '100%', padding: '10px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '8px', color: 'var(--primary-blue)', fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer', transition: 'all 0.2s' }}
-        onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.borderColor = 'var(--primary-blue)'; }}
-        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.borderColor = 'var(--border-medium)'; }}
-      >
-        <FileCheck size={16} /> Bulk KYC Approval
-      </button>
-    </div>
-  );
+  const renderQuickActionsWidget = () => {
+    if (!canViewQuickActions) return null;
+
+    const actionButtonStyle = { 
+      padding: '8px 16px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', 
+      borderRadius: '8px', color: 'var(--primary-blue)', fontSize: '13px', fontWeight: '600', 
+      display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', transition: 'all 0.2s' 
+    };
+
+    return (
+      <div style={{ 
+        backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', 
+        padding: '12px 24px', display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap',
+        boxShadow: 'var(--shadow-sm)' 
+      }}>
+        <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-main)', marginRight: '8px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+          Quick Actions:
+        </span>
+        
+        {canAddInternalUser && (
+          <button style={actionButtonStyle} onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.borderColor = 'var(--primary-blue)'; }} onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.borderColor = 'var(--border-medium)'; }}>
+            <Plus size={16} /> Add Internal User
+          </button>
+        )}
+
+        {canBulkApproveKYC && (
+          <button style={actionButtonStyle} onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.borderColor = 'var(--primary-blue)'; }} onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.borderColor = 'var(--border-medium)'; }}>
+            <FileCheck size={16} /> Bulk KYC Approval
+          </button>
+        )}
+
+        {canExportReport && (
+          <button style={actionButtonStyle} onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.borderColor = 'var(--primary-blue)'; }} onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.borderColor = 'var(--border-medium)'; }}>
+            <Download size={16} /> Export Report
+          </button>
+        )}
+
+        {canResolveSOS && (
+          <button style={actionButtonStyle} onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.borderColor = 'var(--primary-blue)'; }} onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.borderColor = 'var(--border-medium)'; }}>
+            <AlertTriangle size={16} color="var(--semantic-error-text)" /> Resolve SOS
+          </button>
+        )}
+
+        {canViewViewEscalated && (
+          <button style={actionButtonStyle} onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.borderColor = 'var(--primary-blue)'; }} onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.borderColor = 'var(--border-medium)'; }}>
+            <Activity size={16} /> View Escalated Tickets
+          </button>
+        )}
+      </div>
+    );
+  };
 
   // --- LAYOUT CONFIGURATIONS ---
 
   const renderGridLayout = () => (
     <>
-      <div style={{ display: 'flex', gap: '20px', flexDirection: 'row', alignItems: 'stretch' }}>
-        <div style={{ flex: 3, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px' }}>
+      <div style={{ display: 'flex', gap: 'var(--island-gap)', flexDirection: 'row', alignItems: 'stretch' }}>
+        <div style={{ flex: 3, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--island-gap)' }}>
           {activeStats.map((stat, idx) => (
-            <StatCard key={idx} opt={stat} activeStats={activeStats.map(s => s.label)} onChangeLabel={(newOpt) => handleStatChange(idx, newOpt)} />
+            <StatCard key={idx} userRole={userRole} opt={stat} activeStats={activeStats.map(s => s.label)} onChangeLabel={(newOpt) => handleStatChange(idx, newOpt)} />
           ))}
         </div>
         <div style={{ flex: 1, minWidth: '300px' }}>
@@ -544,13 +713,12 @@ const SuperAdminDashboard = () => {
         </div>
       </div>
       {renderGraphsBlock()}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '20px' }}>
-        <div style={{ gridColumn: 'span 2', height: '100%' }}>
-          {renderPiesBlock({ height: '100%' })}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 'var(--island-gap)', alignItems: 'stretch' }}>
+        <div style={{ gridColumn: 'span 2' }}>
+          {renderPiesBlock()}
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', height: '100%' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)' }}>
           {renderTopPerformersWidget()}
-          {renderQuickActionsWidget()}
         </div>
       </div>
     </>
@@ -558,18 +726,17 @@ const SuperAdminDashboard = () => {
 
   const renderClassicLayout = () => (
     <>
-      <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: 'var(--island-gap)', flexWrap: 'wrap' }}>
         {activeStats.slice(0, 4).map((stat, idx) => (
-          <StatCard key={idx} opt={stat} activeStats={activeStats.map(s => s.label)} onChangeLabel={(newOpt) => handleStatChange(idx, newOpt)} />
+          <StatCard key={idx} userRole={userRole} opt={stat} activeStats={activeStats.map(s => s.label)} onChangeLabel={(newOpt) => handleStatChange(idx, newOpt)} />
         ))}
       </div>
       {renderGraphsBlock()}
       {renderPiesBlock()}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1.5fr', gap: '20px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1.5fr', gap: 'var(--island-gap)' }}>
         {renderAlertsWidget()}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)' }}>
           {renderTopPerformersWidget()}
-          {renderQuickActionsWidget()}
         </div>
         {renderActivityFeedWidget()}
       </div>
@@ -579,12 +746,12 @@ const SuperAdminDashboard = () => {
   const renderAnalyticsLayout = () => (
     <>
       {renderGraphsBlock()}
-      <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: 'var(--island-gap)', flexWrap: 'wrap' }}>
         {activeStats.slice(0, 4).map((stat, idx) => (
-          <StatCard key={idx} opt={stat} activeStats={activeStats.map(s => s.label)} onChangeLabel={(newOpt) => handleStatChange(idx, newOpt)} />
+          <StatCard key={idx} userRole={userRole} opt={stat} activeStats={activeStats.map(s => s.label)} onChangeLabel={(newOpt) => handleStatChange(idx, newOpt)} />
         ))}
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '20px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 'var(--island-gap)' }}>
         {renderPiesBlock()}
         {renderActivityFeedWidget()}
       </div>
@@ -658,21 +825,27 @@ const SuperAdminDashboard = () => {
 
           <div style={{ width: '1px', height: '24px', backgroundColor: 'var(--border-medium)', margin: '0 4px' }} />
 
-          <button style={{
-            padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)',
-            color: 'var(--text-muted)', fontSize: '13px', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px'
-          }}>
-            <Download size={14} /> Export Report
-          </button>
-          <button style={{
-            padding: '8px 16px', borderRadius: '8px', border: 'none', backgroundColor: 'var(--primary-blue)',
-            color: 'white', fontSize: '13px', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px',
-            boxShadow: '0 4px 12px rgba(59, 130, 246, 0.25)'
-          }}>
-            <Settings size={14} /> System Config
-          </button>
+          {canExportReport && (
+            <button style={{
+              padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)',
+              color: 'var(--text-muted)', fontSize: '13px', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px'
+            }}>
+              <Download size={14} /> Export Report
+            </button>
+          )}
+          
+          {canViewSystemConfig && (
+            <button style={{
+              padding: '8px 16px', borderRadius: '8px', border: 'none', backgroundColor: 'var(--primary-blue)',
+              color: 'white', fontSize: '13px', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px',
+              boxShadow: '0 4px 12px rgba(59, 130, 246, 0.25)'
+            }}>
+              <Settings size={14} /> System Config
+            </button>
+          )}
         </div>
       </div>
+      {renderQuickActionsWidget()}
 
       {currentLayout === 'grid' && renderGridLayout()}
       {currentLayout === 'classic' && renderClassicLayout()}

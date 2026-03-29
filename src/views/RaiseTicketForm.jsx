@@ -2,30 +2,50 @@ import React, { useState } from 'react';
 import { ArrowLeft, Send, Paperclip, X, CheckCircle, Clock, FileText, AlertTriangle, HelpCircle, Shield, Zap, ChevronRight } from 'lucide-react';
 
 const CATEGORIES = [
-  { id: 'trips', label: 'Trips & Operations' },
-  { id: 'billing', label: 'Payment & Billing' },
-  { id: 'account', label: 'Account & Verification' },
-  { id: 'support', label: 'General / Technical Support' }
+  { id: 'dispute', label: 'Dispute' },
+  { id: 'refund', label: 'Refund Request' },
+  { id: 'support', label: 'Support / Incident' },
+  { id: 'fund', label: 'Fund Release' }
 ];
 
 const SUB_CATEGORIES = {
-  'trips': [
-    { id: 'trip_dispute', label: 'Trip Dispute' },
-    { id: 'sos_emergency', label: 'Emergency / SOS' },
-    { id: 'cancellation', label: 'Cancellation / Reschedule' }
+  'dispute': [
+    { id: 'payment_not_received', label: 'Payment not received' },
+    { id: 'wrong_amount', label: 'Wrong amount charged' },
+    { id: 'cargo_damage', label: 'Cargo damage claim' },
+    { id: 'trip_not_completed', label: 'Trip not completed' },
+    { id: 'driver_misbehaviour', label: 'Driver misbehaviour' },
+    { id: 'vehicle_breakdown', label: 'Vehicle breakdown mid-trip' },
+    { id: 'unauthorized_deduction', label: 'Unauthorized deduction' },
+    { id: 'other_dispute', label: 'Other dispute' }
   ],
-  'billing': [
-    { id: 'refund', label: 'Refund Claim' },
-    { id: 'fund_release', label: 'Fund Release/Settlement' },
-    { id: 'invoice_issue', label: 'Invoice Issue' }
-  ],
-  'account': [
-    { id: 'kyc_issue', label: 'KYC Document Reverification' },
-    { id: 'profile_update', label: 'Profile Registration' }
+  'refund': [
+    { id: 'trip_cancelled_company', label: 'Trip cancelled by company' },
+    { id: 'trip_cancelled_transporter', label: 'Trip cancelled by transporter' },
+    { id: 'advance_paid_not_started', label: 'Advance paid – trip not started' },
+    { id: 'duplicate_payment', label: 'Duplicate payment' },
+    { id: 'overcharged_amount', label: 'Overcharged amount' },
+    { id: 'insurance_refund', label: 'Insurance refund' },
+    { id: 'other_refund', label: 'Other refund' }
   ],
   'support': [
-    { id: 'app_bug', label: 'App Bug / Technical Issue' },
-    { id: 'general_query', label: 'General Inquiry' }
+    { id: 'login_issue', label: 'Login / access issue' },
+    { id: 'otp_not_received', label: 'OTP not received' },
+    { id: 'profile_update_issue', label: 'Profile update issue' },
+    { id: 'document_upload_failed', label: 'Document upload failed' },
+    { id: 'notification_not_received', label: 'Notification not received' },
+    { id: 'app_not_working', label: 'App / portal not working' },
+    { id: 'kyc_status_query', label: 'KYC status query' },
+    { id: 'bank_verification_issue', label: 'Bank verification issue' },
+    { id: 'other_technical_issue', label: 'Other technical issue' }
+  ],
+  'fund': [
+    { id: 'release_trip_payment', label: 'Release trip payment to driver' },
+    { id: 'release_advance', label: 'Release advance to driver' },
+    { id: 'release_final_payment', label: 'Release final payment to driver' },
+    { id: 'release_receivable', label: 'Release receivable amount' },
+    { id: 'partial_fund_release', label: 'Partial fund release' },
+    { id: 'other_fund_release', label: 'Other fund release' }
   ]
 };
 
@@ -42,11 +62,16 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
   const [vehicleId, setVehicleId] = useState('');
   const [driverId, setDriverId] = useState('');
   
+  const [transactionId, setTransactionId] = useState('');
+  const [paymentReferenceId, setPaymentReferenceId] = useState('');
+  const [amountDisputed, setAmountDisputed] = useState('');
+
   const [attachments, setAttachments] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  const requiresTransactionId = category === 'billing';
+  const requiresAmount = category === 'refund' || category === 'fund';
+  const requiresRefundDetails = category === 'refund';
 
   const mockAddAttachment = () => {
     const names = ['invoice.pdf', 'screenshot.png', 'receipt.jpg', 'contract.pdf', 'photo_proof.jpg'];
@@ -59,11 +84,26 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
     setAttachments(prev => prev.filter(a => a.id !== id));
   };
 
+  // Auto-fill context
+  let autoFilledName = 'Admin User';
+  let formattedRole = 'Admin';
+  if (userRole === 'transporter') {
+    autoFilledName = 'ABC Logistics';
+    formattedRole = 'Transporter';
+  } else if (userRole === 'company') {
+    autoFilledName = 'Global Exports Ltd';
+    formattedRole = 'Company';
+  } else if (userRole === 'driver') {
+    autoFilledName = 'Ramesh Kumar';
+    formattedRole = 'Driver';
+  }
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!category || !subCategory || !subject.trim() || !description.trim()) return;
     if (isRelatedToTrip && !tripId.trim()) return;
-    if (requiresTransactionId && !transactionId.trim()) return;
+    if (requiresAmount && !amountDisputed.trim()) return;
+    if (requiresRefundDetails && (!transactionId.trim() || !paymentReferenceId.trim())) return;
 
     setIsSubmitting(true);
     setTimeout(() => {
@@ -80,7 +120,8 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
     subject.trim() && 
     description.trim() && 
     (!isRelatedToTrip || tripId.trim()) &&
-    (!requiresTransactionId || transactionId.trim());
+    (!requiresRefundDetails || (transactionId.trim() && paymentReferenceId.trim())) &&
+    (!requiresAmount || amountDisputed.trim());
 
   const inputStyle = {
     width: '100%', padding: '12px 16px', borderRadius: '10px',
@@ -160,7 +201,20 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
         }}>
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             
-              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '20px' }}>
+            {/* Context Auto-Fill */}
+            <div style={{ display: 'flex', gap: '20px', backgroundColor: 'var(--bg-color)', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>Raised By (Name)</label>
+                <input type="text" value={autoFilledName} disabled style={{ ...inputStyle, backgroundColor: 'transparent', border: 'none', padding: 0, fontWeight: '700', color: 'var(--text-main)', fontSize: '15px' }} />
+              </div>
+              <div style={{ width: '1px', backgroundColor: 'var(--border-medium)' }} />
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>Role</label>
+                <input type="text" value={formattedRole} disabled style={{ ...inputStyle, backgroundColor: 'transparent', border: 'none', padding: 0, fontWeight: '600', color: 'var(--primary-blue)', fontSize: '14px' }} />
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '20px' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)' }}>
                     Category <span style={{ color: 'var(--semantic-error-text)' }}>*</span>
@@ -168,7 +222,16 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
                   <select
                     value={category}
                     onChange={(e) => { setCategory(e.target.value); setSubCategory(''); }}
-                    style={{ ...inputStyle, cursor: 'pointer', appearance: 'auto' }}
+                    style={{ 
+                      ...inputStyle, 
+                      cursor: 'pointer', 
+                      appearance: 'none',
+                      paddingRight: '40px',
+                      backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'24\' height=\'24\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%2394a3b8\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpolyline points=\'6 9 12 15 18 9\'%3E%3C/polyline%3E%3C/svg%3E")',
+                      backgroundRepeat: 'no-repeat',
+                      backgroundPosition: 'right 12px center',
+                      backgroundSize: '16px'
+                    }}
                     onFocus={focusStyle} onBlur={blurStyle}
                   >
                     <option value="">Select a category</option>
@@ -186,7 +249,17 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
                     value={subCategory}
                     disabled={!category}
                     onChange={(e) => setSubCategory(e.target.value)}
-                    style={{ ...inputStyle, cursor: !category ? 'not-allowed' : 'pointer', appearance: 'auto', opacity: !category ? 0.6 : 1 }}
+                    style={{ 
+                      ...inputStyle, 
+                      cursor: !category ? 'not-allowed' : 'pointer', 
+                      appearance: 'none',
+                      paddingRight: '40px',
+                      opacity: !category ? 0.6 : 1,
+                      backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'24\' height=\'24\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%2394a3b8\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpolyline points=\'6 9 12 15 18 9\'%3E%3C/polyline%3E%3C/svg%3E")',
+                      backgroundRepeat: 'no-repeat',
+                      backgroundPosition: 'right 12px center',
+                      backgroundSize: '16px'
+                    }}
                     onFocus={focusStyle} onBlur={blurStyle}
                   >
                     <option value="">Select a subcategory</option>
@@ -222,15 +295,43 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
               )}
             </div>
 
-            {requiresTransactionId && (
+            {/* Reference Fields Wrapper */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '20px' }}>
+              {requiresRefundDetails && (
+                <>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)' }}>
+                      Invoice / Transaction Reference <span style={{ color: 'var(--semantic-error-text)' }}>*</span>
+                    </label>
+                    <input
+                      type="text" value={transactionId} onChange={(e) => setTransactionId(e.target.value)}
+                      placeholder="e.g. INV-94928"
+                      style={inputStyle} onFocus={focusStyle} onBlur={blurStyle}
+                    />
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)' }}>
+                      Payment Reference ID <span style={{ color: 'var(--semantic-error-text)' }}>*</span>
+                    </label>
+                    <input
+                      type="text" value={paymentReferenceId} onChange={(e) => setPaymentReferenceId(e.target.value)}
+                      placeholder="e.g. REF-22910P"
+                      style={inputStyle} onFocus={focusStyle} onBlur={blurStyle}
+                    />
+                  </div>
+                </>
+              )}
+            </div>
+
+            {requiresAmount && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)' }}>
-                  Transaction ID <span style={{ color: 'var(--semantic-error-text)' }}>*</span>
+                  Amount Disputed / Requested (₹) <span style={{ color: 'var(--semantic-error-text)' }}>*</span>
                 </label>
                 <input
-                  type="text" value={transactionId} onChange={(e) => setTransactionId(e.target.value)}
-                  placeholder="e.g. TXN-94928"
-                  style={inputStyle} onFocus={focusStyle} onBlur={blurStyle}
+                  type="number" value={amountDisputed} onChange={(e) => setAmountDisputed(e.target.value)}
+                  placeholder="e.g. 5000"
+                  style={{...inputStyle, width: '100%', maxWidth: '300px'}} onFocus={focusStyle} onBlur={blurStyle}
                 />
               </div>
             )}

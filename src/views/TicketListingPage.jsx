@@ -984,13 +984,13 @@ const ChartCard = ({ title, subtitle, icon, allOptions, activeKey, currentType, 
       <button 
         onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         style={{
-          position: 'absolute', top: '14px', right: '14px', width: '26px', height: '26px', borderRadius: '6px',
+          position: 'absolute', top: '12px', right: '12px', width: '24px', height: '24px', borderRadius: '6px',
           display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--bg-color)',
           border: '1px solid var(--border-light)', color: 'var(--text-lighter)', cursor: 'pointer',
-          opacity: isHovered ? 1 : 0, transition: 'opacity 0.15s, background-color 0.15s', zIndex: 2
+          opacity: isHovered || isDropdownOpen ? 1 : 0, transition: 'opacity 0.15s, background-color 0.15s', zIndex: 2
         }}
         onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.color = 'var(--primary-blue)'; }}
-        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.color = 'var(--text-lighter)'; }}
+        onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.color = 'var(--text-lighter)'; }}
       >
         <Pencil size={11} />
       </button>
@@ -1004,12 +1004,12 @@ const ChartCard = ({ title, subtitle, icon, allOptions, activeKey, currentType, 
           {/* Graphs section — only show if current card is a graph */}
           {currentType === 'graph' && (
             <>
-              <div style={{ padding: '6px 10px 4px', fontSize: '10px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ padding: '6px', fontSize: '10px', fontWeight: '700', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <BarChart2 size={11} /> Graphs
               </div>
               {Object.entries(graphGroups).map(([group, items]) => (
                 <React.Fragment key={group}>
-                  <div style={{ padding: '4px 10px 2px', fontSize: '10px', fontWeight: '600', color: '#cbd5e1', letterSpacing: '0.3px' }}>{group}</div>
+                  <div style={{ padding: '4px 10px 2px', fontSize: '10px', fontWeight: '600', color: 'var(--text-muted)', letterSpacing: '0.3px' }}>{group}</div>
                   {items.map(o => (
                     <button
                       key={o.key}
@@ -1021,7 +1021,7 @@ const ChartCard = ({ title, subtitle, icon, allOptions, activeKey, currentType, 
                         backgroundColor: o.key === activeKey ? 'var(--primary-light)' : 'transparent',
                         borderRadius: '6px', cursor: 'pointer', transition: 'background-color 0.1s',
                       }}
-                      onMouseOver={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+                      onMouseOver={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
                       onMouseOut={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = 'transparent'; }}
                     >
                       {o.label}
@@ -1035,12 +1035,12 @@ const ChartCard = ({ title, subtitle, icon, allOptions, activeKey, currentType, 
           {/* Pies section — only show if current card is a pie */}
           {currentType === 'pie' && (
             <>
-              <div style={{ padding: '6px 10px 4px', fontSize: '10px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ padding: '6px 10px 4px', fontSize: '10px', fontWeight: '700', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <PieChartIcon size={11} /> Pie Charts
               </div>
               {Object.entries(pieGroups).map(([group, items]) => (
                 <React.Fragment key={group}>
-                  <div style={{ padding: '4px 10px 2px', fontSize: '10px', fontWeight: '600', color: '#cbd5e1', letterSpacing: '0.3px' }}>{group}</div>
+                  <div style={{ padding: '4px 10px 2px', fontSize: '10px', fontWeight: '600', color: 'var(--text-muted)', letterSpacing: '0.3px' }}>{group}</div>
                   {items.map(o => (
                     <button
                       key={o.key}
@@ -1052,7 +1052,7 @@ const ChartCard = ({ title, subtitle, icon, allOptions, activeKey, currentType, 
                         backgroundColor: o.key === activeKey ? 'var(--primary-light)' : 'transparent',
                         borderRadius: '6px', cursor: 'pointer', transition: 'background-color 0.1s',
                       }}
-                      onMouseOver={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+                      onMouseOver={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
                       onMouseOut={(e) => { if (o.key !== activeKey) e.currentTarget.style.backgroundColor = 'transparent'; }}
                     >
                       {o.label}

@@ -16,7 +16,7 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
   const iconProps = { size: 20 };
   
   // Admin nav items
-  const adminNavItems = [
+  const ALL_ADMIN_ITEMS = [
     { icon: <LayoutGrid {...iconProps} />, id: 'dashboard', label: 'Dashboard' },
     { icon: <Building2 {...iconProps} />, id: 'entity', label: 'Entity Management', hasChild: true,
       children: [
@@ -56,6 +56,18 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
     { icon: <Ticket {...iconProps} />, id: 'tickets', label: 'Ticket Management' },
   ];
 
+  let adminNavItems = ALL_ADMIN_ITEMS;
+
+  if (userRole === 'admin') {
+    adminNavItems = ALL_ADMIN_ITEMS.filter(i => !['wallet', 'invoices', 'system'].includes(i.id));
+  } else if (userRole === 'manager') {
+    adminNavItems = ALL_ADMIN_ITEMS.filter(i => !['wallet', 'security', 'riskMonitoring', 'invoices', 'admin', 'system'].includes(i.id));
+  } else if (userRole === 'finance') {
+    adminNavItems = ALL_ADMIN_ITEMS.filter(i => !['entity', 'operations', 'security', 'riskMonitoring', 'reviews', 'admin', 'system'].includes(i.id));
+  } else if (userRole === 'helpdesk') {
+    adminNavItems = ALL_ADMIN_ITEMS.filter(i => !['wallet', 'riskMonitoring', 'analytics', 'invoices', 'admin', 'system'].includes(i.id));
+  }
+
   // User nav items (company / transporter)
   const userNavItems = [
     { icon: <LayoutGrid {...iconProps} />, id: 'dashboard', label: 'Dashboard' },
@@ -64,7 +76,8 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
     { icon: <Settings {...iconProps} />, id: 'settings', label: 'Settings' },
   ];
 
-  const navItems = userRole === 'admin' ? adminNavItems : userNavItems;
+  const isAdminRole = ['superadmin', 'admin', 'manager', 'finance', 'helpdesk'].includes(userRole);
+  const navItems = isAdminRole ? adminNavItems : userNavItems;
 
   const isEntityChild = ['companies', 'transporters', 'drivers'].includes(activePage);
   const isEntityActive = activePage === 'entity' || isEntityChild;
@@ -136,7 +149,7 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
           width: '44px',
           height: '44px',
           minWidth: '44px',
-          background: userRole === 'admin' 
+          background: isAdminRole 
             ? 'linear-gradient(135deg, #3E63DD, #5E81F4)' 
             : 'linear-gradient(135deg, var(--semantic-success-text), #34d399)',
           borderRadius: '14px',
@@ -147,11 +160,11 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
           alignItems: 'center',
           justifyContent: 'center',
           flexShrink: 0,
-          boxShadow: userRole === 'admin' 
+          boxShadow: isAdminRole 
             ? '0 4px 12px rgba(62, 99, 221, 0.3)' 
             : '0 4px 12px rgba(5, 150, 105, 0.3)'
         }}>
-          {userRole === 'admin' ? 'W' : 'LB'}
+          {isAdminRole ? 'W' : 'LB'}
         </div>
         <div style={{
           overflow: 'hidden',
@@ -165,9 +178,9 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
             color: 'var(--text-main)', letterSpacing: '0.5px',
             whiteSpace: 'nowrap'
           }}>
-            {userRole === 'admin' ? 'WELLIT' : 'Lorry Broker'}
+            {isAdminRole ? 'WELLIT' : 'Lorry Broker'}
           </span>
-          {userRole !== 'admin' && (
+          {!isAdminRole && (
             <span style={{
               marginLeft: '12px', fontSize: '11px', fontWeight: '600',
               color: userRole === 'company' ? 'var(--semantic-info-text)' : '#7c3aed',
