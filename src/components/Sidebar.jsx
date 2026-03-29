@@ -14,6 +14,8 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
   const [reviewsOpen, setReviewsOpen] = useState(false);
   const [analyticsOpen, setAnalyticsOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [financeOpen, setFinanceOpen] = useState(false);
+  const [systemOpen, setSystemOpen] = useState(false);
 
   const iconProps = { size: 20 };
   
@@ -35,7 +37,14 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
         { id: 'exceptions', label: 'Exceptions & Controls' },
       ]
     },
-    { icon: <Wallet {...iconProps} />, id: 'wallet', label: 'Finance & Payments' },
+    { icon: <Wallet {...iconProps} />, id: 'finance', label: 'Finance & Payments', hasChild: true,
+      children: [
+        { id: 'financeWallets', label: 'Wallets' },
+        { id: 'financeTransactions', label: 'Transactions' },
+        { id: 'financeRefunds', label: 'Refunds & Adjustments' },
+        { id: 'financePayouts', label: 'Payouts' }
+      ]
+    },
     { icon: <ShieldCheck {...iconProps} />, id: 'security', label: 'Compliance & KYC', hasChild: true,
       children: [
         { id: 'kycVerification', label: 'KYC Verification' },
@@ -65,7 +74,13 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
         { id: 'adminPolicies', label: 'Policy Management' }
       ]
     },
-    { icon: <Monitor {...iconProps} />, id: 'system', label: 'System & Integrations' },
+    { icon: <Monitor {...iconProps} />, id: 'system', label: 'System & Integrations', hasChild: true,
+      children: [
+        { id: 'systemIntegrations', label: 'Integrations' },
+        { id: 'systemNotifications', label: 'Notifications' },
+        { id: 'systemData', label: 'Data Management' }
+      ]
+    },
     { icon: <Settings {...iconProps} />, id: 'settings', label: 'Settings' },
     { icon: <Ticket {...iconProps} />, id: 'tickets', label: 'Ticket Management' },
   ];
@@ -111,6 +126,12 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
   const isAdminChild = ['adminUsersRoles', 'adminAuditLogs', 'adminPolicies'].includes(activePage);
   const isAdminActive = activePage === 'admin' || isAdminChild;
 
+  const isFinanceChild = ['financeWallets', 'financeTransactions', 'financeRefunds', 'financePayouts'].includes(activePage);
+  const isFinanceActive = activePage === 'finance' || isFinanceChild;
+
+  const isSystemChild = ['systemIntegrations', 'systemNotifications', 'systemData'].includes(activePage);
+  const isSystemActive = activePage === 'system' || isSystemChild;
+
   const handleItemClick = (item) => {
     if (item.hasChild) {
       if (!isExpanded) setIsExpanded(true);
@@ -134,11 +155,19 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
       } else if (item.id === 'analytics') {
         const nextState = !analyticsOpen;
         setAnalyticsOpen(nextState);
-        if (nextState) { setEntityOpen(false); setOperationsOpen(false); setSecurityOpen(false); setReviewsOpen(false); setAdminOpen(false); }
+        if (nextState) { setEntityOpen(false); setOperationsOpen(false); setSecurityOpen(false); setReviewsOpen(false); setAdminOpen(false); setFinanceOpen(false); }
       } else if (item.id === 'admin') {
         const nextState = !adminOpen;
         setAdminOpen(nextState);
-        if (nextState) { setEntityOpen(false); setOperationsOpen(false); setSecurityOpen(false); setReviewsOpen(false); setAnalyticsOpen(false); }
+        if (nextState) { setEntityOpen(false); setOperationsOpen(false); setSecurityOpen(false); setReviewsOpen(false); setAnalyticsOpen(false); setFinanceOpen(false); setSystemOpen(false); }
+      } else if (item.id === 'finance') {
+        const nextState = !financeOpen;
+        setFinanceOpen(nextState);
+        if (nextState) { setEntityOpen(false); setOperationsOpen(false); setSecurityOpen(false); setReviewsOpen(false); setAnalyticsOpen(false); setAdminOpen(false); setSystemOpen(false); }
+      } else if (item.id === 'system') {
+        const nextState = !systemOpen;
+        setSystemOpen(nextState);
+        if (nextState) { setEntityOpen(false); setOperationsOpen(false); setSecurityOpen(false); setReviewsOpen(false); setAnalyticsOpen(false); setAdminOpen(false); setFinanceOpen(false); }
       }
     } else {
       onNavigate && onNavigate(item.id);
@@ -230,8 +259,8 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
         flex: 1
       }}>
         {navItems.map(item => {
-          const isActive = item.id === activePage || (item.id === 'entity' && isEntityActive) || (item.id === 'operations' && isOperationsActive) || (item.id === 'security' && isSecurityActive) || (item.id === 'reviews' && isReviewsActive) || (item.id === 'analytics' && isAnalyticsActive) || (item.id === 'admin' && isAdminActive);
-          const isOpen = (item.id === 'entity' && entityOpen) || (item.id === 'operations' && operationsOpen) || (item.id === 'security' && securityOpen) || (item.id === 'reviews' && reviewsOpen) || (item.id === 'analytics' && analyticsOpen) || (item.id === 'admin' && adminOpen);
+          const isActive = item.id === activePage || (item.id === 'entity' && isEntityActive) || (item.id === 'operations' && isOperationsActive) || (item.id === 'security' && isSecurityActive) || (item.id === 'reviews' && isReviewsActive) || (item.id === 'analytics' && isAnalyticsActive) || (item.id === 'admin' && isAdminActive) || (item.id === 'finance' && isFinanceActive) || (item.id === 'system' && isSystemActive);
+          const isOpen = (item.id === 'entity' && entityOpen) || (item.id === 'operations' && operationsOpen) || (item.id === 'security' && securityOpen) || (item.id === 'reviews' && reviewsOpen) || (item.id === 'analytics' && analyticsOpen) || (item.id === 'admin' && adminOpen) || (item.id === 'finance' && financeOpen) || (item.id === 'system' && systemOpen);
 
           return (
             <React.Fragment key={item.id}>

@@ -38,6 +38,13 @@ const ExportsView = React.lazy(() => import('./views/ExportsView'));
 const AdminUsersRolesView = React.lazy(() => import('./views/AdminUsersRolesView'));
 const AdminAuditLogsView = React.lazy(() => import('./views/AdminAuditLogsView'));
 const AdminPoliciesView = React.lazy(() => import('./views/AdminPoliciesView'));
+const FinanceWalletsView = React.lazy(() => import('./views/FinanceWalletsView'));
+const FinanceTransactionsView = React.lazy(() => import('./views/FinanceTransactionsView'));
+const FinanceRefundsView = React.lazy(() => import('./views/FinanceRefundsView'));
+const FinancePayoutsView = React.lazy(() => import('./views/FinancePayoutsView'));
+const SystemIntegrationsView = React.lazy(() => import('./views/SystemIntegrationsView'));
+const SystemNotificationsView = React.lazy(() => import('./views/SystemNotificationsView'));
+const SystemDataManagementView = React.lazy(() => import('./views/SystemDataManagementView'));
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
@@ -241,6 +248,20 @@ function App() {
         return <AdminAuditLogsView userRole={userRole} />;
       case 'adminPolicies':
         return <AdminPoliciesView userRole={userRole} />;
+      case 'financeWallets':
+        return <FinanceWalletsView userRole={userRole} />;
+      case 'financeTransactions':
+        return <FinanceTransactionsView userRole={userRole} />;
+      case 'financeRefunds':
+        return <FinanceRefundsView userRole={userRole} />;
+      case 'financePayouts':
+        return <FinancePayoutsView userRole={userRole} />;
+      case 'systemIntegrations':
+        return <SystemIntegrationsView userRole={userRole} />;
+      case 'systemNotifications':
+        return <SystemNotificationsView userRole={userRole} />;
+      case 'systemData':
+        return <SystemDataManagementView userRole={userRole} />;
       default:
         return (
           <div style={{
