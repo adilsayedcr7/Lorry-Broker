@@ -66,6 +66,9 @@ const STAT_OPTIONS = [
   { label: 'Total Users', value: '7,800', subtext: 'Registered entities', icon: Users, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
   { label: 'Failed Transactions', value: '24', subtext: 'Today', icon: XCircle, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
   { label: 'Platform Revenue', value: '₹1.1L', subtext: 'Commission collected today', icon: Wallet, color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.15)' },
+  { label: 'Total Disputes', value: '42', subtext: 'In last 7 days', icon: AlertTriangle, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
+  { label: 'Escrow Fund Releases', value: '18', subtext: 'Pending processing', icon: RefreshCcw, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
+  { label: 'Open Support Tickets', value: '124', subtext: 'Across all departments', icon: Headphones, color: 'var(--semantic-info-text)', bg: 'var(--semantic-info-bg)' },
 ];
 
 const ALL_CHART_OPTIONS = [
@@ -103,8 +106,8 @@ const StatCard = ({ userRole, opt, onChangeLabel, activeStats = [] }) => {
     if (userRole === 'superadmin') return true;
     if (['Active Trips', 'Pending Assignment', 'Total Users'].includes(label)) return ['admin', 'manager', 'helpdesk'].includes(userRole);
     if (['Pending KYC'].includes(label)) return ['admin', 'manager', 'helpdesk'].includes(userRole);
-    if (['Open Escalations'].includes(label)) return true;
-    if (['Failed Transactions', 'Platform Revenue'].includes(label)) return userRole === 'finance'; 
+    if (['Open Escalations', 'Total Disputes', 'Open Support Tickets'].includes(label)) return true;
+    if (['Failed Transactions', 'Platform Revenue', 'Escrow Fund Releases'].includes(label)) return userRole === 'finance'; 
     return true;
   };
 
@@ -112,12 +115,14 @@ const StatCard = ({ userRole, opt, onChangeLabel, activeStats = [] }) => {
     <div 
       ref={dropdownRef}
       onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)}
+      onClick={() => onNavigate && onNavigate('dashboardDrillDown', opt.label)}
       style={{
         flex: 1, minWidth: '220px', backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
         padding: '24px', boxShadow: 'var(--shadow-sm)', 
         border: isHovered ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        position: 'relative', transition: 'all 0.2s', cursor: 'default'
+        position: 'relative', transition: 'all 0.2s', cursor: 'pointer',
+        transform: isHovered ? 'translateY(-2px)' : 'none'
       }}
     >
       <button 
@@ -186,8 +191,8 @@ const ChartCard = ({ userRole, title, subtitle, icon: Icon, allOptions, activeKe
     if (userRole === 'superadmin') return true;
     if (['Active Trips', 'Pending Assignment', 'Total Users'].includes(label)) return ['admin', 'manager', 'helpdesk'].includes(userRole);
     if (['Pending KYC'].includes(label)) return ['admin', 'manager', 'helpdesk'].includes(userRole);
-    if (['Open Escalations'].includes(label)) return true;
-    if (['Failed Transactions', 'Platform Revenue'].includes(label)) return userRole === 'finance'; 
+    if (['Open Escalations', 'Total Disputes', 'Open Support Tickets'].includes(label)) return true;
+    if (['Failed Transactions', 'Platform Revenue', 'Escrow Fund Releases'].includes(label)) return userRole === 'finance'; 
     return true;
   };
 
@@ -388,8 +393,8 @@ const SuperAdminDashboard = ({ userRole = 'superadmin', onNavigate }) => {
     if (isSuper) return true;
     if (['Active Trips', 'Pending Assignment', 'Total Users'].includes(label)) return isAdmin || isManager || isHelpdesk;
     if (['Pending KYC'].includes(label)) return isAdmin || isManager || isHelpdesk;
-    if (['Open Escalations'].includes(label)) return true;
-    if (['Failed Transactions', 'Platform Revenue'].includes(label)) return isFinance; 
+    if (['Open Escalations', 'Total Disputes', 'Open Support Tickets'].includes(label)) return true;
+    if (['Failed Transactions', 'Platform Revenue', 'Escrow Fund Releases'].includes(label)) return isFinance; 
     return true;
   };
 
@@ -718,7 +723,7 @@ const SuperAdminDashboard = ({ userRole = 'superadmin', onNavigate }) => {
       <div style={{ display: 'flex', gap: 'var(--island-gap)', flexDirection: 'row', alignItems: 'stretch' }}>
         <div style={{ flex: 3, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--island-gap)' }}>
           {activeStats.map((stat, idx) => (
-            <StatCard key={idx} userRole={userRole} opt={stat} activeStats={activeStats.map(s => s.label)} onChangeLabel={(newOpt) => handleStatChange(idx, newOpt)} />
+            <StatCard key={idx} opt={stat} userRole={userRole} onChangeLabel={(newOpt) => handleStatChange(idx, newOpt)} activeStats={activeStats.map(s => s.label)} onNavigate={onNavigate} />
           ))}
         </div>
         <div style={{ flex: 1, minWidth: '300px' }}>

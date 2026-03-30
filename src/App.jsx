@@ -46,6 +46,7 @@ const SystemIntegrationsView = React.lazy(() => import('./views/SystemIntegratio
 const SystemNotificationsView = React.lazy(() => import('./views/SystemNotificationsView'));
 const SystemDataManagementView = React.lazy(() => import('./views/SystemDataManagementView'));
 const TemplateListingPage = React.lazy(() => import('./views/TemplateListingPage'));
+const DashboardListingPage = React.lazy(() => import('./views/DashboardListingPage'));
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
@@ -83,6 +84,7 @@ function App() {
   const [selectedTicket, setSelectedTicket] = useState(null);
   const [selectedEntity, setSelectedEntity] = useState(null);
   const [statDrillDownContext, setStatDrillDownContext] = useState(null);
+  const [dashboardDrillDownContext, setDashboardDrillDownContext] = useState(null);
 
   const handleNavigate = (pageId) => {
     setActivePage(pageId);
@@ -202,7 +204,7 @@ function App() {
   const renderAdminPage = () => {
     switch (activePage) {
       case 'dashboard':
-        return <SuperAdminDashboard userRole={userRole} onNavigate={setActivePage} />;
+        return <SuperAdminDashboard userRole={userRole} onNavigate={(path, ctx) => { setDashboardDrillDownContext(ctx); setActivePage(path); }} />;
       case 'trips':
         return <TripsManagementView />;
       case 'liveTracking':
@@ -273,6 +275,8 @@ function App() {
         return <SystemDataManagementView userRole={userRole} />;
       case 'statDrillDown':
         return <TemplateListingPage subsetLabel={statDrillDownContext} onBack={() => setActivePage('tickets')} onOpenTicket={handleOpenTicket} />;
+      case 'dashboardDrillDown':
+        return <DashboardListingPage subsetLabel={dashboardDrillDownContext} onBack={() => { setDashboardDrillDownContext(null); setActivePage('dashboard'); }} />;
       default:
         return (
           <div style={{
