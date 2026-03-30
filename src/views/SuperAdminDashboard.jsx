@@ -351,7 +351,7 @@ const CustomTooltip = ({ active, payload, label }) => {
 };
 
 // --- DASHBOARD PAGE ---
-const SuperAdminDashboard = ({ userRole = 'superadmin' }) => {
+const SuperAdminDashboard = ({ userRole = 'superadmin', onNavigate }) => {
   const [currentLayout, setCurrentLayout] = useState('grid');
   const [isLayoutDropdownOpen, setIsLayoutDropdownOpen] = useState(false);
   const layoutDropdownRef = useRef(null);
@@ -570,16 +570,34 @@ const SuperAdminDashboard = ({ userRole = 'superadmin' }) => {
           <AlertTriangle size={16} color="var(--semantic-error-text)" /> Requires Attention
         </h3>
       </div>
-      <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px', flex: 1, overflowY: 'auto', maxHeight: '255px' }}>
-        {filteredAlerts.map(alert => (
-          <div key={alert.id} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-            <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: alert.color, marginTop: '6px', flexShrink: 0 }} />
-            <div>
-              <p style={{ fontSize: '13px', color: 'var(--text-main)', lineHeight: '1.5', margin: '0 0 4px 0', fontWeight: '500' }}>{alert.message}</p>
-              <span style={{ fontSize: '11px', color: 'var(--text-lighter)' }}>{alert.time}</span>
+      <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '24px', flex: 1, overflowY: 'auto', maxHeight: '255px' }}>
+        {filteredAlerts.map(alert => {
+          const getTargetPage = (type) => {
+            if (type === 'kyc') return 'kycVerification';
+            if (type === 'settlement') return 'tickets';
+            if (type === 'latency') return 'systemData';
+            if (type === 'expired') return 'documentControl';
+            if (type === 'sos') return 'tickets';
+            if (type === 'stuck') return 'tickets';
+            if (type === 'fraud') return 'moderation';
+            return 'dashboard';
+          };
+          return (
+            <div 
+              key={alert.id} 
+              onClick={() => onNavigate && onNavigate(getTargetPage(alert.type))}
+              style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', cursor: 'pointer', padding: '4px', borderRadius: '8px', transition: 'background-color 0.2s', marginLeft: '-4px' }}
+              onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--bg-color)'}
+              onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+            >
+              <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: alert.color, marginTop: '6px', flexShrink: 0 }} />
+              <div>
+                <p style={{ fontSize: '13px', color: 'var(--text-main)', lineHeight: '1.5', margin: '0 0 4px 0', fontWeight: '500' }}>{alert.message}</p>
+                <span style={{ fontSize: '11px', color: 'var(--text-lighter)' }}>{alert.time}</span>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
     );

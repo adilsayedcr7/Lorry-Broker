@@ -202,7 +202,7 @@ function App() {
   const renderAdminPage = () => {
     switch (activePage) {
       case 'dashboard':
-        return <SuperAdminDashboard userRole={userRole} />;
+        return <SuperAdminDashboard userRole={userRole} onNavigate={setActivePage} />;
       case 'trips':
         return <TripsManagementView />;
       case 'liveTracking':
