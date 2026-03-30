@@ -87,7 +87,7 @@ const ALL_CHART_OPTIONS = [
 ];
 
 // --- REUSABLE UI COMPONENTS ---
-const StatCard = ({ userRole, opt, onChangeLabel, activeStats = [] }) => {
+const StatCard = ({ userRole, opt, onChangeLabel, activeStats = [], onNavigate }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const dropdownRef = useRef(null);
@@ -122,16 +122,17 @@ const StatCard = ({ userRole, opt, onChangeLabel, activeStats = [] }) => {
         border: isHovered ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         position: 'relative', transition: 'all 0.2s', cursor: 'pointer',
-        transform: isHovered ? 'translateY(-2px)' : 'none'
+        transform: isHovered ? 'translateY(-2px)' : 'none',
+        zIndex: isHovered || isDropdownOpen ? 30 : 1
       }}
     >
       <button 
-        onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+        onClick={(e) => { e.stopPropagation(); setIsDropdownOpen(!isDropdownOpen); }}
         style={{
           position: 'absolute', top: '12px', right: '12px', width: '24px', height: '24px', borderRadius: '6px',
           display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--bg-color)',
           border: '1px solid var(--border-light)', color: 'var(--text-lighter)', cursor: 'pointer',
-          opacity: isHovered || isDropdownOpen ? 1 : 0, transition: 'opacity 0.15s, background-color 0.15s', zIndex: 2
+          opacity: isHovered || isDropdownOpen ? 1 : 0, transition: 'opacity 0.15s, background-color 0.15s', zIndex: 10
         }}
         onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.color = 'var(--primary-blue)'; }}
         onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.color = 'var(--text-lighter)'; }}
@@ -143,13 +144,17 @@ const StatCard = ({ userRole, opt, onChangeLabel, activeStats = [] }) => {
         <div style={{
           position: 'absolute', top: '40px', right: '10px', width: '200px', backgroundColor: 'var(--card-bg)',
           border: '1px solid var(--border-medium)', borderRadius: '10px', boxShadow: 'var(--shadow-md)',
-          zIndex: 20, padding: '4px'
+          zIndex: 40, padding: '4px'
         }}>
           {STAT_OPTIONS.filter(o => isMetricAllowed(o.label) && !activeStats.includes(o.label)).length > 0 ? (
             STAT_OPTIONS.filter(o => isMetricAllowed(o.label) && !activeStats.includes(o.label)).map(o => (
               <button
                 key={o.label}
-                onClick={() => { onChangeLabel(o); setIsDropdownOpen(false); }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onChangeLabel(o);
+                  setIsDropdownOpen(false);
+                }}
                 style={{
                   width: '100%', textAlign: 'left', padding: '8px 12px', fontSize: '13px',
                   fontWeight: '400', color: 'var(--text-main)',
@@ -746,7 +751,7 @@ const SuperAdminDashboard = ({ userRole = 'superadmin', onNavigate }) => {
     <>
       <div style={{ display: 'flex', gap: 'var(--island-gap)', flexWrap: 'wrap' }}>
         {activeStats.slice(0, 4).map((stat, idx) => (
-          <StatCard key={idx} userRole={userRole} opt={stat} activeStats={activeStats.map(s => s.label)} onChangeLabel={(newOpt) => handleStatChange(idx, newOpt)} />
+          <StatCard key={idx} userRole={userRole} opt={stat} activeStats={activeStats.map(s => s.label)} onChangeLabel={(newOpt) => handleStatChange(idx, newOpt)} onNavigate={onNavigate} />
         ))}
       </div>
       {renderGraphsBlock()}
@@ -766,7 +771,7 @@ const SuperAdminDashboard = ({ userRole = 'superadmin', onNavigate }) => {
       {renderGraphsBlock()}
       <div style={{ display: 'flex', gap: 'var(--island-gap)', flexWrap: 'wrap' }}>
         {activeStats.slice(0, 4).map((stat, idx) => (
-          <StatCard key={idx} userRole={userRole} opt={stat} activeStats={activeStats.map(s => s.label)} onChangeLabel={(newOpt) => handleStatChange(idx, newOpt)} />
+          <StatCard key={idx} userRole={userRole} opt={stat} activeStats={activeStats.map(s => s.label)} onChangeLabel={(newOpt) => handleStatChange(idx, newOpt)} onNavigate={onNavigate} />
         ))}
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 'var(--island-gap)' }}>
