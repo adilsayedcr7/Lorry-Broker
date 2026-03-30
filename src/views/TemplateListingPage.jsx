@@ -5,11 +5,11 @@ import {
 } from 'lucide-react';
 
 const MOCK_TEMPLATE_DATA = [
-  { id: 'TKT-8842', title: 'Route Verification Failed', type: 'Verification', department: 'Help Desk', assignedTo: 'Unassigned', date: 'Mar 24, 09:30 AM' },
-  { id: 'TKT-9021', title: 'Payment Dispute (TRP-902)', type: 'Dispute', department: 'Unassigned', assignedTo: 'Unassigned', date: 'Mar 24, 11:15 AM' },
-  { id: 'TKT-4412', title: 'Driver KYC Upload Issue', type: 'KYC', department: 'Help Desk', assignedTo: 'Helpdesk Agent 1', date: 'Mar 23, 14:00 PM' },
-  { id: 'TKT-4045', title: 'Insurance Claim Denied', type: 'Claim', department: 'Unassigned', assignedTo: 'Unassigned', date: 'Mar 23, 16:45 PM' },
-  { id: 'TKT-0932', title: 'Platform Fee Refund Request', type: 'Refund', department: 'Help Desk', assignedTo: 'Unassigned', date: 'Mar 22, 10:20 AM' }
+  { id: 'TKT-8842', title: 'Route Verification Failed', type: 'Verification', department: 'Help Desk', assignedTo: 'Unassigned', date: 'Mar 24, 09:30 AM', openedBy: 'FastFreight Corp', openedUser: 'John Smith', createdOn: 'Mar 20, 2026', modifiedOn: 'Mar 24, 2026' },
+  { id: 'TKT-9021', title: 'Payment Dispute (TRP-902)', type: 'Dispute', department: 'Unassigned', assignedTo: 'Unassigned', date: 'Mar 24, 11:15 AM', openedBy: 'Singh Transport', openedUser: 'Rajesh Singh', createdOn: 'Mar 21, 2026', modifiedOn: 'Mar 24, 2026' },
+  { id: 'TKT-4412', title: 'Driver KYC Upload Issue', type: 'KYC', department: 'Help Desk', assignedTo: 'Helpdesk Agent 1', date: 'Mar 23, 14:00 PM', openedBy: 'Driver', openedUser: 'Suresh Kumar', createdOn: 'Mar 22, 2026', modifiedOn: 'Mar 23, 2026' },
+  { id: 'TKT-4045', title: 'Insurance Claim Denied', type: 'Claim', department: 'Unassigned', assignedTo: 'Unassigned', date: 'Mar 23, 16:45 PM', openedBy: 'ABC Logistics', openedUser: 'Amit Kumar', createdOn: 'Mar 23, 2026', modifiedOn: 'Mar 23, 2026' },
+  { id: 'TKT-0932', title: 'Platform Fee Refund Request', type: 'Refund', department: 'Help Desk', assignedTo: 'Unassigned', date: 'Mar 22, 10:20 AM', openedBy: 'Driver', openedUser: 'Mohammed Ali', createdOn: 'Mar 22, 2026', modifiedOn: 'Mar 22, 2026' }
 ];
 
 const DEPARTMENTS = ['Unassigned', 'Help Desk', 'Operations', 'Finance', 'Legal / Compliance', 'Admin'];
@@ -30,7 +30,9 @@ const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack }) => {
   const filteredData = listData.filter(item => 
     item.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
     item.department.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    item.id.toLowerCase().includes(searchQuery.toLowerCase())
+    item.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    item.openedBy.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    item.openedUser.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const handleDepartmentChange = (id, newDept) => {
@@ -112,14 +114,18 @@ const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack }) => {
           </div>
 
           {/* List Content */}
-          <div style={{ flex: 1, overflowY: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+          <div style={{ flex: 1, overflow: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '900px' }}>
               <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--card-bg)', zIndex: 1, borderBottom: '1px solid var(--border-medium)' }}>
                 <tr>
                   <th style={{ padding: '12px 20px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Ticket ID</th>
                   <th style={{ padding: '12px 20px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Type</th>
                   <th style={{ padding: '12px 20px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Department</th>
-                  {!selectedItem && <th style={{ padding: '12px 20px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Assigned To</th>}
+                  <th style={{ padding: '12px 20px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Assigned To</th>
+                  <th style={{ padding: '12px 20px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Opened By</th>
+                  <th style={{ padding: '12px 20px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Opened User</th>
+                  <th style={{ padding: '12px 20px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Created On</th>
+                  <th style={{ padding: '12px 20px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Modified On</th>
                   <th style={{ padding: '12px 20px', width: '40px' }}></th>
                 </tr>
               </thead>
@@ -156,20 +162,30 @@ const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack }) => {
                         <ChevronDown size={14} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: 'var(--text-muted)' }} />
                       </div>
                     </td>
-                    {!selectedItem && (
-                      <td style={{ padding: '16px 20px' }} onClick={e => e.stopPropagation()}>
-                        <div style={{ position: 'relative', display: 'inline-block', width: '160px' }}>
-                          <select 
-                            value={item.assignedTo}
-                            onChange={(e) => handleAssigneeChange(item.id, e.target.value)}
-                            style={{ appearance: 'none', padding: '6px 32px 6px 12px', borderRadius: '6px', border: item.assignedTo === 'Unassigned' ? '1px dashed #f59e0b' : '1px solid var(--border-medium)', backgroundColor: item.assignedTo === 'Unassigned' ? 'var(--bg-color)' : 'var(--card-bg)', color: item.assignedTo === 'Unassigned' ? '#f59e0b' : 'var(--text-main)', fontSize: '13px', outline: 'none', cursor: 'pointer', width: '100%', fontWeight: item.assignedTo === 'Unassigned' ? '600' : '500', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}
-                          >
-                            {(ASSIGNEES[item.department] || ['Unassigned']).map(person => <option key={person} value={person}>{person}</option>)}
-                          </select>
-                          <ChevronDown size={14} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: item.assignedTo === 'Unassigned' ? '#f59e0b' : 'var(--text-muted)' }} />
-                        </div>
-                      </td>
-                    )}
+                    <td style={{ padding: '16px 20px' }} onClick={e => e.stopPropagation()}>
+                      <div style={{ position: 'relative', display: 'inline-block', width: '160px' }}>
+                        <select 
+                          value={item.assignedTo}
+                          onChange={(e) => handleAssigneeChange(item.id, e.target.value)}
+                          style={{ appearance: 'none', padding: '6px 32px 6px 12px', borderRadius: '6px', border: item.assignedTo === 'Unassigned' ? '1px dashed #f59e0b' : '1px solid var(--border-medium)', backgroundColor: item.assignedTo === 'Unassigned' ? 'var(--bg-color)' : 'var(--card-bg)', color: item.assignedTo === 'Unassigned' ? '#f59e0b' : 'var(--text-main)', fontSize: '13px', outline: 'none', cursor: 'pointer', width: '100%', fontWeight: item.assignedTo === 'Unassigned' ? '600' : '500', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}
+                        >
+                          {(ASSIGNEES[item.department] || ['Unassigned']).map(person => <option key={person} value={person}>{person}</option>)}
+                        </select>
+                        <ChevronDown size={14} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: item.assignedTo === 'Unassigned' ? '#f59e0b' : 'var(--text-muted)' }} />
+                      </div>
+                    </td>
+                    <td style={{ padding: '16px 20px' }}>
+                      <span style={{ fontSize: '13px', color: 'var(--text-main)', fontWeight: item.openedBy === 'Driver' ? '400' : '600' }}>{item.openedBy}</span>
+                    </td>
+                    <td style={{ padding: '16px 20px' }}>
+                      <span style={{ fontSize: '13px', color: 'var(--text-main)' }}>{item.openedUser}</span>
+                    </td>
+                    <td style={{ padding: '16px 20px' }}>
+                      <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{item.createdOn}</span>
+                    </td>
+                    <td style={{ padding: '16px 20px' }}>
+                      <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{item.modifiedOn}</span>
+                    </td>
                     <td style={{ padding: '16px 20px', textAlign: 'right', color: 'var(--text-muted)' }}>
                       <ChevronRight size={18} />
                     </td>
@@ -209,7 +225,7 @@ const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack }) => {
             {/* Info Pane Details */}
             <div style={{ flex: 1, padding: '24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
               
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px 24px' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                   <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '600' }}>Department</span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', color: 'var(--text-main)', fontWeight: '600' }}>
@@ -221,6 +237,26 @@ const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack }) => {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', color: selectedItem.assignedTo === 'Unassigned' ? '#f59e0b' : 'var(--text-main)', fontWeight: selectedItem.assignedTo === 'Unassigned' ? '700' : '500' }}>
                     <User size={14} /> {selectedItem.assignedTo}
                   </div>
+                </div>
+                
+                {/* Reporter Details */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '600' }}>Opened By</span>
+                  <div style={{ fontSize: '14px', color: 'var(--text-main)', fontWeight: '500' }}>{selectedItem.openedBy}</div>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '600' }}>Opened User</span>
+                  <div style={{ fontSize: '14px', color: 'var(--text-main)', fontWeight: '500' }}>{selectedItem.openedUser}</div>
+                </div>
+
+                {/* Timestamps */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '600' }}>Created On</span>
+                  <div style={{ fontSize: '13px', color: 'var(--text-main)' }}>{selectedItem.createdOn}</div>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '600' }}>Last Modified</span>
+                  <div style={{ fontSize: '13px', color: 'var(--text-main)' }}>{selectedItem.modifiedOn}</div>
                 </div>
               </div>
 
