@@ -159,7 +159,9 @@ const AddTicketModal = ({ isOpen, onClose, onAddTicket }) => {
                     onFocus={() => setIsSearching(true)}
                     style={{
                       width: '100%', padding: '10px 14px 10px 36px', borderRadius: '8px',
-                      border: `1px solid ${errors.userId ? 'var(--accent-red-text)' : 'var(--border-medium)'}`, fontSize: 'var(--body-md)', outline: 'none'
+                      border: `1px solid ${errors.userId ? 'var(--accent-red-text)' : 'var(--border-medium)'}`, 
+                      fontSize: 'var(--body-md)', outline: 'none',
+                      backgroundColor: 'var(--bg-color)', color: 'var(--text-main)'
                     }}
                   />
                   {errors.userId && <span style={{ fontSize: '12px', color: 'var(--accent-red-text)', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}><AlertCircle size={12}/> {errors.userId}</span>}
@@ -226,14 +228,14 @@ const AddTicketModal = ({ isOpen, onClose, onAddTicket }) => {
               {(formData.type === 'dispute' || formData.type === 'billing') && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   <label style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-main)' }}>Related ID (Trip / Invoice) <span style={{ color: 'var(--text-lighter)', fontWeight: '400' }}>(Optional)</span></label>
-                  <input type="text" placeholder="e.g. TRP-98211" value={formData.relatedId} onChange={e => setFormData({...formData, relatedId: e.target.value})} style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: 'var(--body-md)', outline: 'none' }} />
+                  <input type="text" placeholder="e.g. TRP-98211" value={formData.relatedId} onChange={e => setFormData({...formData, relatedId: e.target.value})} style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: 'var(--body-md)', outline: 'none', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)' }} />
                 </div>
               )}
 
               {/* Subject */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 <label style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-main)' }}>Subject <span style={{ color: 'var(--accent-red-text)' }}>*</span></label>
-                <input type="text" placeholder="Brief summary of the issue..." value={formData.subject} onChange={e => {setFormData({...formData, subject: e.target.value}); setErrors({...errors, subject: null});}} style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: `1px solid ${errors.subject ? 'var(--accent-red-text)' : 'var(--border-medium)'}`, fontSize: 'var(--body-md)', outline: 'none' }} />
+                <input type="text" placeholder="Brief summary of the issue..." value={formData.subject} onChange={e => {setFormData({...formData, subject: e.target.value}); setErrors({...errors, subject: null});}} style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: `1px solid ${errors.subject ? 'var(--accent-red-text)' : 'var(--border-medium)'}`, fontSize: 'var(--body-md)', outline: 'none', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)' }} />
                 {errors.subject && <span style={{ fontSize: '12px', color: 'var(--accent-red-text)' }}>{errors.subject}</span>}
               </div>
 
@@ -262,7 +264,7 @@ const AddTicketModal = ({ isOpen, onClose, onAddTicket }) => {
               {/* Description */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 <label style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-main)' }}>Detailed Description <span style={{ color: 'var(--accent-red-text)' }}>*</span></label>
-                <textarea rows={4} placeholder="Include all relevant details, what the user said, etc." value={formData.description} onChange={e => {setFormData({...formData, description: e.target.value}); setErrors({...errors, description: null});}} style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: `1px solid ${errors.description ? 'var(--accent-red-text)' : 'var(--border-medium)'}`, fontSize: 'var(--body-md)', outline: 'none', resize: 'none', fontFamily: 'inherit' }} />
+                <textarea rows={4} placeholder="Include all relevant details, what the user said, etc." value={formData.description} onChange={e => {setFormData({...formData, description: e.target.value}); setErrors({...errors, description: null});}} style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: `1px solid ${errors.description ? 'var(--accent-red-text)' : 'var(--border-medium)'}`, fontSize: 'var(--body-md)', outline: 'none', resize: 'none', fontFamily: 'inherit', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)' }} />
                 {errors.description && <span style={{ fontSize: '12px', color: 'var(--accent-red-text)' }}>{errors.description}</span>}
               </div>
 
