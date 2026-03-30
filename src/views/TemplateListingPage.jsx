@@ -22,9 +22,8 @@ const ASSIGNEES = {
   'Admin': ['Unassigned', 'Super Admin']
 };
 
-const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack }) => {
+const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack, onOpenTicket }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedItem, setSelectedItem] = useState(null);
   const [listData, setListData] = useState(MOCK_TEMPLATE_DATA);
 
   const filteredData = listData.filter(item => 
@@ -39,18 +38,12 @@ const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack }) => {
     setListData(prev => prev.map(item => 
       item.id === id ? { ...item, department: newDept, assignedTo: 'Unassigned' } : item
     ));
-    if (selectedItem?.id === id) {
-      setSelectedItem(prev => ({ ...prev, department: newDept, assignedTo: 'Unassigned' }));
-    }
   };
 
   const handleAssigneeChange = (id, newAssignee) => {
     setListData(prev => prev.map(item => 
       item.id === id ? { ...item, assignedTo: newAssignee } : item
     ));
-    if (selectedItem?.id === id) {
-      setSelectedItem(prev => ({ ...prev, assignedTo: newAssignee }));
-    }
   };
 
   return (
@@ -93,11 +86,11 @@ const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack }) => {
       {/* Split Pane Area */}
       <div style={{ display: 'flex', gap: 'var(--island-gap)', flex: 1, minHeight: 0 }}>
         
-        {/* Left Pane: Listing List */}
+        {/* Single Full-Width Pane: Listing List */}
         <div style={{ 
-          flex: selectedItem ? '1 1 50%' : '1 1 100%', 
+          flex: '1 1 100%', 
           backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', 
-          display: 'flex', flexDirection: 'column', overflow: 'hidden', transition: 'flex 0.3s ease'
+          display: 'flex', flexDirection: 'column', overflow: 'hidden'
         }}>
           {/* List Toolbar */}
           <div style={{ padding: '16px', borderBottom: '1px solid var(--border-light)', display: 'flex', gap: '12px', alignItems: 'center' }}>
@@ -133,13 +126,12 @@ const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack }) => {
                 {filteredData.map((item, idx) => (
                   <tr 
                     key={idx} 
-                    onClick={() => setSelectedItem(item)}
+                    onClick={() => onOpenTicket && onOpenTicket(item)}
                     style={{ 
-                      borderBottom: '1px solid var(--border-light)', cursor: 'pointer', transition: 'background-color 0.15s',
-                      backgroundColor: selectedItem?.id === item.id ? 'var(--primary-light)' : 'transparent'
+                      borderBottom: '1px solid var(--border-light)', cursor: 'pointer', transition: 'background-color 0.15s'
                     }}
-                    onMouseOver={(e) => { if (selectedItem?.id !== item.id) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
-                    onMouseOut={(e) => { if (selectedItem?.id !== item.id) e.currentTarget.style.backgroundColor = 'transparent'; }}
+                    onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
+                    onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
                   >
                     <td style={{ padding: '16px 20px' }}>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -200,110 +192,6 @@ const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack }) => {
             )}
           </div>
         </div>
-
-        {/* Right Pane: Info Pane */}
-        {selectedItem && (
-          <div style={{ 
-            flex: '1 1 50%', 
-            backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', 
-            display: 'flex', flexDirection: 'column', overflow: 'hidden', animation: 'slideIn 0.3s ease'
-          }}>
-            {/* Info Pane Header */}
-            <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                  <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--primary-blue)', backgroundColor: 'var(--primary-light)', padding: '2px 8px', borderRadius: '12px' }}>{selectedItem.id}</span>
-                  <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>• {selectedItem.type}</span>
-                </div>
-                <h2 style={{ fontSize: '20px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>{selectedItem.title}</h2>
-              </div>
-              <button onClick={() => setSelectedItem(null)} style={{ padding: '6px', borderRadius: '50%', backgroundColor: 'var(--bg-color)', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
-                <ChevronRight size={18} style={{ transform: 'rotate(180deg)' }} />
-              </button>
-            </div>
-
-            {/* Info Pane Details */}
-            <div style={{ flex: 1, padding: '24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
-              
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px 24px' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '600' }}>Department</span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', color: 'var(--text-main)', fontWeight: '600' }}>
-                    <MapPin size={14} /> {selectedItem.department}
-                  </div>
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '600' }}>Assigned Owner</span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', color: selectedItem.assignedTo === 'Unassigned' ? '#f59e0b' : 'var(--text-main)', fontWeight: selectedItem.assignedTo === 'Unassigned' ? '700' : '500' }}>
-                    <User size={14} /> {selectedItem.assignedTo}
-                  </div>
-                </div>
-                
-                {/* Reporter Details */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '600' }}>Opened By</span>
-                  <div style={{ fontSize: '14px', color: 'var(--text-main)', fontWeight: '500' }}>{selectedItem.openedBy}</div>
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '600' }}>Opened User</span>
-                  <div style={{ fontSize: '14px', color: 'var(--text-main)', fontWeight: '500' }}>{selectedItem.openedUser}</div>
-                </div>
-
-                {/* Timestamps */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '600' }}>Created On</span>
-                  <div style={{ fontSize: '13px', color: 'var(--text-main)' }}>{selectedItem.createdOn}</div>
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '600' }}>Last Modified</span>
-                  <div style={{ fontSize: '13px', color: 'var(--text-main)' }}>{selectedItem.modifiedOn}</div>
-                </div>
-              </div>
-
-              <div style={{ backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '12px', padding: '16px' }}>
-                <h3 style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-main)', margin: '0 0 12px 0', display: 'flex', alignItems: 'center', gap: '6px' }}><FileText size={14} /> Description Reference</h3>
-                <p style={{ fontSize: '13px', color: 'var(--text-main)', lineHeight: '1.6', margin: 0 }}>
-                  System logged trigger event. Manual review required by the Operations module before proceeding. All associated documentation has been bundled and is pending sign-off.
-                </p>
-              </div>
-
-              {/* Mock Activity Timeline */}
-              <div>
-                <h3 style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-main)', margin: '0 0 16px 0' }}>Activity Timeline</h3>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', position: 'relative' }}>
-                  <div style={{ position: 'absolute', top: '10px', bottom: '10px', left: '15px', width: '2px', backgroundColor: 'var(--border-medium)' }} />
-                  
-                  {[
-                    { title: selectedItem.assignedTo === 'Unassigned' ? 'Ticket moved to Unassigned queue' : `Ticket assigned to ${selectedItem.assignedTo}`, time: '2 hours ago' },
-                    { title: `Routed to ${selectedItem.department} department`, time: '3 hours ago' },
-                    { title: 'Ticket originally submitted', time: selectedItem.date }
-                  ].map((evt, i) => (
-                    <div key={i} style={{ display: 'flex', gap: '16px', position: 'relative', zIndex: 1 }}>
-                      <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <Clock size={14} color="var(--primary-blue)" />
-                      </div>
-                      <div style={{ paddingTop: '6px' }}>
-                        <p style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', margin: '0 0 2px 0' }}>{evt.title}</p>
-                        <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>{evt.time}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-            </div>
-
-            {/* Info Pane Actions */}
-            <div style={{ padding: '16px 24px', borderTop: '1px solid var(--border-light)', display: 'flex', gap: '12px' }}>
-              <button style={{ flex: 1, padding: '10px', backgroundColor: 'transparent', border: '1px solid var(--border-medium)', borderRadius: '8px', color: 'var(--text-main)', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}>
-                Request External Input
-              </button>
-              <button style={{ flex: 1, padding: '10px', backgroundColor: 'var(--primary-blue)', border: 'none', borderRadius: '8px', color: 'white', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}>
-                Take Action
-              </button>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

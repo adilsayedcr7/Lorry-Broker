@@ -132,6 +132,8 @@ function App() {
     // Determine where to go back based on the prefix of the selectedTicket
     if (selectedTicket && selectedTicket.id.startsWith('KYC')) {
       setActivePage('kycVerification');
+    } else if (statDrillDownContext) {
+      setActivePage('statDrillDown');
     } else {
       setActivePage('tickets');
     }
@@ -270,7 +272,7 @@ function App() {
       case 'systemData':
         return <SystemDataManagementView userRole={userRole} />;
       case 'statDrillDown':
-        return <TemplateListingPage subsetLabel={statDrillDownContext} onBack={() => setActivePage('tickets')} />;
+        return <TemplateListingPage subsetLabel={statDrillDownContext} onBack={() => setActivePage('tickets')} onOpenTicket={handleOpenTicket} />;
       default:
         return (
           <div style={{
