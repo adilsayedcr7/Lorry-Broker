@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Truck, FileCheck, DollarSign, AlertTriangle, Users, BarChart2, PieChart as PieChartIcon, Activity, ChevronRight, Download, Plus, Settings, Pencil, LayoutGrid, Clock, Wallet, XCircle } from 'lucide-react';
+import { Truck, FileCheck, DollarSign, AlertTriangle, Users, BarChart2, PieChart as PieChartIcon, Activity, ChevronRight, Download, Plus, Settings, Pencil, LayoutGrid, Clock, Wallet, XCircle, RefreshCcw, Headphones } from 'lucide-react';
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 
 // --- MOCK DATA ---
