@@ -62,10 +62,8 @@ const STAT_OPTIONS = [
   { label: 'Active Trips', value: '2,481', subtext: 'In-transit right now', icon: Truck, color: 'var(--semantic-info-text)', bg: 'var(--semantic-info-bg)' },
   { label: 'Pending Assignment', value: '342', subtext: 'Trips awaiting drivers', icon: Clock, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
   { label: 'Pending KYC', value: '142', subtext: 'Requires admin review', icon: FileCheck, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
-  { label: 'Monthly GMV', value: '₹4.2 Cr', subtext: '+12% from last month', icon: DollarSign, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
   { label: 'Open Escalations', value: '18', subtext: 'Needs immediate action', icon: AlertTriangle, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
   { label: 'Total Users', value: '7,800', subtext: 'Registered entities', icon: Users, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
-  { label: 'System Uptime', value: '99.9%', subtext: 'Last 30 days', icon: Activity, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
   { label: 'Failed Transactions', value: '24', subtext: 'Today', icon: XCircle, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
   { label: 'Platform Revenue', value: '₹1.1L', subtext: 'Commission collected today', icon: Wallet, color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.15)' },
 ];
@@ -106,8 +104,7 @@ const StatCard = ({ userRole, opt, onChangeLabel, activeStats = [] }) => {
     if (['Active Trips', 'Pending Assignment', 'Total Users'].includes(label)) return ['admin', 'manager', 'helpdesk'].includes(userRole);
     if (['Pending KYC'].includes(label)) return ['admin', 'manager', 'helpdesk'].includes(userRole);
     if (['Open Escalations'].includes(label)) return true;
-    if (['Monthly GMV', 'Failed Transactions', 'Platform Revenue'].includes(label)) return userRole === 'finance';
-    if (['System Uptime'].includes(label)) return false; 
+    if (['Failed Transactions', 'Platform Revenue'].includes(label)) return userRole === 'finance'; 
     return true;
   };
 
@@ -190,8 +187,7 @@ const ChartCard = ({ userRole, title, subtitle, icon: Icon, allOptions, activeKe
     if (['Active Trips', 'Pending Assignment', 'Total Users'].includes(label)) return ['admin', 'manager', 'helpdesk'].includes(userRole);
     if (['Pending KYC'].includes(label)) return ['admin', 'manager', 'helpdesk'].includes(userRole);
     if (['Open Escalations'].includes(label)) return true;
-    if (['Monthly GMV', 'Failed Transactions', 'Platform Revenue'].includes(label)) return userRole === 'finance';
-    if (['System Uptime'].includes(label)) return false; 
+    if (['Failed Transactions', 'Platform Revenue'].includes(label)) return userRole === 'finance'; 
     return true;
   };
 
@@ -393,8 +389,7 @@ const SuperAdminDashboard = ({ userRole = 'superadmin' }) => {
     if (['Active Trips', 'Pending Assignment', 'Total Users'].includes(label)) return isAdmin || isManager || isHelpdesk;
     if (['Pending KYC'].includes(label)) return isAdmin || isManager || isHelpdesk;
     if (['Open Escalations'].includes(label)) return true;
-    if (['Monthly GMV', 'Failed Transactions', 'Platform Revenue'].includes(label)) return isFinance;
-    if (['System Uptime'].includes(label)) return false; 
+    if (['Failed Transactions', 'Platform Revenue'].includes(label)) return isFinance; 
     return true;
   };
 
