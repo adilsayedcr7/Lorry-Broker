@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { 
   ArrowLeft, Search, Filter, Download, MoreVertical, 
-  MapPin, Clock, FileText, CheckCircle2, ChevronRight, User, AlertCircle, ChevronDown
+  MapPin, Clock, FileText, CheckCircle2, ChevronRight, User, AlertCircle, ChevronDown,
+  ArrowUpDown, ArrowUp, ArrowDown
 } from 'lucide-react';
-import FilterOverlay from '../components/FilterOverlay';
+import TableFilterPopover from '../components/TableFilterPopover';
 
 // DYNAMIC CONFIGURATIONS FOR DIFFERENT METRICS
 const CONFIGS = {
@@ -69,10 +70,10 @@ const CONFIGS = {
 
 const DashboardListingPage = ({ subsetLabel = 'System Data', onBack }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [sortField, setSortField] = useState('');
-  const [sortDir, setSortDir] = useState('asc');
+  const [sortField, setSortField] = useState(null);
+  const [sortDir, setSortDir] = useState('none');
   const [activeFilters, setActiveFilters] = useState({});
+  const [openFilterPopover, setOpenFilterPopover] = useState(null);
 
   // Fallback to default if config doesn't exist
   const activeConfig = CONFIGS[subsetLabel] || CONFIGS['Default'];
@@ -88,7 +89,7 @@ const DashboardListingPage = ({ subsetLabel = 'System Data', onBack }) => {
       });
       // Detect an enumerated field to turn into a dropdown
       if (uniqueValues.size > 0 && uniqueValues.size <= 6) {
-        cols[key] = { label: colName, options: Array.from(uniqueValues) };
+        cols[key] = { label: colName, options: Array.from(uniqueValues).sort() };
       }
     });
     return cols;
@@ -102,14 +103,16 @@ const DashboardListingPage = ({ subsetLabel = 'System Data', onBack }) => {
       if (searchQuery && !searchString.includes(searchQuery.toLowerCase())) return false;
       
       // 2. Exact Match Field Filters
-      for (const [key, val] of Object.entries(activeFilters)) {
-        if (val && item[key] !== val) return false;
+      for (const [key, selectedVals] of Object.entries(activeFilters)) {
+        if (selectedVals && selectedVals.length > 0) {
+          if (!selectedVals.includes(item[key])) return false;
+        }
       }
       return true;
     });
 
     // 3. Sorting
-    if (sortField) {
+    if (sortField && sortDir !== 'none') {
       result.sort((a, b) => {
         const valA = String(a[sortField] || '');
         const valB = String(b[sortField] || '');
@@ -120,7 +123,29 @@ const DashboardListingPage = ({ subsetLabel = 'System Data', onBack }) => {
     return result;
   }, [activeConfig, searchQuery, activeFilters, sortField, sortDir]);
 
-  const activeFiltersCount = Object.values(activeFilters).filter(Boolean).length + (sortField ? 1 : 0);
+  const toggleSort = (field) => {
+    if (sortField === field) {
+      if (sortDir === 'none') setSortDir('asc');
+      else if (sortDir === 'asc') setSortDir('desc');
+      else {
+        setSortDir('none');
+        setSortField(null);
+      }
+    } else {
+      setSortField(field);
+      setSortDir('asc');
+    }
+  };
+
+  const handleFilterToggle = (colKey, option) => {
+    setActiveFilters(prev => {
+      const current = prev[colKey] || [];
+      const newVals = current.includes(option) 
+        ? current.filter(o => o !== option)
+        : [...current, option];
+      return { ...prev, [colKey]: newVals };
+    });
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 'var(--island-gap)', overflow: 'hidden' }}>
@@ -171,18 +196,6 @@ const DashboardListingPage = ({ subsetLabel = 'System Data', onBack }) => {
               style={{ border: 'none', backgroundColor: 'transparent', outline: 'none', color: 'var(--text-main)', fontSize: '13px', width: '100%' }} 
             />
           </div>
-          <button 
-            onClick={() => setIsFilterOpen(true)}
-            style={{ 
-              display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', borderRadius: '8px', 
-              backgroundColor: activeFiltersCount > 0 ? 'var(--primary-light)' : 'transparent', 
-              border: activeFiltersCount > 0 ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)', 
-              color: activeFiltersCount > 0 ? 'var(--primary-blue)' : 'var(--text-main)', 
-              fontSize: '13px', fontWeight: '600', cursor: 'pointer', transition: 'all 0.2s' 
-            }}
-          >
-            <Filter size={16} /> {activeFiltersCount > 0 ? `Filters (${activeFiltersCount})` : 'Filter'}
-          </button>
         </div>
 
         {/* List Table Content */}
@@ -190,11 +203,56 @@ const DashboardListingPage = ({ subsetLabel = 'System Data', onBack }) => {
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '800px' }}>
             <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--card-bg)', zIndex: 1, borderBottom: '1px solid var(--border-medium)' }}>
               <tr>
-                {activeConfig.columns.map((colName, idx) => (
-                  <th key={idx} style={{ padding: '16px 20px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                    {colName}
-                  </th>
-                ))}
+                {activeConfig.columns.map((colName, idx) => {
+                  const key = idx === 0 ? 'id' : `col${idx}`;
+                  const isFilterable = filterableColumns[key];
+                  const hasActiveFilters = activeFilters[key] && activeFilters[key].length > 0;
+                  
+                  let SortIcon = ArrowUpDown;
+                  let sortColor = 'var(--text-lighter)';
+                  if (sortField === key && sortDir !== 'none') {
+                    SortIcon = sortDir === 'asc' ? ArrowUp : ArrowDown;
+                    sortColor = 'var(--primary-blue)';
+                  }
+
+                  return (
+                    <th key={idx} style={{ padding: '16px 20px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        {colName}
+                        
+                        <button 
+                          onClick={() => toggleSort(key)}
+                          style={{ background: 'transparent', border: 'none', padding: '2px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '4px', color: sortColor }}
+                          title="Sort"
+                        >
+                          <SortIcon size={14} />
+                        </button>
+                        
+                        {isFilterable && (
+                          <div style={{ position: 'relative' }}>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation(); // Avoid triggering header click actions if any
+                                setOpenFilterPopover(openFilterPopover === key ? null : key);
+                              }}
+                              style={{ background: hasActiveFilters ? 'var(--primary-light)' : 'transparent', border: hasActiveFilters ? '1px solid var(--primary-blue)' : '1px solid transparent', padding: '2px 4px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '4px', color: hasActiveFilters ? 'var(--primary-blue)' : 'var(--text-lighter)' }}
+                              title="Filter"
+                            >
+                              <Filter size={14} />
+                            </button>
+                            <TableFilterPopover 
+                              isOpen={openFilterPopover === key}
+                              onClose={() => setOpenFilterPopover(null)}
+                              options={filterableColumns[key].options}
+                              selectedOptions={activeFilters[key] || []}
+                              onToggleOption={(opt) => handleFilterToggle(key, opt)}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    </th>
+                  );
+                })}
                 <th style={{ padding: '16px 20px', width: '40px' }}></th>
               </tr>
             </thead>
@@ -255,74 +313,6 @@ const DashboardListingPage = ({ subsetLabel = 'System Data', onBack }) => {
 
         </div>
       </div>
-
-      <FilterOverlay 
-        isOpen={isFilterOpen} 
-        onClose={() => setIsFilterOpen(false)}
-        title="Filter Records"
-        onApply={() => setIsFilterOpen(false)}
-        onClear={() => {
-          setActiveFilters({});
-          setSortField('');
-          setSortDir('asc');
-        }}
-      >
-        <div style={{ marginBottom: '24px' }}>
-          <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '8px', display: 'block' }}>Sort By Field</label>
-          <div style={{ position: 'relative' }}>
-            <select 
-              value={sortField || ''} 
-              onChange={e => setSortField(e.target.value)}
-              style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', fontSize: '14px', appearance: 'none', outline: 'none', cursor: 'pointer' }}
-            >
-              <option value="">None</option>
-              {activeConfig.columns.map((c, i) => (
-                <option key={i} value={i === 0 ? 'id' : `col${i}`}>{c}</option>
-              ))}
-            </select>
-            <ChevronDown size={16} color="var(--text-muted)" style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
-          </div>
-        </div>
-
-        <div style={{ marginBottom: '24px' }}>
-          <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '8px', display: 'block' }}>Sort Direction</label>
-          <div style={{ position: 'relative' }}>
-            <select 
-              value={sortDir} 
-              onChange={e => setSortDir(e.target.value)}
-              disabled={!sortField}
-              style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-medium)', backgroundColor: sortField ? 'var(--bg-color)' : 'var(--card-bg)', color: sortField ? 'var(--text-main)' : 'var(--text-muted)', fontSize: '14px', appearance: 'none', outline: 'none', cursor: sortField ? 'pointer' : 'not-allowed', opacity: sortField ? 1 : 0.6 }}
-            >
-              <option value="asc">Ascending (A-Z / 0-9)</option>
-              <option value="desc">Descending (Z-A / 9-0)</option>
-            </select>
-            <ChevronDown size={16} color="var(--text-muted)" style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', opacity: sortField ? 1 : 0.6 }} />
-          </div>
-        </div>
-
-        {Object.entries(filterableColumns).length > 0 && (
-          <div style={{ height: '1px', backgroundColor: 'var(--border-light)', margin: '16px 0 24px 0' }} />
-        )}
-
-        {Object.entries(filterableColumns).map(([key, config]) => (
-          <div key={key} style={{ marginBottom: '20px' }}>
-            <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '8px', display: 'block' }}>{config.label}</label>
-            <div style={{ position: 'relative' }}>
-              <select 
-                value={activeFilters[key] || ''} 
-                onChange={(e) => setActiveFilters(prev => ({ ...prev, [key]: e.target.value }))}
-                style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', fontSize: '14px', appearance: 'none', outline: 'none', cursor: 'pointer' }}
-              >
-                <option value="">All {config.label}</option>
-                {config.options.map(opt => (
-                  <option key={opt} value={opt}>{opt}</option>
-                ))}
-              </select>
-              <ChevronDown size={16} color="var(--text-muted)" style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
-            </div>
-          </div>
-        ))}
-      </FilterOverlay>
     </div>
   );
 };
