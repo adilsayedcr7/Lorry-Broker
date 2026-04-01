@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
-  Download, FileSpreadsheet, FileText, CalendarClock, Clock, Mail, 
-  Trash2, Plus, BellRing, Settings2
+  Download, FileSpreadsheet, FileText, Calendar, Clock, Mail, 
+  Trash2, Plus, BellRing, Settings2, ChevronDown
 } from 'lucide-react';
 
 const mockSchedules = [
@@ -9,7 +9,15 @@ const mockSchedules = [
   { id: 2, name: 'Daily Compliance Report', format: 'CSV', frequency: 'Daily (9:00 AM)', recipients: 'audit@lorrydriver.in, ops@lorrydriver.in', lastRun: 'Mar 25' },
 ];
 
-const InputGroup = ({ label, type = 'text', defaultValue, options, icon }) => (
+const EXPORT_MODULES = {
+  trips: { label: 'Trips & Operations', subCategories: [{ value: 'all_trips', label: 'All Trips' }, { value: 'active_trips', label: 'Active Trips' }, { value: 'completed_trips', label: 'Completed Trips' }, { value: 'cancelled_trips', label: 'Cancelled Trips' }, { value: 'live_tracking', label: 'Live Tracking Logs' }, { value: 'load_posts', label: 'Load Postings' }] },
+  finance: { label: 'Financial Transactions', subCategories: [{ value: 'payouts', label: 'Settlement Payouts' }, { value: 'escrow', label: 'Escrow Releases' }, { value: 'platform_fee', label: 'Platform Commissions' }, { value: 'failed_txns', label: 'Failed Transactions' }, { value: 'refunds', label: 'Refunds & Adjustments' }] },
+  users: { label: 'User Entities', subCategories: [{ value: 'all_entities', label: 'All Registered Entities' }, { value: 'transporters', label: 'Logistics Partners (Transporters)' }, { value: 'drivers', label: 'Heavy Vehicle Drivers' }, { value: 'kyc_verified', label: 'KYC Verified Entities' }, { value: 'kyc_pending', label: 'Pending KYC Entities' }] },
+  support: { label: 'Support & Disputations', subCategories: [{ value: 'all_tickets', label: 'All Support Tickets' }, { value: 'disputes', label: 'Dispute Resolutions' }, { value: 'closed_tickets', label: 'Closed Tickets' }, { value: 'escalations', label: 'Escalations' }] },
+  logs: { label: 'System Audit Logs', subCategories: [{ value: 'admin_actions', label: 'Admin Actions' }, { value: 'alerts', label: 'System Alerts & Expirations' }] }
+};
+
+const InputGroup = ({ label, type = 'text', value, onChange, options, icon }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
     <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
       {label}
@@ -21,19 +29,22 @@ const InputGroup = ({ label, type = 'text', defaultValue, options, icon }) => (
     }}>
       {icon && <div style={{ color: 'var(--text-lighter)', display: 'flex', alignItems: 'center' }}>{icon}</div>}
       {options ? (
-        <select 
-          defaultValue={defaultValue}
-          style={{ 
-            border: 'none', backgroundColor: 'transparent', color: 'var(--text-main)', 
-            fontSize: '14px', width: '100%', outline: 'none', cursor: 'pointer', appearance: 'none'
-          }}
-        >
-          {options.map(opt => <option key={opt.value} value={opt.value} style={{ backgroundColor: 'var(--card-bg)' }}>{opt.label}</option>)}
-        </select>
+        <div style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+          <select 
+            value={value} onChange={onChange}
+            style={{ 
+              border: 'none', backgroundColor: 'transparent', color: 'var(--text-main)', 
+              fontSize: '14px', width: '100%', outline: 'none', cursor: 'pointer', appearance: 'none'
+            }}
+          >
+            {options.map(opt => <option key={opt.value} value={opt.value} style={{ backgroundColor: 'var(--card-bg)' }}>{opt.label}</option>)}
+          </select>
+          <ChevronDown size={14} color="var(--text-muted)" style={{ pointerEvents: 'none' }} />
+        </div>
       ) : (
         <input 
           type={type} 
-          defaultValue={defaultValue}
+          value={value} onChange={onChange}
           style={{ 
             border: 'none', backgroundColor: 'transparent', color: 'var(--text-main)', 
             fontSize: '14px', width: '100%', outline: 'none'
@@ -45,7 +56,16 @@ const InputGroup = ({ label, type = 'text', defaultValue, options, icon }) => (
 );
 
 const ExportsView = ({ userRole }) => {
+  const [selectedCategory, setSelectedCategory] = useState('trips');
+  const [selectedSubCategory, setSelectedSubCategory] = useState('all_trips');
   const [exportFormat, setExportFormat] = useState('excel');
+  const [dateRange, setDateRange] = useState('7d');
+
+  const handleCategoryChange = (e) => {
+    const newCat = e.target.value;
+    setSelectedCategory(newCat);
+    setSelectedSubCategory(EXPORT_MODULES[newCat].subCategories[0].value);
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 'var(--island-gap)', paddingBottom: '24px' }}>
@@ -69,78 +89,109 @@ const ExportsView = ({ userRole }) => {
         </button>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(400px, 1fr) 2fr', gap: 'var(--island-gap)', flex: 1 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', flex: 1 }}>
         
-        {/* Manual Export Card */}
+        {/* Manual Export Card - Redesigned Horizontal Layout */}
         <div style={{
           backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)',
           display: 'flex', flexDirection: 'column'
         }}>
           <div style={{ padding: '24px', borderBottom: '1px solid var(--border-light)' }}>
-            <h2 style={{ fontSize: '18px', fontWeight: '600', color: 'var(--text-main)', margin: '0 0 4px 0' }}>Manual Data Export</h2>
-            <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>Download specific datasets immediately.</p>
+            <h2 style={{ fontSize: '18px', fontWeight: '600', color: 'var(--text-main)', margin: '0 0 4px 0' }}>Advanced Data Export</h2>
+            <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>Select an entity module, refine your timeframe, and immediately extract the data payload.</p>
           </div>
           
-          <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px', flex: 1 }}>
-            <InputGroup 
-              label="Data Module" 
-              options={[
-                { value: 'trips', label: 'Trips & Operations' },
-                { value: 'finance', label: 'Financial Transactions' },
-                { value: 'logs', label: 'System Audit Logs' },
-                { value: 'users', label: 'User Entities' }
-              ]} 
-            />
-            
-            <InputGroup 
-              label="Date Range" 
-              options={[
-                { value: '7d', label: 'Last 7 Days' },
-                { value: '30d', label: 'Last 30 Days' },
-                { value: 'ytd', label: 'Year to Date' },
-                { value: 'custom', label: 'Custom Range...' }
-              ]} 
-            />
+          <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+            {/* Top row filters */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(200px, 1.5fr) minmax(200px, 1.5fr) minmax(200px, 1fr)', gap: '20px' }}>
+              <InputGroup 
+                label="Data Module" 
+                value={selectedCategory}
+                onChange={handleCategoryChange}
+                options={Object.keys(EXPORT_MODULES).map(k => ({ value: k, label: EXPORT_MODULES[k].label }))} 
+              />
+              <InputGroup 
+                label={`${EXPORT_MODULES[selectedCategory].label} Report Type`}
+                value={selectedSubCategory}
+                onChange={(e) => setSelectedSubCategory(e.target.value)}
+                options={EXPORT_MODULES[selectedCategory].subCategories} 
+              />
+              <InputGroup 
+                label="Date Range" 
+                value={dateRange}
+                onChange={(e) => setDateRange(e.target.value)}
+                options={[
+                  { value: '7d', label: 'Last 7 Days' },
+                  { value: '30d', label: 'Last 30 Days' },
+                  { value: 'ytd', label: 'Year to Date' },
+                  { value: 'custom', label: 'Custom Range...' }
+                ]} 
+              />
+            </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                Format
-              </label>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <button
-                  onClick={() => setExportFormat('excel')}
-                  style={{
-                    padding: '16px', borderRadius: '8px', border: `2px solid ${exportFormat === 'excel' ? 'var(--semantic-success-text)' : 'var(--border-medium)'}`,
-                    backgroundColor: exportFormat === 'excel' ? 'rgba(52, 211, 153, 0.05)' : 'var(--bg-color)',
-                    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', cursor: 'pointer', transition: 'all 0.2s'
-                  }}
-                >
-                  <FileSpreadsheet size={24} color={exportFormat === 'excel' ? 'var(--semantic-success-text)' : 'var(--text-muted)'} />
-                  <span style={{ fontSize: '13px', fontWeight: '600', color: exportFormat === 'excel' ? 'var(--text-main)' : 'var(--text-muted)' }}>Excel (.xlsx)</span>
-                </button>
-                <button
-                  onClick={() => setExportFormat('csv')}
-                  style={{
-                    padding: '16px', borderRadius: '8px', border: `2px solid ${exportFormat === 'csv' ? 'var(--primary-blue)' : 'var(--border-medium)'}`,
-                    backgroundColor: exportFormat === 'csv' ? 'rgba(59, 130, 246, 0.05)' : 'var(--bg-color)',
-                    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', cursor: 'pointer', transition: 'all 0.2s'
-                  }}
-                >
-                  <FileText size={24} color={exportFormat === 'csv' ? 'var(--primary-blue)' : 'var(--text-muted)'} />
-                  <span style={{ fontSize: '13px', fontWeight: '600', color: exportFormat === 'csv' ? 'var(--text-main)' : 'var(--text-muted)' }}>CSV</span>
+            {/* Custom Date Range Picker */}
+            {dateRange === 'custom' && (
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', padding: '16px', backgroundColor: 'var(--bg-color)', borderRadius: '8px', border: '1px dashed var(--border-medium)' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>From Date</label>
+                  <div style={{ display: 'flex', alignItems: 'center', backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', borderRadius: '8px', padding: '10px 14px', gap: '10px' }}>
+                    <Calendar size={14} color="var(--text-muted)" />
+                    <input type="date" style={{ border: 'none', backgroundColor: 'transparent', color: 'var(--text-main)', fontSize: '14px', width: '100%', outline: 'none' }} />
+                  </div>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>To Date</label>
+                  <div style={{ display: 'flex', alignItems: 'center', backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', borderRadius: '8px', padding: '10px 14px', gap: '10px' }}>
+                    <Calendar size={14} color="var(--text-muted)" />
+                    <input type="date" style={{ border: 'none', backgroundColor: 'transparent', color: 'var(--text-main)', fontSize: '14px', width: '100%', outline: 'none' }} />
+                  </div>
+                </div>
+              </div>
+            )}
+            
+            {/* Bottom Row formats & actions */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '24px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
+                <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                  Export Format
+                </label>
+                <div style={{ display: 'flex', gap: '12px' }}>
+                  <button
+                    onClick={() => setExportFormat('excel')}
+                    style={{
+                      flex: 1, padding: '12px 20px', borderRadius: '8px', border: `2px solid ${exportFormat === 'excel' ? 'var(--semantic-success-text)' : 'var(--border-medium)'}`,
+                      backgroundColor: exportFormat === 'excel' ? 'rgba(52, 211, 153, 0.05)' : 'var(--bg-color)',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer', transition: 'all 0.2s', maxWidth: '200px'
+                    }}
+                  >
+                    <FileSpreadsheet size={18} color={exportFormat === 'excel' ? 'var(--semantic-success-text)' : 'var(--text-muted)'} />
+                    <span style={{ fontSize: '13px', fontWeight: '600', color: exportFormat === 'excel' ? 'var(--text-main)' : 'var(--text-muted)' }}>Excel (.xlsx)</span>
+                  </button>
+                  <button
+                    onClick={() => setExportFormat('csv')}
+                    style={{
+                      flex: 1, padding: '12px 20px', borderRadius: '8px', border: `2px solid ${exportFormat === 'csv' ? 'var(--primary-blue)' : 'var(--border-medium)'}`,
+                      backgroundColor: exportFormat === 'csv' ? 'rgba(59, 130, 246, 0.05)' : 'var(--bg-color)',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer', transition: 'all 0.2s', maxWidth: '200px'
+                    }}
+                  >
+                    <FileText size={18} color={exportFormat === 'csv' ? 'var(--primary-blue)' : 'var(--text-muted)'} />
+                    <span style={{ fontSize: '13px', fontWeight: '600', color: exportFormat === 'csv' ? 'var(--text-main)' : 'var(--text-muted)' }}>CSV Format</span>
+                  </button>
+                </div>
+              </div>
+
+              <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end' }}>
+                <button style={{
+                  padding: '14px 28px', borderRadius: '8px', backgroundColor: 'var(--primary-blue)',
+                  border: 'none', color: 'white', fontSize: '14px', fontWeight: '600', cursor: 'pointer',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', boxShadow: '0 4px 12px rgba(59, 130, 246, 0.25)'
+                }}>
+                  <Download size={18} /> Generate Export File
                 </button>
               </div>
             </div>
-          </div>
-          
-          <div style={{ padding: '24px', borderTop: '1px solid var(--border-light)', marginTop: 'auto' }}>
-            <button style={{
-              width: '100%', padding: '14px', borderRadius: '8px', backgroundColor: 'var(--primary-blue)',
-              border: 'none', color: 'white', fontSize: '14px', fontWeight: '600', cursor: 'pointer',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', boxShadow: '0 4px 12px rgba(59, 130, 246, 0.25)'
-            }}>
-              <Download size={18} /> Generate Export
-            </button>
+            
           </div>
         </div>
 

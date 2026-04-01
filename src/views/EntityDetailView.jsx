@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Users, Building, Filter, Search, X, Trash2, ChevronLeft, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown, Eye, Edit3, Truck } from 'lucide-react';
+import { Users, Building, Filter, Search, X, Trash2, ChevronLeft, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown, Eye, Edit3, Truck, Download } from 'lucide-react';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -161,6 +161,20 @@ const EntityDetailView = ({ entityData, onBack }) => {
               </span>
             </div>
           </div>
+
+          <div style={{ width: '1px', height: '40px', backgroundColor: 'var(--border-medium)' }} />
+
+          {/* Export Button */}
+          <button style={{
+            display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', borderRadius: '8px',
+            backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', color: 'var(--text-main)',
+            fontSize: '13px', fontWeight: '600', cursor: 'pointer', transition: 'all 0.2s'
+          }}
+          onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--border-light)'}
+          onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'var(--bg-color)'}
+          >
+            <Download size={16} /> Export Data
+          </button>
 
           <div style={{ width: '1px', height: '40px', backgroundColor: 'var(--border-medium)' }} />
 
