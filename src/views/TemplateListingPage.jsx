@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { 
   ArrowLeft, Search, Filter, Download, MoreVertical, 
-  MapPin, Clock, FileText, CheckCircle2, ChevronRight, User, ChevronDown
+  MapPin, Clock, FileText, CheckCircle2, ChevronRight, User, ChevronDown, RefreshCcw
 } from 'lucide-react';
+import FilterOverlay from '../components/FilterOverlay';
 
 const MOCK_TEMPLATE_DATA = [
   { id: 'TKT-8842', title: 'Route Verification Failed', type: 'Verification', department: 'Help Desk', assignedTo: 'Unassigned', date: 'Mar 24, 09:30 AM', openedBy: 'FastFreight Corp', openedUser: 'John Smith', createdOn: 'Mar 20, 2026', modifiedOn: 'Mar 24, 2026' },
@@ -25,14 +26,41 @@ const ASSIGNEES = {
 const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack, onOpenTicket }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [listData, setListData] = useState(MOCK_TEMPLATE_DATA);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [sortField, setSortField] = useState('');
+  const [sortDir, setSortDir] = useState('asc');
+  const [filterType, setFilterType] = useState('');
+  const [filterDepartment, setFilterDepartment] = useState('');
 
-  const filteredData = listData.filter(item => 
-    item.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-    item.department.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    item.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    item.openedBy.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    item.openedUser.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredData = useMemo(() => {
+    let result = listData.filter(item => {
+      const q = searchQuery.toLowerCase();
+      if (q && !(
+        item.title.toLowerCase().includes(q) || 
+        item.department.toLowerCase().includes(q) ||
+        item.id.toLowerCase().includes(q) ||
+        item.openedBy.toLowerCase().includes(q) ||
+        item.openedUser.toLowerCase().includes(q)
+      )) return false;
+
+      if (filterType && item.type !== filterType) return false;
+      if (filterDepartment && item.department !== filterDepartment) return false;
+
+      return true;
+    });
+
+    if (sortField) {
+      result.sort((a, b) => {
+        const valA = String(a[sortField] || '');
+        const valB = String(b[sortField] || '');
+        return sortDir === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
+      });
+    }
+
+    return result;
+  }, [listData, searchQuery, filterType, filterDepartment, sortField, sortDir]);
+
+  const activeFiltersCount = (filterType ? 1 : 0) + (filterDepartment ? 1 : 0) + (sortField ? 1 : 0);
 
   const handleDepartmentChange = (id, newDept) => {
     setListData(prev => prev.map(item => 
@@ -101,8 +129,13 @@ const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack, onOpenT
                 style={{ border: 'none', backgroundColor: 'transparent', outline: 'none', color: 'var(--text-main)', fontSize: '13px', width: '100%' }} 
               />
             </div>
-            <button style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', borderRadius: '8px', backgroundColor: 'transparent', border: '1px solid var(--border-medium)', color: 'var(--text-main)', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }}>
-              <Filter size={16} /> Filter
+            <button 
+              onClick={() => setIsFilterOpen(true)}
+              style={{ 
+                display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', borderRadius: '8px', backgroundColor: activeFiltersCount > 0 ? 'var(--primary-light)' : 'transparent', border: activeFiltersCount > 0 ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)', color: activeFiltersCount > 0 ? 'var(--primary-blue)' : 'var(--text-main)', fontSize: '13px', fontWeight: '600', cursor: 'pointer', transition: 'all 0.2s' 
+              }}
+            >
+              <Filter size={16} /> {activeFiltersCount > 0 ? `Filters (${activeFiltersCount})` : 'Filter'}
             </button>
           </div>
 
@@ -193,6 +226,94 @@ const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack, onOpenT
           </div>
         </div>
       </div>
+
+      <FilterOverlay 
+        isOpen={isFilterOpen} 
+        onClose={() => setIsFilterOpen(false)}
+        title="Filter Records"
+        onApply={() => setIsFilterOpen(false)}
+        onClear={() => {
+          setFilterType('');
+          setFilterDepartment('');
+          setSortField('');
+          setSortDir('asc');
+        }}
+      >
+        <div style={{ marginBottom: '24px' }}>
+          <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '8px', display: 'block' }}>Sort By Field</label>
+          <div style={{ position: 'relative' }}>
+            <select 
+              value={sortField || ''} 
+              onChange={e => setSortField(e.target.value)}
+              style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', fontSize: '14px', appearance: 'none', outline: 'none', cursor: 'pointer' }}
+            >
+              <option value="">None</option>
+              <option value="id">Ticket ID</option>
+              <option value="type">Type</option>
+              <option value="department">Department</option>
+              <option value="openedBy">Opened By</option>
+              <option value="createdOn">Created On</option>
+              <option value="modifiedOn">Modified On</option>
+            </select>
+            <ChevronDown size={16} color="var(--text-muted)" style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
+          </div>
+        </div>
+
+        <div style={{ marginBottom: '24px' }}>
+          <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '8px', display: 'block' }}>Sort Direction</label>
+          <div style={{ position: 'relative' }}>
+            <select 
+              value={sortDir} 
+              onChange={e => setSortDir(e.target.value)}
+              disabled={!sortField}
+              style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-medium)', backgroundColor: sortField ? 'var(--bg-color)' : 'var(--card-bg)', color: sortField ? 'var(--text-main)' : 'var(--text-muted)', fontSize: '14px', appearance: 'none', outline: 'none', cursor: sortField ? 'pointer' : 'not-allowed', opacity: sortField ? 1 : 0.6 }}
+            >
+              <option value="asc">Ascending (A-Z / 0-9)</option>
+              <option value="desc">Descending (Z-A / 9-0)</option>
+            </select>
+            <ChevronDown size={16} color="var(--text-muted)" style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', opacity: sortField ? 1 : 0.6 }} />
+          </div>
+        </div>
+
+        <div style={{ height: '1px', backgroundColor: 'var(--border-light)', margin: '16px 0 24px 0' }} />
+
+        <div style={{ marginBottom: '20px' }}>
+          <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '8px', display: 'block' }}>Type</label>
+          <div style={{ position: 'relative' }}>
+            <select 
+              value={filterType} 
+              onChange={(e) => setFilterType(e.target.value)}
+              style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', fontSize: '14px', appearance: 'none', outline: 'none', cursor: 'pointer' }}
+            >
+              <option value="">All Types</option>
+              <option value="Verification">Verification</option>
+              <option value="Dispute">Dispute</option>
+              <option value="KYC">KYC</option>
+              <option value="Claim">Claim</option>
+              <option value="Refund">Refund</option>
+            </select>
+            <ChevronDown size={16} color="var(--text-muted)" style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
+          </div>
+        </div>
+
+        <div style={{ marginBottom: '20px' }}>
+          <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '8px', display: 'block' }}>Department</label>
+          <div style={{ position: 'relative' }}>
+            <select 
+              value={filterDepartment} 
+              onChange={(e) => setFilterDepartment(e.target.value)}
+              style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', fontSize: '14px', appearance: 'none', outline: 'none', cursor: 'pointer' }}
+            >
+              <option value="">All Departments</option>
+              {DEPARTMENTS.map(dept => (
+                <option key={dept} value={dept}>{dept}</option>
+              ))}
+            </select>
+            <ChevronDown size={16} color="var(--text-muted)" style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
+          </div>
+        </div>
+
+      </FilterOverlay>
     </div>
   );
 };

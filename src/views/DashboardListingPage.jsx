@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { 
   ArrowLeft, Search, Filter, Download, MoreVertical, 
-  MapPin, Clock, FileText, CheckCircle2, ChevronRight, User, AlertCircle
+  MapPin, Clock, FileText, CheckCircle2, ChevronRight, User, AlertCircle, ChevronDown
 } from 'lucide-react';
+import FilterOverlay from '../components/FilterOverlay';
 
 // DYNAMIC CONFIGURATIONS FOR DIFFERENT METRICS
 const CONFIGS = {
@@ -68,15 +69,58 @@ const CONFIGS = {
 
 const DashboardListingPage = ({ subsetLabel = 'System Data', onBack }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [sortField, setSortField] = useState('');
+  const [sortDir, setSortDir] = useState('asc');
+  const [activeFilters, setActiveFilters] = useState({});
 
   // Fallback to default if config doesn't exist
   const activeConfig = CONFIGS[subsetLabel] || CONFIGS['Default'];
 
-  // Search filtering logic
-  const filteredData = activeConfig.data.filter(item => {
-    const searchString = `${item.id} ${item.col1} ${item.col2} ${item.col3} ${item.col4} ${item.col5}`.toLowerCase();
-    return searchString.includes(searchQuery.toLowerCase());
-  });
+  // Auto-detect filterable columns (<= 6 unique values)
+  const filterableColumns = useMemo(() => {
+    const cols = {};
+    activeConfig.columns.forEach((colName, idx) => {
+      const key = idx === 0 ? 'id' : `col${idx}`;
+      const uniqueValues = new Set();
+      activeConfig.data.forEach(row => {
+        if (row[key]) uniqueValues.add(row[key]);
+      });
+      // Detect an enumerated field to turn into a dropdown
+      if (uniqueValues.size > 0 && uniqueValues.size <= 6) {
+        cols[key] = { label: colName, options: Array.from(uniqueValues) };
+      }
+    });
+    return cols;
+  }, [activeConfig]);
+
+  // Search, filter, and sort pipeline
+  const filteredData = useMemo(() => {
+    let result = activeConfig.data.filter(item => {
+      // 1. Search Query
+      const searchString = `${item.id || ''} ${item.col1 || ''} ${item.col2 || ''} ${item.col3 || ''} ${item.col4 || ''} ${item.col5 || ''}`.toLowerCase();
+      if (searchQuery && !searchString.includes(searchQuery.toLowerCase())) return false;
+      
+      // 2. Exact Match Field Filters
+      for (const [key, val] of Object.entries(activeFilters)) {
+        if (val && item[key] !== val) return false;
+      }
+      return true;
+    });
+
+    // 3. Sorting
+    if (sortField) {
+      result.sort((a, b) => {
+        const valA = String(a[sortField] || '');
+        const valB = String(b[sortField] || '');
+        return sortDir === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
+      });
+    }
+
+    return result;
+  }, [activeConfig, searchQuery, activeFilters, sortField, sortDir]);
+
+  const activeFiltersCount = Object.values(activeFilters).filter(Boolean).length + (sortField ? 1 : 0);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 'var(--island-gap)', overflow: 'hidden' }}>
@@ -127,8 +171,17 @@ const DashboardListingPage = ({ subsetLabel = 'System Data', onBack }) => {
               style={{ border: 'none', backgroundColor: 'transparent', outline: 'none', color: 'var(--text-main)', fontSize: '13px', width: '100%' }} 
             />
           </div>
-          <button style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', borderRadius: '8px', backgroundColor: 'transparent', border: '1px solid var(--border-medium)', color: 'var(--text-main)', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }}>
-            <Filter size={16} /> Filter
+          <button 
+            onClick={() => setIsFilterOpen(true)}
+            style={{ 
+              display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', borderRadius: '8px', 
+              backgroundColor: activeFiltersCount > 0 ? 'var(--primary-light)' : 'transparent', 
+              border: activeFiltersCount > 0 ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)', 
+              color: activeFiltersCount > 0 ? 'var(--primary-blue)' : 'var(--text-main)', 
+              fontSize: '13px', fontWeight: '600', cursor: 'pointer', transition: 'all 0.2s' 
+            }}
+          >
+            <Filter size={16} /> {activeFiltersCount > 0 ? `Filters (${activeFiltersCount})` : 'Filter'}
           </button>
         </div>
 
@@ -202,6 +255,74 @@ const DashboardListingPage = ({ subsetLabel = 'System Data', onBack }) => {
 
         </div>
       </div>
+
+      <FilterOverlay 
+        isOpen={isFilterOpen} 
+        onClose={() => setIsFilterOpen(false)}
+        title="Filter Records"
+        onApply={() => setIsFilterOpen(false)}
+        onClear={() => {
+          setActiveFilters({});
+          setSortField('');
+          setSortDir('asc');
+        }}
+      >
+        <div style={{ marginBottom: '24px' }}>
+          <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '8px', display: 'block' }}>Sort By Field</label>
+          <div style={{ position: 'relative' }}>
+            <select 
+              value={sortField || ''} 
+              onChange={e => setSortField(e.target.value)}
+              style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', fontSize: '14px', appearance: 'none', outline: 'none', cursor: 'pointer' }}
+            >
+              <option value="">None</option>
+              {activeConfig.columns.map((c, i) => (
+                <option key={i} value={i === 0 ? 'id' : `col${i}`}>{c}</option>
+              ))}
+            </select>
+            <ChevronDown size={16} color="var(--text-muted)" style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
+          </div>
+        </div>
+
+        <div style={{ marginBottom: '24px' }}>
+          <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '8px', display: 'block' }}>Sort Direction</label>
+          <div style={{ position: 'relative' }}>
+            <select 
+              value={sortDir} 
+              onChange={e => setSortDir(e.target.value)}
+              disabled={!sortField}
+              style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-medium)', backgroundColor: sortField ? 'var(--bg-color)' : 'var(--card-bg)', color: sortField ? 'var(--text-main)' : 'var(--text-muted)', fontSize: '14px', appearance: 'none', outline: 'none', cursor: sortField ? 'pointer' : 'not-allowed', opacity: sortField ? 1 : 0.6 }}
+            >
+              <option value="asc">Ascending (A-Z / 0-9)</option>
+              <option value="desc">Descending (Z-A / 9-0)</option>
+            </select>
+            <ChevronDown size={16} color="var(--text-muted)" style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', opacity: sortField ? 1 : 0.6 }} />
+          </div>
+        </div>
+
+        {Object.entries(filterableColumns).length > 0 && (
+          <div style={{ height: '1px', backgroundColor: 'var(--border-light)', margin: '16px 0 24px 0' }} />
+        )}
+
+        {Object.entries(filterableColumns).map(([key, config]) => (
+          <div key={key} style={{ marginBottom: '20px' }}>
+            <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '8px', display: 'block' }}>{config.label}</label>
+            <div style={{ position: 'relative' }}>
+              <select 
+                value={activeFilters[key] || ''} 
+                onChange={(e) => setActiveFilters(prev => ({ ...prev, [key]: e.target.value }))}
+                style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', fontSize: '14px', appearance: 'none', outline: 'none', cursor: 'pointer' }}
+              >
+                <option value="">All {config.label}</option>
+                {config.options.map(opt => (
+                  <option key={opt} value={opt}>{opt}</option>
+                ))}
+              </select>
+              <ChevronDown size={16} color="var(--text-muted)" style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
+            </div>
+          </div>
+        ))}
+      </FilterOverlay>
     </div>
   );
 };
