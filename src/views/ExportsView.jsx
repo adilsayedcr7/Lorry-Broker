@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { 
-  Download, FileSpreadsheet, FileText, Calendar, Clock, Mail, 
+  Download, FileSpreadsheet, FileText, Calendar, CalendarClock, Clock, Mail, 
   Trash2, Plus, BellRing, Settings2, ChevronDown
 } from 'lucide-react';
 
