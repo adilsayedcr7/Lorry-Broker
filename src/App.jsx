@@ -232,7 +232,7 @@ function App() {
           </TicketLayout>
         );
       case 'companies':
-        return <CompanyListingPage onOpenCompany={handleOpenEntity} />;
+        return <CompanyListingPage onOpenCompany={handleOpenEntity} userRole={userRole} />;
       case 'transporters':
         return <TransporterListingPage onOpenTransporter={handleOpenEntity} />;
       case 'drivers':
@@ -240,7 +240,7 @@ function App() {
       case 'notifications':
         return <NotificationListingPage />;
       case 'entityDetail':
-        return <EntityDetailView entityData={selectedEntity} onBack={handleBackToEntityList} />;
+        return <EntityDetailView entityData={selectedEntity} onBack={handleBackToEntityList} userRole={userRole} />;
       case 'settings':
         return <SettingsView userRole={userRole} />;
       case 'invoices':
