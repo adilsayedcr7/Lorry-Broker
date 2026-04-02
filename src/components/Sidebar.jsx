@@ -8,14 +8,26 @@ import {
 
 const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
   const [isExpanded, setIsExpanded] = useState(false);
-  const [entityOpen, setEntityOpen] = useState(false);
-  const [operationsOpen, setOperationsOpen] = useState(false);
-  const [securityOpen, setSecurityOpen] = useState(false);
-  const [reviewsOpen, setReviewsOpen] = useState(false);
-  const [analyticsOpen, setAnalyticsOpen] = useState(false);
-  const [adminOpen, setAdminOpen] = useState(false);
-  const [financeOpen, setFinanceOpen] = useState(false);
-  const [systemOpen, setSystemOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState(null);
+
+  React.useEffect(() => {
+    const parentMap = {
+      entity: ['companies', 'transporters', 'drivers'],
+      operations: ['trips', 'liveTracking', 'loadMonitoring', 'exceptions'],
+      finance: ['financeWallets', 'financeTransactions', 'financeRefunds', 'financePayouts'],
+      security: ['kycVerification', 'documentControl', 'bankVerification'],
+      reviews: ['ratingsManagement', 'moderation'],
+      analytics: ['analyticsDashboard', 'reportsList', 'dataExports'],
+      admin: ['adminUsersRoles', 'adminAuditLogs', 'adminPolicies'],
+      system: ['systemIntegrations', 'systemNotifications', 'systemData']
+    };
+    for (const [parent, children] of Object.entries(parentMap)) {
+      if (children.includes(activePage) || activePage === parent) {
+        setOpenMenu(parent);
+        break;
+      }
+    }
+  }, [activePage]);
 
   const iconProps = { size: 20 };
   
@@ -135,40 +147,7 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
   const handleItemClick = (item) => {
     if (item.hasChild) {
       if (!isExpanded) setIsExpanded(true);
-      
-      if (item.id === 'entity') {
-        const nextState = !entityOpen;
-        setEntityOpen(nextState);
-        if (nextState) { setOperationsOpen(false); setSecurityOpen(false); setReviewsOpen(false); }
-      } else if (item.id === 'operations') {
-        const nextState = !operationsOpen;
-        setOperationsOpen(nextState);
-        if (nextState) { setEntityOpen(false); setSecurityOpen(false); setReviewsOpen(false); }
-      } else if (item.id === 'security') {
-        const nextState = !securityOpen;
-        setSecurityOpen(nextState);
-        if (nextState) { setEntityOpen(false); setOperationsOpen(false); setReviewsOpen(false); }
-      } else if (item.id === 'reviews') {
-        const nextState = !reviewsOpen;
-        setReviewsOpen(nextState);
-        if (nextState) { setEntityOpen(false); setOperationsOpen(false); setSecurityOpen(false); setAnalyticsOpen(false); }
-      } else if (item.id === 'analytics') {
-        const nextState = !analyticsOpen;
-        setAnalyticsOpen(nextState);
-        if (nextState) { setEntityOpen(false); setOperationsOpen(false); setSecurityOpen(false); setReviewsOpen(false); setAdminOpen(false); setFinanceOpen(false); }
-      } else if (item.id === 'admin') {
-        const nextState = !adminOpen;
-        setAdminOpen(nextState);
-        if (nextState) { setEntityOpen(false); setOperationsOpen(false); setSecurityOpen(false); setReviewsOpen(false); setAnalyticsOpen(false); setFinanceOpen(false); setSystemOpen(false); }
-      } else if (item.id === 'finance') {
-        const nextState = !financeOpen;
-        setFinanceOpen(nextState);
-        if (nextState) { setEntityOpen(false); setOperationsOpen(false); setSecurityOpen(false); setReviewsOpen(false); setAnalyticsOpen(false); setAdminOpen(false); setSystemOpen(false); }
-      } else if (item.id === 'system') {
-        const nextState = !systemOpen;
-        setSystemOpen(nextState);
-        if (nextState) { setEntityOpen(false); setOperationsOpen(false); setSecurityOpen(false); setReviewsOpen(false); setAnalyticsOpen(false); setAdminOpen(false); setFinanceOpen(false); }
-      }
+      setOpenMenu(prev => prev === item.id ? null : item.id);
     } else {
       onNavigate && onNavigate(item.id);
     }
@@ -260,7 +239,7 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
       }}>
         {navItems.map(item => {
           const isActive = item.id === activePage || (item.id === 'entity' && isEntityActive) || (item.id === 'operations' && isOperationsActive) || (item.id === 'security' && isSecurityActive) || (item.id === 'reviews' && isReviewsActive) || (item.id === 'analytics' && isAnalyticsActive) || (item.id === 'admin' && isAdminActive) || (item.id === 'finance' && isFinanceActive) || (item.id === 'system' && isSystemActive);
-          const isOpen = (item.id === 'entity' && entityOpen) || (item.id === 'operations' && operationsOpen) || (item.id === 'security' && securityOpen) || (item.id === 'reviews' && reviewsOpen) || (item.id === 'analytics' && analyticsOpen) || (item.id === 'admin' && adminOpen) || (item.id === 'finance' && financeOpen) || (item.id === 'system' && systemOpen);
+          const isOpen = openMenu === item.id;
 
           return (
             <React.Fragment key={item.id}>
