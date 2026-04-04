@@ -24,6 +24,7 @@ const UserTicketDetailView = React.lazy(() => import('./views/UserTicketDetailVi
 const SuperAdminDashboard = React.lazy(() => import('./views/SuperAdminDashboard'));
 const UserDashboard = React.lazy(() => import('./views/UserDashboard'));
 const TripsManagementView = React.lazy(() => import('./views/TripsManagementView'));
+const TripDetailView = React.lazy(() => import('./views/TripDetailView'));
 const LiveTrackingView = React.lazy(() => import('./views/LiveTrackingView'));
 const LoadMonitoringView = React.lazy(() => import('./views/LoadMonitoringView'));
 const ExceptionsControlsView = React.lazy(() => import('./views/ExceptionsControlsView'));
@@ -85,6 +86,7 @@ function App() {
   const [hasAnyRejected, setHasAnyRejected] = useState(false);
   const [selectedTicket, setSelectedTicket] = useState(null);
   const [selectedEntity, setSelectedEntity] = useState(null);
+  const [selectedTrip, setSelectedTrip] = useState(null);
   const [statDrillDownContext, setStatDrillDownContext] = useState(null);
   const [dashboardDrillDownContext, setDashboardDrillDownContext] = useState(null);
 
@@ -92,6 +94,7 @@ function App() {
     setActivePage(pageId);
     setSelectedTicket(null);
     setSelectedEntity(null);
+    setSelectedTrip(null);
   };
 
   const handleLogin = (keepLogged, role = 'admin') => {
@@ -151,6 +154,15 @@ function App() {
     setSelectedEntity(null);
   };
 
+  const handleOpenTrip = (trip) => {
+    setSelectedTrip(trip);
+    setActivePage('tripDetail');
+  };
+  const handleBackToTrips = () => {
+    setActivePage('trips');
+    setSelectedTrip(null);
+  };
+
   const getTicketData = () => {
     if (selectedTicket) {
       return {
@@ -208,7 +220,9 @@ function App() {
       case 'dashboard':
         return <SuperAdminDashboard userRole={userRole} onNavigate={(path, ctx) => { setDashboardDrillDownContext(ctx); setActivePage(path); }} />;
       case 'trips':
-        return <TripsManagementView />;
+        return <TripsManagementView onOpenTrip={handleOpenTrip} />;
+      case 'tripDetail':
+        return <TripDetailView tripData={selectedTrip} onBack={handleBackToTrips} userRole={userRole} />;
       case 'liveTracking':
         return <LiveTrackingView />;
       case 'loadMonitoring':
