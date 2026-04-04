@@ -13,6 +13,8 @@ const TransporterListingPage = React.lazy(() => import('./views/TransporterListi
 const DriverListingPage = React.lazy(() => import('./views/DriverListingPage'));
 const NotificationListingPage = React.lazy(() => import('./views/NotificationListingPage'));
 const EntityDetailView = React.lazy(() => import('./views/EntityDetailView'));
+const TransporterDetailView = React.lazy(() => import('./views/TransporterDetailView'));
+const DriverDetailView = React.lazy(() => import('./views/DriverDetailView'));
 const SettingsView = React.lazy(() => import('./views/SettingsView'));
 const LoginView = React.lazy(() => import('./views/LoginView'));
 const UserLoginView = React.lazy(() => import('./views/UserLoginView'));
@@ -240,6 +242,12 @@ function App() {
       case 'notifications':
         return <NotificationListingPage />;
       case 'entityDetail':
+        if (selectedEntity?.type === 'Logistics Partner') {
+          return <TransporterDetailView entityData={selectedEntity} onBack={handleBackToEntityList} userRole={userRole} />;
+        }
+        if (selectedEntity?.type === 'Heavy Vehicle Driver') {
+          return <DriverDetailView entityData={selectedEntity} onBack={handleBackToEntityList} userRole={userRole} />;
+        }
         return <EntityDetailView entityData={selectedEntity} onBack={handleBackToEntityList} userRole={userRole} />;
       case 'settings':
         return <SettingsView userRole={userRole} />;

@@ -14,6 +14,7 @@ const STATUS_STYLES = {
   Escalated: { bg: '#FEF2F2', color: '#DC2626', border: '#FECACA' },
   Orphan: { bg: '#F5F3FF', color: '#7C3AED', border: '#DDD6FE' }, Reversed: { bg: '#F5F3FF', color: '#7C3AED', border: '#DDD6FE' },
   Open: { bg: '#EFF6FF', color: '#2563EB', border: '#BFDBFE' }, Hidden: { bg: '#F1F5F9', color: '#64748B', border: '#E2E8F0' },
+  Inactive: { bg: '#F1F5F9', color: '#64748B', border: '#E2E8F0' }, Suspended: { bg: '#FEF2F2', color: '#DC2626', border: '#FECACA' },
   Urgent: { bg: '#FEF2F2', color: '#DC2626', border: '#FECACA' }, High: { bg: '#FFF7ED', color: '#EA580C', border: '#FDBA74' },
   Medium: { bg: '#FFFBEB', color: '#D97706', border: '#FDE68A' }, Low: { bg: '#F0FDF4', color: '#16A34A', border: '#BBF7D0' },
 };
@@ -123,6 +124,7 @@ const SectionTitle = ({ title, children }) => (
 /* ===== RENDER TAB CONTENT ===== */
 export const renderTabContent = (tab, d, roles) => {
   switch(tab) {
+    case 'Account Users': return <AccountUsersTab d={d} roles={roles}/>;
     case 'Trip History': return <TripHistoryTab d={d} roles={roles}/>;
     case 'KYC Details': return <KYCDetailsTab d={d} roles={roles}/>;
     case 'Finance': return <FinanceTab d={d} roles={roles}/>;
@@ -134,6 +136,36 @@ export const renderTabContent = (tab, d, roles) => {
     case 'Tickets': return <TicketsTab d={d} roles={roles}/>;
     default: return null;
   }
+};
+
+/* ===== TAB: ACCOUNT USERS ===== */
+const companyUsers = [
+  {name:'Ramesh Patel',email:'ramesh@fasttrack.com',phone:'+91 98765 43210',role:'Company Admin',status:'Active',lastLogin:'1 hr ago'},
+  {name:'Sneha Iyer',email:'sneha@fasttrack.com',phone:'+91 87654 32109',role:'Operations Manager',status:'Active',lastLogin:'3 hrs ago'},
+  {name:'John Doe',email:'johndoe@gmail.com',phone:'+91 91234 56789',role:'Standard User',status:'Active',lastLogin:'1 day ago'},
+  {name:'Priya Menon',email:'priya@fasttrack.com',phone:'+91 99887 76655',role:'Standard User',status:'Inactive',lastLogin:'20 days ago'},
+  {name:'Arjun Das',email:'arjun@fasttrack.com',phone:'+91 88776 65544',role:'Viewer',status:'Active',lastLogin:'5 hrs ago'},
+];
+const AccountUsersTab = ({d,roles}) => {
+  const [page,setPage]=useState(1);const [search,setSearch]=useState('');
+  const filtered = companyUsers.filter(u=>!search||u.name.toLowerCase().includes(search.toLowerCase())||u.email.toLowerCase().includes(search.toLowerCase()));
+  const tp=Math.max(1,Math.ceil(filtered.length/PER_PAGE));const pg=filtered.slice((page-1)*PER_PAGE,page*PER_PAGE);
+  return (<>
+    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 28px',borderBottom:'1px solid var(--border-light)'}}>
+      <span style={{fontSize:'13px',color:'var(--text-muted)'}}>{filtered.length} users under this company</span>
+      <div style={{display:'flex',alignItems:'center',gap:'10px'}}>
+        <SearchBar value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search users..."/>
+        {roles.isSuperAdmin&&<button style={{display:'flex',alignItems:'center',gap:'6px',padding:'8px 18px',borderRadius:'8px',backgroundColor:'var(--primary-blue)',color:'white',fontSize:'12px',fontWeight:'600',border:'none',cursor:'pointer'}}><Plus size={14}/> Add User</button>}
+      </div>
+    </div>
+    <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><Th>User Name</Th><Th>Email</Th><Th>Phone</Th><Th>Role</Th><Th>Status</Th><Th>Last Login</Th>{roles.isAdminOrAbove&&<Th>Actions</Th>}</tr></thead>
+      <tbody>{pg.map((u,i)=>(<tr key={i} style={{transition:'background 0.1s'}} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>
+        <Td style={{fontWeight:'500'}}>{u.name}</Td><Td style={{color:'var(--text-muted)'}}>{u.email}</Td><Td>{u.phone}</Td><Td>{u.role}</Td><Td><Badge status={u.status}/></Td><Td style={{color:'var(--text-lighter)',fontSize:'12px'}}>{u.lastLogin}</Td>
+        {roles.isAdminOrAbove&&<Td><div style={{display:'flex',gap:'6px'}}><SmallBtn icon={<Edit3 size={12}/>} label="Edit"/>{roles.isSuperAdmin&&<SmallBtn icon={<Trash2 size={12}/>} label="Remove" danger/>}</div></Td>}
+      </tr>))}</tbody>
+    </table></div>
+    <Pagination currentPage={page} totalPages={tp} onPageChange={setPage} totalItems={filtered.length}/>
+  </>);
 };
 
 /* ===== TAB: TRIP HISTORY ===== */

@@ -3,7 +3,7 @@ import { CheckCircle2, Ban, Trash2, Download, RefreshCw } from 'lucide-react';
 import { renderTabContent } from './EntityDetailTabs';
 
 const EntityDetailView = ({ entityData, onBack, userRole = 'superadmin' }) => {
-  const [activeTab, setActiveTab] = useState('Trip History');
+  const [activeTab, setActiveTab] = useState('Account Users');
   const d = entityData || {};
 
   const isSuperAdmin = userRole === 'superadmin';
@@ -15,7 +15,7 @@ const EntityDetailView = ({ entityData, onBack, userRole = 'superadmin' }) => {
   const kycStatus = d.kycStatus || 'Approved';
   const accountStatus = d.accountStatus || 'Active';
 
-  const tabs = ['Trip History', 'KYC Details', 'Finance', 'Trip Templates', 'Invoices', 'Disputes', 'Reviews', 'Notes', 'Tickets'];
+  const tabs = ['Account Users', 'Trip History', 'KYC Details', 'Finance', 'Trip Templates', 'Invoices', 'Disputes', 'Reviews', 'Notes', 'Tickets'];
 
   const roles = { isSuperAdmin, isAdminOrAbove, isManagerOrAbove, isFinanceVisible, isHelpdeskOrAbove, userRole };
 
