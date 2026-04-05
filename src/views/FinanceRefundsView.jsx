@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { 
-  Undo2, HandCoins, Search, CheckCircle, XCircle, ArrowRight, FileText, 
+  Undo2, HandCoins, Search, CheckCircle, XCircle, ArrowRight, FileText, ArrowUpRight, 
   Settings2, Activity, Wallet, ShieldAlert, CreditCard, ChevronDown, ListFilter, CornerRightDown, Download, CheckCircle2, History, AlertCircle, Plus, FileSpreadsheet,
   CornerDownRight, AlertTriangle, FileQuestion, X, Edit3, ClipboardCheck
 } from 'lucide-react';
