@@ -224,7 +224,7 @@ function App() {
       case 'tripDetail':
         return <TripDetailView tripData={selectedTrip} onBack={handleBackToTrips} userRole={userRole} />;
       case 'liveTracking':
-        return <LiveTrackingView />;
+        return <LiveTrackingView onOpenTrip={handleOpenTrip} />;
       case 'loadMonitoring':
         return <LoadMonitoringView />;
       case 'exceptions':
