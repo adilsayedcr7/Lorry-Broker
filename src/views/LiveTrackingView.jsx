@@ -314,7 +314,7 @@ const LiveTrackingView = ({ onOpenTrip }) => {
 
       {/* Floating Detailed Trip Panel (Right Slide-out on marker click) */}
       {selectedVehicle && (
-        <div style={{ position: 'absolute', top: '140px', right: '16px', bottom: '16px', zIndex: 1000, width: '380px', backgroundColor: 'var(--card-bg)', borderRadius: '16px', boxShadow: 'var(--shadow-xl)', border: '1px solid var(--border-medium)', pointerEvents: 'auto', overflowY: 'auto', display: 'flex', flexDirection: 'column', animation: 'slideInRight 0.3s ease-out forwards' }}>
+        <div style={{ position: 'absolute', top: '82px', right: '16px', bottom: '16px', zIndex: 1000, width: '380px', backgroundColor: 'var(--card-bg)', borderRadius: '16px', boxShadow: 'var(--shadow-xl)', border: '1px solid var(--border-medium)', pointerEvents: 'auto', overflowY: 'auto', display: 'flex', flexDirection: 'column', animation: 'slideInRight 0.3s ease-out forwards' }}>
           <style>{`@keyframes slideInRight { from { transform: translateX(30px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }`}</style>
           
           {selectedVehicle.status === 'SOS' && (
