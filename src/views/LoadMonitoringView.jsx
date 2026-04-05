@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { Search, ChevronDown, Download, MapPin, Truck, AlertCircle, Package, IndianRupee, Clock, ArrowUpDown, ArrowUp, ArrowDown, ShieldAlert, FileText, X, Users, MessageSquare } from 'lucide-react';
 
 const LOAD_TYPES = ['Untouched', 'Private', 'Failed', 'Rejected', 'Expired', 'High-Value', 'Fragile'];
@@ -92,88 +93,107 @@ const LoadDetailDrawer = ({ load, onClose }) => {
 
   if (!load) return null;
 
-  return (
+  const drawerContent = (
     <>
+      <style>{`
+        @keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+      `}</style>
       {/* Backdrop overlay */}
       <div 
         onClick={onClose}
-        style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.4)', zIndex: 1000, animation: 'fadeIn 0.2s ease-out forwards' }} 
+        style={{ 
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, 
+          backgroundColor: 'rgba(15, 23, 42, 0.4)', // Sleeker slate-tinted dark background
+          backdropFilter: 'blur(8px)', // Modern premium look
+          WebkitBackdropFilter: 'blur(8px)',
+          zIndex: 9998, 
+          animation: 'fadeIn 0.2s ease-out forwards' 
+        }} 
       />
-      {/* Drawer */}
+      {/* Drawer Container */}
       <div style={{
-        position: 'fixed', top: '16px', bottom: '16px', right: '16px', width: '600px',
-        backgroundColor: 'var(--card-bg)', borderRadius: '24px', boxShadow: 'var(--shadow-xl)', 
-        zIndex: 1001, display: 'flex', flexDirection: 'column', overflow: 'hidden', border: '1px solid var(--border-medium)',
-        animation: 'slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards'
+        position: 'fixed', top: 0, bottom: 0, right: 0, width: '650px',
+        backgroundColor: 'var(--card-bg)', boxShadow: '-12px 0 48px rgba(0,0,0,0.15)', 
+        zIndex: 9999, display: 'flex', flexDirection: 'column', overflow: 'hidden',
+        borderLeft: '1px solid var(--border-medium)',
+        animation: 'slideInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards'
       }}>
-        <style>{`
-          @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-          @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        `}</style>
         
         {/* Header */}
-        <div style={{ padding: '24px', borderBottom: '1px solid var(--border-light)', backgroundColor: 'var(--bg-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div style={{ padding: '32px 24px 24px 24px', borderBottom: '1px solid var(--border-light)', backgroundColor: 'var(--bg-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-main)', margin: 0 }}>{load.id}</h2>
-              <div style={{ padding: '4px 10px', borderRadius: '8px', backgroundColor: STATUS_COLORS[load.status].bg, color: STATUS_COLORS[load.status].text, fontSize: '12px', fontWeight: '700' }}>
+              <h2 style={{ fontSize: '22px', fontWeight: '800', color: 'var(--text-main)', margin: 0, letterSpacing: '-0.5px' }}>{load.id}</h2>
+              <div style={{ padding: '4px 10px', borderRadius: '8px', backgroundColor: STATUS_COLORS[load.status].bg, color: STATUS_COLORS[load.status].text, fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                 {load.status}
               </div>
             </div>
             <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <MapPin size={14} /> {load.route}
+              <MapPin size={14} color="var(--primary-blue)" /> <span style={{ fontWeight: '500' }}>{load.route}</span>
             </p>
           </div>
-          <button onClick={onClose} style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <X size={16} color="var(--text-muted)" />
+          <button 
+            onClick={onClose} 
+            style={{ 
+              width: '36px', height: '36px', borderRadius: '12px', backgroundColor: 'var(--card-bg)', 
+              border: '1px solid var(--border-medium)', cursor: 'pointer', display: 'flex', 
+              alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s'
+            }}
+            onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--bg-color)'}
+            onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'var(--card-bg)'}
+          >
+            <X size={18} color="var(--text-muted)" />
           </button>
         </div>
 
         {/* Tabs */}
-        <div style={{ display: 'flex', borderBottom: '1px solid var(--border-light)', padding: '0 24px', gap: '24px', backgroundColor: 'var(--card-bg)' }}>
+        <div style={{ display: 'flex', borderBottom: '1px solid var(--border-light)', padding: '0 24px', gap: '32px', backgroundColor: 'var(--card-bg)' }}>
           {['Cargo Details', 'Applicants', 'Rejections', 'Admin Notes'].map(tab => (
             <button key={tab} onClick={() => setActiveTab(tab)} style={{
-              padding: '16px 0', border: 'none', background: 'none', fontSize: '14px', fontWeight: activeTab === tab ? '700' : '500',
-              color: activeTab === tab ? 'var(--primary-blue)' : 'var(--text-muted)', cursor: 'pointer', borderBottom: activeTab === tab ? '2px solid var(--primary-blue)' : '2px solid transparent'
+              padding: '20px 0', border: 'none', background: 'none', fontSize: '14px', fontWeight: activeTab === tab ? '700' : '500',
+              color: activeTab === tab ? 'var(--primary-blue)' : 'var(--text-muted)', cursor: 'pointer', borderBottom: activeTab === tab ? '2px solid var(--primary-blue)' : '2px solid transparent',
+              transition: 'all 0.2s', position: 'relative'
             }}>
-              {tab} {tab === 'Applicants' && <span style={{ padding: '2px 6px', borderRadius: '10px', backgroundColor: 'var(--border-light)', fontSize: '11px', color: 'var(--text-main)', marginLeft: '6px' }}>{load.applicantsCount}</span>}
-              {tab === 'Rejections' && load.rejections.length > 0 && <span style={{ padding: '2px 6px', borderRadius: '10px', backgroundColor: '#fee2e2', fontSize: '11px', color: '#ef4444', marginLeft: '6px' }}>{load.rejections.length}</span>}
+              {tab} 
+              {tab === 'Applicants' && <span style={{ padding: '2px 6px', borderRadius: '6px', backgroundColor: 'var(--bg-color)', fontSize: '10px', fontWeight: '700', color: 'var(--text-main)', marginLeft: '8px', border: '1px solid var(--border-light)' }}>{load.applicantsCount}</span>}
+              {tab === 'Rejections' && load.rejections.length > 0 && <span style={{ padding: '2px 6px', borderRadius: '6px', backgroundColor: 'var(--semantic-error-bg)', fontSize: '10px', fontWeight: '700', color: 'var(--semantic-error-text)', marginLeft: '8px' }}>{load.rejections.length}</span>}
             </button>
           ))}
         </div>
 
         {/* Content area */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '24px', backgroundColor: 'var(--card-bg)' }}>
+        <div style={{ flex: 1, overflowY: 'auto', padding: '32px 24px', backgroundColor: 'var(--card-bg)' }}>
           
           {activeTab === 'Cargo Details' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: '16px' }}>
-                <div style={{ padding: '16px', backgroundColor: 'var(--bg-color)', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
-                  <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>Shipper Company</div>
-                  <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)' }}>{load.company}</div>
+                <div style={{ padding: '20px', backgroundColor: 'var(--bg-color)', borderRadius: '16px', border: '1px solid var(--border-light)' }}>
+                  <div style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px', letterSpacing: '0.5px' }}>Shipper Company</div>
+                  <div style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-main)' }}>{load.company}</div>
                 </div>
-                <div style={{ padding: '16px', backgroundColor: 'var(--bg-color)', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
-                  <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>Offered Budget</div>
-                  <div style={{ fontSize: '16px', fontWeight: '800', color: 'var(--primary-blue)' }}>₹ {new Intl.NumberFormat('en-IN').format(load.price)}</div>
+                <div style={{ padding: '20px', backgroundColor: 'var(--bg-color)', borderRadius: '16px', border: '1px solid var(--border-light)' }}>
+                  <div style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px', letterSpacing: '0.5px' }}>Offered Budget</div>
+                  <div style={{ fontSize: '18px', fontWeight: '800', color: 'var(--primary-blue)' }}>₹ {new Intl.NumberFormat('en-IN').format(load.price)}</div>
                 </div>
               </div>
 
               <div>
-                <h4 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', borderBottom: '1px solid var(--border-light)', paddingBottom: '8px', marginBottom: '16px' }}>Consignment Specifications</h4>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-                  <div><span style={{ display: 'block', fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>Category</span><span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>{load.category}</span></div>
-                  <div><span style={{ display: 'block', fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>Weight</span><span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>{load.weight}</span></div>
-                  <div><span style={{ display: 'block', fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>Required Vehicle</span><span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>{load.vehicleReq}</span></div>
-                  <div><span style={{ display: 'block', fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>Assigned Transporter</span><span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>{load.assignedTransporter}</span></div>
-                  <div><span style={{ display: 'block', fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>Posted Date</span><span style={{ fontSize: '14px', fontWeight: '500', color: 'var(--text-main)' }}>{load.createdDate}</span></div>
-                  <div><span style={{ display: 'block', fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>Validity / Expiry</span><span style={{ fontSize: '14px', fontWeight: '500', color: 'var(--semantic-error-text)' }}>{load.expiryDate}</span></div>
+                <h4 style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase', borderBottom: '1px solid var(--border-light)', paddingBottom: '12px', marginBottom: '20px', letterSpacing: '0.5px' }}>Consignment Specifications</h4>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+                  <div><span style={{ display: 'block', fontSize: '12px', color: 'var(--text-muted)', marginBottom: '6px' }}>Category</span><span style={{ fontSize: '15px', fontWeight: '600', color: 'var(--text-main)' }}>{load.category}</span></div>
+                  <div><span style={{ display: 'block', fontSize: '12px', color: 'var(--text-muted)', marginBottom: '6px' }}>Weight</span><span style={{ fontSize: '15px', fontWeight: '600', color: 'var(--text-main)' }}>{load.weight}</span></div>
+                  <div><span style={{ display: 'block', fontSize: '12px', color: 'var(--text-muted)', marginBottom: '6px' }}>Required Vehicle</span><span style={{ fontSize: '15px', fontWeight: '600', color: 'var(--text-main)' }}>{load.vehicleReq}</span></div>
+                  <div><span style={{ display: 'block', fontSize: '12px', color: 'var(--text-muted)', marginBottom: '6px' }}>Assigned Transporter</span><span style={{ fontSize: '15px', fontWeight: '600', color: load.assignedTransporter !== '--' ? 'var(--primary-blue)' : 'var(--text-muted)' }}>{load.assignedTransporter}</span></div>
+                  <div><span style={{ display: 'block', fontSize: '12px', color: 'var(--text-muted)', marginBottom: '6px' }}>Posted Date</span><span style={{ fontSize: '14px', fontWeight: '500', color: 'var(--text-main)' }}>{load.createdDate}</span></div>
+                  <div><span style={{ display: 'block', fontSize: '12px', color: 'var(--text-muted)', marginBottom: '6px' }}>Validity / Expiry</span><span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--semantic-error-text)' }}>{load.expiryDate}</span></div>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                {load.isHighValue && <div style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 12px', backgroundColor: 'var(--semantic-success-bg)', color: 'var(--semantic-success-text)', borderRadius: '20px', fontSize: '12px', fontWeight: '700' }}><ShieldAlert size={14} /> High-Value Item</div>}
-                {load.isFragile && <div style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 12px', backgroundColor: 'var(--semantic-info-bg)', color: 'var(--semantic-info-text)', borderRadius: '20px', fontSize: '12px', fontWeight: '700' }}><Package size={14} /> Fragile Handling</div>}
-                {load.isInsuranceRequired && <div style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 12px', backgroundColor: '#f3e8ff', color: '#7e22ce', borderRadius: '20px', fontSize: '12px', fontWeight: '700' }}><AlertCircle size={14} /> Insurance Required</div>}
+              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginTop: '8px' }}>
+                {load.isHighValue && <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', backgroundColor: 'var(--semantic-success-bg)', color: 'var(--semantic-success-text)', borderRadius: '12px', fontSize: '12px', fontWeight: '700', border: '1px solid rgba(16, 185, 129, 0.2)' }}><ShieldAlert size={14} /> High-Value Item</div>}
+                {load.isFragile && <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', backgroundColor: 'var(--semantic-info-bg)', color: 'var(--semantic-info-text)', borderRadius: '12px', fontSize: '12px', fontWeight: '700', border: '1px solid rgba(59, 130, 246, 0.2)' }}><Package size={14} /> Fragile Handling</div>}
+                {load.isInsuranceRequired && <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', backgroundColor: '#f3e8ff', color: '#7e22ce', borderRadius: '12px', fontSize: '12px', fontWeight: '700', border: '1px solid rgba(168, 85, 247, 0.2)' }}><AlertCircle size={14} /> Insurance Required</div>}
               </div>
             </div>
           )}
@@ -181,28 +201,29 @@ const LoadDetailDrawer = ({ load, onClose }) => {
           {activeTab === 'Applicants' && (
             <div>
               {load.applicants.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
-                  <Users size={32} color="var(--border-medium)" style={{ margin: '0 auto 12px auto' }} />
-                  No transporters have applied for this load yet.
+                <div style={{ textAlign: 'center', padding: '64px 32px', color: 'var(--text-muted)', backgroundColor: 'var(--bg-color)', borderRadius: '24px' }}>
+                  <Users size={40} color="var(--border-medium)" style={{ margin: '0 auto 16px auto' }} />
+                  <p style={{ fontSize: '15px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '8px' }}>No Applicants Yet</p>
+                  <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>Transporters will appear here once they bid on this load.</p>
                 </div>
               ) : (
-                <div style={{ border: '1px solid var(--border-medium)', borderRadius: '12px', overflow: 'hidden' }}>
+                <div style={{ border: '1px solid var(--border-medium)', borderRadius: '16px', overflow: 'hidden' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                     <thead style={{ backgroundColor: 'var(--bg-color)', borderBottom: '1px solid var(--border-medium)' }}>
                       <tr>
-                        <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '600' }}>Transporter</th>
-                        <th style={{ padding: '12px 16px', textAlign: 'center', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '600' }}>Rating</th>
-                        <th style={{ padding: '12px 16px', textAlign: 'right', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '600' }}>Bid Price</th>
-                        <th style={{ padding: '12px 16px', textAlign: 'right', fontSize: '12px', color: 'var(--text-muted)', fontWeight: '600' }}>Applied on</th>
+                        <th style={{ padding: '16px', textAlign: 'left', fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Transporter</th>
+                        <th style={{ padding: '16px', textAlign: 'center', fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Rating</th>
+                        <th style={{ padding: '16px', textAlign: 'right', fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Bid Price</th>
+                        <th style={{ padding: '16px', textAlign: 'right', fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Applied on</th>
                       </tr>
                     </thead>
                     <tbody>
                       {load.applicants.map((app, i) => (
-                        <tr key={i} style={{ borderBottom: i !== load.applicants.length - 1 ? '1px solid var(--border-light)' : 'none' }}>
-                          <td style={{ padding: '14px 16px', fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>{app.transporterName}</td>
-                          <td style={{ padding: '14px 16px', fontSize: '13px', color: 'var(--text-main)', textAlign: 'center' }}>⭐ {app.rating}</td>
-                          <td style={{ padding: '14px 16px', fontSize: '14px', fontWeight: '700', color: 'var(--primary-blue)', textAlign: 'right' }}>₹ {new Intl.NumberFormat('en-IN').format(app.bidPrice)}</td>
-                          <td style={{ padding: '14px 16px', fontSize: '12px', color: 'var(--text-muted)', textAlign: 'right' }}>{app.date}</td>
+                        <tr key={i} style={{ borderBottom: i !== load.applicants.length - 1 ? '1px solid var(--border-light)' : 'none', transition: 'background-color 0.2s' }} onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--bg-color)'} onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}>
+                          <td style={{ padding: '20px 16px', fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>{app.transporterName}</td>
+                          <td style={{ padding: '20px 16px', fontSize: '13px', color: 'var(--text-main)', textAlign: 'center' }}><span style={{ backgroundColor: 'var(--bg-color)', padding: '4px 8px', borderRadius: '6px', fontWeight: '600' }}>⭐ {app.rating}</span></td>
+                          <td style={{ padding: '20px 16px', fontSize: '15px', fontWeight: '800', color: 'var(--primary-blue)', textAlign: 'right' }}>₹ {new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(app.bidPrice)}</td>
+                          <td style={{ padding: '20px 16px', fontSize: '12px', color: 'var(--text-muted)', textAlign: 'right' }}>{app.date}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -215,19 +236,23 @@ const LoadDetailDrawer = ({ load, onClose }) => {
           {activeTab === 'Rejections' && (
              <div>
               {load.rejections.length === 0 ? (
-                 <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
-                  <ShieldAlert size={32} color="var(--border-medium)" style={{ margin: '0 auto 12px auto' }} />
-                  No rejections or failed assignments recorded.
+                 <div style={{ textAlign: 'center', padding: '64px 32px', color: 'var(--text-muted)', backgroundColor: 'var(--bg-color)', borderRadius: '24px' }}>
+                  <ShieldAlert size={40} color="var(--border-medium)" style={{ margin: '0 auto 16px auto' }} />
+                  <p style={{ fontSize: '15px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '8px' }}>Clean Record</p>
+                  <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>No rejections or failed assignments recorded for this load.</p>
                 </div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                   {load.rejections.map((rej, i) => (
-                    <div key={i} style={{ padding: '16px', borderRadius: '12px', border: '1px solid #fecaca', backgroundColor: '#fef2f2', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    <div key={i} style={{ padding: '20px', borderRadius: '16px', border: '1px solid var(--semantic-error-bg)', backgroundColor: 'var(--semantic-error-bg)', display: 'flex', flexDirection: 'column', gap: '10px' }} onMouseOver={(e) => e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.4)'} onMouseOut={(e) => e.currentTarget.style.borderColor = 'var(--semantic-error-bg)'}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: '14px', fontWeight: '700', color: '#991b1b' }}>{rej.transporterAuth}</span>
-                        <span style={{ fontSize: '12px', color: '#b91c1c' }}>{rej.date}</span>
+                        <span style={{ fontSize: '14px', fontWeight: '800', color: 'var(--semantic-error-text)' }}>{rej.transporterAuth}</span>
+                        <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--semantic-error-text)', opacity: 0.8 }}>{rej.date}</span>
                       </div>
-                      <p style={{ fontSize: '13px', color: '#7f1d1d', margin: 0, fontWeight: '500' }}>Reason: "{rej.reason}"</p>
+                      <div style={{ fontSize: '14px', color: 'var(--semantic-error-text)', fontWeight: '500', display: 'flex', gap: '8px' }}>
+                        <span style={{ opacity: 0.6 }}>Reason:</span>
+                        <span>{rej.reason}</span>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -237,15 +262,17 @@ const LoadDetailDrawer = ({ load, onClose }) => {
 
           {activeTab === 'Admin Notes' && (
             <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-              <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '0 0 16px 0' }}>Internal notes regarding the handling, assignment overrides, or issues concerning this load entry.</p>
+              <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '0 0 20px 0', lineHeight: '1.5' }}>Internal notes regarding the handling, assignment overrides, or unique issues concerning this load entry.</p>
               <textarea 
                 value={notes}
                 onChange={e => setNotes(e.target.value)}
                 placeholder="Type internal tracking notes here..."
-                style={{ flex: 1, minHeight: '300px', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', fontSize: '14px', outline: 'none', resize: 'none' }}
+                style={{ flex: 1, minHeight: '300px', padding: '20px', borderRadius: '16px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', fontSize: '14px', outline: 'none', resize: 'none', lineHeight: '1.6', transition: 'border-color 0.2s' }}
+                onFocus={(e) => e.target.style.borderColor = 'var(--primary-blue)'}
+                onBlur={(e) => e.target.style.borderColor = 'var(--border-medium)'}
               />
-              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '16px' }}>
-                <button style={{ padding: '10px 20px', borderRadius: '8px', border: 'none', backgroundColor: 'var(--primary-blue)', color: 'white', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>Save Notes</button>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '24px' }}>
+                <button style={{ padding: '12px 28px', borderRadius: '12px', border: 'none', backgroundColor: 'var(--primary-blue)', color: 'white', fontSize: '14px', fontWeight: '700', cursor: 'pointer', boxShadow: '0 4px 12px rgba(62, 99, 221, 0.3)', transition: 'transform 0.2s' }} onMouseDown={(e) => e.currentTarget.style.transform = 'scale(0.95)'} onMouseUp={(e) => e.currentTarget.style.transform = 'scale(1)'}>Save Notes</button>
               </div>
             </div>
           )}
@@ -254,6 +281,8 @@ const LoadDetailDrawer = ({ load, onClose }) => {
       </div>
     </>
   );
+
+  return createPortal(drawerContent, document.body);
 };
 
 
@@ -459,7 +488,7 @@ const LoadMonitoringView = () => {
 
       </div>
 
-      <LoadDetailDrawer load={selectedLoadDetails} onClose={() => setSelectedLoadId(null)} />
+      {selectedLoadId && <LoadDetailDrawer load={selectedLoadDetails} onClose={() => setSelectedLoadId(null)} />}
     </div>
   );
 };
