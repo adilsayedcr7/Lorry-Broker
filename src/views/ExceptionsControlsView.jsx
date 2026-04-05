@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { Search, ShieldAlert, AlertTriangle, Truck, RotateCw, Ban, User, MapPin, MoreVertical, PhoneCall, CheckCircle, ExternalLink, ArrowRight, CornerRightUp } from 'lucide-react';
+import { Search, ShieldAlert, AlertTriangle, Truck, RotateCw, Ban, User, MapPin, MoreVertical, PhoneCall, CheckCircle, ExternalLink, ArrowRight, CornerRightUp, IndianRupee, Package } from 'lucide-react';
 
 const TABS = ['Trip Cancellation Overrides', 'Vehicle Swap Logs', 'Emergency SOS Cases'];
 
@@ -162,7 +162,7 @@ const ExceptionsControlsView = () => {
                 <td style={{ padding: '16px', textAlign: 'right' }}>
                    <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
                      <ActionDropdown actions={[
-                       { label: 'Process Refund', icon: < IndianRupee size={14} /> },
+                       { label: 'Process Refund', icon: <IndianRupee size={14} /> },
                        { label: 'Override Refund', icon: < ShieldAlert size={14} />, danger: true }
                      ]} />
                    </div>
