@@ -1,4 +1,5 @@
-import React, { useState, Suspense } from 'react';
+import React, { useState, Suspense, useEffect } from 'react';
+import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
 import TicketLayout from './components/TicketLayout';
 
@@ -51,20 +52,39 @@ const SystemDataManagementView = React.lazy(() => import('./views/SystemDataMana
 const TemplateListingPage = React.lazy(() => import('./views/TemplateListingPage'));
 const DashboardListingPage = React.lazy(() => import('./views/DashboardListingPage'));
 
+// --- HELPERS ---
+const ProtectedRoute = ({ isAllowed, redirectPath = '/admin/login', children }) => {
+  if (!isAllowed) {
+    return <Navigate to={redirectPath} replace />;
+  }
+  return children;
+};
+
+const LoadingFallback = () => (
+  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', backgroundColor: 'var(--bg-color)' }}>
+    <div style={{ width: '32px', height: '32px', border: '3px solid var(--border-medium)', borderTopColor: 'var(--primary-blue)', borderRadius: '50%', animation: 'spin 0.6s linear infinite' }} />
+  </div>
+);
+
 function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    return localStorage.getItem('isAuthenticated') === 'true';
-  });
-  const [userRole, setUserRole] = useState(() => {
-    return localStorage.getItem('userRole') || 'admin';
-  });
-  const [loginScreen, setLoginScreen] = useState('admin'); // 'admin' | 'user'
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    return localStorage.getItem('theme') === 'dark';
-  });
+  const [isAuthenticated, setIsAuthenticated] = useState(() => localStorage.getItem('isAuthenticated') === 'true');
+  const [userRole, setUserRole] = useState(() => localStorage.getItem('userRole') || 'admin');
+  const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem('theme') === 'dark');
 
-  React.useEffect(() => {
+  const [activeTicketType, setActiveTicketType] = useState('kyc');
+  const [allDocsVerified, setAllDocsVerified] = useState(false);
+  const [hasAnyRejected, setHasAnyRejected] = useState(false);
+  const [selectedTicket, setSelectedTicket] = useState(null);
+  const [selectedEntity, setSelectedEntity] = useState(null);
+  const [selectedTrip, setSelectedTrip] = useState(null);
+  const [statDrillDownContext, setStatDrillDownContext] = useState(null);
+  const [dashboardDrillDownContext, setDashboardDrillDownContext] = useState(null);
+
+  // Theme support
+  useEffect(() => {
     if (isDarkMode) {
       document.documentElement.classList.add('dark');
       localStorage.setItem('theme', 'dark');
@@ -76,301 +96,188 @@ function App() {
 
   const toggleTheme = () => setIsDarkMode(!isDarkMode);
 
-  const [activePage, setActivePage] = useState(() => {
-    const role = localStorage.getItem('userRole') || 'superadmin';
-    const isInternalAdmin = ['superadmin', 'admin', 'manager', 'finance', 'helpdesk'].includes(role);
-    return 'dashboard';
-  });
-  const [activeTicketType, setActiveTicketType] = useState('kyc');
-  const [allDocsVerified, setAllDocsVerified] = useState(false);
-  const [hasAnyRejected, setHasAnyRejected] = useState(false);
-  const [selectedTicket, setSelectedTicket] = useState(null);
-  const [selectedEntity, setSelectedEntity] = useState(null);
-  const [selectedTrip, setSelectedTrip] = useState(null);
-  const [statDrillDownContext, setStatDrillDownContext] = useState(null);
-  const [dashboardDrillDownContext, setDashboardDrillDownContext] = useState(null);
-
-  const handleNavigate = (pageId) => {
-    setActivePage(pageId);
-    setSelectedTicket(null);
-    setSelectedEntity(null);
-    setSelectedTrip(null);
-  };
-
+  // --- Auth handlers ---
   const handleLogin = (keepLogged, role = 'admin') => {
     setIsAuthenticated(true);
     setUserRole(role);
-    setActivePage('dashboard');
+    const isAdmin = ['superadmin', 'admin', 'manager', 'finance', 'helpdesk'].includes(role);
     if (keepLogged) {
       localStorage.setItem('isAuthenticated', 'true');
       localStorage.setItem('userRole', role);
     }
+    navigate(isAdmin ? '/admin/dashboard' : '/user/dashboard');
   };
 
   const handleLogout = () => {
+    const wasAdmin = ['superadmin', 'admin', 'manager', 'finance', 'helpdesk'].includes(userRole);
     setIsAuthenticated(false);
     setUserRole('admin');
     localStorage.removeItem('isAuthenticated');
     localStorage.removeItem('userRole');
+    navigate(wasAdmin ? '/admin/login' : '/user/login');
   };
 
   // --- ADMIN handlers ---
   const handleOpenTicket = (ticket) => {
     const prefix = ticket.id.substring(0, 3);
-    const typeMap = {
-      'CON': 'kyc', 'TON': 'kyc', 'DON': 'kyc',
-      'DIS': 'support', 'REF': 'refund',
-      'INC': 'support', 'REL': 'fundRelease',
-      'KYC': 'kyc'
-    };
+    const typeMap = { 'CON': 'kyc', 'TON': 'kyc', 'DON': 'kyc', 'DIS': 'support', 'REF': 'refund', 'INC': 'support', 'REL': 'fundRelease', 'KYC': 'kyc' };
     setActiveTicketType(typeMap[prefix] || 'kyc');
     setSelectedTicket(ticket);
     setAllDocsVerified(false);
     setHasAnyRejected(false);
-    setActivePage('ticketDetail');
+    navigate('/admin/tickets/detail');
   };
 
   const handleOpenEntity = (entity) => {
     setSelectedEntity(entity);
-    setActivePage('entityDetail');
-  };
-
-  const handleBackToListing = () => {
-    // Determine where to go back based on the prefix of the selectedTicket
-    if (selectedTicket && selectedTicket.id.startsWith('KYC')) {
-      setActivePage('kycVerification');
-    } else if (statDrillDownContext) {
-      setActivePage('statDrillDown');
-    } else {
-      setActivePage('tickets');
-    }
-    setSelectedTicket(null);
-  };
-  
-  const handleBackToEntityList = () => {
-    if (selectedEntity?.type === 'Heavy Vehicle Driver') setActivePage('drivers');
-    else if (selectedEntity?.type === 'Logistics Partner') setActivePage('transporters');
-    else setActivePage('companies');
-    setSelectedEntity(null);
+    navigate('/admin/entities/detail');
   };
 
   const handleOpenTrip = (trip) => {
     setSelectedTrip(trip);
-    setActivePage('tripDetail');
-  };
-  const handleBackToTrips = () => {
-    setActivePage('trips');
-    setSelectedTrip(null);
+    navigate('/admin/trips/detail');
   };
 
-  const getTicketData = () => {
-    if (selectedTicket) {
-      return {
-        id: selectedTicket.id,
-        typeLabel: selectedTicket.typeKey || selectedTicket.type || (selectedTicket.id.startsWith('KYC') ? 'KYC Verification' : 'General'),
-        status: allDocsVerified ? 'Verified' : 'Pending Review',
-        raisedBy: selectedTicket.callerName || selectedTicket.name || 'System',
-        submittedOn: selectedTicket.dateApplied || 'Feb 20, 2026'
-      };
-    }
-    return { id: 'CON0000000', typeLabel: 'KYC Offline Onboarding', status: 'Pending Review', raisedBy: 'John Doe', submittedOn: 'Feb 20, 2026' };
-  };
-
-  const handleDocsViewed = (allViewed) => {
-    setAllDocsVerified(allViewed);
-  };
-
-  const renderActiveView = () => {
-    switch (activeTicketType) {
-      case 'kyc': return <KYCView onVerificationChange={(allDone, anyRejected) => { setAllDocsVerified(allDone); setHasAnyRejected(anyRejected); }} />;
-      case 'support': return <SupportTicketView onDocsViewed={handleDocsViewed} />;
-      case 'fundRelease': return <FundReleaseTicketView onDocsViewed={handleDocsViewed} />;
-      case 'refund': return <RefundTicketView onDocsViewed={handleDocsViewed} />;
-      default: return null;
-    }
+  const handleStatDrillDown = (statLabel) => {
+    setStatDrillDownContext(statLabel);
+    navigate('/admin/tickets/subset');
   };
 
   // --- USER handlers ---
   const handleOpenUserTicket = (ticket) => {
     setSelectedTicket(ticket);
-    setActivePage('userTicketDetail');
+    navigate('/user/tickets/detail');
   };
 
-  const handleBackToUserListing = () => {
-    setActivePage('userTickets');
-    setSelectedTicket(null);
+  // Determine active item for sidebar highlight
+  const getSidebarActive = () => {
+    const path = location.pathname;
+    if (path.includes('/admin/dashboard')) return 'dashboard';
+    if (path.includes('/admin/trips')) return 'trips';
+    if (path.includes('/admin/live-tracking')) return 'liveTracking';
+    if (path.includes('/admin/load-monitoring')) return 'loadMonitoring';
+    if (path.includes('/admin/exceptions')) return 'exceptions';
+    if (path.includes('/admin/kyc-verification')) return 'kycVerification';
+    if (path.includes('/admin/document-control')) return 'documentControl';
+    if (path.includes('/admin/bank-verification')) return 'bankVerification';
+    if (path.includes('/admin/ratings-management')) return 'ratingsManagement';
+    if (path.includes('/admin/moderation')) return 'moderation';
+    if (path.includes('/admin/tickets')) return 'tickets';
+    if (path.includes('/admin/companies')) return 'companies';
+    if (path.includes('/admin/transporters')) return 'transporters';
+    if (path.includes('/admin/drivers')) return 'drivers';
+    if (path.includes('/admin/settings')) return 'settings';
+    if (path.includes('/admin/invoices')) return 'invoices';
+    if (path.includes('/admin/risk-monitoring')) return 'riskMonitoring';
+    if (path.includes('/admin/analytics')) return 'analyticsDashboard';
+    if (path.includes('/admin/reports')) return 'reportsList';
+    if (path.includes('/admin/exports')) return 'dataExports';
+    if (path.includes('/admin/roles')) return 'adminUsersRoles';
+    if (path.includes('/admin/audit')) return 'adminAuditLogs';
+    if (path.includes('/admin/policies')) return 'adminPolicies';
+    if (path.includes('/admin/wallets')) return 'financeWallets';
+    if (path.includes('/admin/transactions')) return 'financeTransactions';
+    if (path.includes('/admin/refunds')) return 'financeRefunds';
+    if (path.includes('/admin/payouts')) return 'financePayouts';
+    if (path.includes('/admin/integrations')) return 'systemIntegrations';
+    if (path.includes('/admin/notifications')) return 'systemNotifications';
+    if (path.includes('/admin/system-data')) return 'systemData';
+    if (path.includes('/user/dashboard')) return 'dashboard';
+    if (path.includes('/user/tickets')) return 'userTickets';
+    if (path.includes('/user/settings')) return 'settings';
+    return 'dashboard';
   };
-
-  const handleStatDrillDown = (statLabel) => {
-    setStatDrillDownContext(statLabel);
-    setActivePage('statDrillDown');
-  };
-
-  // Determine sidebar active page
-  const sidebarPage = activePage === 'ticketDetail' ? (selectedTicket && selectedTicket.id.startsWith('KYC') ? 'kycVerification' : 'tickets') : (
-    activePage === 'entityDetail' ? (
-      selectedEntity?.type === 'Heavy Vehicle Driver' ? 'drivers' : 
-      (selectedEntity?.type === 'Logistics Partner' ? 'transporters' : 'companies')
-    ) : activePage === 'userTicketDetail' ? 'userTickets' : activePage
-  );
-
-  // --- ADMIN pages ---
-  const renderAdminPage = () => {
-    switch (activePage) {
-      case 'dashboard':
-        return <SuperAdminDashboard userRole={userRole} onNavigate={(path, ctx) => { setDashboardDrillDownContext(ctx); setActivePage(path); }} />;
-      case 'trips':
-        return <TripsManagementView onOpenTrip={handleOpenTrip} />;
-      case 'tripDetail':
-        return <TripDetailView tripData={selectedTrip} onBack={handleBackToTrips} userRole={userRole} />;
-      case 'liveTracking':
-        return <LiveTrackingView onOpenTrip={handleOpenTrip} />;
-      case 'loadMonitoring':
-        return <LoadMonitoringView />;
-      case 'exceptions':
-        return <ExceptionsControlsView />;
-      case 'kycVerification':
-        return <KYCVerificationView onReviewKYC={handleOpenTicket} />;
-      case 'documentControl':
-        return <DocumentControlView />;
-      case 'bankVerification':
-        return <BankVerificationView />;
-      case 'ratingsManagement':
-        return <RatingsManagementView />;
-      case 'moderation':
-        return <ModerationView />;
-      case 'tickets':
-        return <TicketListingPage onOpenTicket={handleOpenTicket} onStatDrillDown={handleStatDrillDown} />;
-      case 'ticketDetail':
-        return (
-          <TicketLayout ticketData={getTicketData()} allVerified={allDocsVerified} hasAnyRejected={hasAnyRejected} isKYC={activeTicketType === 'kyc'} onBack={handleBackToListing}>
-            {renderActiveView()}
-          </TicketLayout>
-        );
-      case 'companies':
-        return <CompanyListingPage onOpenCompany={handleOpenEntity} userRole={userRole} />;
-      case 'transporters':
-        return <TransporterListingPage onOpenTransporter={handleOpenEntity} />;
-      case 'drivers':
-        return <DriverListingPage onOpenDriver={handleOpenEntity} />;
-      case 'notifications':
-        return <NotificationListingPage />;
-      case 'entityDetail':
-        if (selectedEntity?.type === 'Logistics Partner') {
-          return <TransporterDetailView entityData={selectedEntity} onBack={handleBackToEntityList} userRole={userRole} />;
-        }
-        if (selectedEntity?.type === 'Heavy Vehicle Driver') {
-          return <DriverDetailView entityData={selectedEntity} onBack={handleBackToEntityList} userRole={userRole} />;
-        }
-        return <EntityDetailView entityData={selectedEntity} onBack={handleBackToEntityList} userRole={userRole} />;
-      case 'settings':
-        return <SettingsView userRole={userRole} />;
-      case 'invoices':
-        return <InvoicesView />;
-      case 'riskMonitoring':
-        return <RiskMonitoringView />;
-      case 'analyticsDashboard':
-        return <AnalyticsDashboardView userRole={userRole} />;
-      case 'reportsList':
-        return <ReportsView userRole={userRole} />;
-      case 'dataExports':
-        return <ExportsView userRole={userRole} />;
-      case 'adminUsersRoles':
-        return <AdminUsersRolesView userRole={userRole} />;
-      case 'adminAuditLogs':
-        return <AdminAuditLogsView userRole={userRole} />;
-      case 'adminPolicies':
-        return <AdminPoliciesView userRole={userRole} />;
-      case 'financeWallets':
-        return <FinanceWalletsView userRole={userRole} />;
-      case 'financeTransactions':
-        return <FinanceTransactionsView userRole={userRole} />;
-      case 'financeRefunds':
-        return <FinanceRefundsView userRole={userRole} />;
-      case 'financePayouts':
-        return <FinancePayoutsView userRole={userRole} />;
-      case 'systemIntegrations':
-        return <SystemIntegrationsView userRole={userRole} />;
-      case 'systemNotifications':
-        return <SystemNotificationsView userRole={userRole} />;
-      case 'systemData':
-        return <SystemDataManagementView userRole={userRole} />;
-      case 'statDrillDown':
-        return <TemplateListingPage subsetLabel={statDrillDownContext} onBack={() => setActivePage('tickets')} onOpenTicket={handleOpenTicket} />;
-      case 'dashboardDrillDown':
-        return <DashboardListingPage subsetLabel={dashboardDrillDownContext} onBack={() => { setDashboardDrillDownContext(null); setActivePage('dashboard'); }} />;
-      default:
-        return (
-          <div style={{
-            flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
-            backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
-            boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)'
-          }}>
-            <div style={{ textAlign: 'center' }}>
-              <p style={{ fontSize: 'var(--heading-lg)', fontWeight: '600', color: 'var(--text-main)', marginBottom: '8px' }}>
-                {activePage.charAt(0).toUpperCase() + activePage.slice(1)}
-              </p>
-              <p style={{ fontSize: 'var(--body-md)', color: 'var(--text-muted)' }}>
-                This module is under development
-              </p>
-            </div>
-          </div>
-        );
-    }
-  };
-
-  // --- USER pages ---
-  const renderUserPage = () => {
-    switch (activePage) {
-      case 'dashboard':
-        return <UserDashboard userRole={userRole} />;
-      case 'userTickets':
-        return <UserTicketListingPage userRole={userRole} onOpenTicket={handleOpenUserTicket} onRaiseTicket={() => setActivePage('raiseTicket')} />;
-      case 'userTicketDetail':
-        return <UserTicketDetailView ticket={selectedTicket} onBack={handleBackToUserListing} />;
-      case 'raiseTicket':
-        return <RaiseTicketForm userRole={userRole} onBack={() => setActivePage('userTickets')} onSubmit={() => setActivePage('userTickets')} />;
-      case 'settings':
-        return <SettingsView userRole={userRole} />;
-      default:
-        return (
-          <div style={{
-            flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
-            backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
-            boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)'
-          }}>
-            <div style={{ textAlign: 'center' }}>
-              <p style={{ fontSize: 'var(--heading-lg)', fontWeight: '600', color: 'var(--text-main)', marginBottom: '8px' }}>
-                {activePage.charAt(0).toUpperCase() + activePage.slice(1)}
-              </p>
-              <p style={{ fontSize: 'var(--body-md)', color: 'var(--text-muted)' }}>
-                This module is under development
-              </p>
-            </div>
-          </div>
-        );
-    }
-  };
-
-  if (!isAuthenticated) {
-    return (
-      <Suspense fallback={<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', backgroundColor: 'var(--bg-color)' }}><div style={{ width: '32px', height: '32px', border: '3px solid var(--border-medium)', borderTopColor: 'var(--primary-blue)', borderRadius: '50%', animation: 'spin 0.6s linear infinite' }} /></div>}>
-        {loginScreen === 'user'
-          ? <UserLoginView onLogin={handleLogin} onSwitchToAdmin={() => setLoginScreen('admin')} />
-          : <LoginView onLogin={handleLogin} onSwitchToUser={() => setLoginScreen('user')} />
-        }
-      </Suspense>
-    );
-  }
 
   const isAdminRole = ['superadmin', 'admin', 'manager', 'finance', 'helpdesk'].includes(userRole);
 
   return (
-    <Layout activePage={sidebarPage} onNavigate={handleNavigate} onLogout={handleLogout} userRole={userRole} isDarkMode={isDarkMode} toggleTheme={toggleTheme}>
-      <Suspense fallback={<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, minHeight: '200px' }}><div style={{ width: '28px', height: '28px', border: '3px solid var(--border-medium)', borderTopColor: 'var(--primary-blue)', borderRadius: '50%', animation: 'spin 0.6s linear infinite' }} /></div>}>
-        {isAdminRole ? renderAdminPage() : renderUserPage()}
-      </Suspense>
-    </Layout>
+    <Suspense fallback={<LoadingFallback />}>
+      <Routes>
+        {/* Auth Routes */}
+        <Route path="/admin/login" element={<LoginView onLogin={handleLogin} onSwitchToUser={() => navigate('/user/login')} />} />
+        <Route path="/user/login" element={<UserLoginView onLogin={handleLogin} onSwitchToAdmin={() => navigate('/admin/login')} />} />
+        <Route path="/" element={<Navigate to={isAuthenticated ? (isAdminRole ? '/admin/dashboard' : '/user/dashboard') : '/admin/login'} replace />} />
+
+        {/* Admin Portal */}
+        <Route path="/admin/*" element={
+          <ProtectedRoute isAllowed={isAuthenticated && isAdminRole}>
+            <Layout activePage={getSidebarActive()} onNavigate={(path) => navigate(`/admin/${path}`)} onLogout={handleLogout} userRole={userRole} isDarkMode={isDarkMode} toggleTheme={toggleTheme}>
+              <Routes>
+                <Route path="dashboard" element={<SuperAdminDashboard userRole={userRole} onNavigate={(p, ctx) => { setDashboardDrillDownContext(ctx); navigate(`/admin/${p}`); }} />} />
+                <Route path="trips" element={<TripsManagementView onOpenTrip={handleOpenTrip} />} />
+                <Route path="trips/detail" element={<TripDetailView tripData={selectedTrip} onBack={() => navigate('/admin/trips')} userRole={userRole} />} />
+                <Route path="live-tracking" element={<LiveTrackingView onOpenTrip={handleOpenTrip} />} />
+                <Route path="load-monitoring" element={<LoadMonitoringView />} />
+                <Route path="exceptions" element={<ExceptionsControlsView />} />
+                <Route path="kyc-verification" element={<KYCVerificationView onReviewKYC={handleOpenTicket} />} />
+                <Route path="document-control" element={<DocumentControlView />} />
+                <Route path="bank-verification" element={<BankVerificationView />} />
+                <Route path="ratings-management" element={<RatingsManagementView />} />
+                <Route path="moderation" element={<ModerationView />} />
+                <Route path="tickets" element={<TicketListingPage onOpenTicket={handleOpenTicket} onStatDrillDown={handleStatDrillDown} />} />
+                <Route path="tickets/detail" element={
+                  <TicketLayout 
+                    ticketData={{ id: selectedTicket?.id || 'KYC000', typeLabel: activeTicketType === 'kyc' ? 'KYC Verification' : 'Support', status: allDocsVerified ? 'Verified' : 'Pending', raisedBy: selectedTicket?.name || 'System', submittedOn: 'Feb 20, 2026' }} 
+                    allVerified={allDocsVerified} isKYC={activeTicketType === 'kyc'} onBack={() => navigate('/admin/tickets')}
+                  >
+                    {activeTicketType === 'kyc' && <KYCView onVerificationChange={(allDone) => setAllDocsVerified(allDone)} />}
+                    {activeTicketType === 'support' && <SupportTicketView onDocsViewed={(done) => setAllDocsVerified(done)} />}
+                    {activeTicketType === 'refund' && <RefundTicketView onDocsViewed={(done) => setAllDocsVerified(done)} />}
+                    {activeTicketType === 'fundRelease' && <FundReleaseTicketView onDocsViewed={(done) => setAllDocsVerified(done)} />}
+                  </TicketLayout>
+                } />
+                <Route path="tickets/subset" element={<TemplateListingPage subsetLabel={statDrillDownContext} onBack={() => navigate('/admin/tickets')} onOpenTicket={handleOpenTicket} />} />
+                <Route path="dashboard-details" element={<DashboardListingPage subsetLabel={dashboardDrillDownContext} onBack={() => navigate('/admin/dashboard')} />} />
+                <Route path="companies" element={<CompanyListingPage onOpenCompany={handleOpenEntity} userRole={userRole} />} />
+                <Route path="transporters" element={<TransporterListingPage onOpenTransporter={handleOpenEntity} />} />
+                <Route path="drivers" element={<DriverListingPage onOpenDriver={handleOpenEntity} />} />
+                <Route path="entities/detail" element={
+                  selectedEntity?.type === 'Logistics Partner' ? <TransporterDetailView entityData={selectedEntity} onBack={() => navigate(-1)} userRole={userRole} /> :
+                  selectedEntity?.type === 'Heavy Vehicle Driver' ? <DriverDetailView entityData={selectedEntity} onBack={() => navigate(-1)} userRole={userRole} /> :
+                  <EntityDetailView entityData={selectedEntity} onBack={() => navigate(-1)} userRole={userRole} />
+                } />
+                <Route path="settings" element={<SettingsView userRole={userRole} />} />
+                <Route path="invoices" element={<InvoicesView />} />
+                <Route path="risk-monitoring" element={<RiskMonitoringView />} />
+                <Route path="analytics" element={<AnalyticsDashboardView userRole={userRole} />} />
+                <Route path="reports" element={<ReportsView userRole={userRole} />} />
+                <Route path="exports" element={<ExportsView userRole={userRole} />} />
+                <Route path="roles" element={<AdminUsersRolesView userRole={userRole} />} />
+                <Route path="audit" element={<AdminAuditLogsView userRole={userRole} />} />
+                <Route path="policies" element={<AdminPoliciesView userRole={userRole} />} />
+                <Route path="wallets" element={<FinanceWalletsView userRole={userRole} />} />
+                <Route path="transactions" element={<FinanceTransactionsView userRole={userRole} />} />
+                <Route path="refunds" element={<FinanceRefundsView userRole={userRole} />} />
+                <Route path="payouts" element={<FinancePayoutsView userRole={userRole} />} />
+                <Route path="integrations" element={<SystemIntegrationsView userRole={userRole} />} />
+                <Route path="notifications" element={<SystemNotificationsView userRole={userRole} />} />
+                <Route path="system-data" element={<SystemDataManagementView userRole={userRole} />} />
+                <Route path="*" element={<Navigate to="dashboard" replace />} />
+              </Routes>
+            </Layout>
+          </ProtectedRoute>
+        } />
+
+        {/* User Portal */}
+        <Route path="/user/*" element={
+          <ProtectedRoute isAllowed={isAuthenticated && !isAdminRole} redirectPath="/user/login">
+            <Layout activePage={getSidebarActive()} onNavigate={(path) => navigate(`/user/${path}`)} onLogout={handleLogout} userRole={userRole} isDarkMode={isDarkMode} toggleTheme={toggleTheme}>
+              <Routes>
+                <Route path="dashboard" element={<UserDashboard userRole={userRole} />} />
+                <Route path="tickets" element={<UserTicketListingPage userRole={userRole} onOpenTicket={handleOpenUserTicket} onRaiseTicket={() => navigate('/user/raise-ticket')} />} />
+                <Route path="tickets/detail" element={<UserTicketDetailView ticket={selectedTicket} onBack={() => navigate('/user/tickets')} />} />
+                <Route path="raise-ticket" element={<RaiseTicketForm userRole={userRole} onBack={() => navigate('/user/tickets')} onSubmit={() => navigate('/user/tickets')} />} />
+                <Route path="settings" element={<SettingsView userRole={userRole} />} />
+                <Route path="*" element={<Navigate to="dashboard" replace />} />
+              </Routes>
+            </Layout>
+          </ProtectedRoute>
+        } />
+
+        {/* Fallback */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   );
 }
 

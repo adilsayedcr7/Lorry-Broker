@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Search, Bell, ChevronDown, User, Settings, LogOut, Moon, Sun } from 'lucide-react';
 
 const RAW_NOTIFICATIONS = [
@@ -9,7 +10,8 @@ const RAW_NOTIFICATIONS = [
   { id: 5, type: 'unattended', text: "Trip #T-882 pending assignment for 6 hours.", time: "5h ago", read: false },
 ];
 
-const TopNavbar = ({ onNavigate, onLogout, userRole = 'admin', isDarkMode, toggleTheme }) => {
+const TopNavbar = ({ onLogout, userRole = 'admin', isDarkMode, toggleTheme }) => {
+  const navigate = useNavigate();
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const nRef = useRef(null);
@@ -29,6 +31,7 @@ const TopNavbar = ({ onNavigate, onLogout, userRole = 'admin', isDarkMode, toggl
   const isManager = userRole === 'manager';
   const isFinance = userRole === 'finance';
   const isHelpdesk = userRole === 'helpdesk';
+  const isAdminRole = ['superadmin', 'admin', 'manager', 'finance', 'helpdesk'].includes(userRole);
 
   const roleLabels = { superadmin: 'Super Admin', admin: 'Platform Admin', manager: 'Operations Manager', finance: 'Finance Officer', helpdesk: 'Help Desk' };
   
@@ -244,7 +247,7 @@ const TopNavbar = ({ onNavigate, onLogout, userRole = 'admin', isDarkMode, toggl
               {/* Footer */}
               <div style={{ padding: '16px 20px 24px 20px', textAlign: 'center' }}>
                 <button 
-                  onClick={() => { setIsNotifOpen(false); if(onNavigate) onNavigate('notifications'); }}
+                  onClick={() => { setIsNotifOpen(false); navigate(`${isAdminRole ? '/admin' : '/user'}/notifications`); }}
                   style={{ fontSize: '13px', fontWeight: '500', color: 'var(--primary-blue)', background: 'none', border: 'none', cursor: 'pointer', outline: 'none' }}
                 >
                   View all notifications
@@ -313,12 +316,12 @@ const TopNavbar = ({ onNavigate, onLogout, userRole = 'admin', isDarkMode, toggl
                 <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>{userRole}@lorry.com</span>
               </div>
               
-              <ProfileMenuItem icon={<User size={16} />} label="My Profile" onClick={() => { setIsProfileOpen(false); if(onNavigate) onNavigate('settings'); }} />
-              <ProfileMenuItem icon={<Settings size={16} />} label="Account Settings" onClick={() => { setIsProfileOpen(false); if(onNavigate) onNavigate('settings'); }} />
+              <ProfileMenuItem icon={<User size={16} />} label="My Profile" onClick={() => { setIsProfileOpen(false); navigate(`${isAdminRole ? '/admin' : '/user'}/settings`); }} />
+              <ProfileMenuItem icon={<Settings size={16} />} label="Account Settings" onClick={() => { setIsProfileOpen(false); navigate(`${isAdminRole ? '/admin' : '/user'}/settings`); }} />
               
               <div style={{ height: '1px', backgroundColor: 'var(--border-light)', margin: '8px 0' }} />
               
-              <ProfileMenuItem icon={<LogOut size={16} />} label="Log out" color="var(--accent-red-text)" hoverBg='var(--semantic-error-bg)' onClick={() => { setIsProfileOpen(false); if(onLogout) onLogout(); }} />
+              <ProfileMenuItem icon={<LogOut size={16} />} label="Log out" color="var(--accent-red-text)" hoverBg='var(--semantic-error-bg)' onClick={() => { setIsProfileOpen(false); onLogout(); }} />
             </div>
           )}
         </div>

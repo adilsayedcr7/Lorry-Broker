@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { 
   LayoutGrid, Building2, Truck, Wallet, ShieldCheck, 
   MessageSquare, Users, BarChart3, DollarSign, UserCircle, 
@@ -6,150 +7,131 @@ import {
   PlusCircle, AlertTriangle
 } from 'lucide-react';
 
-const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
+const Sidebar = ({ userRole = 'admin' }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [isExpanded, setIsExpanded] = useState(false);
   const [openMenu, setOpenMenu] = useState(null);
 
+  const isAdminRole = ['superadmin', 'admin', 'manager', 'finance', 'helpdesk'].includes(userRole);
+  const root = isAdminRole ? '/admin' : '/user';
+
+  // Open parent menu based on current path
   React.useEffect(() => {
+    const path = location.pathname;
     const parentMap = {
       entity: ['companies', 'transporters', 'drivers'],
-      operations: ['trips', 'liveTracking', 'loadMonitoring', 'exceptions'],
-      finance: ['financeWallets', 'financeTransactions', 'financeRefunds', 'financePayouts'],
-      security: ['kycVerification', 'documentControl', 'bankVerification'],
-      reviews: ['ratingsManagement', 'moderation'],
-      analytics: ['analyticsDashboard', 'reportsList', 'dataExports'],
-      admin: ['adminUsersRoles', 'adminAuditLogs', 'adminPolicies'],
-      system: ['systemIntegrations', 'systemNotifications', 'systemData']
+      operations: ['trips', 'live-tracking', 'load-monitoring', 'exceptions'],
+      finance: ['wallets', 'transactions', 'refunds', 'payouts'],
+      security: ['kyc-verification', 'document-control', 'bank-verification'],
+      reviews: ['ratings-management', 'moderation'],
+      analytics: ['analytics', 'reports', 'exports'],
+      admin: ['roles', 'audit', 'policies'],
+      system: ['integrations', 'notifications', 'system-data']
     };
     for (const [parent, children] of Object.entries(parentMap)) {
-      if (children.includes(activePage) || activePage === parent) {
+      if (children.some(child => path.includes(`${root}/${child}`)) || path.includes(`${root}/${parent}`)) {
         setOpenMenu(parent);
         break;
       }
     }
-  }, [activePage]);
+  }, [location.pathname, root]);
 
   const iconProps = { size: 20 };
   
-  // Admin nav items
+  // Admin nav items mapping
   const ALL_ADMIN_ITEMS = [
-    { icon: <LayoutGrid {...iconProps} />, id: 'dashboard', label: 'Dashboard' },
+    { icon: <LayoutGrid {...iconProps} />, id: 'dashboard', path: '/admin/dashboard', label: 'Dashboard' },
     { icon: <Building2 {...iconProps} />, id: 'entity', label: 'Entity Management', hasChild: true,
       children: [
-        { id: 'companies', label: 'Companies' },
-        { id: 'transporters', label: 'Transporters' },
-        { id: 'drivers', label: 'Drivers' },
+        { id: 'companies', path: '/admin/companies', label: 'Companies' },
+        { id: 'transporters', path: '/admin/transporters', label: 'Transporters' },
+        { id: 'drivers', path: '/admin/drivers', label: 'Drivers' },
       ]
     },
     { icon: <Truck {...iconProps} />, id: 'operations', label: 'Operations', hasChild: true,
       children: [
-        { id: 'trips', label: 'Trips Management' },
-        { id: 'liveTracking', label: 'Live Tracking' },
-        { id: 'loadMonitoring', label: 'Load Monitoring' },
-        { id: 'exceptions', label: 'Exceptions & Controls' },
+        { id: 'trips', path: '/admin/trips', label: 'Trips Management' },
+        { id: 'live-tracking', path: '/admin/live-tracking', label: 'Live Tracking' },
+        { id: 'load-monitoring', path: '/admin/load-monitoring', label: 'Load Monitoring' },
+        { id: 'exceptions', path: '/admin/exceptions', label: 'Exceptions & Controls' },
       ]
     },
     { icon: <Wallet {...iconProps} />, id: 'finance', label: 'Finance & Payments', hasChild: true,
       children: [
-        { id: 'financeWallets', label: 'Wallets' },
-        { id: 'financeTransactions', label: 'Transactions' },
-        { id: 'financeRefunds', label: 'Refunds & Adjustments' },
-        { id: 'financePayouts', label: 'Payouts' }
+        { id: 'wallets', path: '/admin/wallets', label: 'Wallets' },
+        { id: 'transactions', path: '/admin/transactions', label: 'Transactions' },
+        { id: 'refunds', path: '/admin/refunds', label: 'Refunds & Adjustments' },
+        { id: 'payouts', path: '/admin/payouts', label: 'Payouts' }
       ]
     },
     { icon: <ShieldCheck {...iconProps} />, id: 'security', label: 'Compliance & KYC', hasChild: true,
       children: [
-        { id: 'kycVerification', label: 'KYC Verification' },
-        { id: 'documentControl', label: 'Document Control' },
-        { id: 'bankVerification', label: 'Bank Verification' },
+        { id: 'kyc-verification', path: '/admin/kyc-verification', label: 'KYC Verification' },
+        { id: 'document-control', path: '/admin/document-control', label: 'Document Control' },
+        { id: 'bank-verification', path: '/admin/bank-verification', label: 'Bank Verification' },
       ]
     },
-    { icon: <AlertTriangle {...iconProps} />, id: 'riskMonitoring', label: 'Risk Monitoring' },
+    { icon: <AlertTriangle {...iconProps} />, id: 'risk-monitoring', path: '/admin/risk-monitoring', label: 'Risk Monitoring' },
     { icon: <Users {...iconProps} />, id: 'reviews', label: 'Reviews & Reputation', hasChild: true,
       children: [
-        { id: 'ratingsManagement', label: 'Ratings Management' },
-        { id: 'moderation', label: 'Moderation' }
+        { id: 'ratings-management', path: '/admin/ratings-management', label: 'Ratings Management' },
+        { id: 'moderation', path: '/admin/moderation', label: 'Moderation' }
       ]
     },
     { icon: <BarChart3 {...iconProps} />, id: 'analytics', label: 'Analytics & Reports', hasChild: true,
       children: [
-        { id: 'analyticsDashboard', label: 'Analytics Dashboard' },
-        { id: 'reportsList', label: 'Reports' },
-        { id: 'dataExports', label: 'Exports' }
+        { id: 'analytics', path: '/admin/analytics', label: 'Analytics Dashboard' },
+        { id: 'reports', path: '/admin/reports', label: 'Reports' },
+        { id: 'exports', path: '/admin/exports', label: 'Exports' }
       ]
     },
-    { icon: <DollarSign {...iconProps} />, id: 'invoices', label: 'Invoices & Tax' },
+    { icon: <DollarSign {...iconProps} />, id: 'invoices', path: '/admin/invoices', label: 'Invoices & Tax' },
     { icon: <UserCircle {...iconProps} />, id: 'admin', label: 'Administration', hasChild: true,
       children: [
-        { id: 'adminUsersRoles', label: 'Users & Roles' },
-        { id: 'adminAuditLogs', label: 'Audit Logs' },
-        { id: 'adminPolicies', label: 'Policy Management' }
+        { id: 'roles', path: '/admin/roles', label: 'Users & Roles' },
+        { id: 'audit', path: '/admin/audit', label: 'Audit Logs' },
+        { id: 'policies', path: '/admin/policies', label: 'Policy Management' }
       ]
     },
     { icon: <Monitor {...iconProps} />, id: 'system', label: 'System & Integrations', hasChild: true,
       children: [
-        { id: 'systemIntegrations', label: 'Integrations' },
-        { id: 'systemNotifications', label: 'Notifications' },
-        { id: 'systemData', label: 'Data Management' }
+        { id: 'integrations', path: '/admin/integrations', label: 'Integrations' },
+        { id: 'notifications', path: '/admin/notifications', label: 'Notifications' },
+        { id: 'system-data', path: '/admin/system-data', label: 'Data Management' }
       ]
     },
-    { icon: <Settings {...iconProps} />, id: 'settings', label: 'Settings' },
-    { icon: <Ticket {...iconProps} />, id: 'tickets', label: 'Ticket Management' },
+    { icon: <Settings {...iconProps} />, id: 'settings', path: '/admin/settings', label: 'Settings' },
+    { icon: <Ticket {...iconProps} />, id: 'tickets', path: '/admin/tickets', label: 'Ticket Management' },
   ];
 
   let adminNavItems = ALL_ADMIN_ITEMS;
-
   if (userRole === 'admin') {
-    adminNavItems = ALL_ADMIN_ITEMS.filter(i => !['wallet', 'invoices', 'system'].includes(i.id));
+    adminNavItems = ALL_ADMIN_ITEMS.filter(i => !['wallets', 'invoices', 'system'].includes(i.id));
   } else if (userRole === 'manager') {
-    adminNavItems = ALL_ADMIN_ITEMS.filter(i => !['wallet', 'security', 'riskMonitoring', 'invoices', 'admin', 'system'].includes(i.id));
+    adminNavItems = ALL_ADMIN_ITEMS.filter(i => !['wallets', 'security', 'risk-monitoring', 'invoices', 'admin', 'system'].includes(i.id));
   } else if (userRole === 'finance') {
-    adminNavItems = ALL_ADMIN_ITEMS.filter(i => !['entity', 'operations', 'security', 'riskMonitoring', 'reviews', 'admin', 'system'].includes(i.id));
+    adminNavItems = ALL_ADMIN_ITEMS.filter(i => !['entity', 'operations', 'security', 'risk-monitoring', 'reviews', 'admin', 'system'].includes(i.id));
   } else if (userRole === 'helpdesk') {
-    adminNavItems = ALL_ADMIN_ITEMS.filter(i => !['wallet', 'riskMonitoring', 'analytics', 'invoices', 'admin', 'system'].includes(i.id));
+    adminNavItems = ALL_ADMIN_ITEMS.filter(i => !['wallets', 'risk-monitoring', 'analytics', 'invoices', 'admin', 'system'].includes(i.id));
   }
 
   // User nav items (company / transporter)
   const userNavItems = [
-    { icon: <LayoutGrid {...iconProps} />, id: 'dashboard', label: 'Dashboard' },
-    { icon: <Ticket {...iconProps} />, id: 'userTickets', label: 'My Tickets' },
-    { icon: <PlusCircle {...iconProps} />, id: 'raiseTicket', label: 'Raise a Request' },
-    { icon: <Settings {...iconProps} />, id: 'settings', label: 'Settings' },
+    { icon: <LayoutGrid {...iconProps} />, id: 'dashboard', path: '/user/dashboard', label: 'Dashboard' },
+    { icon: <Ticket {...iconProps} />, id: 'userTickets', path: '/user/tickets', label: 'My Tickets' },
+    { icon: <PlusCircle {...iconProps} />, id: 'raiseTicket', path: '/user/raise-ticket', label: 'Raise a Request' },
+    { icon: <Settings {...iconProps} />, id: 'settings', path: '/user/settings', label: 'Settings' },
   ];
 
-  const isAdminRole = ['superadmin', 'admin', 'manager', 'finance', 'helpdesk'].includes(userRole);
   const navItems = isAdminRole ? adminNavItems : userNavItems;
-
-  const isEntityChild = ['companies', 'transporters', 'drivers'].includes(activePage);
-  const isEntityActive = activePage === 'entity' || isEntityChild;
-  
-  const isOperationsChild = ['trips', 'liveTracking', 'loadMonitoring', 'exceptions'].includes(activePage);
-  const isOperationsActive = activePage === 'operations' || isOperationsChild;
-  
-  const isSecurityChild = ['kycVerification', 'documentControl', 'bankVerification'].includes(activePage);
-  const isSecurityActive = activePage === 'security' || isSecurityChild;
-
-  const isReviewsChild = ['ratingsManagement', 'moderation'].includes(activePage);
-  const isReviewsActive = activePage === 'reviews' || isReviewsChild;
-
-  const isAnalyticsChild = ['analyticsDashboard', 'reportsList', 'dataExports'].includes(activePage);
-  const isAnalyticsActive = activePage === 'analytics' || isAnalyticsChild;
-
-  const isAdminChild = ['adminUsersRoles', 'adminAuditLogs', 'adminPolicies'].includes(activePage);
-  const isAdminActive = activePage === 'admin' || isAdminChild;
-
-  const isFinanceChild = ['financeWallets', 'financeTransactions', 'financeRefunds', 'financePayouts'].includes(activePage);
-  const isFinanceActive = activePage === 'finance' || isFinanceChild;
-
-  const isSystemChild = ['systemIntegrations', 'systemNotifications', 'systemData'].includes(activePage);
-  const isSystemActive = activePage === 'system' || isSystemChild;
 
   const handleItemClick = (item) => {
     if (item.hasChild) {
       if (!isExpanded) setIsExpanded(true);
       setOpenMenu(prev => prev === item.id ? null : item.id);
     } else {
-      onNavigate && onNavigate(item.id);
+      navigate(item.path);
     }
   };
 
@@ -238,7 +220,9 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
         flex: 1
       }}>
         {navItems.map(item => {
-          const isActive = item.id === activePage || (item.id === 'entity' && isEntityActive) || (item.id === 'operations' && isOperationsActive) || (item.id === 'security' && isSecurityActive) || (item.id === 'reviews' && isReviewsActive) || (item.id === 'analytics' && isAnalyticsActive) || (item.id === 'admin' && isAdminActive) || (item.id === 'finance' && isFinanceActive) || (item.id === 'system' && isSystemActive);
+          const path = location.pathname;
+          // Check if item or any of its children are active
+          const isItemActive = item.path ? path === item.path : (item.children && item.children.some(c => path === c.path));
           const isOpen = openMenu === item.id;
 
           return (
@@ -253,8 +237,8 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
                   alignItems: 'center',
                   justifyContent: 'flex-start',
                   padding: '0 12px',
-                  backgroundColor: isActive ? 'var(--primary-blue)' : 'transparent',
-                  color: isActive ? 'white' : 'var(--text-muted)',
+                  backgroundColor: isItemActive ? 'var(--primary-blue)' : 'transparent',
+                  color: isItemActive ? 'white' : 'var(--text-muted)',
                   border: 'none',
                   cursor: 'pointer',
                   transition: 'background-color 0.2s, color 0.2s',
@@ -263,13 +247,13 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
                   flexShrink: 0
                 }}
                 onMouseOver={(e) => {
-                  if(!isActive) {
+                  if(!isItemActive) {
                     e.currentTarget.style.backgroundColor = 'var(--bg-color)';
                     e.currentTarget.style.color = 'var(--text-main)';
                   }
                 }}
                 onMouseOut={(e) => {
-                  if(!isActive) {
+                  if(!isItemActive) {
                     e.currentTarget.style.backgroundColor = 'transparent';
                     e.currentTarget.style.color = 'var(--text-muted)';
                   }
@@ -293,7 +277,7 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
                 }}>
                   <span style={{ 
                     fontSize: '14px', 
-                    fontWeight: isActive ? '600' : '500', 
+                    fontWeight: isItemActive ? '600' : '500', 
                     color: 'inherit',
                     flex: 1,
                     textAlign: 'left',
@@ -305,7 +289,7 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
                     <ChevronDown 
                       size={16} 
                       style={{ 
-                        color: isActive ? 'white' : 'var(--text-lighter)', 
+                        color: isItemActive ? 'white' : 'var(--text-lighter)', 
                         flexShrink: 0,
                         transition: 'transform 0.2s',
                         transform: (isOpen && isExpanded) ? 'rotate(180deg)' : 'rotate(0deg)'
@@ -319,7 +303,7 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
               <div style={{
                 overflow: 'hidden',
                 transition: 'max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), margin 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                maxHeight: (item.hasChild && isOpen && isExpanded) ? '200px' : '0px',
+                maxHeight: (item.hasChild && isOpen && isExpanded) ? `${item.children.length * 40}px` : '0px',
                 opacity: (item.hasChild && isOpen && isExpanded) ? 1 : 0,
                 marginLeft: '24px',
                 paddingLeft: '16px',
@@ -331,11 +315,11 @@ const Sidebar = ({ activePage, onNavigate, userRole = 'admin' }) => {
                 marginBottom: (item.hasChild && isOpen && isExpanded) ? '4px' : '0px',
               }}>
                 {item.hasChild && item.children.map(child => {
-                  const childActive = activePage === child.id;
+                  const childActive = location.pathname === child.path;
                   return (
                     <button
                       key={child.id}
-                      onClick={() => onNavigate && onNavigate(child.id)}
+                      onClick={() => navigate(child.path)}
                       style={{
                         padding: '8px 14px',
                         borderRadius: '8px',

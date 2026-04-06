@@ -583,10 +583,10 @@ const SuperAdminDashboard = ({ userRole = 'superadmin', onNavigate }) => {
       <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '24px', flex: 1, overflowY: 'auto', maxHeight: '255px' }}>
         {filteredAlerts.map(alert => {
           const getTargetPage = (type) => {
-            if (type === 'kyc') return 'kycVerification';
+            if (type === 'kyc') return 'kyc-verification';
             if (type === 'settlement') return 'tickets';
-            if (type === 'latency') return 'systemData';
-            if (type === 'expired') return 'documentControl';
+            if (type === 'latency') return 'system-data';
+            if (type === 'expired') return 'document-control';
             if (type === 'sos') return 'tickets';
             if (type === 'stuck') return 'tickets';
             if (type === 'fraud') return 'moderation';

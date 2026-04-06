@@ -10,11 +10,84 @@ const mockSchedules = [
 ];
 
 const EXPORT_MODULES = {
-  trips: { label: 'Trips & Operations', subCategories: [{ value: 'all_trips', label: 'All Trips' }, { value: 'active_trips', label: 'Active Trips' }, { value: 'completed_trips', label: 'Completed Trips' }, { value: 'cancelled_trips', label: 'Cancelled Trips' }, { value: 'live_tracking', label: 'Live Tracking Logs' }, { value: 'load_posts', label: 'Load Postings' }] },
-  finance: { label: 'Financial Transactions', subCategories: [{ value: 'escrow', label: 'Escrow Releases' }, { value: 'platform_fee', label: 'Platform Commissions' }, { value: 'failed_txns', label: 'Failed Transactions' }, { value: 'refunds', label: 'Refunds & Adjustments' }] },
-  users: { label: 'User Entities', subCategories: [{ value: 'all_entities', label: 'All Registered Entities' }, { value: 'companies', label: 'Registered Companies' }, { value: 'transporters', label: 'Logistics Partners (Transporters)' }, { value: 'drivers', label: 'Drivers' }, { value: 'kyc_verified', label: 'KYC Verified Entities' }, { value: 'kyc_pending', label: 'Pending KYC Entities' }] },
-  support: { label: 'Support & Disputations', subCategories: [{ value: 'all_tickets', label: 'All Support Tickets' }, { value: 'disputes', label: 'Dispute Resolutions' }, { value: 'closed_tickets', label: 'Closed Tickets' }, { value: 'escalations', label: 'Escalations' }] },
-  logs: { label: 'System Audit Logs', subCategories: [{ value: 'admin_actions', label: 'Admin Actions' }, { value: 'alerts', label: 'System Alerts & Expirations' }] }
+  trips: { 
+    label: 'Trips & Operations', 
+    subCategories: [
+      { value: 'all_trips', label: 'All Trips Report' },
+      { value: 'active_trips', label: 'Active Trips Report' },
+      { value: 'completed_trips', label: 'Completed Trips Report' },
+      { value: 'cancelled_trips', label: 'Cancelled Trips Report' },
+      { value: 'stuck_trips', label: 'Stuck / Delayed Trips Report' },
+      { value: 'orphan_trips', label: 'Unassigned / Orphan Trips Report' },
+      { value: 'vehicle_swap', label: 'Vehicle Swap Log Report' },
+      { value: 'emergency_sos', label: 'Emergency SOS Report' },
+      { value: 'load_board', label: 'Load Board Activity Report' },
+      { value: 'pod_submission', label: 'POD Submission Report' },
+      { value: 'otp_performance', label: 'On-Time Performance Report' },
+      { value: 'gps_tracking', label: 'Driver GPS Tracking Log Report' }
+    ] 
+  },
+  finance: { 
+    label: 'Financial Transactions', 
+    subCategories: [
+      { value: 'all_txns', label: 'All Transactions Report' },
+      { value: 'payouts', label: 'Settlement Payouts Report' },
+      { value: 'escrow_balance', label: 'Escrow Balance Report' },
+      { value: 'advance_payments', label: 'Advance Payments Report' },
+      { value: 'final_settlements', label: 'Final Settlements Report' },
+      { value: 'failed_reversed', label: 'Failed / Reversed Transactions Report' },
+      { value: 'refunds', label: 'Refunds Report' },
+      { value: 'platform_revenue', label: 'Platform Revenue / Commission Report' },
+      { value: 'gst_tax', label: 'GST / Tax Report' },
+      { value: 'insurance_txns', label: 'Insurance Transactions Report' },
+      { value: 'wallet_balance', label: 'Wallet Balance Summary Report' },
+      { value: 'cost_adjustment', label: 'Trip Cost Adjustment Log Report' }
+    ] 
+  },
+  users: { 
+    label: 'User Entities', 
+    subCategories: [
+      { value: 'all_users', label: 'All Registered Users Report' },
+      { value: 'company_profiles', label: 'Company Profiles Report' },
+      { value: 'transporter_profiles', label: 'Transporter Profiles Report' },
+      { value: 'driver_profiles', label: 'Driver Profiles Report' },
+      { value: 'kyc_status', label: 'KYC Verification Status Report' },
+      { value: 'doc_expiry', label: 'Document Expiry Report' },
+      { value: 'bank_status', label: 'Bank Verification Status Report' },
+      { value: 'blocked_users', label: 'Blocked / Suspended Users Report' },
+      { value: 'ratings_reviews', label: 'Ratings & Reviews Report' },
+      { value: 'rewards_incentives', label: 'Rewards & Incentives Report' },
+      { value: 'fleet_vehicle', label: 'Fleet / Vehicle Report' }
+    ] 
+  },
+  support: { 
+    label: 'Support & Disputations', 
+    subCategories: [
+      { value: 'all_tickets', label: 'All Support Tickets Report' },
+      { value: 'onboarding_tickets', label: 'Onboarding Tickets Report' },
+      { value: 'disputes', label: 'Disputes Report' },
+      { value: 'refund_requests', label: 'Refund Requests Report' },
+      { value: 'fund_release', label: 'Fund Release Requests Report' },
+      { value: 'incident_reports', label: 'Incident / Support Cases Report' },
+      { value: 'high_priority', label: 'High Priority Tickets Report' },
+      { value: 'escalation_report', label: 'Escalation Report' },
+      { value: 'blacklist_report', label: 'Blacklist Report' }
+    ] 
+  },
+  logs: { 
+    label: 'System Audit Logs', 
+    subCategories: [
+      { value: 'login_activity', label: 'Login Activity Log' },
+      { value: 'admin_audit', label: 'Admin Actions Audit Log' },
+      { value: 'kyc_audit', label: 'KYC Approval / Rejection Audit Log' },
+      { value: 'finance_audit', label: 'Payment / Financial Actions Audit Log' },
+      { value: 'exception_audit', label: 'Trip Override / Exception Audit Log' },
+      { value: 'profile_audit', label: 'Profile / Data Change Audit Log' },
+      { value: 'notification_audit', label: 'Notification Delivery Log' },
+      { value: 'api_audit', label: 'API Integration Log' },
+      { value: 'config_audit', label: 'Feature Flag / Config Change Log' }
+    ] 
+  }
 };
 
 const InputGroup = ({ label, type = 'text', value, onChange, options, icon }) => (
@@ -198,7 +271,7 @@ const ExportsView = ({ userRole }) => {
         {/* Scheduled Reports List */}
         <div style={{
           backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)',
-          display: 'flex', flexDirection: 'column', overflow: 'hidden'
+          display: 'flex', flexDirection: 'column', overflow: 'hidden', flex: 1, minHeight: 0
         }}>
           <div style={{ padding: '24px', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>

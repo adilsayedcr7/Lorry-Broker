@@ -70,73 +70,63 @@ const LoginView = ({ onLogin }) => {
     <div style={{
       width: '100vw',
       height: '100vh',
-      backgroundColor: '#222222', // Dark background as per Figma
+      backgroundColor: '#F8FAFC', // The "Main Frame" background
       display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '12px', // Tighter outer padding to match the full frame Edge browser screenshot
+      gap: '20px', // The gap between the two panels
+      padding: '20px', // Uniform padding around the main frame
       boxSizing: 'border-box',
       fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
     }}>
-      <div style={{
-        width: '100%',
-        height: '100%',
-        backgroundColor: '#ffffff',
-        borderRadius: '16px',
-        display: 'flex',
+      
+      {/* Left Panel: Image (Frame 1) */}
+      <div className="login-left-panel" style={{
+        flex: '0.6',
+        position: 'relative',
+        borderRadius: '24px',
         overflow: 'hidden',
-        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)'
+        boxShadow: '0 4px 20px -2px rgba(0, 0, 0, 0.05)'
       }}>
-        
-        {/* Left Image Pane */}
         <div style={{
-          flex: '1',
-          position: 'relative',
-          padding: '16px',
-          display: 'flex',
-          flexDirection: 'column'
+          position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+          backgroundImage: 'url("https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&q=80&w=1200")',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
         }}>
+          {/* Dark gradient mapping roughly 50% bottom */}
           <div style={{
-            position: 'absolute', top: '16px', left: '16px', right: '0', bottom: '16px', // Right padding 0 to simulate split
-            backgroundImage: 'url("https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&q=80&w=1200")',
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            borderRadius: '16px',
-            overflow: 'hidden'
+            position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+            background: 'linear-gradient(to bottom, rgba(0,0,0,0) 40%, rgba(0,0,0,0.8) 100%)'
+          }} />
+          
+          <div style={{
+            position: 'absolute', bottom: '64px', left: '0', right: '0',
+            textAlign: 'center', color: 'white'
           }}>
-            {/* Dark gradient mapping roughly 50% bottom */}
-            <div style={{
-              position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-              background: 'linear-gradient(to bottom, rgba(0,0,0,0) 40%, rgba(0,0,0,1) 100%)'
-            }} />
-            
-            <div style={{
-              position: 'absolute', bottom: '64px', left: '0', right: '0',
-              textAlign: 'center', color: 'white'
-            }}>
-              <h1 style={{ fontSize: '28px', fontWeight: '700', marginBottom: '8px', letterSpacing: '-0.5px' }}>
-                Lorry Broker
-              </h1>
-              <p style={{ fontSize: '13px', fontWeight: '400', color: 'rgba(255,255,255,0.8)' }}>
-                Connecting Freight. Delivering the Future.
-              </p>
-            </div>
+            <h1 style={{ fontSize: '28px', fontWeight: '700', marginBottom: '8px', letterSpacing: '-0.5px' }}>
+              Lorry Broker
+            </h1>
+            <p style={{ fontSize: '13px', fontWeight: '400', color: 'rgba(255,255,255,0.8)' }}>
+              Connecting Freight. Delivering the Future.
+            </p>
           </div>
         </div>
+      </div>
 
-        {/* Right Form Pane */}
-        <div style={{
-          flex: '1',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          alignItems: 'center',
-          padding: '40px 64px',
-          position: 'relative',
-          backgroundColor: '#ffffff'
-        }}>
-          
-          <div style={{ width: '100%', maxWidth: '380px' }}>
+      {/* Right Panel: Login (Frame 2) */}
+      <div className="login-right-panel" style={{
+        flex: '0.4',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: '64px',
+        position: 'relative',
+        backgroundColor: '#ffffff', // Pure white background for the login panel
+        borderRadius: '24px',
+        boxShadow: '0 4px 20px -2px rgba(0, 0, 0, 0.05)'
+      }}>
+        
+        <div style={{ width: '100%', maxWidth: '380px' }}>
             
             {/* ====== LOGIN FLOW ROUTER ====== */}
 
@@ -379,12 +369,21 @@ const LoginView = ({ onLogin }) => {
           </div>
 
         </div>
-      </div>
       
       <style>
         {`
           @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
           @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+          @media (max-width: 1024px) {
+            .login-left-panel {
+              display: none !important;
+            }
+            .login-right-panel {
+              flex: 1 !important;
+              padding: 40px !important;
+            }
+          }
         `}
       </style>
     </div>
