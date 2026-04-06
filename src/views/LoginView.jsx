@@ -74,15 +74,13 @@ const LoginView = ({ onLogin }) => {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      padding: '24px',
+      padding: '12px', // Tighter outer padding to match the full frame Edge browser screenshot
       boxSizing: 'border-box',
       fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
     }}>
       <div style={{
         width: '100%',
-        maxWidth: '1280px', // Wider container matching 1440 mockups
         height: '100%',
-        maxHeight: '880px',
         backgroundColor: '#ffffff',
         borderRadius: '16px',
         display: 'flex',
