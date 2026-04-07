@@ -115,7 +115,7 @@ const StatCard = ({ userRole, opt, onChangeLabel, activeStats = [], onNavigate }
     <div 
       ref={dropdownRef}
       onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)}
-      onClick={() => onNavigate && onNavigate('dashboardDrillDown', opt.label)}
+      onClick={() => onNavigate && onNavigate('dashboard-details', opt.label)}
       style={{
         flex: 1, minWidth: '240px', backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
         padding: '24px', boxShadow: 'var(--shadow-sm)', 
@@ -418,9 +418,9 @@ const SuperAdminDashboard = ({ userRole = 'superadmin', onNavigate }) => {
   // Resolve Default Dashbaord Content based on Role
   const getDefaultStatsForRole = () => {
     const allowed = STAT_OPTIONS.filter(opt => isMetricAllowed(opt.label));
-    if (allowed.length === 0) return Array(6).fill(STAT_OPTIONS[0]);
+    if (allowed.length === 0) return Array(8).fill(STAT_OPTIONS[0]);
     const slots = [];
-    for(let i=0; i<6; i++) {
+    for(let i=0; i<8; i++) {
         slots.push(allowed[i % allowed.length]);
     }
     return slots;

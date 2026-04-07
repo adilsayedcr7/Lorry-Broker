@@ -58,7 +58,7 @@ const ReportsView = ({ userRole }) => {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 'var(--island-gap)' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', flex: 1, gap: 'var(--island-gap)', minHeight: 0 }}>
       
       {/* Header */}
       <div style={{

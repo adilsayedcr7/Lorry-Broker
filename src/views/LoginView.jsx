@@ -61,8 +61,17 @@ const LoginView = ({ onLogin }) => {
     setMfaCode(['1', '1', '1', '1', '1', '1']);
     setViewState('mfa_success');
     
+    // Simulate role detection from email
+    let detectedRole = 'admin';
+    const emailLower = email.toLowerCase();
+    
+    if (emailLower.includes('superadmin')) detectedRole = 'superadmin';
+    else if (emailLower.includes('finance')) detectedRole = 'finance';
+    else if (emailLower.includes('manager')) detectedRole = 'manager';
+    else if (emailLower.includes('helpdesk') || emailLower.includes('support')) detectedRole = 'helpdesk';
+    
     setTimeout(() => {
-      onLogin && onLogin(keepLogged, 'admin');
+      onLogin && onLogin(keepLogged, detectedRole);
     }, 1500);
   };
 

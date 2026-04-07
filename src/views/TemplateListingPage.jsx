@@ -7,21 +7,25 @@ import {
 import TableFilterPopover from '../components/TableFilterPopover';
 
 const MOCK_TEMPLATE_DATA = [
-  { id: 'TKT-8842', title: 'Route Verification Failed', type: 'Verification', department: 'Help Desk', assignedTo: 'Unassigned', date: 'Mar 24, 09:30 AM', openedBy: 'FastFreight Corp', openedUser: 'John Smith', createdOn: 'Mar 20, 2026', modifiedOn: 'Mar 24, 2026' },
-  { id: 'TKT-9021', title: 'Payment Dispute (TRP-902)', type: 'Dispute', department: 'Unassigned', assignedTo: 'Unassigned', date: 'Mar 24, 11:15 AM', openedBy: 'Singh Transport', openedUser: 'Rajesh Singh', createdOn: 'Mar 21, 2026', modifiedOn: 'Mar 24, 2026' },
-  { id: 'TKT-4412', title: 'Driver KYC Upload Issue', type: 'KYC', department: 'Help Desk', assignedTo: 'Helpdesk Agent 1', date: 'Mar 23, 14:00 PM', openedBy: 'Driver', openedUser: 'Suresh Kumar', createdOn: 'Mar 22, 2026', modifiedOn: 'Mar 23, 2026' },
-  { id: 'TKT-4045', title: 'Insurance Claim Denied', type: 'Claim', department: 'Unassigned', assignedTo: 'Unassigned', date: 'Mar 23, 16:45 PM', openedBy: 'ABC Logistics', openedUser: 'Amit Kumar', createdOn: 'Mar 23, 2026', modifiedOn: 'Mar 23, 2026' },
-  { id: 'TKT-0932', title: 'Platform Fee Refund Request', type: 'Refund', department: 'Help Desk', assignedTo: 'Unassigned', date: 'Mar 22, 10:20 AM', openedBy: 'Driver', openedUser: 'Mohammed Ali', createdOn: 'Mar 22, 2026', modifiedOn: 'Mar 22, 2026' }
+  { id: 'TKT-8842', title: 'Route Verification Failed', type: 'Verification', department: 'Help Desk', assignedTo: 'Unassigned', date: 'Mar 24, 09:30 AM', openedBy: 'FastFreight Corp', openedUser: 'John Smith', createdOn: 'Mar 20, 2026', modifiedOn: 'Mar 24, 2026', status: 'Pending' },
+  { id: 'TKT-9021', title: 'Payment Dispute (TRP-902)', type: 'Dispute', department: 'Unassigned', assignedTo: 'Unassigned', date: 'Mar 24, 11:15 AM', openedBy: 'Singh Transport', openedUser: 'Rajesh Singh', createdOn: 'Mar 21, 2026', modifiedOn: 'Mar 24, 2026', status: 'Hold' },
+  { id: 'TKT-4412', title: 'Driver KYC Upload Issue', type: 'KYC', department: 'Help Desk', assignedTo: 'Helpdesk Agent 1', date: 'Mar 23, 14:00 PM', openedBy: 'Driver', openedUser: 'Suresh Kumar', createdOn: 'Mar 22, 2026', modifiedOn: 'Mar 23, 2026', status: 'Approved' },
+  { id: 'TKT-4045', title: 'Insurance Claim Denied', type: 'Claim', department: 'Unassigned', assignedTo: 'Unassigned', date: 'Mar 23, 16:45 PM', openedBy: 'ABC Logistics', openedUser: 'Amit Kumar', createdOn: 'Mar 23, 2026', modifiedOn: 'Mar 23, 2026', status: 'Pending' },
+  { id: 'TKT-0932', title: 'Platform Fee Refund Request', type: 'Refund', department: 'Help Desk', assignedTo: 'Unassigned', date: 'Mar 22, 10:20 AM', openedBy: 'Driver', openedUser: 'Mohammed Ali', createdOn: 'Mar 22, 2026', modifiedOn: 'Mar 22, 2026', status: 'Hold' },
+  { id: 'TKT-1102', title: 'System Access Issue', type: 'Support', department: 'IT Support', assignedTo: 'Agent 1', date: 'Mar 24, 10:00 AM', openedBy: 'Admin', openedUser: 'Super Admin', createdOn: 'Mar 24, 2026', modifiedOn: 'Mar 24, 2026', status: 'Approved' },
+  { id: 'TKT-1103', title: 'Duplicate Trip Entry', type: 'Operations', department: 'Operations', assignedTo: 'Unassigned', date: 'Mar 24, 11:00 AM', openedBy: 'Transporter', openedUser: 'Ramesh Patel', createdOn: 'Mar 24, 2026', modifiedOn: 'Mar 24, 2026', status: 'Pending' },
+  { id: 'TKT-1104', title: 'Incorrect Payout Amount', type: 'Finance', department: 'Finance', assignedTo: 'Sarah Jenkins', date: 'Mar 24, 12:00 PM', openedBy: 'Driver', openedUser: 'Suresh Gupta', createdOn: 'Mar 24, 2026', modifiedOn: 'Mar 24, 2026', status: 'Approved' }
 ];
 
-const DEPARTMENTS = ['Unassigned', 'Help Desk', 'Operations', 'Finance', 'Legal / Compliance', 'Admin'];
+const DEPARTMENTS = ['Unassigned', 'Help Desk', 'Operations', 'Finance', 'Legal / Compliance', 'Admin', 'IT Support'];
 const ASSIGNEES = {
   'Unassigned': ['Unassigned'],
   'Help Desk': ['Unassigned', 'Helpdesk Agent 1', 'Helpdesk Agent 2'],
   'Operations': ['Unassigned', 'Ramesh Patel', 'Suresh Gupta'],
   'Finance': ['Unassigned', 'Sarah Jenkins', 'Amit Kumar'],
   'Legal / Compliance': ['Unassigned', 'Compliance Officer 1'],
-  'Admin': ['Unassigned', 'Super Admin']
+  'Admin': ['Unassigned', 'Super Admin'],
+  'IT Support': ['Unassigned', 'Agent 1', 'Agent 2']
 };
 
 const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack, onOpenTicket }) => {
@@ -33,17 +37,34 @@ const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack, onOpenT
   const [filterDepartment, setFilterDepartment] = useState([]);
   const [openFilterPopover, setOpenFilterPopover] = useState(null);
 
-  const TYPE_OPTIONS = ['Verification', 'Dispute', 'KYC', 'Claim', 'Refund'];
+  const TYPE_OPTIONS = ['Verification', 'Dispute', 'KYC', 'Claim', 'Refund', 'Support', 'Operations', 'Finance'];
 
   const filteredData = useMemo(() => {
     let result = listData.filter(item => {
+      // Metric Specific Filtering
+      if (subsetLabel === 'Open Tickets') {
+        if (item.assignedTo !== 'Unassigned') return false;
+      } else if (subsetLabel === 'Closed Tickets' || subsetLabel === 'Approved Tickets') {
+        if (item.status !== 'Approved') return false;
+      } else if (subsetLabel === 'On Hold') {
+        if (item.status !== 'Hold') return false;
+      } else if (subsetLabel === 'Pending Tickets') {
+        if (item.status !== 'Pending') return false;
+      } else if (subsetLabel === 'Rejected Tickets') {
+        if (item.status !== 'Rejected') return false;
+      } else if (subsetLabel.startsWith('Assigned to ')) {
+        const group = subsetLabel.replace('Assigned to ', '');
+        if (item.department !== group) return false;
+      }
+
       const q = searchQuery.toLowerCase();
       if (q && !(
         item.title.toLowerCase().includes(q) || 
         item.department.toLowerCase().includes(q) ||
         item.id.toLowerCase().includes(q) ||
         item.openedBy.toLowerCase().includes(q) ||
-        item.openedUser.toLowerCase().includes(q)
+        item.openedUser.toLowerCase().includes(q) ||
+        item.status.toLowerCase().includes(q)
       )) return false;
 
       if (filterType.length > 0 && !filterType.includes(item.type)) return false;
@@ -116,7 +137,7 @@ const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack, onOpenT
           </button>
           <div>
             <h1 style={{ fontSize: '20px', fontWeight: '700', color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-              {subsetLabel} <span style={{ fontSize: '12px', padding: '2px 8px', backgroundColor: 'var(--primary-light)', color: 'var(--primary-blue)', borderRadius: '12px', fontWeight: '600' }}>{MOCK_TEMPLATE_DATA.length} Total</span>
+              {subsetLabel} <span style={{ fontSize: '12px', padding: '2px 8px', backgroundColor: 'var(--primary-light)', color: 'var(--primary-blue)', borderRadius: '12px', fontWeight: '600' }}>{filteredData.length} Total</span>
             </h1>
             <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>Viewing drilled-down records from scorecard selection.</p>
           </div>
@@ -164,12 +185,12 @@ const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack, onOpenT
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       Type
                       <button onClick={() => toggleSort('type')} style={{ background: 'transparent', border: 'none', padding: '2px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>{getSortIcon('type')}</button>
-                      <div style={{ position: 'relative' }}>
-                        <button onClick={(e) => { e.stopPropagation(); setOpenFilterPopover(openFilterPopover === 'type' ? null : 'type'); }} style={{ background: filterType.length > 0 ? 'var(--primary-light)' : 'transparent', border: filterType.length > 0 ? '1px solid var(--primary-blue)' : '1px solid transparent', padding: '2px 4px', cursor: 'pointer', display: 'flex', alignItems: 'center', borderRadius: '4px', color: filterType.length > 0 ? 'var(--primary-blue)' : 'var(--text-lighter)' }}>
-                          <Filter size={14} />
-                        </button>
-                        <TableFilterPopover isOpen={openFilterPopover === 'type'} onClose={() => setOpenFilterPopover(null)} options={TYPE_OPTIONS} selectedOptions={filterType} onToggleOption={(opt) => setFilterType(prev => prev.includes(opt) ? prev.filter(o => o !== opt) : [...prev, opt])} />
-                      </div>
+                    </div>
+                  </th>
+                  <th style={{ padding: '12px 20px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      Status
+                      <button onClick={() => toggleSort('status')} style={{ background: 'transparent', border: 'none', padding: '2px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>{getSortIcon('status')}</button>
                     </div>
                   </th>
                   <th style={{ padding: '12px 20px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
@@ -236,6 +257,16 @@ const TemplateListingPage = ({ subsetLabel = 'Filtered Records', onBack, onOpenT
                     </td>
                     <td style={{ padding: '16px 20px' }}>
                       <span style={{ fontSize: '12px', display: 'inline-flex', padding: '4px 8px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', color: 'var(--text-main)', borderRadius: '6px', fontWeight: '500' }}>{item.type}</span>
+                    </td>
+                    <td style={{ padding: '16px 20px' }}>
+                      <span style={{ 
+                        fontSize: '12px', display: 'inline-flex', padding: '4px 8px', 
+                        backgroundColor: item.status === 'Approved' ? 'var(--semantic-success-bg)' : item.status === 'Hold' ? 'var(--semantic-warning-bg)' : 'var(--primary-light)', 
+                        color: item.status === 'Approved' ? 'var(--semantic-success-text)' : item.status === 'Hold' ? 'var(--semantic-warning-text)' : 'var(--primary-blue)', 
+                        borderRadius: '6px', fontWeight: '600', border: '1px solid currentColor'
+                      }}>
+                        {item.status}
+                      </span>
                     </td>
                     <td style={{ padding: '16px 20px' }} onClick={e => e.stopPropagation()}>
                       <div style={{ position: 'relative', display: 'inline-block', width: '160px' }}>
