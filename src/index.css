@@ -199,7 +199,7 @@ a {
   scrollbar-width: none;
 }
 
-/* Responsive: smaller screens */
+/* Responsive: Desktop Scale Down */
 @media (max-width: 1440px) {
   :root {
     --heading-xl: 20px;
@@ -225,6 +225,42 @@ a {
     --body-sm: 10px;
     --outer-padding: 12px;
     --island-gap: 10px;
+  }
+}
+
+/* Tablet Landscape / Small Desktop */
+@media (max-width: 1024px) {
+  :root {
+    --heading-xl: 17px;
+    --heading-lg: 14px;
+    --heading-md: 13px;
+    --heading-sm: 12px;
+    --body-lg: 11.5px;
+    --body-md: 11px;
+    --body-sm: 9.5px;
+    --outer-padding: 10px;
+    --island-gap: 8px;
+    --card-radius: 16px;
+  }
+}
+
+/* Tablet Portrait - Lowest Supported Resolution */
+@media (max-width: 768px) {
+  :root {
+    --heading-xl: 16px;
+    --heading-lg: 13px;
+    --heading-md: 12px;
+    --heading-sm: 11px;
+    --body-lg: 11px;
+    --body-md: 10px;
+    --body-sm: 9px;
+    --outer-padding: 8px;
+    --island-gap: 6px;
+    --card-radius: 12px;
+  }
+  
+  body {
+    font-size: 11px;
   }
 }
 

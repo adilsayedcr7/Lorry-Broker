@@ -50,8 +50,8 @@ const AdminUsersRolesView = ({ userRole }) => {
     const users = MOCK_USERS[activeCategory] || [];
     
     return (
-      <div style={{ flex: 1, overflowY: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+      <div style={{ flex: 1, overflowY: 'auto', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '800px' }}>
           <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--card-bg)', zIndex: 1, borderBottom: '1px solid var(--border-medium)' }}>
             <tr>
               <th style={{ padding: '16px 24px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>User Details</th>
@@ -161,12 +161,12 @@ const AdminUsersRolesView = ({ userRole }) => {
   );
 
   return (
-    <div style={{ display: 'flex', height: 'calc(100vh - 120px)', gap: 'var(--island-gap)' }}>
+    <div style={{ display: 'flex', minHeight: 'calc(100vh - 120px)', gap: 'var(--island-gap)', flexWrap: 'wrap' }}>
       
       {/* Left Panel: Navigation */}
       <div style={{
         width: '260px', backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)',
-        display: 'flex', flexDirection: 'column', flexShrink: 0
+        display: 'flex', flexDirection: 'column', flexShrink: 0, flexGrow: 1
       }}>
         <div style={{ padding: '20px', borderBottom: '1px solid var(--border-light)' }}>
           <h2 style={{ fontSize: '16px', fontWeight: '600', color: 'var(--text-main)', margin: 0 }}>Directory Categories</h2>
@@ -197,10 +197,10 @@ const AdminUsersRolesView = ({ userRole }) => {
 
       {/* Right Panel: Content */}
       <div style={{
-        flex: 1, backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)',
+        flex: '1 1 500px', backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)',
         display: 'flex', flexDirection: 'column', overflow: 'hidden'
       }}>
-        <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
           <div>
             <h2 style={{ fontSize: '18px', fontWeight: '600', color: 'var(--text-main)', margin: '0 0 4px 0' }}>
               {MOCK_CATEGORIES.find(c => c.id === activeCategory)?.label}
@@ -210,7 +210,7 @@ const AdminUsersRolesView = ({ userRole }) => {
             </p>
           </div>
           {activeCategory !== 'rbac' && (
-            <div style={{ display: 'flex', gap: '12px' }}>
+            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
               <div style={{
                 display: 'flex', alignItems: 'center', gap: '10px', backgroundColor: 'var(--bg-color)',
                 border: '1px solid var(--border-medium)', borderRadius: '8px', padding: '8px 16px', width: '240px'

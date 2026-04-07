@@ -38,7 +38,7 @@ const AdminAuditLogsView = ({ userRole }) => {
       <div style={{
         backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '20px 24px',
         border: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        flexShrink: 0
+        flexShrink: 0, flexWrap: 'wrap', gap: '16px'
       }}>
         <div>
           <h1 style={{ fontSize: '22px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>System Audit Logs</h1>
@@ -69,8 +69,8 @@ const AdminAuditLogsView = ({ userRole }) => {
       }}>
         
         {/* Toolbar */}
-        <div style={{ display: 'flex', padding: '16px 24px', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-light)' }}>
-          <div style={{ display: 'flex', gap: '8px' }}>
+        <div style={{ display: 'flex', padding: '16px 24px', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-light)', flexWrap: 'wrap', gap: '16px' }}>
+          <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', WebkitOverflowScrolling: 'touch', paddingBottom: '4px' }}>
             {categories.map(cat => (
               <button
                 key={cat}
@@ -88,8 +88,8 @@ const AdminAuditLogsView = ({ userRole }) => {
             ))}
           </div>
 
-          <div style={{ display: 'flex', gap: '12px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '8px', padding: '6px 14px', width: '260px' }}>
+          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '8px', padding: '6px 14px', width: '280px' }}>
               <Search size={14} color="var(--text-lighter)" />
               <input 
                 type="text" placeholder="Search by user, IP, or action..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
@@ -103,8 +103,8 @@ const AdminAuditLogsView = ({ userRole }) => {
         </div>
 
         {/* Audit Log Data Grid */}
-        <div style={{ flex: 1, overflowY: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+        <div style={{ flex: 1, overflowY: 'auto', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '1000px' }}>
             <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--card-bg)', zIndex: 1, borderBottom: '1px solid var(--border-medium)' }}>
               <tr>
                 <th style={{ padding: '16px 24px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Timestamp</th>

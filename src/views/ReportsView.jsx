@@ -64,7 +64,7 @@ const ReportsView = ({ userRole }) => {
       <div style={{
         backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '20px 24px',
         border: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        flexShrink: 0
+        flexShrink: 0, flexWrap: 'wrap', gap: '16px'
       }}>
         <div>
           <h1 style={{ fontSize: '22px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>Reports</h1>
@@ -96,7 +96,7 @@ const ReportsView = ({ userRole }) => {
         
         {/* Tab Navigation */}
         <div style={{
-          display: 'flex', borderBottom: '1px solid var(--border-light)', padding: '0 16px'
+          display: 'flex', borderBottom: '1px solid var(--border-light)', padding: '0 16px', overflowX: 'auto', WebkitOverflowScrolling: 'touch'
         }}>
           {visibleTabs.map(tab => (
             <button
@@ -107,7 +107,7 @@ const ReportsView = ({ userRole }) => {
                 backgroundColor: 'transparent', cursor: 'pointer', fontSize: '14px', fontWeight: '600',
                 color: activeTab === tab.id ? 'var(--primary-blue)' : 'var(--text-muted)',
                 borderBottom: activeTab === tab.id ? '2px solid var(--primary-blue)' : '2px solid transparent',
-                transition: 'all 0.2s', marginBottom: '-1px'
+                transition: 'all 0.2s', marginBottom: '-1px', flexShrink: 0, whiteSpace: 'nowrap'
               }}
               onMouseOver={(e) => {
                 if (activeTab !== tab.id) e.currentTarget.style.color = 'var(--text-main)';
@@ -122,7 +122,7 @@ const ReportsView = ({ userRole }) => {
         </div>
 
         {/* Toolbar */}
-        <div style={{ display: 'flex', padding: '16px 24px', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-light)' }}>
+        <div style={{ display: 'flex', padding: '16px 24px', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-light)', flexWrap: 'wrap', gap: '16px' }}>
           <div style={{
             display: 'flex', alignItems: 'center', gap: '10px', backgroundColor: 'var(--bg-color)',
             border: '1px solid var(--border-medium)', borderRadius: '8px', padding: '8px 16px',
@@ -150,8 +150,8 @@ const ReportsView = ({ userRole }) => {
         </div>
 
         {/* Dynamic Table */}
-        <div style={{ flex: 1, overflowY: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+        <div style={{ flex: 1, overflowY: 'auto', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '900px' }}>
             <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--card-bg)', zIndex: 1, borderBottom: '1px solid var(--border-medium)' }}>
               <tr>
                 {/* Dynamically generate headers based on the first item of active data */}

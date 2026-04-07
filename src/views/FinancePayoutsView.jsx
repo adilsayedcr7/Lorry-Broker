@@ -99,7 +99,7 @@ const PayoutDetailDrawer = ({ payout, onClose }) => {
         }} 
       />
       <div style={{
-        position: 'fixed', top: 0, bottom: 0, right: 0, width: '700px',
+        position: 'fixed', top: 0, bottom: 0, right: 0, width: 'min(700px, 100vw)',
         backgroundColor: 'var(--card-bg)', boxShadow: '-12px 0 48px rgba(0,0,0,0.15)', 
         zIndex: 9999, display: 'flex', flexDirection: 'column', overflow: 'hidden',
         borderLeft: '1px solid var(--border-medium)',
@@ -133,7 +133,7 @@ const PayoutDetailDrawer = ({ payout, onClose }) => {
         {/* Content area */}
         <div style={{ flex: 1, overflowY: 'auto', padding: '32px 24px', backgroundColor: 'var(--card-bg)' }}>
           
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '32px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px', marginBottom: '32px' }}>
             <div style={{ backgroundColor: 'var(--bg-color)', padding: '20px', borderRadius: '16px', border: '1px solid var(--border-light)' }}>
               <h4 style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 12px 0' }}>Recipient Entity</h4>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
@@ -307,7 +307,7 @@ const FinancePayoutsView = () => {
       <div style={{
         backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '24px',
         border: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
-        flexShrink: 0, position: 'relative', overflow: 'hidden'
+        flexShrink: 0, position: 'relative', overflow: 'hidden', flexWrap: 'wrap', gap: '16px'
       }}>
         {/* Decorative background blur */}
         <div style={{ position: 'absolute', top: -100, right: -50, width: '300px', height: '300px', backgroundColor: 'var(--primary-blue)', filter: 'blur(150px)', opacity: 0.05, borderRadius: '50%', pointerEvents: 'none' }} />
@@ -328,7 +328,7 @@ const FinancePayoutsView = () => {
       </div>
 
       {/* KPI Stats Row */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--island-gap)', flexShrink: 0 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 'var(--island-gap)', flexShrink: 0 }}>
         <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '24px', border: '1px solid var(--border-medium)', position: 'relative', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', right: '20px', top: '24px', opacity: 0.1 }}><Clock size={40} /></div>
           <p style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)', margin: '0 0 8px 0', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Pending Clearance</p>
@@ -360,48 +360,50 @@ const FinancePayoutsView = () => {
       </div>
 
       {/* Main Container */}
-      <div style={{ display: 'flex', gap: 'var(--island-gap)', flex: 1, minHeight: 0 }}>
+      <div style={{ display: 'flex', gap: 'var(--island-gap)', flex: 1, minHeight: 0, flexWrap: 'wrap' }}>
         
         {/* Sidebar Nav */}
-        <div style={{ width: '260px', backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: '4px', flexShrink: 0 }}>
+        <div style={{ width: '260px', backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: '4px', flexShrink: 0, flexGrow: 1 }}>
           <h3 style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '16px', paddingLeft: '12px' }}>Operational Queues</h3>
-          {tabs.map(tab => {
-             const isErrorTab = tab.id === 'Failed' || tab.id === 'In Retry';
-             const isSelected = activeTab === tab.id;
-             return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                style={{
-                  display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 12px', borderRadius: '10px', border: 'none',
-                  backgroundColor: isSelected ? 'var(--primary-light)' : 'transparent',
-                  color: isSelected ? 'var(--primary-blue)' : 'var(--text-muted)',
-                  cursor: 'pointer', transition: 'all 0.2s', fontWeight: isSelected ? '700' : '500',
-                  textAlign: 'left'
-                }}
-                onMouseOver={(e) => { if (!isSelected) { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.color = 'var(--text-main)'; } }}
-                onMouseOut={(e) => { if (!isSelected) { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = 'var(--text-muted)'; } }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>{tab.icon} {tab.label}</div>
-                {(tab.count > 0 || (isErrorTab && isSelected)) && (
-                  <span style={{ 
-                    backgroundColor: isSelected ? 'var(--primary-blue)' : (isErrorTab ? 'var(--semantic-error-bg)' : 'var(--bg-color)'), 
-                    color: isSelected ? 'white' : (isErrorTab ? 'var(--semantic-error-text)' : 'var(--text-main)'), 
-                    padding: '2px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: '800' 
-                  }}>
-                    {tab.count || 0}
-                  </span>
-                )}
-              </button>
-             );
-          })}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flexWrap: 'wrap', width: '100%' }}>
+            {tabs.map(tab => {
+               const isErrorTab = tab.id === 'Failed' || tab.id === 'In Retry';
+               const isSelected = activeTab === tab.id;
+               return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  style={{
+                    display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 12px', borderRadius: '10px', border: 'none',
+                    backgroundColor: isSelected ? 'var(--primary-light)' : 'transparent',
+                    color: isSelected ? 'var(--primary-blue)' : 'var(--text-muted)',
+                    cursor: 'pointer', transition: 'all 0.2s', fontWeight: isSelected ? '700' : '500',
+                    textAlign: 'left', width: '100%'
+                  }}
+                  onMouseOver={(e) => { if (!isSelected) { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.color = 'var(--text-main)'; } }}
+                  onMouseOut={(e) => { if (!isSelected) { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = 'var(--text-muted)'; } }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>{tab.icon} {tab.label}</div>
+                  {(tab.count > 0 || (isErrorTab && isSelected)) && (
+                    <span style={{ 
+                      backgroundColor: isSelected ? 'var(--primary-blue)' : (isErrorTab ? 'var(--semantic-error-bg)' : 'var(--bg-color)'), 
+                      color: isSelected ? 'white' : (isErrorTab ? 'var(--semantic-error-text)' : 'var(--text-main)'), 
+                      padding: '2px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: '800' 
+                    }}>
+                      {tab.count || 0}
+                    </span>
+                  )}
+                </button>
+               );
+            })}
+          </div>
         </div>
 
         {/* Content Area */}
-        <div style={{ flex: 1, backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        <div style={{ flex: '1 1 500px', backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
           
           {/* Active Tab Toolbar */}
-          <div style={{ display: 'flex', padding: '16px 24px', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-light)', minHeight: '68px', backgroundColor: (activeTab === 'Pending' && selectedCount > 0) ? 'var(--primary-light)' : 'transparent', transition: 'background-color 0.2s' }}>
+          <div style={{ display: 'flex', padding: '16px 24px', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-light)', minHeight: '68px', backgroundColor: (activeTab === 'Pending' && selectedCount > 0) ? 'var(--primary-light)' : 'transparent', transition: 'background-color 0.2s', flexWrap: 'wrap', gap: '16px' }}>
             {activeTab === 'Pending' && selectedCount > 0 ? (
               <>
                 <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
@@ -416,7 +418,7 @@ const FinancePayoutsView = () => {
               </>
             ) : (
               <>
-                <div style={{ display: 'flex', gap: '12px', alignItems: 'center', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '10px', padding: '8px 16px', width: '320px' }}>
+                <div style={{ display: 'flex', gap: '12px', alignItems: 'center', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '10px', padding: '8px 16px', width: '320px', flexWrap: 'wrap' }}>
                   <Search size={16} color="var(--text-lighter)" />
                   <input type="text" placeholder="Search by Payout ID, Entity or Reference..." style={{ border: 'none', background: 'transparent', outline: 'none', width: '100%', fontSize: '13px', color: 'var(--text-main)' }} />
                 </div>
@@ -427,7 +429,7 @@ const FinancePayoutsView = () => {
             )}
           </div>
 
-          <div style={{ flex: 1, overflowY: 'auto' }}>
+          <div style={{ flex: 1, overflowY: 'auto', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '1000px' }}>
               <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--card-bg)', zIndex: 1, borderBottom: '1px solid var(--border-medium)' }}>
                 <tr>

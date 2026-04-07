@@ -22,12 +22,12 @@ const SystemIntegrationsView = ({ userRole }) => {
 
     return (
       <div style={{
-        position: 'absolute', top: 0, right: 0, bottom: 0, width: '400px',
+        position: 'absolute', top: 0, right: 0, bottom: 0, width: 'min(400px, 90vw)',
         backgroundColor: 'var(--card-bg)', borderLeft: '1px solid var(--border-medium)',
         boxShadow: '-8px 0 24px rgba(0,0,0,0.5)', zIndex: 10, display: 'flex', flexDirection: 'column'
       }}>
         {/* Drawer Header */}
-        <div style={{ padding: '24px', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ padding: '24px', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: selectedConfig.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--border-medium)' }}>
               {selectedConfig.icon}
@@ -93,7 +93,7 @@ const SystemIntegrationsView = ({ userRole }) => {
       <div style={{
         backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '20px 24px',
         border: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        flexShrink: 0
+        flexShrink: 0, flexWrap: 'wrap', gap: '16px'
       }}>
         <div>
           <h1 style={{ fontSize: '22px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>API Integrations</h1>

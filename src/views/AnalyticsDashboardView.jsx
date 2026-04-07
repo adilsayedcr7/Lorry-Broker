@@ -58,13 +58,14 @@ const AnalyticsDashboardView = ({ userRole }) => {
       {/* Header */}
       <div style={{
         backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '20px 24px',
-        border: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center'
+        border: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+        flexWrap: 'wrap', gap: '16px'
       }}>
         <div>
           <h1 style={{ fontSize: '22px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>Analytics Dashboard</h1>
           <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>Deep dive into platform performance metrics.</p>
         </div>
-        <div style={{ display: 'flex', gap: '12px' }}>
+        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
           <div style={{
             display: 'flex', backgroundColor: 'var(--bg-color)', borderRadius: '8px', border: '1px solid var(--border-medium)', padding: '4px'
           }}>
@@ -94,7 +95,7 @@ const AnalyticsDashboardView = ({ userRole }) => {
       </div>
 
       {/* KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--island-gap)' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 'var(--island-gap)' }}>
         <StatCard title="Avg Cost per KM" value="₹42" suffix=".50" trend="+1.2%" trendUp={false} icon={<Coins size={18} />} />
         <StatCard title="On-Time Performance" value="94" suffix=".2%" trend="+2.4%" trendUp={true} icon={<Clock size={18} />} />
         <StatCard title="Fleet Utilization" value="78" suffix="%" trend="-1.5%" trendUp={false} icon={<Pickaxe size={18} />} />
@@ -102,7 +103,7 @@ const AnalyticsDashboardView = ({ userRole }) => {
       </div>
 
       {/* Main Charts Row */}
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 'var(--island-gap)' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 'var(--island-gap)' }}>
         
         {/* Load Demand vs Supply */}
         <div style={{
@@ -164,7 +165,7 @@ const AnalyticsDashboardView = ({ userRole }) => {
               <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: 0, marginTop: '-2px' }}>Avg / KM</p>
             </div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '16px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', marginTop: '16px' }}>
             {COST_DISTRIBUTION.map((item, idx) => (
               <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: item.color }} />

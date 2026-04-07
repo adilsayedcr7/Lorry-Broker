@@ -34,7 +34,7 @@ const SystemNotificationsView = ({ userRole }) => {
       <div style={{
         backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '20px 24px',
         border: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        flexShrink: 0
+        flexShrink: 0, flexWrap: 'wrap', gap: '16px'
       }}>
         <div>
           <h1 style={{ fontSize: '22px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>Notification Engine</h1>
@@ -50,10 +50,10 @@ const SystemNotificationsView = ({ userRole }) => {
       </div>
 
       {/* Main Container */}
-      <div style={{ display: 'flex', gap: 'var(--island-gap)', flex: 1, minHeight: 0 }}>
+      <div style={{ display: 'flex', gap: 'var(--island-gap)', flex: 1, minHeight: 0, flexWrap: 'wrap' }}>
         
         {/* Left pane: Navigation & List */}
-        <div style={{ width: '340px', backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', display: 'flex', flexDirection: 'column', overflow: 'hidden', flexShrink: 0 }}>
+        <div style={{ width: '340px', backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', display: 'flex', flexDirection: 'column', overflow: 'hidden', flexShrink: 0, flexGrow: 1 }}>
           {/* Tabs */}
           <div style={{ display: 'flex', padding: '16px', gap: '8px', borderBottom: '1px solid var(--border-light)' }}>
             {tabs.map(tab => (
@@ -105,10 +105,10 @@ const SystemNotificationsView = ({ userRole }) => {
         </div>
 
         {/* Right pane: Editor */}
-        <div style={{ flex: 1, backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        <div style={{ flex: '1 1 500px', backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
           
           {/* Editor Toolbar */}
-          <div style={{ display: 'flex', padding: '20px 24px', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-light)' }}>
+          <div style={{ display: 'flex', padding: '20px 24px', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-light)', flexWrap: 'wrap', gap: '16px' }}>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <h2 style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-main)', margin: '0 0 4px 0' }}>{editorState.name}</h2>
               <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{activeTab} • Active Route</span>
@@ -162,14 +162,16 @@ const SystemNotificationsView = ({ userRole }) => {
             {activeTab === 'Push Rules' && (
               <div style={{ backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '12px', padding: '20px' }}>
                 <h4 style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-main)', margin: '0 0 12px 0', display: 'flex', alignItems: 'center', gap: '6px' }}><Settings2 size={14} /> Trigger Condition</h4>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <select style={{ flex: 1, backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', borderRadius: '8px', padding: '10px 14px', color: 'var(--text-main)', fontSize: '13px', outline: 'none' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                  <select style={{ flex: 1, minWidth: '240px', backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', borderRadius: '8px', padding: '10px 14px', color: 'var(--text-main)', fontSize: '13px', outline: 'none' }}>
                     <option>When Trip State Changes to "Confirmed"</option>
                     <option>When Driver Reaches Geofence (10km)</option>
                     <option>On New Broadcast Matching Driver Route</option>
                   </select>
-                  <CornerDownRight size={16} color="var(--text-muted)" />
-                  <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)' }}>Send to App: Driver App</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <CornerDownRight size={16} color="var(--text-muted)" />
+                    <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)' }}>Send to App: Driver App</span>
+                  </div>
                 </div>
               </div>
             )}

@@ -11,7 +11,7 @@ const Link = ({ id }) => <span style={{ color: 'var(--primary-blue)', fontWeight
 const Btn = ({ icon, label, primary, danger }) => (<button style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '5px 12px', borderRadius: '6px', border: `1px solid ${danger ? '#FECACA' : primary ? 'var(--primary-blue)' : 'var(--border-medium)'}`, backgroundColor: danger ? '#FEF2F2' : primary ? 'var(--primary-blue)' : 'var(--card-bg)', color: danger ? '#DC2626' : primary ? 'white' : 'var(--text-main)', fontSize: '11px', fontWeight: '500', cursor: 'pointer', whiteSpace: 'nowrap' }}>{icon} {label}</button>);
 const SectionHead = ({ icon, title }) => (<h3 style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', margin: '0 0 16px 0', textTransform: 'uppercase', letterSpacing: '0.4px', display: 'flex', alignItems: 'center', gap: '8px' }}>{icon} {title}</h3>);
 const InfoRow = ({ label, value, note, warn }) => (<div style={{ padding: '6px 0' }}><div style={{ fontSize: '11px', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: '4px' }}>{label}</div><div style={{ fontSize: '13px', color: warn ? '#DC2626' : 'var(--text-main)', fontWeight: '500' }}>{value} {note && <span style={{ fontSize: '10px', color: '#16A34A', marginLeft: '6px', fontWeight: '600' }}>{note}</span>}</div></div>);
-const MiniStat = ({ label, value, color, icon }) => (<div style={{ padding: '16px 20px', borderRadius: '12px', border: '1px solid var(--border-light)', backgroundColor: 'var(--card-bg)', flex: '1 1 140px' }}><div style={{ fontSize: '10px', color: 'var(--text-lighter)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '5px' }}>{icon && <span style={{ fontSize: '13px' }}>{icon}</span>}{label}</div><div style={{ fontSize: '20px', fontWeight: '700', color: color || 'var(--primary-blue)', letterSpacing: '-0.3px' }}>{value}</div></div>);
+const MiniStat = ({ label, value, color, icon }) => (<div style={{ padding: '16px 20px', borderRadius: '12px', border: '1px solid var(--border-light)', backgroundColor: 'var(--card-bg)', flex: '1 1 200px', minWidth: '180px' }}><div style={{ fontSize: '10px', color: 'var(--text-lighter)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '5px' }}>{icon && <span style={{ fontSize: '13px' }}>{icon}</span>}{label}</div><div style={{ fontSize: '20px', fontWeight: '700', color: color || 'var(--primary-blue)', letterSpacing: '-0.3px' }}>{value}</div></div>);
 const SearchInput = ({ value, onChange, placeholder }) => (<div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '7px 14px', borderRadius: '8px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)', minWidth: '220px' }}><Search size={14} color="var(--text-lighter)" /><input value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder || 'Search...'} style={{ border: 'none', outline: 'none', fontSize: '12px', color: 'var(--text-main)', backgroundColor: 'transparent', width: '100%' }} /></div>);
 const Pagination = ({ currentPage, totalPages, onPageChange, totalItems }) => (<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 28px', borderTop: '1px solid var(--border-light)', backgroundColor: 'var(--bg-color)', marginTop: 'auto' }}><span style={{ fontSize: '12px', color: 'var(--text-lighter)' }}>Showing {Math.min((currentPage - 1) * PER_PAGE + 1, totalItems)}–{Math.min(currentPage * PER_PAGE, totalItems)} of {totalItems}</span><div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><PgBtn onClick={() => onPageChange(Math.max(1, currentPage - 1))} disabled={currentPage === 1}><ChevronLeft size={14} /></PgBtn>{Array.from({ length: Math.min(totalPages, 5) }, (_, i) => { let p; if (totalPages <= 5) p = i + 1; else if (currentPage <= 3) p = i + 1; else if (currentPage >= totalPages - 2) p = totalPages - 4 + i; else p = currentPage - 2 + i; return <PgBtn key={p} onClick={() => onPageChange(p)} active={p === currentPage}>{p}</PgBtn>; })}<PgBtn onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))} disabled={currentPage >= totalPages}><ChevronRight size={14} /></PgBtn></div></div>);
 const PgBtn = ({ children, onClick, disabled, active }) => (<button onClick={onClick} disabled={disabled} style={{ width: '30px', height: '30px', borderRadius: '8px', border: active ? 'none' : '1px solid var(--border-medium)', backgroundColor: active ? 'var(--primary-blue)' : 'var(--card-bg)', color: active ? 'white' : 'var(--text-main)', cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.4 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: '600' }}>{children}</button>);
@@ -26,9 +26,9 @@ export const renderTripTabContent = (tab, t, roles) => {
 const TripOverviewTab = ({ t, roles }) => {
   const isCancelled = t.status === 'Cancelled';
   return (<div style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: '28px' }}>
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 40px' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '28px' }}>
       <div><SectionHead icon={<MapPin size={15} color="var(--primary-blue)" />} title="Route Details" />
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 32px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px 32px' }}>
           <InfoRow label="Pickup Location" value={t.from ? `${t.from} — Warehouse A, Industrial Area, Pin 400001` : 'Mumbai — Warehouse A, Industrial Area, Pin 400001'} />
           <InfoRow label="Drop Location" value={t.to ? `${t.to} — Godown B, Main Highway, Pin 110001` : 'Delhi — Godown B, Main Highway, Pin 110001'} />
           <InfoRow label="Gate Instructions (Pickup)" value="Use Gate 3 — Security clearance required" />
@@ -36,7 +36,7 @@ const TripOverviewTab = ({ t, roles }) => {
         </div>
       </div>
       <div><SectionHead icon={<Clock size={15} color="var(--primary-blue)" />} title="Schedule" />
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 32px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px 32px' }}>
           <InfoRow label="Scheduled Pickup" value={`${t.startDate || '10 Jan 2026'}, 06:00 AM`} />
           <InfoRow label="Actual Pickup" value="10 Jan 2026, 06:45 AM" note="+45 min" />
           <InfoRow label="Scheduled Delivery" value="12 Jan 2026, 10:00 PM" />
@@ -51,7 +51,7 @@ const TripOverviewTab = ({ t, roles }) => {
     </div>
     {isCancelled && (<div style={{ borderRadius: '12px', border: '1px solid #FECACA', backgroundColor: '#FEF2F2', padding: '20px 24px' }}>
       <SectionHead icon={<XCircle size={15} color="#DC2626" />} title="Cancellation Details" />
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px 32px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px 32px' }}>
         <InfoRow label="Cancellation Reason" value="Cargo not ready at pickup" warn />
         <InfoRow label="Cancelled By" value="Company — Reliance Retail" />
         <InfoRow label="Cancellation Date" value="10 Jan 2026, 08:15 AM" />
@@ -64,7 +64,7 @@ const TripOverviewTab = ({ t, roles }) => {
 const CargoTab = ({ t, roles }) => (
   <div style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: '28px' }}>
     <div><SectionHead icon={<Package size={15} color="var(--primary-blue)" />} title="Cargo Details" />
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 32px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '10px 32px' }}>
         <InfoRow label="Consignment / Load ID" value={<Link id={t.consignment || 'CON-700001'} />} />
         <InfoRow label="Cargo Category" value={t.cargoType || 'FMCG'} />
         <InfoRow label="Item Description" value="Packaged food products — Mixed SKUs" />
@@ -105,8 +105,8 @@ const DriverVehicleTab = ({ t, roles }) => (
       </div>
     </div>
     {roles.isHelpdeskOrAbove && (<div><SectionHead icon={<FileText size={15} color="var(--primary-blue)" />} title="Document Expiry" />
-      <div style={{ borderRadius: '10px', border: '1px solid var(--border-light)', overflow: 'hidden' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr><Th>Document</Th><Th>Expiry Date</Th><Th>Status</Th></tr></thead>
+      <div style={{ borderRadius: '10px', border: '1px solid var(--border-light)', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '500px' }}><thead><tr><Th>Document</Th><Th>Expiry Date</Th><Th>Status</Th></tr></thead>
           <tbody>{[{ n: 'RC Book', e: '15 Mar 2028', s: 'Active' }, { n: 'Insurance', e: '20 Jun 2026', s: 'Active' }, { n: 'PUC Certificate', e: '10 Apr 2026', s: 'Pending' }, { n: 'Fitness Certificate', e: '01 Jan 2027', s: 'Active' }].map((d, i) => (<TR key={i}><Td style={{ fontWeight: '500' }}>{d.n}</Td><Td>{d.e}</Td><Td><Badge status={d.s} /></Td></TR>))}</tbody>
         </table>
       </div>
@@ -171,7 +171,7 @@ const MilestonesTab = ({ t, roles }) => {
         </div>))}
       </div>
     </div>
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '24px' }}>
       <div style={{ borderRadius: '12px', border: '1px solid var(--border-light)', padding: '20px' }}>
         <SectionHead icon={<FileText size={15} color="var(--primary-blue)" />} title="Loading Proof" />
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -208,8 +208,8 @@ const GPSTab = ({ t, roles }) => {
       <MiniStat icon="🚗" label="Speed" value="62 km/h" />
     </div>
     <div><SectionHead icon={<Clock size={15} color="var(--primary-blue)" />} title="Location History" />
-      <div style={{ borderRadius: '10px', border: '1px solid var(--border-light)', overflow: 'hidden' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr><Th>Timestamp</Th><Th>Latitude</Th><Th>Longitude</Th><Th>Speed</Th><Th>Event</Th></tr></thead>
+      <div style={{ borderRadius: '10px', border: '1px solid var(--border-light)', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '600px' }}><thead><tr><Th>Timestamp</Th><Th>Latitude</Th><Th>Longitude</Th><Th>Speed</Th><Th>Event</Th></tr></thead>
           <tbody>{[{ ts: '12 Jan 2026, 02:15 PM', lat: '19.076', lng: '72.877', speed: '62 km/h', ev: 'Moving' }, { ts: '12 Jan 2026, 01:30 PM', lat: '19.234', lng: '73.012', speed: '0 km/h', ev: '⏸ Idle — 45 min' }, { ts: '12 Jan 2026, 12:45 PM', lat: '19.456', lng: '73.345', speed: '58 km/h', ev: 'Moving' }, { ts: '12 Jan 2026, 11:00 AM', lat: '19.789', lng: '73.678', speed: '65 km/h', ev: 'Moving' }].map((r, i) => (<TR key={i}><Td>{r.ts}</Td><Td>{r.lat}</Td><Td>{r.lng}</Td><Td>{r.speed}</Td><Td><span style={{ fontSize: '12px', color: r.ev.includes('Idle') ? '#D97706' : '#16A34A', fontWeight: '500' }}>{r.ev}</span></Td></TR>))}</tbody>
         </table>
       </div>
@@ -225,8 +225,8 @@ const ExpensesTab = ({ t, roles }) => {
     <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
       <MiniStat icon="💰" label="Total Approved" value="₹5,700" color="#16A34A" /><MiniStat icon="⏳" label="Pending" value="₹350" color="#D97706" /><MiniStat icon="❌" label="Rejected" value="₹2,800" color="#DC2626" />
     </div>
-    <div style={{ borderRadius: '10px', border: '1px solid var(--border-light)', overflow: 'hidden' }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr><Th>Expense ID</Th><Th>Category</Th><Th>Amount</Th><Th>Submitted</Th><Th>Status</Th><Th>Approved By</Th><Th>Receipt</Th></tr></thead>
+    <div style={{ borderRadius: '10px', border: '1px solid var(--border-light)', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '700px' }}><thead><tr><Th>Expense ID</Th><Th>Category</Th><Th>Amount</Th><Th>Submitted</Th><Th>Status</Th><Th>Approved By</Th><Th>Receipt</Th></tr></thead>
         <tbody>{expenses.map(e => (<TR key={e.id}><Td style={{ fontWeight: '600' }}>{e.id}</Td><Td><Badge status={e.cat} /></Td><Td style={{ fontWeight: '600' }}>{e.amt}</Td><Td>{e.date}</Td><Td><Badge status={e.status} /></Td><Td style={{ color: 'var(--text-muted)', fontSize: '12px' }}>{e.approver}</Td><Td><Btn icon={<Eye size={12} />} label="View" primary /></Td></TR>))}</tbody>
       </table>
     </div>
@@ -243,7 +243,7 @@ const DisputesTab = ({ t, roles }) => {
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}><span style={{ fontSize: '15px', fontWeight: '700', color: 'var(--primary-blue)' }}>{d.id}</span><Badge status={d.status} /><Badge status={d.category} /></div>
         {d.payFrozen === 'Yes' && <span style={{ fontSize: '11px', fontWeight: '600', padding: '3px 10px', borderRadius: '8px', backgroundColor: '#FEF2F2', color: '#DC2626', border: '1px solid #FECACA' }}>⚠️ Payment Frozen</span>}
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 32px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '10px 32px' }}>
         <InfoRow label="Description" value={d.desc} /><InfoRow label="Raised By" value={d.raisedBy} />
         <InfoRow label="Raised On" value={d.date} /><InfoRow label="Evidence" value="2 photos uploaded" note="View" />
         <InfoRow label="Assigned Resolver" value={d.resolver} /><InfoRow label="Resolution Note" value={d.resolution} />
@@ -298,8 +298,8 @@ const AuditTab = ({ t, roles }) => {
   ];
   const tp = Math.max(1, Math.ceil(logs.length / PER_PAGE)); const pg = logs.slice((page - 1) * PER_PAGE, page * PER_PAGE);
   return (<>
-    <div style={{ overflowX: 'auto' }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr><Th>Timestamp</Th><Th>Action / Event</Th><Th>Previous</Th><Th>New</Th><Th>Performed By</Th><Th>Reason / Note</Th>{roles.isFinanceVisible && <Th>Reference</Th>}</tr></thead>
+    <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '900px' }}><thead><tr><Th>Timestamp</Th><Th>Action / Event</Th><Th>Previous</Th><Th>New</Th><Th>Performed By</Th><Th>Reason / Note</Th>{roles.isFinanceVisible && <Th>Reference</Th>}</tr></thead>
         <tbody>{pg.map((l, i) => (<TR key={i}><Td style={{ fontSize: '12px', color: 'var(--text-lighter)' }}>{l.ts}</Td><Td style={{ fontWeight: '600' }}>{l.action}</Td><Td><Badge status={l.prev} /></Td><Td><Badge status={l.next} /></Td><Td style={{ fontSize: '12px' }}>{l.by}</Td><Td style={{ maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', color: 'var(--text-muted)' }}>{l.reason}</Td>{roles.isFinanceVisible && <Td style={{ fontSize: '11px', color: 'var(--text-lighter)' }}>{l.ref}</Td>}</TR>))}</tbody>
       </table>
     </div>

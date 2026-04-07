@@ -348,9 +348,9 @@ const TicketListingPage = ({ onOpenTicket, onStatDrillDown }) => {
           />
         }
       >
-        {/* Data Table */}
-        <div style={{ flex: 1, overflow: 'auto', padding: '0 24px' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '1000px' }}>
+        {/* Table Wrapper with Scroll */}
+        <div style={{ flex: 1, overflowX: 'auto', WebkitOverflowScrolling: 'touch', padding: '0 24px', minHeight: 0 }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '950px' }}>
             <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--card-bg)', zIndex: 10 }}>
               <tr>
                 <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)' }}>

@@ -10,11 +10,22 @@ import {
 const Sidebar = ({ userRole = 'admin' }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(window.innerWidth >= 1024);
   const [openMenu, setOpenMenu] = useState(null);
 
   const isAdminRole = ['superadmin', 'admin', 'manager', 'finance', 'helpdesk'].includes(userRole);
   const root = isAdminRole ? '/admin' : '/user';
+
+  // Handle auto-collapse on window resize
+  React.useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 1024 && isExpanded) {
+        setIsExpanded(false);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [isExpanded]);
 
   // Open parent menu based on current path
   React.useEffect(() => {

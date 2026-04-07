@@ -136,11 +136,11 @@ const VehiclesTab = ({d,roles}) => {
       <StatCard icon="🚚" label="Total Vehicles" value={mockVehicles.length}/><StatCard icon="💤" label="Idle" value={mockVehicles.filter(v=>v.status==='Idle').length} accent="#64748B"/>
       <StatCard icon="🟢" label="On-Trip" value={mockVehicles.filter(v=>v.status==='Busy').length} accent="#16A34A"/><StatCard icon="⚠️" label="Expired Docs" value={mockVehicles.filter(v=>v.rcExpiry==='Expired'||v.insuranceExpiry==='Expired').length} accent="#DC2626"/>
     </div>
-    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 28px',borderBottom:'1px solid var(--border-light)',borderTop:'1px solid var(--border-light)'}}>
+    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 28px',borderBottom:'1px solid var(--border-light)',borderTop:'1px solid var(--border-light)',flexWrap:'wrap',gap:'12px'}}>
       <span style={{fontSize:'13px',color:'var(--text-muted)'}}>{filtered.length} vehicles</span>
       <SearchInput value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search vehicles..."/>
     </div>
-    <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><Th>Reg. Number</Th><Th>Make & Model</Th><Th>Fuel</Th><Th>GVW</Th><Th>Type</Th><Th>Status</Th><Th>Assigned Driver</Th><Th>RC Expiry</Th><Th>Insurance</Th></tr></thead>
+    <div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'1100px'}}><thead><tr><Th>Reg. Number</Th><Th>Make & Model</Th><Th>Fuel</Th><Th>GVW</Th><Th>Type</Th><Th>Status</Th><Th>Assigned Driver</Th><Th>RC Expiry</Th><Th>Insurance</Th></tr></thead>
       <tbody>{pg.map((v,i)=>(<TR key={i}><Td style={{fontWeight:'600',color:'var(--primary-blue)'}}>{v.regNo}</Td><Td>{v.make}</Td><Td>{v.fuel}</Td><Td>{v.gvw}</Td><Td>{v.type}</Td><Td><Badge status={v.status}/></Td><Td>{v.driver}</Td>
         <Td><Badge status={v.rcExpiry==='Expired'?'Expired':v.rcExpiry==='7 days'?'Pending':'Active'}/></Td><Td><Badge status={v.insuranceExpiry==='Expired'?'Expired':'Active'}/></Td></TR>))}</tbody>
     </table></div>
@@ -154,7 +154,7 @@ const DriversTab = ({d,roles}) => {
   return (<>
     <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 28px',borderBottom:'1px solid var(--border-light)'}}>
       <span style={{fontSize:'13px',color:'var(--text-muted)'}}>{mockDrivers.length} drivers registered</span></div>
-    <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><Th>Driver Name</Th><Th>Mobile</Th><Th>Assigned Vehicle</Th><Th>DL Number</Th><Th>DL Expiry</Th><Th>Rating</Th><Th>Status</Th>{roles.isHelpdeskOrAbove&&<><Th>Aadhaar</Th><Th>DL Verified</Th></>}<Th>Actions</Th></tr></thead>
+    <div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'1100px'}}><thead><tr><Th>Driver Name</Th><Th>Mobile</Th><Th>Assigned Vehicle</Th><Th>DL Number</Th><Th>DL Expiry</Th><Th>Rating</Th><Th>Status</Th>{roles.isHelpdeskOrAbove&&<><Th>Aadhaar</Th><Th>DL Verified</Th></>}<Th>Actions</Th></tr></thead>
       <tbody>{pg.map((dr,i)=>(<TR key={i}><Td style={{fontWeight:'500'}}>{dr.name}</Td><Td>{dr.mobile}</Td><Td style={{fontSize:'12px',color:'var(--text-muted)'}}>{dr.vehicle}</Td><Td>{dr.dlNo}</Td>
         <Td><Badge status={dr.dlExpiry==='Expired'?'Expired':dr.dlExpiry==='Near Expiry'?'Pending':'Active'}/></Td>
         <Td><div style={{display:'flex',alignItems:'center',gap:'3px'}}><Star size={12} color="#F59E0B" fill="#F59E0B"/>{dr.rating}</div></Td><Td><Badge status={dr.status}/></Td>
@@ -175,11 +175,11 @@ const TripsTab = ({d,roles}) => {
       <StatCard icon="📦" label="Total Trips" value="156"/><StatCard icon="🟡" label="Active" value="8" accent="#D97706"/><StatCard icon="✅" label="Completed" value="138" accent="#16A34A"/><StatCard icon="❌" label="Cancelled" value="7" accent="#DC2626"/>
       {roles.isManagerOrAbove&&<StatCard icon="👻" label="Orphan" value="3" accent="#7C3AED"/>}
     </div>
-    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 28px',borderBottom:'1px solid var(--border-light)',borderTop:'1px solid var(--border-light)'}}>
+    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 28px',borderBottom:'1px solid var(--border-light)',borderTop:'1px solid var(--border-light)',flexWrap:'wrap',gap:'12px'}}>
       <span style={{fontSize:'13px',color:'var(--text-muted)'}}>{filtered.length} trips</span>
       <SearchInput value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search trips..."/>
     </div>
-    <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><Th>Trip ID</Th><Th>Driver</Th><Th>Vehicle</Th><Th>Company (Shipper)</Th><Th>Route</Th><Th>Date</Th>{roles.isFinanceVisible&&<><Th>Amount</Th><Th>Payment</Th></>}<Th>Status</Th></tr></thead>
+    <div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'1100px'}}><thead><tr><Th>Trip ID</Th><Th>Driver</Th><Th>Vehicle</Th><Th>Company (Shipper)</Th><Th>Route</Th><Th>Date</Th>{roles.isFinanceVisible&&<><Th>Amount</Th><Th>Payment</Th></>}<Th>Status</Th></tr></thead>
       <tbody>{pg.map(t=>(<TR key={t.id}><Td><Link id={t.id}/></Td><Td>{t.driver}</Td><Td style={{fontSize:'12px',color:'var(--text-muted)'}}>{t.vehicle}</Td><Td>{t.company}</Td><Td>{t.route}</Td><Td>{t.date}</Td>
         {roles.isFinanceVisible&&<><Td style={{fontWeight:'600'}}>{t.amount}</Td><Td><Badge status={t.payStatus}/></Td></>}<Td><Badge status={t.status}/></Td></TR>))}</tbody>
     </table></div>
@@ -199,16 +199,16 @@ const EarningsTab = ({d,roles}) => {
       <StatCard icon="🏷️" label="Platform Fee (4%)" value="₹49,800" accent="#D97706"/><StatCard icon="⏳" label="Pending Payouts" value="₹35,200" accent="#EA580C"/>
       <StatCard icon="✅" label="Completed Payouts" value="₹9,41,600" accent="#16A34A"/>
     </div>
-    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 28px',borderBottom:'1px solid var(--border-light)',borderTop:'1px solid var(--border-light)'}}>
+    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 28px',borderBottom:'1px solid var(--border-light)',borderTop:'1px solid var(--border-light)',flexWrap:'wrap',gap:'12px'}}>
       <div style={{display:'flex',gap:'8px'}}>
         {['transactions','invoices'].map(v=>(<button key={v} onClick={()=>{setView(v);setPage(1);setSearch('');}} style={{padding:'6px 16px',borderRadius:'8px',fontSize:'12px',fontWeight:view===v?'600':'500',color:view===v?'var(--primary-blue)':'var(--text-muted)',backgroundColor:view===v?'var(--primary-light)':'transparent',border:view===v?'1px solid var(--primary-blue)':'1px solid var(--border-medium)',cursor:'pointer'}}>{v==='transactions'?'Transactions':'Invoices'}</button>))}
         <Btn icon={<Download size={13}/>} label="Export Statements"/>
       </div>
       <SearchInput value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder={`Search ${view}...`}/>
     </div>
-    {view==='transactions'?(<div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><Th>Txn ID</Th><Th>Trip ID</Th><Th>Type</Th><Th>Amount</Th><Th>Date</Th><Th>Status</Th><Th>Bank Ref</Th></tr></thead>
+    {view==='transactions'?(<div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'900px'}}><thead><tr><Th>Txn ID</Th><Th>Trip ID</Th><Th>Type</Th><Th>Amount</Th><Th>Date</Th><Th>Status</Th><Th>Bank Ref</Th></tr></thead>
       <tbody>{pg.map(t=>(<TR key={t.id}><Td style={{fontWeight:'600'}}>{t.id}</Td><Td><Link id={t.tripId}/></Td><Td>{t.type}</Td><Td style={{fontWeight:'700'}}>{t.amount}</Td><Td>{t.date}</Td><Td><Badge status={t.status}/></Td><Td style={{fontSize:'11px',color:'var(--text-lighter)'}}>{t.bankRef||'—'}</Td></TR>))}</tbody>
-    </table></div>):(<div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><Th>Invoice ID</Th><Th>Trip ID</Th><Th>Amount</Th><Th>Platform Fee</Th><Th>Status</Th><Th>Actions</Th></tr></thead>
+    </table></div>):(<div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'800px'}}><thead><tr><Th>Invoice ID</Th><Th>Trip ID</Th><Th>Amount</Th><Th>Platform Fee</Th><Th>Status</Th><Th>Actions</Th></tr></thead>
       <tbody>{pg.map(inv=>(<TR key={inv.id}><Td style={{fontWeight:'600'}}>{inv.id}</Td><Td><Link id={inv.tripId}/></Td><Td style={{fontWeight:'600'}}>{inv.amount}</Td><Td style={{color:'var(--text-muted)'}}>{inv.platformFee}</Td><Td><Badge status={inv.status}/></Td>
         <Td><Btn icon={<Download size={12}/>} label="PDF" primary/></Td></TR>))}</tbody>
     </table></div>)}
@@ -249,12 +249,12 @@ const ReviewsTab = ({d,roles}) => {
   const avg=(mockReviews.reduce((s,r)=>s+r.rating,0)/mockReviews.length).toFixed(1);
   return (<>
     <div style={{display:'flex',gap:'14px',padding:'20px 28px',flexWrap:'wrap'}}>
-      <div style={{flex:'0 0 160px',padding:'20px',borderRadius:'12px',border:'1px solid var(--border-light)',textAlign:'center'}}>
+      <div style={{flex:'1 1 160px',minWidth:'160px',padding:'20px',borderRadius:'12px',border:'1px solid var(--border-light)',textAlign:'center'}}>
         <div style={{fontSize:'36px',fontWeight:'800',color:'var(--primary-blue)'}}>{avg}</div>
         <div style={{display:'flex',justifyContent:'center',gap:'2px',margin:'6px 0'}}>{[1,2,3,4,5].map(s=><Star key={s} size={16} color="#F59E0B" fill={s<=Math.round(avg)?'#F59E0B':'none'}/>)}</div>
         <div style={{fontSize:'11px',color:'var(--text-lighter)',textTransform:'uppercase'}}>Combined Avg</div>
       </div>
-      <div style={{flex:'0 0 120px',padding:'20px',borderRadius:'12px',border:'1px solid var(--border-light)',textAlign:'center'}}>
+      <div style={{flex:'1 1 120px',minWidth:'120px',padding:'20px',borderRadius:'12px',border:'1px solid var(--border-light)',textAlign:'center'}}>
         <div style={{fontSize:'36px',fontWeight:'800',color:'var(--primary-blue)'}}>{mockReviews.length}</div>
         <div style={{fontSize:'11px',color:'var(--text-lighter)',textTransform:'uppercase',marginTop:'6px'}}>Total Reviews</div>
       </div>
@@ -312,7 +312,7 @@ const RewardsTab = ({d,roles}) => {
   if(!roles.isAdminOrAbove) return <div style={{padding:'60px',textAlign:'center'}}><Award size={24} color="var(--text-lighter)" style={{marginBottom:'12px'}}/><div style={{fontSize:'14px',color:'var(--text-lighter)'}}>You do not have permission to view rewards.</div></div>;
   return (
     <div style={{padding:'24px 28px',display:'flex',flexDirection:'column',gap:'28px'}}>
-      <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:'12px'}}>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(240px, 1fr))',gap:'12px'}}>
         <MiniStat label="Total Reward Points" value="1,250" color="var(--primary-blue)"/><MiniStat label="Redeemed Points" value="350" color="#D97706"/><MiniStat label="Referral Bonus" value="400" color="#16A34A"/>
       </div>
       <div><SectionHead icon={<Award size={15} color="var(--primary-blue)"/>} title="Reward History"/>

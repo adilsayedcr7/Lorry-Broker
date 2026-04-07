@@ -47,7 +47,7 @@ const AdminPoliciesView = ({ userRole }) => {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '24px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)' }}>Free Cancellation Window</label>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '0 0 4px 0' }}>Time allowed before pickup without penalty.</p>
@@ -88,8 +88,8 @@ const AdminPoliciesView = ({ userRole }) => {
 
       case 'commission':
         return (
-          <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '800px' }}>
               <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--card-bg)', zIndex: 1, borderBottom: '1px solid var(--border-medium)' }}>
                 <tr>
                   <th style={{ padding: '16px 24px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Operator Type</th>
@@ -130,7 +130,7 @@ const AdminPoliciesView = ({ userRole }) => {
       case 'terms':
         return (
           <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px', flex: 1 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
               <h3 style={{ fontSize: '16px', fontWeight: '600', color: 'var(--text-main)', margin: 0 }}>Terms of Use (T&C) Document</h3>
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', color: 'var(--text-muted)', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', cursor: 'pointer' }}><LinkIcon size={14} /> Copy Public Link</button>
@@ -168,7 +168,7 @@ const AdminPoliciesView = ({ userRole }) => {
       <div style={{
         backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '20px 24px',
         border: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        flexShrink: 0
+        flexShrink: 0, flexWrap: 'wrap', gap: '16px'
       }}>
         <div>
           <h1 style={{ fontSize: '22px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>Policy Management</h1>
@@ -198,11 +198,11 @@ const AdminPoliciesView = ({ userRole }) => {
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: 'var(--island-gap)', flex: 1, minHeight: 0 }}>
+      <div style={{ display: 'flex', gap: 'var(--island-gap)', flex: 1, minHeight: 0, flexWrap: 'wrap' }}>
         {/* Sidebar Tabs */}
         <div style={{
           width: '260px', backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)',
-          display: 'flex', flexDirection: 'column', padding: '16px', flexShrink: 0
+          display: 'flex', flexDirection: 'column', padding: '16px', flexShrink: 0, flexGrow: 1
         }}>
           <h3 style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '16px', paddingLeft: '8px' }}>Configurations</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -228,7 +228,7 @@ const AdminPoliciesView = ({ userRole }) => {
 
         {/* Dynamic Editor Panel */}
         <div style={{
-          flex: 1, backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)',
+          flex: '1 1 500px', backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)',
           display: 'flex', flexDirection: 'column', overflow: 'hidden'
         }}>
           {renderContent()}

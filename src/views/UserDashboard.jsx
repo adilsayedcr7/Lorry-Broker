@@ -115,9 +115,8 @@ const UserDashboard = ({ userRole }) => {
         {COMPANY_KPIS.map((kpi, idx) => <StatCard key={idx} {...kpi} />)}
       </div>
 
-      {/* Row 1: Live Tracking + Quick Actions - Filling Space */}
-      <div style={{ display: 'flex', gap: 'var(--island-gap)', flex: 1, minHeight: '320px' }}>
-        <WidgetContainer title="Critical Live Shipments" flex={2}>
+      <div style={{ display: 'flex', gap: 'var(--island-gap)', flexWrap: 'wrap', minHeight: '320px' }}>
+        <WidgetContainer title="Critical Live Shipments" flex="2 1 400px">
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', height: '100%', overflowY: 'auto' }}>
             {COMPANY_LIVE_TRACKING.map(trip => (
               <div key={trip.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px', backgroundColor: 'var(--bg-color)', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
@@ -139,7 +138,7 @@ const UserDashboard = ({ userRole }) => {
           </div>
         </WidgetContainer>
 
-        <WidgetContainer title="Quick Actions" flex={1.2}>
+        <WidgetContainer title="Quick Actions" flex="1 1 300px">
             <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '16px', height: '100%' }}>
               <button style={{ padding: '24px', backgroundColor: 'var(--primary-blue)', color: 'white', borderRadius: '12px', border: 'none', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', transition: 'opacity 0.2s', flex: 1 }} onMouseOver={e=>e.currentTarget.style.opacity=0.9} onMouseOut={e=>e.currentTarget.style.opacity=1}>
                 <Package size={28} />
@@ -154,7 +153,7 @@ const UserDashboard = ({ userRole }) => {
       </div>
 
       {/* Row 2: Graph + Pie Chart */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 'var(--island-gap)', alignItems: 'stretch' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--island-gap)', alignItems: 'stretch' }}>
         {/* Cost Analytics */}
         <WidgetContainer title="Logistics Spend (6 Months)" style={{ minHeight: '300px' }}>
           <ResponsiveContainer width="100%" height="100%">
@@ -190,9 +189,8 @@ const UserDashboard = ({ userRole }) => {
         {TRANSPORTER_KPIS.map((kpi, idx) => <StatCard key={idx} {...kpi} />)}
       </div>
 
-      {/* Row 1: Payouts + Quick Actions - Filling Space */}
-      <div style={{ display: 'flex', gap: 'var(--island-gap)', flex: 1, minHeight: '320px' }}>
-        <WidgetContainer title="Recent Payouts & Settlements" flex={2}>
+      <div style={{ display: 'flex', gap: 'var(--island-gap)', flexWrap: 'wrap', minHeight: '320px' }}>
+        <WidgetContainer title="Recent Payouts & Settlements" flex="2 1 400px">
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0', height: '100%', overflowY: 'auto' }}>
             {TRANSPORTER_PAYOUT_TIMELINE.map((pay, idx) => (
               <div key={pay.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 0', borderBottom: idx !== TRANSPORTER_PAYOUT_TIMELINE.length - 1 ? '1px solid var(--border-light)' : 'none' }}>
@@ -213,7 +211,7 @@ const UserDashboard = ({ userRole }) => {
           </div>
         </WidgetContainer>
 
-        <WidgetContainer title="Quick Actions" flex={1}>
+        <WidgetContainer title="Quick Actions" flex="1 1 300px">
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', height: '100%', justifyContent: 'center' }}>
               <button style={{ padding: '16px', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', borderRadius: '10px', border: '1px solid var(--border-medium)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '12px', transition: 'all 0.2s', flex: 1 }} onMouseOver={e=>e.currentTarget.style.borderColor='var(--primary-blue)'} onMouseOut={e=>e.currentTarget.style.borderColor='var(--border-medium)'}>
                 <MapPin size={20} color="var(--primary-blue)" />
@@ -228,7 +226,7 @@ const UserDashboard = ({ userRole }) => {
       </div>
 
       {/* Row 2: Analytics - Side by Side */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 'var(--island-gap)', alignItems: 'stretch' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--island-gap)', alignItems: 'stretch' }}>
         {/* Earnings Analytics */}
         <WidgetContainer title="Revenue Trends (6 Months)" style={{ minHeight: '300px' }}>
           <ResponsiveContainer width="100%" height="100%">

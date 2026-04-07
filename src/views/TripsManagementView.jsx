@@ -191,9 +191,9 @@ const TripsManagementView = ({ onOpenTrip }) => {
           <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '500' }}>Showing <strong>{filteredTrips.length}</strong> trips</span>
         </div>
 
-        {/* Table */}
-        <div style={{ flex: 1, overflow: 'auto', padding: '0' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '1100px' }}>
+        {/* Table Wrapper */}
+        <div style={{ flex: 1, overflowX: 'auto', WebkitOverflowScrolling: 'touch', padding: '0', minHeight: 0 }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '1000px' }}>
             <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--card-bg)', zIndex: 10 }}>
               <tr>
                 <Th><SortH label="Trip ID" field="id" sf={sortField} sd={sortDir} onSort={handleSort} /></Th>

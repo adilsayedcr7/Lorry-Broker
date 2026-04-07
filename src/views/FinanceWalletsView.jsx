@@ -104,7 +104,7 @@ const WalletDetailDrawer = ({ wallet, onClose }) => {
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
       `}</style>
       <div onClick={onClose} style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(15, 23, 42, 0.4)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', zIndex: 9998, animation: 'fadeIn 0.2s ease-out forwards' }} />
-      <div style={{ position: 'fixed', top: 0, bottom: 0, right: 0, width: '850px', backgroundColor: 'var(--card-bg)', boxShadow: '-12px 0 48px rgba(0,0,0,0.15)', zIndex: 9999, display: 'flex', flexDirection: 'column', overflow: 'hidden', borderLeft: '1px solid var(--border-medium)', animation: 'slideInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards' }}>
+      <div style={{ position: 'fixed', top: 0, bottom: 0, right: 0, width: 'min(850px, 100vw)', backgroundColor: 'var(--card-bg)', boxShadow: '-12px 0 48px rgba(0,0,0,0.15)', zIndex: 9999, display: 'flex', flexDirection: 'column', overflow: 'hidden', borderLeft: '1px solid var(--border-medium)', animation: 'slideInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards' }}>
         
         {/* Header */}
         <div style={{ padding: '24px', borderBottom: '1px solid var(--border-light)', backgroundColor: 'var(--card-bg)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
@@ -124,7 +124,7 @@ const WalletDetailDrawer = ({ wallet, onClose }) => {
         {/* Content */}
         <div style={{ flex: 1, overflowY: 'auto', padding: '24px', backgroundColor: 'var(--bg-color)' }}>
           {/* Summary KPIs */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '32px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px', marginBottom: '32px' }}>
              <div style={{ backgroundColor: 'var(--primary-blue)', color: 'white', borderRadius: '16px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '8px', boxShadow: '0 4px 12px rgba(62, 99, 221, 0.2)' }}>
                 <span style={{ fontSize: '12px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.5px', opacity: 0.8 }}>Available Balance</span>
                 <span style={{ fontSize: '28px', fontWeight: '800' }}>₹{new Intl.NumberFormat('en-IN').format(wallet.balance)}</span>
@@ -144,7 +144,7 @@ const WalletDetailDrawer = ({ wallet, onClose }) => {
              </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '32px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '24px', marginBottom: '32px' }}>
             <div style={{ backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', borderRadius: '16px', padding: '24px' }}>
                <h4 style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-main)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 16px 0', display: 'flex', alignItems: 'center', gap: '8px' }}><History size={16} color="var(--text-muted)"/> Lifetime Summary</h4>
                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -226,7 +226,7 @@ const WalletDetailDrawer = ({ wallet, onClose }) => {
         </div>
         
         {/* Footer Admin Actions */}
-        <div style={{ padding: '24px', backgroundColor: 'var(--card-bg)', borderTop: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ padding: '24px', backgroundColor: 'var(--card-bg)', borderTop: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
           <div style={{ display: 'flex', gap: '12px' }}>
             <button style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px', borderRadius: '8px', border: '1px solid var(--border-medium)', backgroundColor: 'transparent', color: 'var(--text-main)', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}><Plus size={16} /> Manual Credit Add</button>
             <button style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px', borderRadius: '8px', border: '1px solid var(--border-medium)', backgroundColor: 'transparent', color: 'var(--text-main)', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}><Ban size={16} /> Frame Debit (Deduct)</button>
@@ -244,7 +244,7 @@ const WalletDetailDrawer = ({ wallet, onClose }) => {
 
 
 const EscrowTable = () => (
-  <div style={{ flex: 1, overflowY: 'auto' }}>
+  <div style={{ flex: 1, overflowY: 'auto', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
     <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '800px' }}>
       <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--card-bg)', zIndex: 1, borderBottom: '1px solid var(--border-medium)' }}>
         <tr>
@@ -310,7 +310,7 @@ const FinanceWalletsView = ({ userRole }) => {
     );
 
     return (
-      <div style={{ flex: 1, overflowY: 'auto' }}>
+      <div style={{ flex: 1, overflowY: 'auto', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '1000px' }}>
           <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--card-bg)', zIndex: 10, borderBottom: '1px solid var(--border-medium)' }}>
             <tr>
@@ -358,7 +358,7 @@ const FinanceWalletsView = ({ userRole }) => {
                   </div>
                 </td>
                 <td style={{ padding: '20px 24px' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'minmax(80px, auto) 1fr', gap: '8px 16px', fontSize: '11px', color: 'var(--text-muted)' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '8px 16px', fontSize: '11px', color: 'var(--text-muted)' }}>
                     <span>Tot Loaded:</span><span style={{ fontWeight: '600', color: 'var(--text-main)' }}>₹{new Intl.NumberFormat('en-IN').format(wallet.totalCredits)}</span>
                     <span>Tot Spent:</span><span style={{ fontWeight: '600', color: 'var(--text-main)' }}>₹{new Intl.NumberFormat('en-IN').format(wallet.totalDebits)}</span>
                     <span>Fees Paid:</span><span style={{ fontWeight: '600', color: 'var(--semantic-error-text)' }}>₹{new Intl.NumberFormat('en-IN').format(wallet.totalFees)}</span>
@@ -392,7 +392,7 @@ const FinanceWalletsView = ({ userRole }) => {
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 'var(--island-gap)' }}>
       
       {/* Dynamic Top Cards based on Tab */}
-      <div style={{ display: 'grid', gridTemplateColumns: isEscrowTab ? 'repeat(4, 1fr)' : 'repeat(3, 1fr)', gap: 'var(--island-gap)', flexShrink: 0 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 'var(--island-gap)', flexShrink: 0 }}>
         {isEscrowTab ? (
           <>
             <div style={{ backgroundColor: '#fffbeb', borderRadius: 'var(--card-radius)', border: '1px solid #fde68a', padding: '24px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -462,8 +462,8 @@ const FinanceWalletsView = ({ userRole }) => {
       <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflow: 'hidden' }}>
         
         {/* Toolbar */}
-        <div style={{ display: 'flex', padding: '16px 24px', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-light)' }}>
-          <div style={{ display: 'flex', gap: '8px' }}>
+        <div style={{ display: 'flex', padding: '16px 24px', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-light)', flexWrap: 'wrap', gap: '16px' }}>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             {tabs.map(tab => (
               <button
                 key={tab.id}
@@ -483,7 +483,7 @@ const FinanceWalletsView = ({ userRole }) => {
             ))}
           </div>
 
-          <div style={{ display: 'flex', gap: '12px' }}>
+          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '8px', padding: '8px 16px', width: '280px' }}>
               <Search size={14} color="var(--text-lighter)" />
               <input 

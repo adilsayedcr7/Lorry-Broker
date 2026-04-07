@@ -72,7 +72,7 @@ const SystemDataManagementView = ({ userRole }) => {
                   { db: 'GST Number', excel: 'GSTIN' },
                   { db: 'Address', excel: '-- Select Column --', warning: true }
                 ].map((row, i) => (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '16px', backgroundColor: 'var(--bg-color)', padding: '12px 16px', borderRadius: '8px', border: '1px solid var(--border-medium)' }}>
+                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '16px', backgroundColor: 'var(--bg-color)', padding: '12px 16px', borderRadius: '8px', border: '1px solid var(--border-medium)', flexWrap: 'wrap' }}>
                     <div style={{ flex: 1, fontSize: '13px', fontWeight: '600', color: 'var(--text-main)' }}>{row.db} <span style={{ color: 'var(--semantic-error-text)' }}>*</span></div>
                     <ArrowRightLeft size={14} color="var(--text-muted)" />
                     <select style={{ flex: 1, backgroundColor: 'var(--card-bg)', border: `1px solid ${row.warning ? 'var(--semantic-error-text)' : 'var(--border-medium)'}`, borderRadius: '6px', padding: '8px 12px', color: row.warning ? 'var(--semantic-error-text)' : 'var(--text-main)', fontSize: '13px', outline: 'none' }}>
@@ -97,7 +97,7 @@ const SystemDataManagementView = ({ userRole }) => {
 
   const renderBackups = () => (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-      <div style={{ padding: '24px', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px', borderBottom: '1px solid var(--border-light)', flexShrink: 0 }}>
+      <div style={{ padding: '24px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', borderBottom: '1px solid var(--border-light)', flexShrink: 0 }}>
         {/* Snapshot Tool */}
         <div style={{ backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '12px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -138,8 +138,8 @@ const SystemDataManagementView = ({ userRole }) => {
       </div>
 
       {/* Backup Log */}
-      <div style={{ flex: 1, overflowY: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+      <div style={{ flex: 1, overflowY: 'auto', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '800px' }}>
           <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--card-bg)', zIndex: 1, borderBottom: '1px solid var(--border-medium)' }}>
             <tr>
               <th style={{ padding: '16px 24px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Backup ID & Time</th>
@@ -184,13 +184,13 @@ const SystemDataManagementView = ({ userRole }) => {
       <div style={{
         backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '20px 24px',
         border: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        flexShrink: 0
+        flexShrink: 0, flexWrap: 'wrap', gap: '16px'
       }}>
         <div>
           <h1 style={{ fontSize: '22px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>Data Management</h1>
           <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>Manage database imports, migrations, and automatic snapshot configurations.</p>
         </div>
-        <div style={{ display: 'flex', gap: '8px' }}>
+        <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', WebkitOverflowScrolling: 'touch', paddingBottom: '4px' }}>
           {tabs.map(tab => (
             <button
               key={tab.id}

@@ -151,14 +151,14 @@ const AccountUsersTab = ({d,roles}) => {
   const filtered = companyUsers.filter(u=>!search||u.name.toLowerCase().includes(search.toLowerCase())||u.email.toLowerCase().includes(search.toLowerCase()));
   const tp=Math.max(1,Math.ceil(filtered.length/PER_PAGE));const pg=filtered.slice((page-1)*PER_PAGE,page*PER_PAGE);
   return (<>
-    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 28px',borderBottom:'1px solid var(--border-light)'}}>
+    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 28px',borderBottom:'1px solid var(--border-light)',flexWrap:'wrap',gap:'12px'}}>
       <span style={{fontSize:'13px',color:'var(--text-muted)'}}>{filtered.length} users under this company</span>
-      <div style={{display:'flex',alignItems:'center',gap:'10px'}}>
+      <div style={{display:'flex',alignItems:'center',gap:'10px',flexWrap:'wrap'}}>
         <SearchBar value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search users..."/>
         {roles.isSuperAdmin&&<button style={{display:'flex',alignItems:'center',gap:'6px',padding:'8px 18px',borderRadius:'8px',backgroundColor:'var(--primary-blue)',color:'white',fontSize:'12px',fontWeight:'600',border:'none',cursor:'pointer'}}><Plus size={14}/> Add User</button>}
       </div>
     </div>
-    <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><Th>User Name</Th><Th>Email</Th><Th>Phone</Th><Th>Role</Th><Th>Status</Th><Th>Last Login</Th>{roles.isAdminOrAbove&&<Th>Actions</Th>}</tr></thead>
+    <div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'800px'}}><thead><tr><Th>User Name</Th><Th>Email</Th><Th>Phone</Th><Th>Role</Th><Th>Status</Th><Th>Last Login</Th>{roles.isAdminOrAbove&&<Th>Actions</Th>}</tr></thead>
       <tbody>{pg.map((u,i)=>(<tr key={i} style={{transition:'background 0.1s'}} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>
         <Td style={{fontWeight:'500'}}>{u.name}</Td><Td style={{color:'var(--text-muted)'}}>{u.email}</Td><Td>{u.phone}</Td><Td>{u.role}</Td><Td><Badge status={u.status}/></Td><Td style={{color:'var(--text-lighter)',fontSize:'12px'}}>{u.lastLogin}</Td>
         {roles.isAdminOrAbove&&<Td><div style={{display:'flex',gap:'6px'}}><SmallBtn icon={<Edit3 size={12}/>} label="Edit"/>{roles.isSuperAdmin&&<SmallBtn icon={<Trash2 size={12}/>} label="Remove" danger/>}</div></Td>}
@@ -184,8 +184,8 @@ const TripHistoryTab = ({ d, roles }) => {
         <StatCard icon="❌" label="Cancelled" value="04" accent="#DC2626"/>
         <StatCard icon="👻" label="Orphaned" value="02" accent="#7C3AED"/>
       </div>
-      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px 28px', borderBottom:'1px solid var(--border-light)', borderTop:'1px solid var(--border-light)' }}>
-        <div style={{ display:'flex', alignItems:'center', gap:'12px' }}>
+      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px 28px', borderBottom:'1px solid var(--border-light)', borderTop:'1px solid var(--border-light)', flexWrap:'wrap', gap:'12px' }}>
+        <div style={{ display:'flex', alignItems:'center', gap:'12px', flexWrap:'wrap' }}>
           <div style={{ display:'flex', alignItems:'center', gap:'6px', fontSize:'12px', color:'var(--text-lighter)' }}>
             <Calendar size={13}/> <span>From</span>
             <input type="date" style={{ border:'1px solid var(--border-medium)', borderRadius:'6px', padding:'4px 8px', fontSize:'11px', color:'var(--text-main)', backgroundColor:'var(--card-bg)', outline:'none' }}/>
@@ -198,8 +198,8 @@ const TripHistoryTab = ({ d, roles }) => {
         </div>
         <SearchBar value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search trips..."/>
       </div>
-      <div style={{ overflowX:'auto' }}>
-        <table style={{ width:'100%', borderCollapse:'collapse' }}>
+    <div style={{ overflowX:'auto', WebkitOverflowScrolling: 'touch' }}>
+        <table style={{ width:'100%', borderCollapse:'collapse', minWidth:'1200px' }}>
           <thead><tr>
             <Th>Trip ID ↕</Th><Th>From</Th><Th>To</Th><Th>Status ↕</Th><Th>Driver</Th><Th>Vehicle</Th><Th>Transporter</Th><Th>Start Date</Th><Th>End Date</Th>
             {roles.isFinanceVisible && <><Th>Amount</Th><Th>Payment</Th></>}
@@ -264,8 +264,8 @@ const KYCDetailsTab = ({ d }) => {
         <h3 style={{ fontSize:'13px', fontWeight:'600', color:'var(--text-main)', margin:'0 0 16px 0', textTransform:'uppercase', letterSpacing:'0.4px', display:'flex', alignItems:'center', gap:'8px' }}>
           <FileText size={15} color="var(--primary-blue)"/> Documents
         </h3>
-        <div style={{ borderRadius:'10px', border:'1px solid var(--border-light)', overflow:'hidden' }}>
-          <table style={{ width:'100%', borderCollapse:'collapse' }}>
+        <div style={{ borderRadius:'10px', border:'1px solid var(--border-light)', overflowX:'auto', WebkitOverflowScrolling: 'touch' }}>
+          <table style={{ width:'100%', borderCollapse:'collapse', minWidth:'800px' }}>
             <thead><tr>
               <Th>Document</Th><Th>Upload Date</Th><Th>File Size</Th><Th>Online Verification</Th><Th>Expiry Status</Th><Th>Actions</Th>
             </tr></thead>
@@ -317,12 +317,12 @@ const FinanceTab = ({ d, roles }) => {
         <StatCard icon="💵" label="Total Loaded" value="₹12,00,000" accent="#16A34A"/>
         <StatCard icon="↩️" label="Total Refunds" value="₹15,200" accent="#7C3AED"/>
       </div>
-      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px 28px', borderBottom:'1px solid var(--border-light)', borderTop:'1px solid var(--border-light)' }}>
+      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px 28px', borderBottom:'1px solid var(--border-light)', borderTop:'1px solid var(--border-light)', flexWrap:'wrap', gap:'12px' }}>
         <SmallBtn icon={<Download size={13}/>} label="Export Statements"/>
         <SearchBar value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search transactions..."/>
       </div>
-      <div style={{ overflowX:'auto' }}>
-        <table style={{ width:'100%', borderCollapse:'collapse' }}>
+      <div style={{ overflowX:'auto', WebkitOverflowScrolling: 'touch' }}>
+        <table style={{ width:'100%', borderCollapse:'collapse', minWidth:'1100px' }}>
           <thead><tr><Th>Txn ID</Th><Th>Date & Time</Th><Th>Type</Th><Th>Amount</Th><Th>Trip ID</Th><Th>Method</Th><Th>Gateway Ref</Th><Th>Status</Th><Th>Failure Reason</Th></tr></thead>
           <tbody>{paginated.map(t => (
             <tr key={t.id} style={{ transition:'background 0.1s' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>
@@ -343,12 +343,12 @@ const TripTemplatesTab = ({ d, roles }) => {
   const paginated = mockTemplates.slice((page-1)*PER_PAGE, page*PER_PAGE);
   return (
     <>
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'16px 28px', borderBottom:'1px solid var(--border-light)' }}>
+      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'16px 28px', borderBottom:'1px solid var(--border-light)', flexWrap:'wrap', gap:'12px' }}>
         <span style={{ fontSize:'13px', color:'var(--text-muted)' }}>{mockTemplates.length} template{mockTemplates.length!==1?'s':''} saved</span>
         {roles.isAdminOrAbove && <button style={{ display:'flex', alignItems:'center', gap:'6px', padding:'8px 18px', borderRadius:'8px', backgroundColor:'var(--primary-blue)', color:'white', fontSize:'12px', fontWeight:'600', border:'none', cursor:'pointer', transition:'all 0.15s' }}><Plus size={14}/> Add Template</button>}
       </div>
-      <div style={{ overflowX:'auto' }}>
-        <table style={{ width:'100%', borderCollapse:'collapse' }}>
+      <div style={{ overflowX:'auto', WebkitOverflowScrolling: 'touch' }}>
+        <table style={{ width:'100%', borderCollapse:'collapse', minWidth:'900px' }}>
           <thead><tr><Th>Template Name</Th><Th>Route</Th><Th>Vehicle Type</Th><Th>Cargo Type</Th><Th>Est. Cost</Th><Th>Created</Th><Th>Actions</Th></tr></thead>
           <tbody>{paginated.map(t => (
             <tr key={t.id} style={{ transition:'background 0.1s' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>
@@ -372,12 +372,12 @@ const InvoicesTab = ({ d, roles }) => {
   const paginated = filtered.slice((page-1)*PER_PAGE, page*PER_PAGE);
   return (
     <>
-      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'14px 28px', borderBottom:'1px solid var(--border-light)' }}>
+      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'14px 28px', borderBottom:'1px solid var(--border-light)', flexWrap:'wrap', gap:'12px' }}>
         <span style={{ fontSize:'13px', color:'var(--text-muted)' }}>{filtered.length} invoice{filtered.length!==1?'s':''}</span>
         <SearchBar value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search invoices..."/>
       </div>
-      <div style={{ overflowX:'auto' }}>
-        <table style={{ width:'100%', borderCollapse:'collapse' }}>
+      <div style={{ overflowX:'auto', WebkitOverflowScrolling: 'touch' }}>
+        <table style={{ width:'100%', borderCollapse:'collapse', minWidth:'1000px' }}>
           <thead><tr><Th>Invoice ID</Th><Th>Date</Th><Th>Trip ID</Th><Th>Amount</Th><Th>GST</Th><Th>Total</Th><Th>Status</Th><Th>Actions</Th></tr></thead>
           <tbody>{paginated.map(inv => {
             const amt = parseInt(inv.amount.replace(/[₹,]/g,'')); const gst = parseInt(inv.gst.replace(/[₹,]/g,''));
@@ -408,8 +408,8 @@ const DisputesTab = ({ d, roles }) => {
         <StatCard icon="🟡" label="Investigating" value={mockDisputes.filter(d=>d.status==='Under Investigation').length} accent="#D97706"/>
         <StatCard icon="🟢" label="Resolved" value={mockDisputes.filter(d=>d.status==='Resolved').length} accent="#16A34A"/>
       </div>
-      <div style={{ overflowX:'auto' }}>
-        <table style={{ width:'100%', borderCollapse:'collapse' }}>
+      <div style={{ overflowX:'auto', WebkitOverflowScrolling: 'touch' }}>
+        <table style={{ width:'100%', borderCollapse:'collapse', minWidth: '1100px' }}>
           <thead><tr><Th>Dispute ID</Th><Th>Trip ID</Th><Th>Category</Th><Th>Description</Th><Th>Raised On</Th><Th>Status</Th><Th>Resolver</Th><Th>Resolution</Th><Th>Evidence</Th></tr></thead>
           <tbody>{paginated.map(dp => (
             <tr key={dp.id} style={{ transition:'background 0.1s' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>
@@ -436,12 +436,12 @@ const ReviewsTab = ({ d, roles }) => {
   return (
     <>
       <div style={{ display:'flex', gap:'14px', padding:'20px 28px', flexWrap:'wrap', alignItems:'stretch' }}>
-        <div style={{ flex:'0 0 160px', padding:'20px', borderRadius:'12px', border:'1px solid var(--border-light)', textAlign:'center', display:'flex', flexDirection:'column', justifyContent:'center' }}>
+        <div style={{ flex:'1 1 160px', minWidth:'160px', padding:'20px', borderRadius:'12px', border:'1px solid var(--border-light)', textAlign:'center', display:'flex', flexDirection:'column', justifyContent:'center' }}>
           <div style={{ fontSize:'36px', fontWeight:'800', color:'var(--primary-blue)', letterSpacing:'-1px' }}>{avgRating}</div>
           <div style={{ display:'flex', justifyContent:'center', gap:'2px', margin:'6px 0' }}>{[1,2,3,4,5].map(s=><Star key={s} size={16} color="#F59E0B" fill={s<=Math.round(avgRating)?'#F59E0B':'none'}/>)}</div>
           <div style={{ fontSize:'11px', color:'var(--text-lighter)', textTransform:'uppercase', letterSpacing:'0.3px' }}>Average Rating</div>
         </div>
-        <div style={{ flex:'0 0 120px', padding:'20px', borderRadius:'12px', border:'1px solid var(--border-light)', textAlign:'center', display:'flex', flexDirection:'column', justifyContent:'center' }}>
+        <div style={{ flex:'1 1 120px', minWidth:'120px', padding:'20px', borderRadius:'12px', border:'1px solid var(--border-light)', textAlign:'center', display:'flex', flexDirection:'column', justifyContent:'center' }}>
           <div style={{ fontSize:'36px', fontWeight:'800', color:'var(--primary-blue)', letterSpacing:'-1px' }}>{mockReviews.length}</div>
           <div style={{ fontSize:'11px', color:'var(--text-lighter)', textTransform:'uppercase', letterSpacing:'0.3px', marginTop:'6px' }}>Total Reviews</div>
         </div>
@@ -460,8 +460,8 @@ const ReviewsTab = ({ d, roles }) => {
           })}
         </div>
       </div>
-      <div style={{ overflowX:'auto' }}>
-        <table style={{ width:'100%', borderCollapse:'collapse' }}>
+      <div style={{ overflowX:'auto', WebkitOverflowScrolling: 'touch' }}>
+        <table style={{ width:'100%', borderCollapse:'collapse', minWidth: '1000px' }}>
           <thead><tr><Th>Trip ID</Th><Th>Reviewed Party</Th><Th>Rating</Th><Th>Feedback</Th><Th>Date</Th><Th>Status</Th>{roles.isManagerOrAbove && <Th>Actions</Th>}</tr></thead>
           <tbody>{paginated.map((r,i) => (
             <tr key={i} style={{ transition:'background 0.1s' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>
@@ -527,12 +527,12 @@ const TicketsTab = ({ d, roles }) => {
   const paginated = filtered.slice((page-1)*PER_PAGE, page*PER_PAGE);
   return (
     <>
-      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'14px 28px', borderBottom:'1px solid var(--border-light)' }}>
+      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'14px 28px', borderBottom:'1px solid var(--border-light)', flexWrap:'wrap', gap:'12px' }}>
         <span style={{ fontSize:'13px', color:'var(--text-muted)' }}>{filtered.length} ticket{filtered.length!==1?'s':''}</span>
         <SearchBar value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search tickets..."/>
       </div>
-      <div style={{ overflowX:'auto' }}>
-        <table style={{ width:'100%', borderCollapse:'collapse' }}>
+      <div style={{ overflowX:'auto', WebkitOverflowScrolling: 'touch' }}>
+        <table style={{ width:'100%', borderCollapse:'collapse', minWidth:'1100px' }}>
           <thead><tr><Th>Ticket ID</Th><Th>Type</Th><Th>Subject</Th><Th>Status</Th><Th>Priority</Th><Th>Created</Th><Th>Updated</Th>{roles.isFinanceVisible && <><Th>Trip ID</Th><Th>Amount</Th></>}</tr></thead>
           <tbody>{paginated.map(t => (
             <tr key={t.id} style={{ transition:'background 0.1s' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>

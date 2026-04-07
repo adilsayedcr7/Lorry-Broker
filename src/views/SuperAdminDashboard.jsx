@@ -117,7 +117,7 @@ const StatCard = ({ userRole, opt, onChangeLabel, activeStats = [], onNavigate }
       onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)}
       onClick={() => onNavigate && onNavigate('dashboardDrillDown', opt.label)}
       style={{
-        flex: 1, minWidth: '220px', backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
+        flex: 1, minWidth: '240px', backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
         padding: '24px', boxShadow: 'var(--shadow-sm)', 
         border: isHovered ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -520,7 +520,7 @@ const SuperAdminDashboard = ({ userRole = 'superadmin', onNavigate }) => {
 
   // --- REUSABLE WIDGET BLOCKS ---
   const renderGraphsBlock = () => (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: 'var(--island-gap)' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--island-gap)' }}>
       {activeGraphs.map((card, idx) => {
         const opt = ALL_CHART_OPTIONS.find(o => o.key === card.key);
         return (
@@ -539,7 +539,7 @@ const SuperAdminDashboard = ({ userRole = 'superadmin', onNavigate }) => {
   );
 
   const renderPiesBlock = (extraStyles = {}) => (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: 'var(--island-gap)', ...extraStyles }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--island-gap)', ...extraStyles }}>
       {activePies.map((card, idx) => {
         const opt = ALL_CHART_OPTIONS.find(o => o.key === card.key);
         return (
@@ -725,20 +725,20 @@ const SuperAdminDashboard = ({ userRole = 'superadmin', onNavigate }) => {
 
   const renderGridLayout = () => (
     <>
-      <div style={{ display: 'flex', gap: 'var(--island-gap)', flexDirection: 'row', alignItems: 'stretch' }}>
-        <div style={{ flex: 3, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--island-gap)' }}>
+      <div style={{ display: 'flex', gap: 'var(--island-gap)', flexWrap: 'wrap', alignItems: 'stretch' }}>
+        <div style={{ flex: '3 1 600px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 'var(--island-gap)' }}>
           {activeStats.map((stat, idx) => (
             <StatCard key={idx} opt={stat} userRole={userRole} onChangeLabel={(newOpt) => handleStatChange(idx, newOpt)} activeStats={activeStats.map(s => s.label)} onNavigate={onNavigate} />
           ))}
         </div>
-        <div style={{ flex: 1, minWidth: '300px' }}>
+        <div style={{ flex: '1 1 300px', minWidth: '300px' }}>
           {renderAlertsWidget()}
         </div>
       </div>
       {renderGraphsBlock()}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 'var(--island-gap)', alignItems: 'stretch' }}>
-        <div style={{ gridColumn: 'span 2' }}>
-          {renderPiesBlock()}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--island-gap)', alignItems: 'stretch' }}>
+        <div style={{ gridColumn: 'span auto' }}>
+          {renderPiesBlock({ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' })}
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)' }}>
           {renderTopPerformersWidget()}
@@ -749,14 +749,14 @@ const SuperAdminDashboard = ({ userRole = 'superadmin', onNavigate }) => {
 
   const renderClassicLayout = () => (
     <>
-      <div style={{ display: 'flex', gap: 'var(--island-gap)', flexWrap: 'wrap' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 'var(--island-gap)' }}>
         {activeStats.slice(0, 4).map((stat, idx) => (
           <StatCard key={idx} userRole={userRole} opt={stat} activeStats={activeStats.map(s => s.label)} onChangeLabel={(newOpt) => handleStatChange(idx, newOpt)} onNavigate={onNavigate} />
         ))}
       </div>
       {renderGraphsBlock()}
       {renderPiesBlock()}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1.5fr', gap: 'var(--island-gap)' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--island-gap)' }}>
         {renderAlertsWidget()}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)' }}>
           {renderTopPerformersWidget()}
@@ -769,12 +769,12 @@ const SuperAdminDashboard = ({ userRole = 'superadmin', onNavigate }) => {
   const renderAnalyticsLayout = () => (
     <>
       {renderGraphsBlock()}
-      <div style={{ display: 'flex', gap: 'var(--island-gap)', flexWrap: 'wrap' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 'var(--island-gap)' }}>
         {activeStats.slice(0, 4).map((stat, idx) => (
           <StatCard key={idx} userRole={userRole} opt={stat} activeStats={activeStats.map(s => s.label)} onChangeLabel={(newOpt) => handleStatChange(idx, newOpt)} onNavigate={onNavigate} />
         ))}
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 'var(--island-gap)' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: 'var(--island-gap)' }}>
         {renderPiesBlock()}
         {renderActivityFeedWidget()}
       </div>

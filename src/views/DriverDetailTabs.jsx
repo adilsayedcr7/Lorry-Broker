@@ -36,8 +36,8 @@ const AccountUsersTab = ({d,roles}) => {
   const [page,setPage]=useState(1);const [search,setSearch]=useState('');
   const filtered=mockUsers.filter(u=>!search||u.name.toLowerCase().includes(search.toLowerCase())||u.email.toLowerCase().includes(search.toLowerCase()));
   const tp=Math.max(1,Math.ceil(filtered.length/PER_PAGE));const pg=filtered.slice((page-1)*PER_PAGE,page*PER_PAGE);
-  return (<><div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 28px',borderBottom:'1px solid var(--border-light)'}}><span style={{fontSize:'13px',color:'var(--text-muted)'}}>{filtered.length} linked accounts</span><SearchInput value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search users..."/></div>
-    <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><Th>User Name</Th><Th>Email</Th><Th>Phone</Th><Th>Role</Th><Th>Status</Th><Th>Last Login</Th></tr></thead>
+  return (<><div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 28px',borderBottom:'1px solid var(--border-light)',flexWrap:'wrap',gap:'12px'}}><span style={{fontSize:'13px',color:'var(--text-muted)'}}>{filtered.length} linked accounts</span><SearchInput value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search users..."/></div>
+    <div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'800px'}}><thead><tr><Th>User Name</Th><Th>Email</Th><Th>Phone</Th><Th>Role</Th><Th>Status</Th><Th>Last Login</Th></tr></thead>
       <tbody>{pg.map((u,i)=>(<TR key={i}><Td style={{fontWeight:'500'}}>{u.name}</Td><Td style={{color:'var(--text-muted)'}}>{u.email}</Td><Td>{u.phone}</Td><Td>{u.role}</Td><Td><Badge status={u.status}/></Td><Td style={{color:'var(--text-lighter)',fontSize:'12px'}}>{u.lastLogin}</Td></TR>))}</tbody>
     </table></div><Pagination currentPage={page} totalPages={tp} onPageChange={setPage} totalItems={filtered.length}/></>);
 };
@@ -46,14 +46,14 @@ const AccountUsersTab = ({d,roles}) => {
 const ContactTab = ({d,roles}) => (
   <div style={{padding:'24px 28px',display:'flex',flexDirection:'column',gap:'28px'}}>
     <div><SectionHead icon={<Users size={15} color="var(--primary-blue)"/>} title="Personal Info"/>
-      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'12px 32px'}}>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(280px, 1fr))',gap:'12px 32px'}}>
         <InfoRow label="Full Name" value={d.name||'Rajesh Kumar'}/><InfoRow label="Registered Mobile" value={d.phone||'+91 98450 12345'} note="OTP Verified ✓"/>
         <InfoRow label="Email Address" value="rajesh.k@gmail.com" note="Optional"/><InfoRow label="Current Location (GPS)" value="12.9716°N, 77.5946°E — Bangalore"/>
         {roles.isHelpdeskOrAbove&&<><InfoRow label="Address from Aadhaar" value="123 MG Road, Hassan, Karnataka 573201"/><InfoRow label="Date of Birth" value="15 Aug 1985"/></>}
       </div>
     </div>
     {roles.isHelpdeskOrAbove&&<div><SectionHead icon={<Shield size={15} color="var(--primary-blue)"/>} title="Emergency Contact"/>
-      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'12px 32px'}}>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(280px, 1fr))',gap:'12px 32px'}}>
         <InfoRow label="Emergency Contact Name" value="Lakshmi K."/><InfoRow label="Emergency Contact Mobile" value="+91 99887 76655"/>
       </div>
     </div>}
@@ -73,7 +73,7 @@ const KYCTab = ({d,roles}) => {
       {kycStatus==='Rejected'&&<div style={{marginTop:'12px',padding:'12px 16px',borderRadius:'10px',backgroundColor:'#FEF2F2',border:'1px solid #FECACA',fontSize:'13px',color:'#DC2626',display:'flex',alignItems:'center',gap:'8px'}}><XCircle size={15}/>Rejection Reason: DL document expired.</div>}
     </div>
     <div><SectionHead icon={<FileText size={15} color="var(--primary-blue)"/>} title="Driving Licence"/>
-      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'12px 32px'}}>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(280px, 1fr))',gap:'12px 32px'}}>
         <InfoRow label="DL Number" value="KA50/2020/1234"/><InfoRow label="DL Expiry" value="15 Sep 2028"/><InfoRow label="DL Issue Date" value="15 Sep 2020"/><InfoRow label="Issuing RTO / State" value="Bangalore RTO, Karnataka"/><InfoRow label="DL Verification" value="✓ Verified via VAHAN"/>
       </div>
     </div>
@@ -83,8 +83,8 @@ const KYCTab = ({d,roles}) => {
       </div>
     </div>
     <div><SectionHead icon={<FileText size={15} color="var(--primary-blue)"/>} title="Documents"/>
-      <div style={{borderRadius:'10px',border:'1px solid var(--border-light)',overflow:'hidden'}}>
-        <table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><Th>Document</Th><Th>Upload Date</Th><Th>Verification</Th><Th>Expiry</Th><Th>Actions</Th></tr></thead>
+      <div style={{borderRadius:'10px',border:'1px solid var(--border-light)',overflowX:'auto', WebkitOverflowScrolling: 'touch'}}>
+        <table style={{width:'100%',borderCollapse:'collapse',minWidth:'800px'}}><thead><tr><Th>Document</Th><Th>Upload Date</Th><Th>Verification</Th><Th>Expiry</Th><Th>Actions</Th></tr></thead>
           <tbody>{docs.map((doc,i)=>(<TR key={i}><Td style={{fontWeight:'500'}}>{doc.name}</Td><Td>10 Dec 2025</Td><Td><span style={{fontSize:'10px',fontWeight:'700',color:'#16A34A',padding:'3px 10px',borderRadius:'20px',backgroundColor:'#DCFCE7'}}>✓ {doc.src}</span></Td><Td><Badge status={doc.expiry==='N/A'?'Active':doc.expiry}/></Td><Td><div style={{display:'flex',gap:'8px'}}><Btn icon={<Eye size={12}/>} label="View" primary/><Btn icon={<Download size={12}/>} label="Download"/></div></Td></TR>))}</tbody>
         </table>
       </div>
@@ -96,7 +96,7 @@ const KYCTab = ({d,roles}) => {
 const VehicleTab = ({d,roles}) => (
   <div style={{padding:'24px 28px',display:'flex',flexDirection:'column',gap:'28px'}}>
     <div><SectionHead icon={<Shield size={15} color="var(--primary-blue)"/>} title="Assigned Vehicle"/>
-      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'12px 32px'}}>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(280px, 1fr))',gap:'12px 32px'}}>
         <InfoRow label="Registration Number" value="KA-01-AB-1234"/><InfoRow label="Make & Model" value="Tata Prima 4928.S"/>
         <InfoRow label="Type / Category" value="Open Body — 16T"/><InfoRow label="Fuel Type" value="Diesel"/>
         <InfoRow label="Vehicle Status" value="Idle"/><InfoRow label="Owner Type" value="Transporter-owned"/>
@@ -104,8 +104,8 @@ const VehicleTab = ({d,roles}) => (
       </div>
     </div>
     <div><SectionHead icon={<FileText size={15} color="var(--primary-blue)"/>} title="Vehicle Documents"/>
-      <div style={{borderRadius:'10px',border:'1px solid var(--border-light)',overflow:'hidden'}}>
-        <table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><Th>Document</Th><Th>Expiry Date</Th><Th>Status</Th><Th>Actions</Th></tr></thead>
+      <div style={{borderRadius:'10px',border:'1px solid var(--border-light)',overflowX:'auto', WebkitOverflowScrolling: 'touch'}}>
+        <table style={{width:'100%',borderCollapse:'collapse',minWidth:'700px'}}><thead><tr><Th>Document</Th><Th>Expiry Date</Th><Th>Status</Th><Th>Actions</Th></tr></thead>
           <tbody>{[{n:'RC Book',e:'15 Mar 2028',s:'Valid'},{n:'Insurance Policy',e:'20 Jun 2026',s:'Valid'},{n:'PUC Certificate',e:'10 Apr 2026',s:'Near Expiry'},{n:'Fitness Certificate',e:'01 Jan 2027',s:'Valid'},{n:'Road Tax Certificate',e:'N/A',s:'Valid'},{n:'Permit Certificate',e:'15 Dec 2026',s:'Valid'},{n:'GPS Certificate',e:'N/A',s:'Valid'}].map((doc,i)=>(<TR key={i}><Td style={{fontWeight:'500'}}>{doc.n}</Td><Td>{doc.e}</Td><Td><Badge status={doc.s}/></Td><Td><div style={{display:'flex',gap:'8px'}}><Btn icon={<Eye size={12}/>} label="View" primary/><Btn icon={<Download size={12}/>} label="Download"/></div></Td></TR>))}</tbody>
         </table>
       </div>
@@ -121,8 +121,8 @@ const TripsTab = ({d,roles}) => {
   return (<><div style={{display:'flex',gap:'12px',padding:'20px 28px',flexWrap:'wrap'}}>
     <StatCard icon="📦" label="Total Trips" value="120"/><StatCard icon="🟡" label="Active" value="3" accent="#D97706"/><StatCard icon="✅" label="Completed" value="110" accent="#16A34A"/><StatCard icon="❌" label="Cancelled" value="7" accent="#DC2626"/>
   </div>
-  <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 28px',borderBottom:'1px solid var(--border-light)',borderTop:'1px solid var(--border-light)'}}><span style={{fontSize:'13px',color:'var(--text-muted)'}}>{filtered.length} trips</span><SearchInput value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search trips..."/></div>
-  <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><Th>Trip ID</Th><Th>Transporter</Th><Th>Company</Th><Th>Route</Th><Th>Vehicle</Th><Th>Trip Date</Th><Th>Delivery</Th>{roles.isFinanceVisible&&<><Th>Amount</Th><Th>Wallet Paid</Th></>}<Th>Status</Th><Th>POD</Th><Th>Rating</Th></tr></thead>
+  <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 28px',borderBottom:'1px solid var(--border-light)',borderTop:'1px solid var(--border-light)',flexWrap:'wrap',gap:'12px'}}><span style={{fontSize:'13px',color:'var(--text-muted)'}}>{filtered.length} trips</span><SearchInput value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search trips..."/></div>
+  <div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'1200px'}}><thead><tr><Th>Trip ID</Th><Th>Transporter</Th><Th>Company</Th><Th>Route</Th><Th>Vehicle</Th><Th>Trip Date</Th><Th>Delivery</Th>{roles.isFinanceVisible&&<><Th>Amount</Th><Th>Wallet Paid</Th></>}<Th>Status</Th><Th>POD</Th><Th>Rating</Th></tr></thead>
     <tbody>{pg.map(t=>(<TR key={t.id}><Td><Link id={t.id}/></Td><Td style={{fontSize:'12px',color:'var(--text-muted)'}}>{t.transporter}</Td><Td>{t.company}</Td><Td>{t.route}</Td><Td style={{fontSize:'12px'}}>{t.vehicle}</Td><Td>{t.tripDate}</Td><Td>{t.deliveryDate}</Td>
       {roles.isFinanceVisible&&<><Td style={{fontWeight:'600'}}>{t.amount}</Td><Td style={{fontWeight:'500'}}>{t.walletPaid}</Td></>}<Td><Badge status={t.status}/></Td><Td><Badge status={t.pod}/></Td><Td>{t.rating}</Td></TR>))}</tbody>
   </table></div><Pagination currentPage={page} totalPages={tp} onPageChange={setPage} totalItems={filtered.length}/></>);
@@ -136,14 +136,14 @@ const BankTab = ({d,roles}) => {
       <MiniStat label="Verification Status" value="Verified" color="#16A34A"/><MiniStat label="Penny Drop" value="Success" color="#16A34A"/>
     </div>
     <div><SectionHead icon={<CreditCard size={15} color="var(--primary-blue)"/>} title="Account Details"/>
-      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'12px 32px'}}>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(280px, 1fr))',gap:'12px 32px'}}>
         <InfoRow label="Account Holder Name" value="Rajesh Kumar"/><InfoRow label="Account Number" value="•••• •••• 4567"/>
         <InfoRow label="IFSC Code" value="SBIN0001234"/><InfoRow label="Bank Name" value="State Bank of India"/><InfoRow label="UPI ID" value="rajesh@upi"/>
       </div>
     </div>
     <div><SectionHead icon={<Clock size={15} color="var(--primary-blue)"/>} title="Verification Log"/>
-      <div style={{borderRadius:'10px',border:'1px solid var(--border-light)',overflow:'hidden'}}>
-        <table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><Th>Attempt Date</Th><Th>Status</Th><Th>Failure Reason</Th><Th>Retry #</Th></tr></thead>
+      <div style={{borderRadius:'10px',border:'1px solid var(--border-light)',overflowX:'auto', WebkitOverflowScrolling: 'touch'}}>
+        <table style={{width:'100%',borderCollapse:'collapse',minWidth:'600px'}}><thead><tr><Th>Attempt Date</Th><Th>Status</Th><Th>Failure Reason</Th><Th>Retry #</Th></tr></thead>
           <tbody>{[{date:'20 Dec 2025',status:'Success',reason:'—',retry:2},{date:'18 Dec 2025',status:'Failed',reason:'Name mismatch',retry:1}].map((v,i)=>(<TR key={i}><Td>{v.date}</Td><Td><Badge status={v.status}/></Td><Td style={{color:'var(--text-muted)'}}>{v.reason}</Td><Td>{v.retry}</Td></TR>))}</tbody>
         </table>
       </div>
@@ -159,22 +159,22 @@ const BankTab = ({d,roles}) => {
 const RewardsTab = ({d,roles}) => {
   if (!roles.isAdminOrAbove) return <div style={{padding:'60px',textAlign:'center'}}><Award size={24} color="var(--text-lighter)" style={{marginBottom:'12px'}}/><div style={{fontSize:'14px',color:'var(--text-lighter)'}}>You do not have permission to view rewards.</div></div>;
   return (<div style={{padding:'24px 28px',display:'flex',flexDirection:'column',gap:'28px'}}>
-    <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:'12px'}}>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(200px, 1fr))',gap:'12px'}}>
       <MiniStat label="Current Points" value={mockRewards.summary.current}/><MiniStat label="Lifetime Earned" value={mockRewards.summary.lifetime} color="#16A34A"/><MiniStat label="Redeemed" value={mockRewards.summary.redeemed} color="#D97706"/><MiniStat label="Tier / Level" value={mockRewards.summary.tier} color="#7C3AED"/>
     </div>
     <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'12px 32px'}}>
       <InfoRow label="Referral Bonus" value={mockRewards.breakdown.referral}/><InfoRow label="Performance Bonus" value={mockRewards.breakdown.performance}/><InfoRow label="Incentive Earnings" value={mockRewards.breakdown.incentive}/>
     </div>
     <div><SectionHead icon={<Award size={15} color="var(--primary-blue)"/>} title="Redemption History"/>
-      <div style={{borderRadius:'10px',border:'1px solid var(--border-light)',overflow:'hidden'}}>
-        <table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><Th>Redemption ID</Th><Th>Amount / Points</Th><Th>Date</Th><Th>Type</Th></tr></thead>
+      <div style={{borderRadius:'10px',border:'1px solid var(--border-light)',overflowX:'auto', WebkitOverflowScrolling: 'touch'}}>
+        <table style={{width:'100%',borderCollapse:'collapse',minWidth:'700px'}}><thead><tr><Th>Redemption ID</Th><Th>Amount / Points</Th><Th>Date</Th><Th>Type</Th></tr></thead>
           <tbody>{mockRewards.redemptions.map((r,i)=>(<TR key={i}><Td style={{fontWeight:'600'}}>{r.id}</Td><Td>{r.amount}</Td><Td>{r.date}</Td><Td>{r.type}</Td></TR>))}</tbody>
         </table>
       </div>
     </div>
     <div><SectionHead icon={<Clock size={15} color="var(--primary-blue)"/>} title="Reward History Log"/>
-      <div style={{borderRadius:'10px',border:'1px solid var(--border-light)',overflow:'hidden'}}>
-        <table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><Th>Event</Th><Th>Points</Th><Th>Date</Th></tr></thead>
+      <div style={{borderRadius:'10px',border:'1px solid var(--border-light)',overflowX:'auto', WebkitOverflowScrolling: 'touch'}}>
+        <table style={{width:'100%',borderCollapse:'collapse',minWidth:'600px'}}><thead><tr><Th>Event</Th><Th>Points</Th><Th>Date</Th></tr></thead>
           <tbody>{mockRewards.history.map((r,i)=>(<TR key={i}><Td>{r.event}</Td><Td style={{fontWeight:'700',color:r.points.startsWith('+')?'#16A34A':'#DC2626'}}>{r.points}</Td><Td>{r.date}</Td></TR>))}</tbody>
         </table>
       </div>
@@ -188,16 +188,16 @@ const ReviewsTab = ({d,roles}) => {
   const avg=(mockReviews.reduce((s,r)=>s+r.rating,0)/mockReviews.length).toFixed(1);
   const breakdown=[5,4,3,2,1].map(s=>({star:s,count:mockReviews.filter(r=>r.rating===s).length}));
   return (<><div style={{display:'flex',gap:'14px',padding:'20px 28px',flexWrap:'wrap',alignItems:'flex-start'}}>
-    <div style={{flex:'0 0 120px',padding:'20px',borderRadius:'12px',border:'1px solid var(--border-light)',textAlign:'center'}}>
+    <div style={{flex:'1 1 120px',minWidth:'120px',padding:'20px',borderRadius:'12px',border:'1px solid var(--border-light)',textAlign:'center'}}>
       <div style={{fontSize:'36px',fontWeight:'800',color:'var(--primary-blue)'}}>{avg}</div>
       <div style={{display:'flex',justifyContent:'center',gap:'2px',margin:'6px 0'}}>{[1,2,3,4,5].map(s=><Star key={s} size={16} color="#F59E0B" fill={s<=Math.round(avg)?'#F59E0B':'none'}/>)}</div>
       <div style={{fontSize:'11px',color:'var(--text-lighter)'}}>{mockReviews.length} reviews</div>
     </div>
-    <div style={{flex:'0 0 200px',padding:'16px 20px',borderRadius:'12px',border:'1px solid var(--border-light)'}}>
+    <div style={{flex:'1 1 200px',minWidth:'200px',padding:'16px 20px',borderRadius:'12px',border:'1px solid var(--border-light)'}}>
       {breakdown.map(b=>(<div key={b.star} style={{display:'flex',alignItems:'center',gap:'8px',marginBottom:'4px'}}><span style={{fontSize:'12px',width:'20px'}}>{b.star}★</span><div style={{flex:1,height:'8px',borderRadius:'4px',backgroundColor:'var(--border-light)'}}><div style={{height:'8px',borderRadius:'4px',backgroundColor:'#F59E0B',width:`${(b.count/mockReviews.length)*100}%`}}/></div><span style={{fontSize:'11px',color:'var(--text-lighter)',width:'20px',textAlign:'right'}}>{b.count}</span></div>))}
     </div>
   </div>
-  <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><Th>Rated By (Company)</Th><Th>Rating</Th><Th>Feedback</Th><Th>Trip ID</Th><Th>Date</Th>{roles.isManagerOrAbove&&<><Th>Status</Th><Th>Action</Th></>}</tr></thead>
+  <div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'1000px'}}><thead><tr><Th>Rated By (Company)</Th><Th>Rating</Th><Th>Feedback</Th><Th>Trip ID</Th><Th>Date</Th>{roles.isManagerOrAbove&&<><Th>Status</Th><Th>Action</Th></>}</tr></thead>
     <tbody>{pg.map((r,i)=>(<TR key={i}><Td style={{fontWeight:'500'}}>{r.company}</Td><Td><div style={{display:'flex',gap:'1px'}}>{[1,2,3,4,5].map(s=><Star key={s} size={12} color="#F59E0B" fill={s<=r.rating?'#F59E0B':'none'}/>)}</div></Td>
       <Td style={{maxWidth:'200px',overflow:'hidden',textOverflow:'ellipsis',color:'var(--text-muted)'}}>{r.feedback}</Td><Td><Link id={r.tripId}/></Td><Td>{r.date}</Td>
       {roles.isManagerOrAbove&&<><Td><Badge status={r.reviewStatus}/></Td><Td><Btn icon={r.reviewStatus==='Hidden'?<Eye size={12}/>:<EyeOff size={12}/>} label={r.reviewStatus==='Hidden'?'Show':'Hide'}/></Td></>}</TR>))}</tbody>
@@ -209,8 +209,8 @@ const TicketsTab = ({d,roles}) => {
   const [page,setPage]=useState(1);const [search,setSearch]=useState('');
   const filtered=mockTickets.filter(t=>!search||t.id.toLowerCase().includes(search.toLowerCase())||t.subject.toLowerCase().includes(search.toLowerCase()));
   const tp=Math.max(1,Math.ceil(filtered.length/PER_PAGE));const pg=filtered.slice((page-1)*PER_PAGE,page*PER_PAGE);
-  return (<><div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 28px',borderBottom:'1px solid var(--border-light)'}}><span style={{fontSize:'13px',color:'var(--text-muted)'}}>{filtered.length} tickets</span><SearchInput value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search tickets..."/></div>
-    <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><Th>Ticket ID</Th><Th>Type</Th><Th>Subject</Th><Th>Status</Th><Th>Priority</Th><Th>Created</Th><Th>Closed By</Th>{roles.isFinanceVisible&&<><Th>Trip ID</Th><Th>Amount</Th></>}</tr></thead>
+  return (<><div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 28px',borderBottom:'1px solid var(--border-light)',flexWrap:'wrap',gap:'12px'}}><span style={{fontSize:'13px',color:'var(--text-muted)'}}>{filtered.length} tickets</span><SearchInput value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search tickets..."/></div>
+    <div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'1100px'}}><thead><tr><Th>Ticket ID</Th><Th>Type</Th><Th>Subject</Th><Th>Status</Th><Th>Priority</Th><Th>Created</Th><Th>Closed By</Th>{roles.isFinanceVisible&&<><Th>Trip ID</Th><Th>Amount</Th></>}</tr></thead>
       <tbody>{pg.map(t=>(<TR key={t.id}><Td style={{fontWeight:'600',color:'var(--primary-blue)'}}>{t.id}</Td><Td>{t.type}</Td><Td style={{maxWidth:'200px',overflow:'hidden',textOverflow:'ellipsis'}}>{t.subject}</Td><Td><Badge status={t.status}/></Td><Td><Badge status={t.priority}/></Td><Td>{t.created}</Td><Td style={{color:'var(--text-lighter)',fontSize:'12px'}}>{t.closedBy}</Td>
         {roles.isFinanceVisible&&<><Td>{t.tripId?<Link id={t.tripId}/>:'—'}</Td><Td style={{fontWeight:t.amount?'600':'400'}}>{t.amount||'—'}</Td></>}</TR>))}</tbody>
     </table></div><Pagination currentPage={page} totalPages={tp} onPageChange={setPage} totalItems={filtered.length}/></>);
@@ -225,8 +225,8 @@ const WalletTab = ({d,roles}) => {
   return (<><div style={{display:'flex',gap:'12px',padding:'20px 28px',flexWrap:'wrap'}}>
     <StatCard icon="💰" label="Wallet Balance" value="₹42,300"/><StatCard icon="📥" label="Total Credited" value="₹3,85,000" accent="#16A34A"/><StatCard icon="📤" label="Total Withdrawn" value="₹3,42,700" accent="#D97706"/><StatCard icon="⏳" label="Pending Withdrawal" value="₹8,500" accent="#EA580C"/>
   </div>
-  <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 28px',borderBottom:'1px solid var(--border-light)',borderTop:'1px solid var(--border-light)'}}><span style={{fontSize:'13px',color:'var(--text-muted)'}}>{filtered.length} transactions</span><SearchInput value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search transactions..."/></div>
-  <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><Th>Txn ID</Th><Th>Type</Th><Th>Amount</Th><Th>Trip ID</Th><Th>Date</Th><Th>Status</Th><Th>Bank Ref</Th></tr></thead>
+  <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 28px',borderBottom:'1px solid var(--border-light)',borderTop:'1px solid var(--border-light)',flexWrap:'wrap',gap:'12px'}}><span style={{fontSize:'13px',color:'var(--text-muted)'}}>{filtered.length} transactions</span><SearchInput value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search transactions..."/></div>
+  <div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'900px'}}><thead><tr><Th>Txn ID</Th><Th>Type</Th><Th>Amount</Th><Th>Trip ID</Th><Th>Date</Th><Th>Status</Th><Th>Bank Ref</Th></tr></thead>
     <tbody>{pg.map(t=>(<TR key={t.id}><Td style={{fontWeight:'600'}}>{t.id}</Td><Td><Badge status={t.type}/></Td><Td style={{fontWeight:'700'}}>{t.amount}</Td><Td>{t.tripId?<Link id={t.tripId}/>:'—'}</Td><Td>{t.date}</Td><Td><Badge status={t.status}/></Td><Td style={{fontSize:'11px',color:'var(--text-lighter)'}}>{t.bankRef||'—'}</Td></TR>))}</tbody>
   </table></div><Pagination currentPage={page} totalPages={tp} onPageChange={setPage} totalItems={filtered.length}/></>);
 };

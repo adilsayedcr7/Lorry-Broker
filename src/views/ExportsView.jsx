@@ -147,7 +147,7 @@ const ExportsView = ({ userRole }) => {
       <div style={{
         backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '20px 24px',
         border: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        flexShrink: 0
+        flexShrink: 0, flexWrap: 'wrap', gap: '16px'
       }}>
         <div>
           <h1 style={{ fontSize: '22px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>Data Exports & Automation</h1>
@@ -176,7 +176,7 @@ const ExportsView = ({ userRole }) => {
           
           <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
             {/* Top row filters */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(200px, 1.5fr) minmax(200px, 1.5fr) minmax(200px, 1fr)', gap: '20px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '20px' }}>
               <InputGroup 
                 label="Data Module" 
                 value={selectedCategory}
@@ -204,7 +204,7 @@ const ExportsView = ({ userRole }) => {
 
             {/* Custom Date Range Picker */}
             {dateRange === 'custom' && (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', padding: '16px', backgroundColor: 'var(--bg-color)', borderRadius: '8px', border: '1px dashed var(--border-medium)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '20px', padding: '16px', backgroundColor: 'var(--bg-color)', borderRadius: '8px', border: '1px dashed var(--border-medium)' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>From Date</label>
                   <div style={{ display: 'flex', alignItems: 'center', backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', borderRadius: '8px', padding: '10px 14px', gap: '10px' }}>
@@ -223,12 +223,12 @@ const ExportsView = ({ userRole }) => {
             )}
             
             {/* Bottom Row formats & actions */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '24px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '24px', flexWrap: 'wrap' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
                 <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                   Export Format
                 </label>
-                <div style={{ display: 'flex', gap: '12px' }}>
+                <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
                   <button
                     onClick={() => setExportFormat('excel')}
                     style={{
@@ -254,11 +254,12 @@ const ExportsView = ({ userRole }) => {
                 </div>
               </div>
 
-              <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end' }}>
+              <div style={{ flex: '1 1 200px', display: 'flex', justifyContent: 'flex-end' }}>
                 <button style={{
                   padding: '14px 28px', borderRadius: '8px', backgroundColor: 'var(--primary-blue)',
                   border: 'none', color: 'white', fontSize: '14px', fontWeight: '600', cursor: 'pointer',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', boxShadow: '0 4px 12px rgba(59, 130, 246, 0.25)'
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', boxShadow: '0 4px 12px rgba(59, 130, 246, 0.25)',
+                  width: '100%', maxWidth: '300px'
                 }}>
                   <Download size={18} /> Generate Export File
                 </button>
@@ -328,11 +329,11 @@ const ExportsView = ({ userRole }) => {
 
                 <div style={{ height: '1px', backgroundColor: 'var(--border-light)' }} />
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--text-main)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--text-main)', flexWrap: 'wrap' }}>
                     <Mail size={14} color="var(--text-muted)" />
                     <span style={{ fontWeight: '500' }}>To:</span>
-                    <span>{schedule.recipients}</span>
+                    <span style={{ wordBreak: 'break-all' }}>{schedule.recipients}</span>
                   </div>
                   <span style={{ fontSize: '12px', color: 'var(--semantic-info-text)', backgroundColor: 'rgba(56, 189, 248, 0.1)', padding: '4px 8px', borderRadius: '4px', fontWeight: '600' }}>
                     Last run: {schedule.lastRun}
