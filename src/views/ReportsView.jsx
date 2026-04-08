@@ -6,7 +6,7 @@ import {
 const mockReports = {
   trips: [
     { id: 'TRP-99021', date: 'Mar 24', entities: 'Ramesh Fleet - ABC Logi', route: 'Mumbai → Delhi', cost: '₹48,500', status: 'Completed', onTime: true },
-    { id: 'TRP-99022', date: 'Mar 24', entities: 'SK Transport - Lorry', route: 'Chennai → Blr', cost: '₹12,400', status: 'In-Transit', onTime: true },
+    { id: 'TRP-99022', date: 'Mar 24', entities: 'SK Transport - Ziptruck', route: 'Chennai → Blr', cost: '₹12,400', status: 'In-Transit', onTime: true },
     { id: 'TRP-99023', date: 'Mar 23', entities: 'Kalyan Lines - Express', route: 'Pune → Surat', cost: '₹22,100', status: 'Delayed', onTime: false }
   ],
   revenue: [

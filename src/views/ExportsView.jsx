@@ -5,8 +5,8 @@ import {
 } from 'lucide-react';
 
 const mockSchedules = [
-  { id: 1, name: 'Weekly Finance Summary', format: 'Excel', frequency: 'Weekly (Monday)', recipients: 'finance@lorrydriver.in', lastRun: 'Mar 24' },
-  { id: 2, name: 'Daily Compliance Report', format: 'CSV', frequency: 'Daily (9:00 AM)', recipients: 'audit@lorrydriver.in, ops@lorrydriver.in', lastRun: 'Mar 25' },
+  { id: 1, name: 'Weekly Finance Summary', format: 'Excel', frequency: 'Weekly (Monday)', recipients: 'finance@ziptruck.com', lastRun: 'Mar 24' },
+  { id: 2, name: 'Daily Compliance Report', format: 'CSV', frequency: 'Daily (9:00 AM)', recipients: 'audit@ziptruck.com, ops@ziptruck.com', lastRun: 'Mar 25' },
 ];
 
 const EXPORT_MODULES = {

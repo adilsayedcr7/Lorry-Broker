@@ -7,6 +7,8 @@ import {
   PlusCircle, AlertTriangle
 } from 'lucide-react';
 
+import logoIcon from '../assets/logo-icon.png';
+
 const Sidebar = ({ userRole = 'admin' }) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -172,49 +174,44 @@ const Sidebar = ({ userRole = 'admin' }) => {
         marginBottom: '28px',
         paddingLeft: '2px',
         height: '44px',
-        flexShrink: 0
-      }}>
-        <div style={{
-          width: '44px',
-          height: '44px',
-          minWidth: '44px',
-          background: isAdminRole 
-            ? 'linear-gradient(135deg, #3E63DD, #5E81F4)' 
-            : 'linear-gradient(135deg, var(--semantic-success-text), #34d399)',
-          borderRadius: '14px',
-          color: 'white',
-          fontWeight: 'bold',
-          fontSize: '22px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexShrink: 0,
-          boxShadow: isAdminRole 
-            ? '0 4px 12px rgba(62, 99, 221, 0.3)' 
-            : '0 4px 12px rgba(5, 150, 105, 0.3)'
-        }}>
-          {isAdminRole ? 'W' : 'LB'}
-        </div>
+        flexShrink: 0,
+        cursor: 'pointer'
+      }} onClick={() => navigate(root + '/dashboard')}>
+        <img 
+          src={logoIcon} 
+          alt="Ziptruck" 
+          style={{
+            width: '44px',
+            height: '44px',
+            minWidth: '44px',
+            borderRadius: '12px',
+            objectFit: 'cover',
+            boxShadow: '0 4px 12px rgba(62, 99, 221, 0.2)'
+          }}
+        />
         <div style={{
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
           width: isExpanded ? '160px' : '0px',
           opacity: isExpanded ? 1 : 0,
+          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
         }}>
           <span style={{ 
-            marginLeft: '12px', fontWeight: '700', fontSize: '20px', 
-            color: 'var(--text-main)', letterSpacing: '0.5px',
-            whiteSpace: 'nowrap'
+            marginLeft: '12px', fontWeight: '800', fontSize: '22px', 
+            color: 'var(--text-main)', letterSpacing: '-0.5px',
+            whiteSpace: 'nowrap',
+            fontFamily: 'system-ui, -apple-system, sans-serif'
           }}>
-            {isAdminRole ? 'WELLIT' : 'Lorry Driver'}
+            Ziptruck
           </span>
           {!isAdminRole && (
             <span style={{
-              marginLeft: '12px', fontSize: '11px', fontWeight: '600',
+              marginLeft: '12px', fontSize: '10px', fontWeight: '700',
               color: userRole === 'company' ? 'var(--semantic-info-text)' : '#7c3aed',
-              textTransform: 'uppercase', letterSpacing: '0.5px',
-              whiteSpace: 'nowrap'
+              textTransform: 'uppercase', letterSpacing: '1px',
+              whiteSpace: 'nowrap',
+              marginTop: '-2px'
             }}>
               {roleLabel} Portal
             </span>

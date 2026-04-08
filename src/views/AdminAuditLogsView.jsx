@@ -6,10 +6,10 @@ import {
 } from 'lucide-react';
 
 const MOCK_LOGS = [
-  { id: 'AL-901', time: '10:42 AM, Today', actor: 'sarah.k@lorrydriver.in (Helpdesk)', category: 'Profile Changes', action: 'Updated KYC Status', target: 'ABC Logistics PVT LTD', details: 'Status: Pending -> Verified', severity: 'low', ip: '192.168.1.45' },
+  { id: 'AL-901', time: '10:42 AM, Today', actor: 'sarah.k@ziptruck.com (Helpdesk)', category: 'Profile Changes', action: 'Updated KYC Status', target: 'ABC Logistics PVT LTD', details: 'Status: Pending -> Verified', severity: 'low', ip: '192.168.1.45' },
   { id: 'AL-902', time: '09:15 AM, Today', actor: 'System Auto-Rule', category: 'Trip Overrides', action: 'Route Recalculation Triggered', target: 'TRP-99021', details: 'Added +45km due to highway closure.', severity: 'medium', ip: 'internal' },
-  { id: 'AL-903', time: '08:30 AM, Today', actor: 'manoj.t@lorrydriver.in (Finance)', category: 'Financial Actions', action: 'Manual Payout Authorized', target: 'Singh Transport', details: 'Amount: ₹12,400 | Ref: TXN-4422', severity: 'high', ip: '10.0.0.12' },
-  { id: 'AL-904', time: 'Yesterday', actor: 'adil@lorrydriver.in (SuperAdmin)', category: 'Login History', action: 'Secure Dashboard Login', target: 'Platform Access', details: 'Session ID: se_88f9a2', severity: 'low', ip: '203.0.113.1' },
+  { id: 'AL-903', time: '08:30 AM, Today', actor: 'manoj.t@ziptruck.com (Finance)', category: 'Financial Actions', action: 'Manual Payout Authorized', target: 'Singh Transport', details: 'Amount: ₹12,400 | Ref: TXN-4422', severity: 'high', ip: '10.0.0.12' },
+  { id: 'AL-904', time: 'Yesterday', actor: 'adil@ziptruck.com (SuperAdmin)', category: 'Login History', action: 'Secure Dashboard Login', target: 'Platform Access', details: 'Session ID: se_88f9a2', severity: 'low', ip: '203.0.113.1' },
   { id: 'AL-905', time: 'Mar 24, 2026', actor: 'System Auto-Rule', category: 'Financial Actions', action: 'Penalty Assessed', target: 'TRP-98000', details: 'Late Delivery (-₹1,000)', severity: 'high', ip: 'internal' },
 ];
 

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { XCircle, Loader2 } from 'lucide-react';
+import logoIcon from '../assets/logo-icon.png';
 
 const UserLoginView = ({ onLogin, onSwitchToAdmin }) => {
   const [loginMode, setLoginMode] = useState('password'); // 'password' | 'otp'
@@ -13,7 +14,7 @@ const UserLoginView = ({ onLogin, onSwitchToAdmin }) => {
     setViewState('signing_in');
     
     setTimeout(() => {
-      if (email === 'error@lorry.com') {
+      if (email === 'error@ziptruck.com') {
         setViewState('error');
       } else {
         setViewState('default');
@@ -49,12 +50,17 @@ const UserLoginView = ({ onLogin, onSwitchToAdmin }) => {
               position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
               background: 'linear-gradient(to bottom, rgba(0,0,0,0) 50%, rgba(0,0,0,0.8) 100%)'
             }} />
-            <div style={{ position: 'absolute', bottom: '48px', left: '0', right: '0', textAlign: 'center', color: 'white' }}>
-              <h1 style={{ fontSize: '28px', fontWeight: '700', marginBottom: '8px', letterSpacing: '-0.5px' }}>
-                Connect with Kerala's Largest Transport Network.
+            <div style={{ position: 'absolute', bottom: '48px', left: '0', right: '0', textAlign: 'center', color: 'white', padding: '0 40px' }}>
+              <img 
+                src={logoIcon} 
+                alt="Ziptruck" 
+                style={{ width: '48px', height: '48px', borderRadius: '12px', marginBottom: '16px', border: '1px solid rgba(255,255,255,0.2)' }} 
+              />
+              <h1 style={{ fontSize: '32px', fontWeight: '800', marginBottom: '8px', letterSpacing: '-1px' }}>
+                Ziptruck
               </h1>
-              <p style={{ fontSize: '14px', fontWeight: '400', color: 'rgba(255,255,255,0.7)', maxWidth: '420px', margin: '0 auto', lineHeight: '1.5' }}>
-                Seamlessly link your business with verified transporters and reliable loads across Kerala.
+              <p style={{ fontSize: '15px', fontWeight: '500', color: 'rgba(255,255,255,0.8)', maxWidth: '420px', margin: '0 auto', lineHeight: '1.5' }}>
+                Efficient logistics solutions for the modern transporter. Connect, manage, and grow with Ziptruck.
               </p>
             </div>
           </div>
@@ -225,7 +231,7 @@ const UserLoginView = ({ onLogin, onSwitchToAdmin }) => {
             textAlign: 'center', fontSize: '11px', color: 'var(--text-lighter)',
             display: 'flex', justifyContent: 'center', gap: '6px'
           }}>
-            <span>© 2026 Lorry Driver.</span>
+            <span>© 2026 Ziptruck.</span>
             <span>|</span>
             <span style={{ cursor: 'pointer' }}>Privacy Policy</span>
             <span>|</span>

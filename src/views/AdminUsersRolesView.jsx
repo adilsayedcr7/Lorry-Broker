@@ -26,11 +26,11 @@ const MOCK_USERS = {
     { id: 'D-8002', name: 'Surya K.', entity: 'Singh Transport', role: 'Driver', status: 'Suspended', lastLogin: '5d ago' },
   ],
   admins: [
-    { id: 'A-001', name: 'Sarah Khan', email: 'sarah.k@lorrydriver.in', internalRole: 'Helpdesk', status: 'Active', lastLogin: 'Right now' },
-    { id: 'A-002', name: 'Manoj Tiwari', email: 'manoj.t@lorrydriver.in', internalRole: 'Finance', status: 'Active', lastLogin: '1h ago' },
+    { id: 'A-001', name: 'Sarah Khan', email: 'sarah.k@ziptruck.com', internalRole: 'Helpdesk', status: 'Active', lastLogin: 'Right now' },
+    { id: 'A-002', name: 'Manoj Tiwari', email: 'manoj.t@ziptruck.com', internalRole: 'Finance', status: 'Active', lastLogin: '1h ago' },
   ],
   superadmins: [
-    { id: 'SA-01', name: 'Adil Sayed', email: 'adil@lorrydriver.in', internalRole: 'Super Admin', status: 'Active', lastLogin: 'Right now' },
+    { id: 'SA-01', name: 'Adil Sayed', email: 'adil@ziptruck.com', internalRole: 'Super Admin', status: 'Active', lastLogin: 'Right now' },
   ]
 };
 

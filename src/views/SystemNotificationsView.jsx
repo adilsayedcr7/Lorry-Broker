@@ -131,7 +131,7 @@ const SystemNotificationsView = ({ userRole }) => {
                 <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)' }}>Email Subject</label>
                 <input 
                   type="text" 
-                  value="Your Lorry Trip {{TRP_ID}} is Confirmed" 
+                  value="Your Ziptruck Trip {{TRP_ID}} is Confirmed" 
                   style={{ backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '8px', padding: '12px 16px', color: 'var(--text-main)', fontSize: '14px', outline: 'none', fontFamily: 'monospace' }} 
                 />
               </div>

@@ -68,7 +68,7 @@ const SystemIntegrationsView = ({ userRole }) => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
              <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)' }}>Webhook Endpoint</label>
              <div style={{ display: 'flex', gap: '8px' }}>
-               <input type="text" value="https://api.lorrydriver.in/webhooks/razorpay" readOnly style={{ flex: 1, backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '8px', padding: '10px 14px', color: 'var(--text-muted)', fontSize: '12px', outline: 'none' }} />
+               <input type="text" value="https://api.ziptruck.com/webhooks/razorpay" readOnly style={{ flex: 1, backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '8px', padding: '10px 14px', color: 'var(--text-muted)', fontSize: '12px', outline: 'none' }} />
                <button style={{ backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', borderRadius: '8px', padding: '0 12px', color: 'var(--text-main)', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}>Copy</button>
              </div>
           </div>

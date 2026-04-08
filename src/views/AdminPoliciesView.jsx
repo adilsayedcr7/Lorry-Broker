@@ -144,7 +144,7 @@ const AdminPoliciesView = ({ userRole }) => {
                 <span>B</span><span>I</span><span>U</span><span>T</span><span>≡</span><span>≡</span>
               </div>
               <textarea 
-                defaultValue="## 1. Acceptance of Terms&#10;By accessing and using the Lorry Driver platform, you accept and agree to be bound by the terms and provision of this agreement.&#10;&#10;## 2. Platform Liability&#10;Lorry Driver acts strictly as an intermediary connecting Transporters and Shippers. We are not liable for cargo damage unhandled by explicitly opted insurance plans..."
+                defaultValue="## 1. Acceptance of Terms&#10;By accessing and using the Ziptruck platform, you accept and agree to be bound by the terms and provision of this agreement.&#10;&#10;## 2. Platform Liability&#10;Ziptruck acts strictly as an intermediary connecting Transporters and Shippers. We are not liable for cargo damage unhandled by explicitly opted insurance plans..."
                 onChange={() => setHasChanges(true)}
                 style={{ flex: 1, backgroundColor: 'transparent', border: 'none', color: 'var(--text-main)', fontSize: '14px', lineHeight: '1.6', outline: 'none', resize: 'none', fontFamily: 'monospace' }} 
               />

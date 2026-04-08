@@ -23,7 +23,7 @@ const MOCK_REFUNDS = [
   },
   { 
     id: 'REF-1002', tripId: 'TRP-98801', txnId: 'TXN-90211',
-    entityName: 'Lorry Support', entityType: 'Platform Engine',
+    entityName: 'Ziptruck Support', entityType: 'Platform Engine',
     category: 'Service Fee Refund', status: 'Approved',
     amountRequested: 480, amountApproved: 480,
     requestDate: '25 Mar 2026, 11:20', processedDate: '26 Mar 2026, 10:00', processedBy: 'Admin - Rajesh',

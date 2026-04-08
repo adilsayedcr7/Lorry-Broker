@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Eye, EyeOff, XCircle, Shield, Phone, Loader2, X, MessageSquare, Mail, RefreshCcw, CheckCircle2 } from 'lucide-react';
+import logoIcon from '../assets/logo-icon.png';
 
 const LoginView = ({ onLogin }) => {
   const [email, setEmail] = useState('');
@@ -111,11 +112,16 @@ const LoginView = ({ onLogin }) => {
             position: 'absolute', bottom: '64px', left: '0', right: '0',
             textAlign: 'center', color: 'white'
           }}>
-            <h1 style={{ fontSize: '28px', fontWeight: '700', marginBottom: '8px', letterSpacing: '-0.5px' }}>
-              Lorry Broker
+            <img 
+              src={logoIcon} 
+              alt="Ziptruck" 
+              style={{ width: '64px', height: '64px', borderRadius: '16px', marginBottom: '16px', border: '2px solid rgba(255,255,255,0.2)' }} 
+            />
+            <h1 style={{ fontSize: '32px', fontWeight: '800', marginBottom: '8px', letterSpacing: '-1px' }}>
+              Ziptruck
             </h1>
-            <p style={{ fontSize: '13px', fontWeight: '400', color: 'rgba(255,255,255,0.8)' }}>
-              Connecting Freight. Delivering the Future.
+            <p style={{ fontSize: '14px', fontWeight: '500', color: 'rgba(255,255,255,0.9)', letterSpacing: '0.2px' }}>
+              Fast. Reliable. Smart Logistics.
             </p>
           </div>
         </div>
@@ -372,7 +378,7 @@ const LoginView = ({ onLogin }) => {
             textAlign: 'center', fontSize: '10px', color: '#9ca3af',
             display: 'flex', justifyContent: 'center', gap: '12px', fontWeight: '500'
           }}>
-            <span>© 2026 [Product Name]. Internal System Only.</span>
+            <span>© 2026 Ziptruck. Internal System Only.</span>
             <span style={{ cursor: 'pointer' }}>Privacy Policy</span>
             <span style={{ cursor: 'pointer' }}>System Status</span>
           </div>

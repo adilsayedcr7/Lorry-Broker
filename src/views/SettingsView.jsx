@@ -176,7 +176,7 @@ const ProfileTab = ({ userRole }) => {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
             <InputGroup label="First Name" defaultValue="Adil" icon={<User size={16} />} />
             <InputGroup label="Last Name" defaultValue="Sayed" icon={<User size={16} />} />
-            <InputGroup label="Email Address" defaultValue="adil.sayed@lorry.com" icon={<Mail size={16} />} />
+            <InputGroup label="Email Address" defaultValue="adil.sayed@ziptruck.com" icon={<Mail size={16} />} />
             <InputGroup label="Phone Number" defaultValue="+971 50 123 4567" icon={<Phone size={16} />} />
           </div>
 
@@ -237,11 +237,11 @@ const InputGroup = ({ label, placeholder, defaultValue, type = "text", icon }) =
 
 // --- Team Tab ---
 const MOCK_TEAM = [
-  { id: 1, name: 'Rahul Sharma', email: 'rahul.s@lorry.com', group: 'Support', role: 'Agent', status: 'Active' },
-  { id: 2, name: 'Priya Patel', email: 'priya.p@lorry.com', group: 'Finance', role: 'Analyst', status: 'Active' },
-  { id: 3, name: 'Vikram Singh', email: 'vikram.s@lorry.com', group: 'Operations', role: 'Manager', status: 'Away' },
-  { id: 4, name: 'Anita Rao', email: 'anita.r@lorry.com', group: 'Compliance', role: 'Officer', status: 'Active' },
-  { id: 5, name: 'Adil Sayed', email: 'adil.sayed@lorry.com', group: 'Admin', role: 'Super Admin', status: 'Active' },
+  { id: 1, name: 'Rahul Sharma', email: 'rahul.s@ziptruck.com', group: 'Support', role: 'Agent', status: 'Active' },
+  { id: 2, name: 'Priya Patel', email: 'priya.p@ziptruck.com', group: 'Finance', role: 'Analyst', status: 'Active' },
+  { id: 3, name: 'Vikram Singh', email: 'vikram.s@ziptruck.com', group: 'Operations', role: 'Manager', status: 'Away' },
+  { id: 4, name: 'Anita Rao', email: 'anita.r@ziptruck.com', group: 'Compliance', role: 'Officer', status: 'Active' },
+  { id: 5, name: 'Adil Sayed', email: 'adil.sayed@ziptruck.com', group: 'Admin', role: 'Super Admin', status: 'Active' },
 ];
 
 const TeamTab = () => {
@@ -567,8 +567,8 @@ const PlatformConfigTab = () => {
             <Building size={18} color="var(--primary-blue)" /> Branding
           </h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <InputGroup label="Platform Name" defaultValue="Lorry Driver" icon={<Building size={16} />} />
-            <InputGroup label="Support Email" defaultValue="support@lorrydriver.in" icon={<Mail size={16} />} />
+            <InputGroup label="Platform Name" defaultValue="Ziptruck" icon={<Building size={16} />} />
+            <InputGroup label="Support Email" defaultValue="support@ziptruck.com" icon={<Mail size={16} />} />
             <InputGroup label="Support Phone" defaultValue="+91 484 123 4567" icon={<Phone size={16} />} />
           </div>
         </div>

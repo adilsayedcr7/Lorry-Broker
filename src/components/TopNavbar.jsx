@@ -78,9 +78,9 @@ const TopNavbar = ({ onLogout, userRole = 'admin', isDarkMode, toggleTheme }) =>
           fontSize: '16px',
           boxShadow: '0 2px 8px rgba(62, 99, 221, 0.3)'
         }}>
-          D
+          Z
         </div>
-        WELLIT
+        Ziptruck
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
@@ -287,10 +287,10 @@ const TopNavbar = ({ onLogout, userRole = 'admin', isDarkMode, toggleTheme }) =>
               color: 'var(--text-main)',
               fontSize: 'var(--body-md)'
             }}>
-              L
+              Z
             </div>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontSize: 'var(--body-md)', fontWeight: '600', color: 'var(--text-main)', lineHeight: '1.2' }}>LorryB</span>
+              <span style={{ fontSize: 'var(--body-md)', fontWeight: '600', color: 'var(--text-main)', lineHeight: '1.2' }}>ZipAdmin</span>
               <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>{roleLabels[userRole] || 'Admin'}</span>
             </div>
             <ChevronDown size={16} color="var(--text-muted)" style={{ marginLeft: '8px', transition: 'transform 0.2s', transform: isProfileOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
@@ -313,7 +313,7 @@ const TopNavbar = ({ onLogout, userRole = 'admin', isDarkMode, toggleTheme }) =>
             }}>
               <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-light)', marginBottom: '8px', display: 'flex', flexDirection: 'column' }}>
                 <span style={{ fontSize: 'var(--body-md)', fontWeight: '600', color: 'var(--text-main)' }}>{roleLabels[userRole] || 'Admin'}</span>
-                <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>{userRole}@lorry.com</span>
+                <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>{userRole}@ziptruck.com</span>
               </div>
               
               <ProfileMenuItem icon={<User size={16} />} label="My Profile" onClick={() => { setIsProfileOpen(false); navigate(`${isAdminRole ? '/admin' : '/user'}/settings`); }} />
