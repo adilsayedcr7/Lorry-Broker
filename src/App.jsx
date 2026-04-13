@@ -19,8 +19,10 @@ const DriverDetailView = React.lazy(() => import('./views/DriverDetailView'));
 const SettingsView = React.lazy(() => import('./views/SettingsView'));
 const LoginView = React.lazy(() => import('./views/LoginView'));
 const UserLoginView = React.lazy(() => import('./views/UserLoginView'));
+const UserSignupView = React.lazy(() => import('./views/UserSignupView'));
 const UserTicketListingPage = React.lazy(() => import('./views/UserTicketListingPage'));
 const RaiseTicketForm = React.lazy(() => import('./views/RaiseTicketForm'));
+const UserKycFlowView = React.lazy(() => import('./views/UserKycFlowView'));
 const UserTicketDetailView = React.lazy(() => import('./views/UserTicketDetailView'));
 const SuperAdminDashboard = React.lazy(() => import('./views/SuperAdminDashboard'));
 const UserDashboard = React.lazy(() => import('./views/UserDashboard'));
@@ -51,6 +53,8 @@ const SystemNotificationsView = React.lazy(() => import('./views/SystemNotificat
 const SystemDataManagementView = React.lazy(() => import('./views/SystemDataManagementView'));
 const TemplateListingPage = React.lazy(() => import('./views/TemplateListingPage'));
 const DashboardListingPage = React.lazy(() => import('./views/DashboardListingPage'));
+const TermsOfServicePage = React.lazy(() => import('./views/TermsOfServicePage'));
+const PrivacyPolicyPage = React.lazy(() => import('./views/PrivacyPolicyPage'));
 
 // --- HELPERS ---
 const ProtectedRoute = ({ isAllowed, redirectPath = '/admin/login', children }) => {
@@ -72,6 +76,7 @@ function App() {
 
   const [isAuthenticated, setIsAuthenticated] = useState(() => localStorage.getItem('isAuthenticated') === 'true');
   const [userRole, setUserRole] = useState(() => localStorage.getItem('userRole') || 'admin');
+  const [isKycPending, setIsKycPending] = useState(() => localStorage.getItem('isKycPending') === 'true');
   const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem('theme') === 'dark');
 
   const [activeTicketType, setActiveTicketType] = useState('kyc');
@@ -100,6 +105,8 @@ function App() {
   const handleLogin = (keepLogged, role = 'admin') => {
     setIsAuthenticated(true);
     setUserRole(role);
+    setIsKycPending(false); // standard logins bypass the KYC overlay
+    localStorage.removeItem('isKycPending');
     const isAdmin = ['superadmin', 'admin', 'manager', 'finance', 'helpdesk'].includes(role);
     if (keepLogged) {
       localStorage.setItem('isAuthenticated', 'true');
@@ -108,12 +115,24 @@ function App() {
     navigate(isAdmin ? '/admin/dashboard' : '/user/dashboard');
   };
 
+  const handleSignup = (role) => {
+    setIsAuthenticated(true);
+    setUserRole(role);
+    setIsKycPending(true);
+    localStorage.setItem('isAuthenticated', 'true');
+    localStorage.setItem('userRole', role);
+    localStorage.setItem('isKycPending', 'true');
+    navigate('/user/dashboard');
+  };
+
   const handleLogout = () => {
     const wasAdmin = ['superadmin', 'admin', 'manager', 'finance', 'helpdesk'].includes(userRole);
     setIsAuthenticated(false);
     setUserRole('admin');
+    setIsKycPending(false);
     localStorage.removeItem('isAuthenticated');
     localStorage.removeItem('userRole');
+    localStorage.removeItem('isKycPending');
     navigate(wasAdmin ? '/admin/login' : '/user/login');
   };
 
@@ -194,8 +213,11 @@ function App() {
     <Suspense fallback={<LoadingFallback />}>
       <Routes>
         {/* Auth Routes */}
-        <Route path="/admin/login" element={<LoginView onLogin={handleLogin} onSwitchToUser={() => navigate('/user/login')} />} />
-        <Route path="/user/login" element={<UserLoginView onLogin={handleLogin} onSwitchToAdmin={() => navigate('/admin/login')} />} />
+        <Route path="/admin/login" element={<LoginView onLogin={handleLogin} onSwitchToUser={() => navigate('/user/login')} isDarkMode={isDarkMode} toggleTheme={toggleTheme} />} />
+        <Route path="/user/login" element={<UserLoginView onLogin={handleLogin} onSwitchToAdmin={() => navigate('/admin/login')} onSwitchToSignup={() => navigate('/user/signup')} isDarkMode={isDarkMode} toggleTheme={toggleTheme} />} />
+        <Route path="/user/signup" element={<UserSignupView onSignup={handleSignup} onSwitchToLogin={() => navigate('/user/login')} />} />
+        <Route path="/terms-of-service" element={<TermsOfServicePage />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
         <Route path="/" element={<Navigate to={isAuthenticated ? (isAdminRole ? '/admin/dashboard' : '/user/dashboard') : '/admin/login'} replace />} />
 
         {/* Admin Portal */}
@@ -259,14 +281,15 @@ function App() {
         } />
 
         {/* User Portal */}
+        <Route path="/user/kyc" element={<UserKycFlowView />} />
         <Route path="/user/*" element={
           <ProtectedRoute isAllowed={isAuthenticated && !isAdminRole} redirectPath="/user/login">
             <Layout activePage={getSidebarActive()} onNavigate={(path) => navigate(`/user/${path}`)} onLogout={handleLogout} userRole={userRole} isDarkMode={isDarkMode} toggleTheme={toggleTheme}>
               <Routes>
-                <Route path="dashboard" element={<UserDashboard userRole={userRole} />} />
-                <Route path="tickets" element={<UserTicketListingPage userRole={userRole} onOpenTicket={handleOpenUserTicket} onRaiseTicket={() => navigate('/user/raise-ticket')} />} />
+                <Route path="dashboard" element={<UserDashboard userRole={userRole} isKycPending={isKycPending} />} />
+                <Route path="tickets" element={<UserTicketListingPage userRole={userRole} onOpenTicket={handleOpenUserTicket} onRaiseTicket={() => navigate('/user/raise-ticket')} isKycPending={isKycPending} />} />
                 <Route path="tickets/detail" element={<UserTicketDetailView ticket={selectedTicket} onBack={() => navigate('/user/tickets')} />} />
-                <Route path="raise-ticket" element={<RaiseTicketForm userRole={userRole} onBack={() => navigate('/user/tickets')} onSubmit={() => navigate('/user/tickets')} />} />
+                <Route path="raise-ticket" element={<RaiseTicketForm userRole={userRole} onBack={() => navigate('/user/tickets')} onSubmit={() => navigate('/user/tickets')} isKycPending={isKycPending} />} />
                 <Route path="settings" element={<SettingsView userRole={userRole} />} />
                 <Route path="*" element={<Navigate to="dashboard" replace />} />
               </Routes>

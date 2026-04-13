@@ -3,20 +3,32 @@ import { Star, Download, Plus, Edit3, Eye, EyeOff, Flag, FileText, AlertTriangle
 
 /* ===== STATUS BADGE ===== */
 const STATUS_STYLES = {
-  Active: { bg: '#F0FDF4', color: '#16A34A', border: '#BBF7D0' }, Completed: { bg: '#F0FDF4', color: '#16A34A', border: '#BBF7D0' },
-  Paid: { bg: '#F0FDF4', color: '#16A34A', border: '#BBF7D0' }, Success: { bg: '#F0FDF4', color: '#16A34A', border: '#BBF7D0' },
-  Approved: { bg: '#F0FDF4', color: '#16A34A', border: '#BBF7D0' }, Resolved: { bg: '#F0FDF4', color: '#16A34A', border: '#BBF7D0' },
-  Pending: { bg: '#FFFBEB', color: '#D97706', border: '#FDE68A' }, 'In Escrow': { bg: '#FFFBEB', color: '#D97706', border: '#FDE68A' },
-  'Under Investigation': { bg: '#FFFBEB', color: '#D97706', border: '#FDE68A' }, Hold: { bg: '#FFFBEB', color: '#D97706', border: '#FDE68A' },
-  Flagged: { bg: '#FFF7ED', color: '#EA580C', border: '#FDBA74' },
-  Cancelled: { bg: '#FEF2F2', color: '#DC2626', border: '#FECACA' }, Failed: { bg: '#FEF2F2', color: '#DC2626', border: '#FECACA' },
-  Rejected: { bg: '#FEF2F2', color: '#DC2626', border: '#FECACA' }, Overdue: { bg: '#FEF2F2', color: '#DC2626', border: '#FECACA' },
-  Escalated: { bg: '#FEF2F2', color: '#DC2626', border: '#FECACA' },
-  Orphan: { bg: '#F5F3FF', color: '#7C3AED', border: '#DDD6FE' }, Reversed: { bg: '#F5F3FF', color: '#7C3AED', border: '#DDD6FE' },
-  Open: { bg: '#EFF6FF', color: '#2563EB', border: '#BFDBFE' }, Hidden: { bg: '#F1F5F9', color: '#64748B', border: '#E2E8F0' },
-  Inactive: { bg: '#F1F5F9', color: '#64748B', border: '#E2E8F0' }, Suspended: { bg: '#FEF2F2', color: '#DC2626', border: '#FECACA' },
-  Urgent: { bg: '#FEF2F2', color: '#DC2626', border: '#FECACA' }, High: { bg: '#FFF7ED', color: '#EA580C', border: '#FDBA74' },
-  Medium: { bg: '#FFFBEB', color: '#D97706', border: '#FDE68A' }, Low: { bg: '#F0FDF4', color: '#16A34A', border: '#BBF7D0' },
+  Active: { bg: 'var(--semantic-success-bg)', color: 'var(--semantic-success-text)', border: 'var(--semantic-success-border)' }, 
+  Completed: { bg: 'var(--semantic-success-bg)', color: 'var(--semantic-success-text)', border: 'var(--semantic-success-border)' },
+  Paid: { bg: 'var(--semantic-success-bg)', color: 'var(--semantic-success-text)', border: 'var(--semantic-success-border)' }, 
+  Success: { bg: 'var(--semantic-success-bg)', color: 'var(--semantic-success-text)', border: 'var(--semantic-success-border)' },
+  Approved: { bg: 'var(--semantic-success-bg)', color: 'var(--semantic-success-text)', border: 'var(--semantic-success-border)' }, 
+  Resolved: { bg: 'var(--semantic-success-bg)', color: 'var(--semantic-success-text)', border: 'var(--semantic-success-border)' },
+  Pending: { bg: 'var(--semantic-warning-bg)', color: 'var(--semantic-warning-text)', border: 'var(--semantic-warning-border)' }, 
+  'In Escrow': { bg: 'var(--semantic-warning-bg)', color: 'var(--semantic-warning-text)', border: 'var(--semantic-warning-border)' },
+  'Under Investigation': { bg: 'var(--semantic-warning-bg)', color: 'var(--semantic-warning-text)', border: 'var(--semantic-warning-border)' }, 
+  Hold: { bg: 'var(--semantic-warning-bg)', color: 'var(--semantic-warning-text)', border: 'var(--semantic-warning-border)' },
+  Flagged: { bg: 'var(--semantic-warning-bg)', color: 'var(--semantic-warning-text)', border: 'var(--semantic-warning-border)' },
+  Cancelled: { bg: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)', border: 'var(--semantic-error-border)' }, 
+  Failed: { bg: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)', border: 'var(--semantic-error-border)' },
+  Rejected: { bg: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)', border: 'var(--semantic-error-border)' }, 
+  Overdue: { bg: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)', border: 'var(--semantic-error-border)' },
+  Escalated: { bg: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)', border: 'var(--semantic-error-border)' },
+  Orphan: { bg: 'var(--semantic-info-bg)', color: 'var(--semantic-info-text)', border: 'var(--semantic-info-border)' }, 
+  Reversed: { bg: 'var(--semantic-info-bg)', color: 'var(--semantic-info-text)', border: 'var(--semantic-info-border)' },
+  Open: { bg: 'var(--semantic-info-bg)', color: 'var(--semantic-info-text)', border: 'var(--semantic-info-border)' }, 
+  Hidden: { bg: 'var(--disabled-bg)', color: 'var(--text-muted)', border: 'var(--border-medium)' },
+  Inactive: { bg: 'var(--disabled-bg)', color: 'var(--text-muted)', border: 'var(--border-medium)' }, 
+  Suspended: { bg: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)', border: 'var(--semantic-error-border)' },
+  Urgent: { bg: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)', border: 'var(--semantic-error-border)' }, 
+  High: { bg: 'var(--semantic-warning-bg)', color: 'var(--semantic-warning-text)', border: 'var(--semantic-warning-border)' },
+  Medium: { bg: 'var(--semantic-warning-bg)', color: 'var(--semantic-warning-text)', border: 'var(--semantic-warning-border)' }, 
+  Low: { bg: 'var(--semantic-success-bg)', color: 'var(--semantic-success-text)', border: 'var(--semantic-success-border)' },
 };
 export { STATUS_STYLES };
 
@@ -222,10 +234,10 @@ const TripHistoryTab = ({ d, roles }) => {
 const KYCDetailsTab = ({ d }) => {
   const kycStatus = d.kycStatus || 'Approved';
   const documents = [
-    { name:'GST Certificate', uploadDate:'15 Dec 2025', size:'245 KB', onlineVerification:'GST Portal', verified:true, expiry:'Expiring in 7 days', expiryColor:'#EA580C', expiryBg:'#FFF7ED', expiryBd:'#FDBA74' },
-    { name:'CIN Certificate', uploadDate:'15 Dec 2025', size:'180 KB', onlineVerification:'MCA Portal', verified:true, expiry:'Expiring in 30 days', expiryColor:'#CA8A04', expiryBg:'#FEFCE8', expiryBd:'#FDE68A' },
-    { name:'PAN Document', uploadDate:'15 Dec 2025', size:'120 KB', onlineVerification:'PAN Verification', verified:true, expiry:'Expired', expiryColor:'#DC2626', expiryBg:'#FEF2F2', expiryBd:'#FECACA' },
-    { name:'DigiLocker Extract', uploadDate:'15 Dec 2025', size:'98 KB', onlineVerification:'DigiLocker', verified:true, expiry:'Valid', expiryColor:'#16A34A', expiryBg:'#F0FDF4', expiryBd:'#BBF7D0' },
+    { name:'GST Certificate', uploadDate:'15 Dec 2025', size:'245 KB', onlineVerification:'GST Portal', verified:true, expiry:'Expiring in 7 days', expiryColor:'var(--semantic-warning-text)', expiryBg:'var(--semantic-warning-bg)', expiryBd:'var(--semantic-warning-border)' },
+    { name:'CIN Certificate', uploadDate:'15 Dec 2025', size:'180 KB', onlineVerification:'MCA Portal', verified:true, expiry:'Expiring in 30 days', expiryColor:'var(--semantic-warning-text)', expiryBg:'var(--semantic-warning-bg)', expiryBd:'var(--semantic-warning-border)' },
+    { name:'PAN Document', uploadDate:'15 Dec 2025', size:'120 KB', onlineVerification:'PAN Verification', verified:true, expiry:'Expired', expiryColor:'var(--semantic-error-text)', expiryBg:'var(--semantic-error-bg)', expiryBd:'var(--semantic-error-border)' },
+    { name:'DigiLocker Extract', uploadDate:'15 Dec 2025', size:'98 KB', onlineVerification:'DigiLocker', verified:true, expiry:'Valid', expiryColor:'var(--semantic-success-text)', expiryBg:'var(--semantic-success-bg)', expiryBd:'var(--semantic-success-border)' },
   ];
   return (
     <div style={{ padding:'24px 28px', display:'flex', flexDirection:'column', gap:'28px' }}>
@@ -235,12 +247,12 @@ const KYCDetailsTab = ({ d }) => {
           <Shield size={15} color="var(--primary-blue)"/> KYC Overview
         </h3>
         <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(160px, 1fr))', gap:'12px' }}>
-          <MiniStat label="Overall Status" value={kycStatus} color={kycStatus==='Approved'?'#16A34A':'#D97706'}/>
+          <MiniStat label="Overall Status" value={kycStatus} color={kycStatus==='Approved'?'var(--semantic-success-text)':'var(--semantic-warning-text)'}/>
           <MiniStat label="Submitted Date" value="15 Dec 2025"/>
           <MiniStat label={kycStatus==='Rejected'?'Rejected Date':'Approved Date'} value="20 Dec 2025"/>
           <MiniStat label={kycStatus==='Rejected'?'Rejected By':'Approved By'} value="Super Admin"/>
         </div>
-        {kycStatus==='Rejected' && <div style={{ marginTop:'12px', padding:'12px 16px', borderRadius:'10px', backgroundColor:'#FEF2F2', border:'1px solid #FECACA', fontSize:'13px', color:'#DC2626', display:'flex', alignItems:'center', gap:'8px' }}><XCircle size={15}/> Rejection Reason: GSTIN document is unreadable. Please resubmit a clear copy.</div>}
+        {kycStatus==='Rejected' && <div style={{ marginTop:'12px', padding:'12px 16px', borderRadius:'10px', backgroundColor:'var(--semantic-error-bg)', border:'1px solid var(--semantic-error-border)', fontSize:'13px', color:'var(--semantic-error-text)', display:'flex', alignItems:'center', gap:'8px' }}><XCircle size={15}/> Rejection Reason: GSTIN document is unreadable. Please resubmit a clear copy.</div>}
       </div>
 
       {/* Resubmission History */}
@@ -251,7 +263,7 @@ const KYCDetailsTab = ({ d }) => {
         <div style={{ borderLeft:'2px solid var(--border-medium)', paddingLeft:'20px', marginLeft:'6px', display:'flex', flexDirection:'column', gap:'16px' }}>
           {[{d:'20 Dec 2025',t:'KYC Approved by Super Admin',s:'Approved'},{d:'18 Dec 2025',t:'Documents resubmitted — GSTIN updated',s:'Resubmitted'},{d:'16 Dec 2025',t:'KYC Rejected — GSTIN unreadable',s:'Rejected'},{d:'15 Dec 2025',t:'Initial KYC submission',s:'Pending'}].map((item,i) => (
             <div key={i} style={{ position:'relative', paddingLeft:'10px' }}>
-              <div style={{ position:'absolute', left:'-27px', top:'3px', width:'12px', height:'12px', borderRadius:'50%', backgroundColor:item.s==='Approved'?'#16A34A':item.s==='Rejected'?'#DC2626':item.s==='Resubmitted'?'#2563EB':'#D97706', border:'3px solid var(--card-bg)', boxShadow:'0 0 0 1px var(--border-medium)' }}/>
+              <div style={{ position:'absolute', left:'-27px', top:'3px', width:'12px', height:'12px', borderRadius:'50%', backgroundColor:item.s==='Approved'?'var(--semantic-success-text)':item.s==='Rejected'?'var(--semantic-error-text)':item.s==='Resubmitted'?'var(--semantic-info-text)':'var(--semantic-warning-text)', border:'3px solid var(--card-bg)', boxShadow:'0 0 0 1px var(--border-medium)' }}/>
               <div style={{ fontSize:'11px', color:'var(--text-lighter)', marginBottom:'3px', fontWeight:'500' }}>{item.d}</div>
               <div style={{ fontSize:'13px', color:'var(--text-main)', fontWeight:'500' }}>{item.t}</div>
             </div>
@@ -276,7 +288,7 @@ const KYCDetailsTab = ({ d }) => {
                   <Td>{doc.uploadDate}</Td>
                   <Td style={{color:'var(--text-lighter)'}}>{doc.size}</Td>
                   <Td>
-                    <span style={{ fontSize:'10px', fontWeight:'700', color: doc.verified ? '#16A34A' : '#D97706', padding:'3px 10px', borderRadius:'20px', backgroundColor: doc.verified ? '#DCFCE7' : '#FEF3C7' }}>
+                    <span style={{ fontSize:'10px', fontWeight:'700', color: doc.verified ? 'var(--semantic-success-text)' : 'var(--semantic-warning-text)', padding:'3px 10px', borderRadius:'20px', backgroundColor: doc.verified ? 'var(--semantic-success-bg)' : 'var(--semantic-warning-bg)' }}>
                       {doc.verified ? '✓ Verified' : '⏳ Pending'}
                     </span>
                   </Td>

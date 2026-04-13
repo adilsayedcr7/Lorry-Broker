@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Search, ChevronDown, Check, Upload, AlertCircle } from 'lucide-react';
 
 const TICKET_TYPES = [
@@ -20,10 +21,13 @@ const USERS = [
 
 const AddTicketModal = ({ isOpen, onClose, onAddTicket }) => {
   const [step, setStep] = useState(1);
+  const [userMode, setUserMode] = useState('existing'); // 'existing' or 'manual'
   const [formData, setFormData] = useState({
     type: 'general',
     userId: '',
     userName: '',
+    companyName: '', // For manual entry
+    role: 'Company',  // For manual entry
     subject: '',
     description: '',
     priority: 'Medium',
@@ -38,7 +42,8 @@ const AddTicketModal = ({ isOpen, onClose, onAddTicket }) => {
   useEffect(() => {
     if (!isOpen) { // Reset on close
       setStep(1);
-      setFormData({ type: 'general', userId: '', userName: '', subject: '', description: '', priority: 'Medium', assignedGroup: 'Support', relatedId: '' });
+      setUserMode('existing');
+      setFormData({ type: 'general', userId: '', userName: '', companyName: '', role: 'Company', subject: '', description: '', priority: 'Medium', assignedGroup: 'Support', relatedId: '' });
       setSearchQuery('');
       setErrors({});
     }
@@ -49,7 +54,8 @@ const AddTicketModal = ({ isOpen, onClose, onAddTicket }) => {
   const handleNext = () => {
     const newErrors = {};
     if (step === 1) {
-      if (!formData.userId) newErrors.userId = 'Please select a user.';
+      if (userMode === 'existing' && !formData.userId) newErrors.userId = 'Please select a user.';
+      if (userMode === 'manual' && !formData.userName.trim()) newErrors.userName = 'User name is required.';
     } else if (step === 2) {
       if (!formData.subject.trim()) newErrors.subject = 'Subject is required.';
       if (!formData.description.trim()) newErrors.description = 'Description is required.';
@@ -72,7 +78,9 @@ const AddTicketModal = ({ isOpen, onClose, onAddTicket }) => {
       type: formData.type === 'dispute' ? 'Support Ticket' : (formData.type === 'billing' ? 'Refund Support' : 'Support Ticket'),
       typeKey: formData.type === 'dispute' ? 'Dispute' : (formData.type === 'billing' ? 'Payment Issue' : 'General Support'),
       status: 'Open',
-      callerName: formData.userName,
+      userName: formData.userName,
+      companyName: formData.companyName,
+      role: userMode === 'existing' ? USERS.find(u => u.id === formData.userId)?.role : formData.role,
       priority: formData.priority,
       assignedUser: 'Unassigned',
       assignedGroup: formData.assignedGroup,
@@ -99,11 +107,11 @@ const AddTicketModal = ({ isOpen, onClose, onAddTicket }) => {
     </div>
   );
 
-  return (
+  const modalContent = (
     <div style={{
       position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-      backgroundColor: 'rgba(15, 23, 42, 0.4)', backdropFilter: 'blur(4px)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999
+      backgroundColor: 'rgba(15, 23, 42, 0.65)', backdropFilter: 'blur(12px)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 10000
     }}>
       <div style={{
         width: '100%', maxWidth: '600px', backgroundColor: 'var(--card-bg)',
@@ -140,60 +148,134 @@ const AddTicketModal = ({ isOpen, onClose, onAddTicket }) => {
         </div>
 
         {/* Body */}
-        <div style={{ padding: '24px', minHeight: '380px' }}>
+        <div style={{ padding: '24px', minHeight: '380px', overflowY: 'auto' }}>
           {step === 1 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-              {/* User Search */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <label style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-main)' }}>Reporting User / Caller <span style={{ color: 'var(--accent-red-text)' }}>*</span></label>
-                <div style={{ position: 'relative' }}>
-                  <Search size={16} color="var(--text-lighter)" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
-                  <input
-                    type="text" placeholder="Search by name, ID, or phone..."
-                    value={formData.userName || searchQuery}
-                    onChange={(e) => {
-                      setSearchQuery(e.target.value);
-                      setIsSearching(true);
-                      setFormData({...formData, userId: '', userName: ''}); // clear selection on type
-                    }}
-                    onFocus={() => setIsSearching(true)}
-                    style={{
-                      width: '100%', padding: '10px 14px 10px 36px', borderRadius: '8px',
-                      border: `1px solid ${errors.userId ? 'var(--accent-red-text)' : 'var(--border-medium)'}`, 
-                      fontSize: 'var(--body-md)', outline: 'none',
-                      backgroundColor: 'var(--bg-color)', color: 'var(--text-main)'
-                    }}
-                  />
-                  {errors.userId && <span style={{ fontSize: '12px', color: 'var(--accent-red-text)', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}><AlertCircle size={12}/> {errors.userId}</span>}
-                  
-                  {isSearching && searchQuery.length > 0 && !formData.userId && (
-                    <div style={{
-                      position: 'absolute', top: 'calc(100% + 4px)', left: 0, right: 0,
-                      backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', borderRadius: '8px',
-                      boxShadow: 'var(--shadow-lg)', zIndex: 10, maxHeight: '160px', overflowY: 'auto'
-                    }}>
-                      {USERS.filter(u => u.name.toLowerCase().includes(searchQuery.toLowerCase())).map(u => (
-                        <div key={u.id} 
-                          onClick={() => {
-                            setFormData({...formData, userId: u.id, userName: u.name});
-                            setSearchQuery('');
-                            setIsSearching(false);
-                            setErrors({...errors, userId: null});
-                          }}
-                          style={{ padding: '12px', cursor: 'pointer', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
-                          onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--bg-color)'} onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'var(--card-bg)'}
-                        >
-                          <span style={{ fontSize: 'var(--body-md)', fontWeight: '500', color: 'var(--text-main)' }}>{u.name}</span>
-                          <span style={{ fontSize: '12px', color: 'var(--text-muted)', backgroundColor: 'var(--border-light)', padding: '2px 8px', borderRadius: '10px' }}>{u.role}</span>
-                        </div>
-                      ))}
-                      {USERS.filter(u => u.name.toLowerCase().includes(searchQuery.toLowerCase())).length === 0 && (
-                        <div style={{ padding: '16px', textAlign: 'center', color: 'var(--text-muted)', fontSize: 'var(--body-sm)' }}>No users found.</div>
-                      )}
-                    </div>
-                  )}
-                </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+              
+              {/* Mode Toggle */}
+              <div style={{ display: 'flex', backgroundColor: 'var(--bg-color)', padding: '4px', borderRadius: '10px', width: 'fit-content' }}>
+                <button 
+                  onClick={() => setUserMode('existing')}
+                  style={{ 
+                    padding: '8px 16px', borderRadius: '8px', border: 'none', 
+                    fontSize: '12px', fontWeight: '600', cursor: 'pointer',
+                    backgroundColor: userMode === 'existing' ? 'var(--card-bg)' : 'transparent',
+                    color: userMode === 'existing' ? 'var(--primary-blue)' : 'var(--text-muted)',
+                    boxShadow: userMode === 'existing' ? '0 2px 4px rgba(0,0,0,0.05)' : 'none',
+                    transition: 'all 0.2s'
+                  }}
+                >
+                  Existing User
+                </button>
+                <button 
+                  onClick={() => setUserMode('manual')}
+                  style={{ 
+                    padding: '8px 16px', borderRadius: '8px', border: 'none', 
+                    fontSize: '12px', fontWeight: '600', cursor: 'pointer',
+                    backgroundColor: userMode === 'manual' ? 'var(--card-bg)' : 'transparent',
+                    color: userMode === 'manual' ? 'var(--primary-blue)' : 'var(--text-muted)',
+                    boxShadow: userMode === 'manual' ? '0 2px 4px rgba(0,0,0,0.05)' : 'none',
+                    transition: 'all 0.2s'
+                  }}
+                >
+                  New / Non-Registered
+                </button>
               </div>
+
+              {userMode === 'existing' ? (
+                /* User Search */
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <label style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-main)' }}>Reporting User / Caller <span style={{ color: 'var(--accent-red-text)' }}>*</span></label>
+                  <div style={{ position: 'relative' }}>
+                    <Search size={16} color="var(--text-lighter)" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
+                    <input
+                      type="text" placeholder="Search by name, ID, or phone..."
+                      value={formData.userName || searchQuery}
+                      onChange={(e) => {
+                        setSearchQuery(e.target.value);
+                        setIsSearching(true);
+                        setFormData({...formData, userId: '', userName: '', companyName: ''}); // clear selection on type
+                      }}
+                      onFocus={() => setIsSearching(true)}
+                      style={{
+                        width: '100%', padding: '10px 14px 10px 36px', borderRadius: '8px',
+                        border: `1px solid ${errors.userId ? 'var(--accent-red-text)' : 'var(--border-medium)'}`, 
+                        fontSize: 'var(--body-md)', outline: 'none',
+                        backgroundColor: 'var(--bg-color)', color: 'var(--text-main)'
+                      }}
+                    />
+                    {errors.userId && <span style={{ fontSize: '12px', color: 'var(--accent-red-text)', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}><AlertCircle size={12}/> {errors.userId}</span>}
+                    
+                    {isSearching && searchQuery.length > 0 && !formData.userId && (
+                      <div style={{
+                        position: 'absolute', top: 'calc(100% + 4px)', left: 0, right: 0,
+                        backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', borderRadius: '8px',
+                        boxShadow: 'var(--shadow-lg)', zIndex: 10, maxHeight: '200px', overflowY: 'auto'
+                      }}>
+                        {USERS.filter(u => u.name.toLowerCase().includes(searchQuery.toLowerCase())).map(u => (
+                          <div key={u.id} 
+                            onClick={() => {
+                              setFormData({...formData, userId: u.id, userName: u.name, companyName: u.role === 'Company' ? u.name : ''});
+                              setSearchQuery('');
+                              setIsSearching(false);
+                              setErrors({...errors, userId: null});
+                            }}
+                            style={{ padding: '12px', cursor: 'pointer', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+                            onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--bg-color)'} onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'var(--card-bg)'}
+                          >
+                            <span style={{ fontSize: 'var(--body-md)', fontWeight: '500', color: 'var(--text-main)' }}>{u.name}</span>
+                            <span style={{ fontSize: '12px', color: 'var(--text-muted)', backgroundColor: 'var(--border-light)', padding: '2px 8px', borderRadius: '10px' }}>{u.role}</span>
+                          </div>
+                        ))}
+                        <div 
+                          onClick={() => setUserMode('manual')}
+                          style={{ padding: '12px', cursor: 'pointer', backgroundColor: 'var(--primary-light)', color: 'var(--primary-blue)', fontSize: '13px', textAlign: 'center', fontWeight: '600' }}
+                        >
+                          User not found? Add as New / Non-Registered
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                /* Manual Entry Form */
+                <div style={{ padding: '16px', backgroundColor: 'var(--bg-color)', borderRadius: '12px', display: 'flex', flexDirection: 'column', gap: '16px', border: '1px dashed var(--border-medium)' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                      <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>Classification <span style={{ color: 'var(--accent-red-text)' }}>*</span></label>
+                      <div style={{ position: 'relative' }}>
+                        <select 
+                          value={formData.role} 
+                          onChange={e => setFormData({...formData, role: e.target.value, companyName: e.target.value === 'Others' ? '' : formData.companyName})} 
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '13px', outline: 'none', appearance: 'none', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)' }}
+                        >
+                          {['Company', 'Transporter', 'Driver', 'Others'].map(r => <option key={r} value={r}>{r}</option>)}
+                        </select>
+                        <ChevronDown size={14} color="var(--text-lighter)" style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
+                      </div>
+                    </div>
+                    {formData.role !== 'Others' && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                        <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>Company Name</label>
+                        <input 
+                          type="text" placeholder="e.g. Amazon India" 
+                          value={formData.companyName} onChange={e => setFormData({...formData, companyName: e.target.value})} 
+                          style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '13px', outline: 'none', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)' }} 
+                        />
+                      </div>
+                    )}
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>Full Name / Caller <span style={{ color: 'var(--accent-red-text)' }}>*</span></label>
+                    <input 
+                      type="text" placeholder="Enter user's name" 
+                      value={formData.userName} onChange={e => {setFormData({...formData, userName: e.target.value}); setErrors({...errors, userName: null});}} 
+                      style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: `1px solid ${errors.userName ? 'var(--accent-red-text)' : 'var(--border-medium)'}`, fontSize: '13px', outline: 'none', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)' }} 
+                    />
+                    {errors.userName && <span style={{ fontSize: '11px', color: 'var(--accent-red-text)' }}>{errors.userName}</span>}
+                  </div>
+                </div>
+              )}
 
               {/* Ticket Type Cards */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -292,6 +374,8 @@ const AddTicketModal = ({ isOpen, onClose, onAddTicket }) => {
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 };
 
 export default AddTicketModal;

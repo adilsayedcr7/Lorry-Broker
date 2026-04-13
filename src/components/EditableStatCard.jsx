@@ -43,6 +43,7 @@ const EditableStatCard = ({
         boxShadow: isHovered ? 'var(--shadow-md)' : 'var(--shadow-sm)',
         border: isHovered ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
         position: 'relative', transition: 'all 0.2s', cursor: onClickCard ? 'pointer' : 'default',
+        zIndex: isDropdownOpen ? 10 : 1,
         transform: isHovered && onClickCard ? 'translateY(-2px)' : 'none',
         display: variant === 'lucide' ? 'flex' : 'block',
         alignItems: variant === 'lucide' ? 'center' : 'stretch',

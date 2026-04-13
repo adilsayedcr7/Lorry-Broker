@@ -4,13 +4,18 @@ import { Star, Download, Plus, Edit3, Eye, EyeOff, Flag, FileText, AlertTriangle
 /* ===== SHARED COMPONENTS ===== */
 const PER_PAGE = 10;
 const Badge = ({ status }) => {
-  const m = { Active:'#16A34A', Completed:'#16A34A', Paid:'#16A34A', Success:'#16A34A', Approved:'#16A34A', Resolved:'#16A34A', Verified:'#16A34A', Valid:'#16A34A',
-    Pending:'#D97706', 'In Escrow':'#D97706', Hold:'#D97706', Idle:'#D97706',
-    Cancelled:'#DC2626', Failed:'#DC2626', Rejected:'#DC2626', Overdue:'#DC2626', Expired:'#DC2626', Escalated:'#DC2626', Blocked:'#DC2626', Suspended:'#DC2626',
-    Orphan:'#7C3AED', Reversed:'#7C3AED', Open:'#2563EB', Busy:'#2563EB', Maintenance:'#D97706', Inactive:'#64748B', Hidden:'#64748B',
-    Urgent:'#DC2626', High:'#EA580C', Medium:'#D97706', Low:'#16A34A' };
-  const c = m[status] || '#64748B';
-  return <span style={{ fontSize:'11px', fontWeight:'600', padding:'3px 10px', borderRadius:'20px', backgroundColor:`${c}15`, color:c, border:`1px solid ${c}30`, whiteSpace:'nowrap', display:'inline-block' }}>{status}</span>;
+  const m = { 
+    Active:'success', Completed:'success', Paid:'success', Success:'success', Approved:'success', Resolved:'success', Verified:'success', Valid:'success',
+    Pending:'warning', 'In Escrow':'warning', Hold:'warning', Idle:'muted',
+    Cancelled:'error', Failed:'error', Rejected:'error', Overdue:'error', Expired:'error', Escalated:'error', Blocked:'error', Suspended:'error',
+    Orphan:'info', Reversed:'info', Open:'info', Busy:'info', Maintenance:'warning', Inactive:'muted', Hidden:'muted',
+    Urgent:'error', High:'warning', Medium:'warning', Low:'success' 
+  };
+  const p = m[status] || 'muted';
+  const text = p === 'muted' ? 'var(--text-muted)' : `var(--semantic-${p}-text)`;
+  const bg = p === 'muted' ? 'var(--bg-color)' : `var(--semantic-${p}-bg)`;
+  const border = p === 'muted' ? 'var(--border-medium)' : `var(--semantic-${p}-border)`;
+  return <span style={{ fontSize:'11px', fontWeight:'600', padding:'3px 10px', borderRadius:'20px', backgroundColor:bg, color:text, border:`1px solid ${border}`, whiteSpace:'nowrap', display:'inline-block' }}>{status}</span>;
 };
 const Pagination = ({ currentPage, totalPages, onPageChange, totalItems }) => (
   <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'14px 28px', borderTop:'1px solid var(--border-light)', backgroundColor:'var(--bg-color)', marginTop:'auto' }}>
@@ -102,22 +107,22 @@ const KYCTab = ({d,roles}) => {
     <div style={{padding:'24px 28px',display:'flex',flexDirection:'column',gap:'28px'}}>
       <div><SectionHead icon={<Shield size={15} color="var(--primary-blue)"/>} title="KYC Overview"/>
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:'12px'}}>
-          <MiniStat label="Status" value={kycStatus} color={kycStatus==='Approved'?'#16A34A':'#D97706'}/><MiniStat label="Submitted" value="15 Dec 2025"/><MiniStat label={kycStatus==='Rejected'?'Rejected Date':'Approved Date'} value="20 Dec 2025"/><MiniStat label={kycStatus==='Rejected'?'Rejected By':'Approved By'} value="Super Admin"/>
+          <MiniStat label="Status" value={kycStatus} color={kycStatus==='Approved'?'var(--semantic-success-text)':'var(--semantic-warning-text)'}/><MiniStat label="Submitted" value="15 Dec 2025"/><MiniStat label={kycStatus==='Rejected'?'Rejected Date':'Approved Date'} value="20 Dec 2025"/><MiniStat label={kycStatus==='Rejected'?'Rejected By':'Approved By'} value="Super Admin"/>
         </div>
-        {kycStatus==='Rejected'&&<div style={{marginTop:'12px',padding:'12px 16px',borderRadius:'10px',backgroundColor:'#FEF2F2',border:'1px solid #FECACA',fontSize:'13px',color:'#DC2626',display:'flex',alignItems:'center',gap:'8px'}}><XCircle size={15}/>Rejection Reason: GSTIN document unreadable.</div>}
+        {kycStatus==='Rejected'&&<div style={{marginTop:'12px',padding:'12px 16px',borderRadius:'10px',backgroundColor:'var(--semantic-error-bg)',border:'1px solid var(--semantic-error-border)',fontSize:'13px',color:'var(--semantic-error-text)',display:'flex',alignItems:'center',gap:'8px'}}><XCircle size={15}/>Rejection Reason: GSTIN document unreadable.</div>}
       </div>
       <div><SectionHead icon={<Clock size={15} color="var(--primary-blue)"/>} title="Resubmission History"/>
         <div style={{borderLeft:'2px solid var(--border-medium)',paddingLeft:'20px',marginLeft:'6px',display:'flex',flexDirection:'column',gap:'16px'}}>
           {[{d:'20 Dec 2025',t:'KYC Approved by Super Admin',s:'Approved'},{d:'18 Dec 2025',t:'Documents resubmitted',s:'Resubmitted'},{d:'15 Dec 2025',t:'Initial submission',s:'Pending'}].map((item,i)=>(
-            <div key={i} style={{position:'relative',paddingLeft:'10px'}}><div style={{position:'absolute',left:'-27px',top:'3px',width:'12px',height:'12px',borderRadius:'50%',backgroundColor:item.s==='Approved'?'#16A34A':item.s==='Rejected'?'#DC2626':'#D97706',border:'3px solid var(--card-bg)',boxShadow:'0 0 0 1px var(--border-medium)'}}/><div style={{fontSize:'11px',color:'var(--text-lighter)',marginBottom:'3px',fontWeight:'500'}}>{item.d}</div><div style={{fontSize:'13px',color:'var(--text-main)',fontWeight:'500'}}>{item.t}</div></div>))}
+            <div key={i} style={{position:'relative',paddingLeft:'10px'}}><div style={{position:'absolute',left:'-27px',top:'3px',width:'12px',height:'12px',borderRadius:'50%',backgroundColor:item.s==='Approved'?'var(--semantic-success-text)':item.s==='Rejected'?'var(--semantic-error-text)':'var(--semantic-warning-text)',border:'3px solid var(--card-bg)',boxShadow:'0 0 0 1px var(--border-medium)'}}/><div style={{fontSize:'11px',color:'var(--text-lighter)',marginBottom:'3px',fontWeight:'500'}}>{item.d}</div><div style={{fontSize:'13px',color:'var(--text-main)',fontWeight:'500'}}>{item.t}</div></div>))}
         </div>
       </div>
       <div><SectionHead icon={<FileText size={15} color="var(--primary-blue)"/>} title="Documents"/>
         <div style={{borderRadius:'10px',border:'1px solid var(--border-light)',overflow:'hidden'}}>
           <table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><Th>Document</Th><Th>Upload Date</Th><Th>Online Verification</Th><Th>Expiry Status</Th><Th>Actions</Th></tr></thead>
             <tbody>{docs.map((doc,i)=>(<TR key={i}><Td style={{fontWeight:'500'}}>{doc.name}</Td><Td>15 Dec 2025</Td>
-              <Td><span style={{fontSize:'10px',fontWeight:'700',color:'#16A34A',padding:'3px 10px',borderRadius:'20px',backgroundColor:'#DCFCE7'}}>✓ Verified</span></Td>
-              <Td><span style={{fontSize:'11px',fontWeight:'600',color:doc.ec,padding:'3px 12px',borderRadius:'20px',backgroundColor:`${doc.ec}15`,border:`1px solid ${doc.ec}30`}}>{doc.expiry}</span></Td>
+              <Td><span style={{fontSize:'10px',fontWeight:'700',color:'var(--semantic-success-text)',padding:'3px 10px',borderRadius:'20px',backgroundColor:'var(--semantic-success-bg)',border:'1px solid var(--semantic-success-border)'}}>✓ Verified</span></Td>
+              <Td><Badge status={doc.expiry==='Expired'?'Expired':doc.expiry==='Valid'?'Active':'Pending'}/></Td>
               <Td><div style={{display:'flex',gap:'8px'}}><Btn icon={<Eye size={12}/>} label="View" primary/><Btn icon={<Download size={12}/>} label="Download"/></div></Td></TR>))}</tbody>
           </table>
         </div>
@@ -133,8 +138,8 @@ const VehiclesTab = ({d,roles}) => {
   const tp=Math.max(1,Math.ceil(filtered.length/PER_PAGE));const pg=filtered.slice((page-1)*PER_PAGE,page*PER_PAGE);
   return (<>
     <div style={{display:'flex',gap:'12px',padding:'20px 28px',flexWrap:'wrap'}}>
-      <StatCard icon="🚚" label="Total Vehicles" value={mockVehicles.length}/><StatCard icon="💤" label="Idle" value={mockVehicles.filter(v=>v.status==='Idle').length} accent="#64748B"/>
-      <StatCard icon="🟢" label="On-Trip" value={mockVehicles.filter(v=>v.status==='Busy').length} accent="#16A34A"/><StatCard icon="⚠️" label="Expired Docs" value={mockVehicles.filter(v=>v.rcExpiry==='Expired'||v.insuranceExpiry==='Expired').length} accent="#DC2626"/>
+      <StatCard icon="🚚" label="Total Vehicles" value={mockVehicles.length}/><StatCard icon="💤" label="Idle" value={mockVehicles.filter(v=>v.status==='Idle').length} accent="var(--text-muted)"/>
+      <StatCard icon="🟢" label="On-Trip" value={mockVehicles.filter(v=>v.status==='Busy').length} accent="var(--semantic-success-text)"/><StatCard icon="⚠️" label="Expired Docs" value={mockVehicles.filter(v=>v.rcExpiry==='Expired'||v.insuranceExpiry==='Expired').length} accent="var(--semantic-error-text)"/>
     </div>
     <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 28px',borderBottom:'1px solid var(--border-light)',borderTop:'1px solid var(--border-light)',flexWrap:'wrap',gap:'12px'}}>
       <span style={{fontSize:'13px',color:'var(--text-muted)'}}>{filtered.length} vehicles</span>
@@ -157,7 +162,7 @@ const DriversTab = ({d,roles}) => {
     <div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'1100px'}}><thead><tr><Th>Driver Name</Th><Th>Mobile</Th><Th>Assigned Vehicle</Th><Th>DL Number</Th><Th>DL Expiry</Th><Th>Rating</Th><Th>Status</Th>{roles.isHelpdeskOrAbove&&<><Th>Aadhaar</Th><Th>DL Verified</Th></>}<Th>Actions</Th></tr></thead>
       <tbody>{pg.map((dr,i)=>(<TR key={i}><Td style={{fontWeight:'500'}}>{dr.name}</Td><Td>{dr.mobile}</Td><Td style={{fontSize:'12px',color:'var(--text-muted)'}}>{dr.vehicle}</Td><Td>{dr.dlNo}</Td>
         <Td><Badge status={dr.dlExpiry==='Expired'?'Expired':dr.dlExpiry==='Near Expiry'?'Pending':'Active'}/></Td>
-        <Td><div style={{display:'flex',alignItems:'center',gap:'3px'}}><Star size={12} color="#F59E0B" fill="#F59E0B"/>{dr.rating}</div></Td><Td><Badge status={dr.status}/></Td>
+        <Td><div style={{display:'flex',alignItems:'center',gap:'3px'}}><Star size={12} color="var(--semantic-warning-text)" fill="var(--semantic-warning-text)"/>{dr.rating}</div></Td><Td><Badge status={dr.status}/></Td>
         {roles.isHelpdeskOrAbove&&<><Td><Badge status={dr.aadhaarVerified?'Verified':'Pending'}/></Td><Td><Badge status={dr.dlVerified?'Verified':'Pending'}/></Td></>}
         <Td><div style={{display:'flex',gap:'6px'}}><Btn icon={<Eye size={12}/>} label="DL" primary/>{roles.isAdminOrAbove&&<Btn icon={<Eye size={12}/>} label="Aadhaar"/>}</div></Td></TR>))}</tbody>
     </table></div>
@@ -172,8 +177,8 @@ const TripsTab = ({d,roles}) => {
   const tp=Math.max(1,Math.ceil(filtered.length/PER_PAGE));const pg=filtered.slice((page-1)*PER_PAGE,page*PER_PAGE);
   return (<>
     <div style={{display:'flex',gap:'12px',padding:'20px 28px',flexWrap:'wrap'}}>
-      <StatCard icon="📦" label="Total Trips" value="156"/><StatCard icon="🟡" label="Active" value="8" accent="#D97706"/><StatCard icon="✅" label="Completed" value="138" accent="#16A34A"/><StatCard icon="❌" label="Cancelled" value="7" accent="#DC2626"/>
-      {roles.isManagerOrAbove&&<StatCard icon="👻" label="Orphan" value="3" accent="#7C3AED"/>}
+      <StatCard icon="📦" label="Total Trips" value="156"/><StatCard icon="🟡" label="Active" value="8" accent="var(--semantic-warning-text)"/><StatCard icon="✅" label="Completed" value="138" accent="var(--semantic-success-text)"/><StatCard icon="❌" label="Cancelled" value="7" accent="var(--semantic-error-text)"/>
+      {roles.isManagerOrAbove&&<StatCard icon="👻" label="Orphan" value="3" accent="var(--primary-blue)"/>}
     </div>
     <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 28px',borderBottom:'1px solid var(--border-light)',borderTop:'1px solid var(--border-light)',flexWrap:'wrap',gap:'12px'}}>
       <span style={{fontSize:'13px',color:'var(--text-muted)'}}>{filtered.length} trips</span>
@@ -195,9 +200,9 @@ const EarningsTab = ({d,roles}) => {
   const items=view==='transactions'?fTxn:fInv;const tp=Math.max(1,Math.ceil(items.length/PER_PAGE));const pg=items.slice((page-1)*PER_PAGE,page*PER_PAGE);
   return (<>
     <div style={{display:'flex',gap:'12px',padding:'20px 28px',flexWrap:'wrap'}}>
-      <StatCard icon="💰" label="Wallet Balance" value="₹2,18,400"/><StatCard icon="📈" label="Total Earnings" value="₹12,45,000" accent="#16A34A"/>
-      <StatCard icon="🏷️" label="Platform Fee (4%)" value="₹49,800" accent="#D97706"/><StatCard icon="⏳" label="Pending Payouts" value="₹35,200" accent="#EA580C"/>
-      <StatCard icon="✅" label="Completed Payouts" value="₹9,41,600" accent="#16A34A"/>
+      <StatCard icon="💰" label="Wallet Balance" value="₹2,18,400"/><StatCard icon="📈" label="Total Earnings" value="₹12,45,000" accent="var(--semantic-success-text)"/>
+      <StatCard icon="🏷️" label="Platform Fee (4%)" value="₹49,800" accent="var(--semantic-warning-text)"/><StatCard icon="⏳" label="Pending Payouts" value="₹35,200" accent="var(--semantic-warning-text)"/>
+      <StatCard icon="✅" label="Completed Payouts" value="₹9,41,600" accent="var(--semantic-success-text)"/>
     </div>
     <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 28px',borderBottom:'1px solid var(--border-light)',borderTop:'1px solid var(--border-light)',flexWrap:'wrap',gap:'12px'}}>
       <div style={{display:'flex',gap:'8px'}}>
@@ -251,7 +256,7 @@ const ReviewsTab = ({d,roles}) => {
     <div style={{display:'flex',gap:'14px',padding:'20px 28px',flexWrap:'wrap'}}>
       <div style={{flex:'1 1 160px',minWidth:'160px',padding:'20px',borderRadius:'12px',border:'1px solid var(--border-light)',textAlign:'center'}}>
         <div style={{fontSize:'36px',fontWeight:'800',color:'var(--primary-blue)'}}>{avg}</div>
-        <div style={{display:'flex',justifyContent:'center',gap:'2px',margin:'6px 0'}}>{[1,2,3,4,5].map(s=><Star key={s} size={16} color="#F59E0B" fill={s<=Math.round(avg)?'#F59E0B':'none'}/>)}</div>
+        <div style={{display:'flex',justifyContent:'center',gap:'2px',margin:'6px 0'}}>{[1,2,3,4,5].map(s=><Star key={s} size={16} color="var(--semantic-warning-text)" fill={s<=Math.round(avg)?'var(--semantic-warning-text)':'none'}/>)}</div>
         <div style={{fontSize:'11px',color:'var(--text-lighter)',textTransform:'uppercase'}}>Combined Avg</div>
       </div>
       <div style={{flex:'1 1 120px',minWidth:'120px',padding:'20px',borderRadius:'12px',border:'1px solid var(--border-light)',textAlign:'center'}}>
@@ -261,7 +266,7 @@ const ReviewsTab = ({d,roles}) => {
     </div>
     <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><Th>Driver (Reviewed)</Th><Th>Company (Rated By)</Th><Th>Rating</Th><Th>Feedback</Th><Th>Trip ID</Th><Th>Date</Th></tr></thead>
       <tbody>{pg.map((r,i)=>(<TR key={i}><Td style={{fontWeight:'500'}}>{r.driver}</Td><Td>{r.company}</Td>
-        <Td><div style={{display:'flex',gap:'1px'}}>{[1,2,3,4,5].map(s=><Star key={s} size={12} color="#F59E0B" fill={s<=r.rating?'#F59E0B':'none'}/>)}</div></Td>
+        <Td><div style={{display:'flex',gap:'1px'}}>{[1,2,3,4,5].map(s=><Star key={s} size={12} color="var(--semantic-warning-text)" fill={s<=r.rating?'var(--semantic-warning-text)':'none'}/>)}</div></Td>
         <Td style={{maxWidth:'200px',overflow:'hidden',textOverflow:'ellipsis',color:'var(--text-muted)'}}>{r.comment}</Td><Td><Link id={r.tripId}/></Td><Td>{r.date}</Td></TR>))}</tbody>
     </table></div>
     <Pagination currentPage={page} totalPages={tp} onPageChange={setPage} totalItems={mockReviews.length}/>
@@ -278,11 +283,11 @@ const NetworkTab = ({d,roles}) => (
         </table>
       </div>
     </div>
-    {roles.isManagerOrAbove&&<div><SectionHead icon={<XCircle size={15} color="#DC2626"/>} title="Blocked Entities"/>
+    {roles.isManagerOrAbove&&<div><SectionHead icon={<XCircle size={15} color="var(--semantic-error-text)"/>} title="Blocked Entities"/>
       {mockNetwork.blocked.length===0?<div style={{padding:'20px',textAlign:'center',color:'var(--text-lighter)',fontSize:'13px'}}>No blocked entities</div>:
       <div style={{borderRadius:'10px',border:'1px solid var(--border-light)',overflow:'hidden'}}>
         <table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><Th>Company Name</Th><Th>Reason for Block</Th><Th>Blocked Date</Th></tr></thead>
-          <tbody>{mockNetwork.blocked.map((b,i)=>(<TR key={i}><Td style={{fontWeight:'500',color:'#DC2626'}}>{b.name}</Td><Td style={{color:'var(--text-muted)'}}>{b.reason}</Td><Td>{b.date}</Td></TR>))}</tbody>
+          <tbody>{mockNetwork.blocked.map((b,i)=>(<TR key={i}><Td style={{fontWeight:'500',color:'var(--semantic-error-text)'}}>{b.name}</Td><Td style={{color:'var(--text-muted)'}}>{b.reason}</Td><Td>{b.date}</Td></TR>))}</tbody>
         </table>
       </div>}
     </div>}
@@ -313,12 +318,12 @@ const RewardsTab = ({d,roles}) => {
   return (
     <div style={{padding:'24px 28px',display:'flex',flexDirection:'column',gap:'28px'}}>
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(240px, 1fr))',gap:'12px'}}>
-        <MiniStat label="Total Reward Points" value="1,250" color="var(--primary-blue)"/><MiniStat label="Redeemed Points" value="350" color="#D97706"/><MiniStat label="Referral Bonus" value="400" color="#16A34A"/>
+        <MiniStat label="Total Reward Points" value="1,250" color="var(--primary-blue)"/><MiniStat label="Redeemed Points" value="350" color="var(--semantic-warning-text)"/><MiniStat label="Referral Bonus" value="400" color="var(--semantic-success-text)"/>
       </div>
       <div><SectionHead icon={<Award size={15} color="var(--primary-blue)"/>} title="Reward History"/>
         <div style={{borderRadius:'10px',border:'1px solid var(--border-light)',overflow:'hidden'}}>
           <table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><Th>Event Description</Th><Th>Points</Th><Th>Date</Th></tr></thead>
-            <tbody>{mockRewards.map((r,i)=>(<TR key={i}><Td>{r.event}</Td><Td style={{fontWeight:'700',color:r.points.startsWith('+')?'#16A34A':'#DC2626'}}>{r.points}</Td><Td>{r.date}</Td></TR>))}</tbody>
+            <tbody>{mockRewards.map((r,i)=>(<TR key={i}><Td>{r.event}</Td><Td style={{fontWeight:'700',color:r.points.startsWith('+')?'var(--semantic-success-text)':'var(--semantic-error-text)'}}>{r.points}</Td><Td>{r.date}</Td></TR>))}</tbody>
           </table>
         </div>
       </div>

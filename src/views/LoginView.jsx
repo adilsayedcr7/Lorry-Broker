@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Eye, EyeOff, XCircle, Shield, Phone, Loader2, X, MessageSquare, Mail, RefreshCcw, CheckCircle2 } from 'lucide-react';
+import { Eye, EyeOff, XCircle, Shield, Phone, Loader2, X, MessageSquare, Mail, RefreshCcw, CheckCircle2, Sun, Moon } from 'lucide-react';
 import logoIcon from '../assets/logo-icon.png';
 
-const LoginView = ({ onLogin }) => {
+const LoginView = ({ onLogin, isDarkMode, toggleTheme }) => {
+  const theme = isDarkMode ? 'dark' : 'light';
+  const setTheme = toggleTheme;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -13,6 +15,28 @@ const LoginView = ({ onLogin }) => {
   const [mfaCode, setMfaCode] = useState(['', '', '', '', '', '']);
   const [showOtherMethods, setShowOtherMethods] = useState(false);
   const mfaInputsRef = useRef([]);
+
+  const colors = {
+    bg: isDarkMode ? '#020617' : '#F8FAFC',
+    panel: isDarkMode ? '#0f172a' : '#ffffff',
+    text: isDarkMode ? '#F8FAFC' : '#111827',
+    textSecondary: isDarkMode ? '#94a3b8' : '#64748b',
+    textLabel: isDarkMode ? '#cbd5e1' : '#334155',
+    border: isDarkMode ? '#334155' : '#e2e8f0',
+    inputBg: isDarkMode ? '#1e293b' : '#ffffff',
+    accent: isDarkMode ? '#3b82f6' : '#2563eb',
+    hoverAccent: isDarkMode ? '#60a5fa' : '#1d4ed8',
+    toggleBg: isDarkMode ? '#1e293b' : '#f1f5f9', 
+    toggleActiveBg: isDarkMode ? '#334155' : '#ffffff',
+    mutedBg: isDarkMode ? '#1e293b' : '#f8fafc',
+    disabledBg: isDarkMode ? '#1e293b' : '#bfdbfe', 
+    disabledText: isDarkMode ? '#475569' : '#ffffff',
+    successBg: isDarkMode ? 'rgba(16, 185, 129, 0.1)' : '#ecfdf5',
+    successText: isDarkMode ? '#34d399' : '#10b981'
+  };
+  
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const isFormValid = isEmailValid && password.length > 0;
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -80,12 +104,13 @@ const LoginView = ({ onLogin }) => {
     <div style={{
       width: '100vw',
       height: '100vh',
-      backgroundColor: '#F8FAFC', // The "Main Frame" background
+      backgroundColor: colors.bg, // The "Main Frame" background
       display: 'flex',
       gap: '20px', // The gap between the two panels
       padding: '20px', // Uniform padding around the main frame
       boxSizing: 'border-box',
-      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+      transition: 'all 0.3s ease'
     }}>
       
       {/* Left Panel: Image (Frame 1) */}
@@ -117,7 +142,7 @@ const LoginView = ({ onLogin }) => {
               alt="Ziptruck" 
               style={{ width: '64px', height: '64px', borderRadius: '16px', marginBottom: '16px', border: '2px solid rgba(255,255,255,0.2)' }} 
             />
-            <h1 style={{ fontSize: '32px', fontWeight: '800', marginBottom: '8px', letterSpacing: '-1px' }}>
+            <h1 style={{ fontSize: '32px', fontWeight: '600', marginBottom: '8px', letterSpacing: '-1px' }}>
               Ziptruck
             </h1>
             <p style={{ fontSize: '14px', fontWeight: '500', color: 'rgba(255,255,255,0.9)', letterSpacing: '0.2px' }}>
@@ -136,10 +161,27 @@ const LoginView = ({ onLogin }) => {
         alignItems: 'center',
         padding: '64px',
         position: 'relative',
-        backgroundColor: '#ffffff', // Pure white background for the login panel
+        backgroundColor: colors.panel, // Pure white background for the login panel
         borderRadius: '24px',
-        boxShadow: '0 4px 20px -2px rgba(0, 0, 0, 0.05)'
+        boxShadow: theme === 'light' ? '0 4px 20px -2px rgba(0, 0, 0, 0.05)' : 'none',
+        transition: 'all 0.3s ease'
       }}>
+        
+        {/* Theme Switcher Button */}
+        <button 
+          onClick={toggleTheme}
+          type="button"
+          style={{
+            position: 'absolute', top: '24px', right: '24px', width: '40px', height: '40px',
+            borderRadius: '50%', border: `1px solid ${colors.border}`, backgroundColor: colors.panel,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
+            transition: 'all 0.2s', color: colors.textSecondary, zIndex: 10
+          }}
+          onMouseOver={e=>e.currentTarget.style.borderColor = colors.accent}
+          onMouseOut={e=>e.currentTarget.style.borderColor = colors.border}
+        >
+          {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+        </button>
         
         <div style={{ width: '100%', maxWidth: '380px' }}>
             
@@ -148,10 +190,10 @@ const LoginView = ({ onLogin }) => {
             {(viewState === 'default' || viewState === 'error' || viewState === 'signing_in') && (
               <div style={{ animation: 'fadeIn 0.3s ease-out forwards' }}>
                 <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-                  <h2 style={{ fontSize: '24px', fontWeight: '700', color: '#111827', marginBottom: '8px', letterSpacing: '-0.5px' }}>
+                  <h2 style={{ fontSize: '24px', fontWeight: '600', color: colors.text, marginBottom: '8px', letterSpacing: '-0.5px' }}>
                     Sign in to Admin Console
                   </h2>
-                  <p style={{ fontSize: '13px', color: '#6b7280' }}>
+                  <p style={{ fontSize: '13px', color: colors.textSecondary }}>
                     Welcome back. Please enter your details
                   </p>
                 </div>
@@ -169,33 +211,33 @@ const LoginView = ({ onLogin }) => {
 
                 <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <label style={{ fontSize: '12px', fontWeight: '600', color: '#4b5563' }}>Email</label>
+                    <label style={{ fontSize: '12px', fontWeight: '600', color: colors.textLabel }}>Email</label>
                     <input 
                       type="email" required placeholder="Enter your email address" value={email}
                       onChange={(e) => { setEmail(e.target.value); if(viewState==='error') setViewState('default'); }}
                       style={{
-                        width: '100%', padding: '12px 16px', borderRadius: '8px', border: '1px solid #e5e7eb',
-                        fontSize: '14px', color: '#111827', outline: 'none', backgroundColor: '#ffffff',
-                        transition: 'all 0.2s', boxSizing: 'border-box'
+                        width: '100%', padding: '12px 16px', borderRadius: '12px', border: `1px solid ${colors.border}`,
+                        fontSize: '14px', color: colors.text, outline: 'none', backgroundColor: colors.inputBg,
+                        transition: 'all 0.2s', boxSizing: 'border-box', backgroundClip: 'padding-box'
                       }}
-                      onFocus={(e) => { e.currentTarget.style.borderColor = '#3b82f6'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(59, 130, 246, 0.1)'; }}
-                      onBlur={(e) => { e.currentTarget.style.borderColor = '#e5e7eb'; e.currentTarget.style.boxShadow = 'none'; }}
+                      onFocus={(e) => { e.currentTarget.style.borderColor = colors.accent; e.currentTarget.style.boxShadow = `0 0 0 3px ${colors.accent + '20'}`; }}
+                      onBlur={(e) => { e.currentTarget.style.borderColor = colors.border; e.currentTarget.style.boxShadow = 'none'; }}
                     />
                   </div>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <label style={{ fontSize: '12px', fontWeight: '600', color: '#4b5563' }}>Password</label>
+                    <label style={{ fontSize: '12px', fontWeight: '600', color: colors.textLabel }}>Password</label>
                     <div style={{ position: 'relative' }}>
                       <input 
                         type={showPassword ? "text" : "password"} required placeholder="Enter your password" value={password}
                         onChange={(e) => { setPassword(e.target.value); if(viewState==='error') setViewState('default'); }}
                         style={{
-                          width: '100%', padding: '12px 40px 12px 16px', borderRadius: '8px', border: '1px solid #e5e7eb',
-                          fontSize: '14px', color: '#111827', outline: 'none', backgroundColor: '#ffffff',
-                          transition: 'all 0.2s', boxSizing: 'border-box'
+                          width: '100%', padding: '12px 40px 12px 16px', borderRadius: '12px', border: `1px solid ${colors.border}`,
+                          fontSize: '14px', color: colors.text, outline: 'none', backgroundColor: colors.inputBg,
+                          transition: 'all 0.2s', boxSizing: 'border-box', backgroundClip: 'padding-box'
                         }}
-                        onFocus={(e) => { e.currentTarget.style.borderColor = '#3b82f6'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(59, 130, 246, 0.1)'; }}
-                        onBlur={(e) => { e.currentTarget.style.borderColor = '#e5e7eb'; e.currentTarget.style.boxShadow = 'none'; }}
+                        onFocus={(e) => { e.currentTarget.style.borderColor = colors.accent; e.currentTarget.style.boxShadow = `0 0 0 3px ${colors.accent + '20'}`; }}
+                        onBlur={(e) => { e.currentTarget.style.borderColor = colors.border; e.currentTarget.style.boxShadow = 'none'; }}
                       />
                       <button 
                         type="button" onClick={() => setShowPassword(!showPassword)}
@@ -211,28 +253,36 @@ const LoginView = ({ onLogin }) => {
                       <input 
                         type="checkbox" id="keepLogged" checked={keepLogged}
                         onChange={(e) => setKeepLogged(e.target.checked)}
-                        style={{ width: '16px', height: '16px', borderRadius: '4px', border: '1px solid #d1d5db', cursor: 'pointer' }}
+                        style={{ 
+                          width: '16px', height: '16px', borderRadius: '4px', 
+                          border: `1px solid ${colors.border}`, cursor: 'pointer',
+                          backgroundColor: colors.inputBg, accentColor: colors.accent
+                        }}
                       />
-                      <label htmlFor="keepLogged" style={{ fontSize: '12px', color: '#6b7280', cursor: 'pointer', userSelect: 'none' }}>
+                      <label htmlFor="keepLogged" style={{ fontSize: '12px', color: colors.textSecondary, cursor: 'pointer', userSelect: 'none' }}>
                         Keep me logged in
                       </label>
                     </div>
                     {/* Re-added Forgot Password based on spec clarification */}
-                    <span style={{ fontSize: '12px', color: '#4b5563', cursor: 'pointer', fontWeight: '500' }}>
+                    <span style={{ fontSize: '12px', color: colors.textSecondary, cursor: 'pointer', fontWeight: '500' }}>
                       Forgot Password?
                     </span>
                   </div>
 
-                  <button 
-                    type="submit" disabled={viewState === 'signing_in'}
-                    style={{
-                      width: '100%', padding: '14px', marginTop: '8px',
-                      backgroundColor: viewState === 'signing_in' ? '#2563eb' : '#8daaff', 
-                      color: 'white', border: 'none', borderRadius: '8px',
-                      fontSize: '14px', fontWeight: '600', cursor: viewState === 'signing_in' ? 'wait' : 'pointer',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-                      transition: 'background-color 0.2s',
-                    }}
+              <button 
+                type="submit" 
+                disabled={viewState === 'signing_in' || !isFormValid}
+                style={{
+                  width: '100%', padding: '14px', marginTop: '8px',
+                  backgroundColor: viewState === 'signing_in' ? colors.hoverAccent : (isFormValid ? colors.accent : colors.disabledBg), 
+                  color: isFormValid ? 'white' : colors.disabledText, border: 'none', borderRadius: '12px',
+                  fontSize: '14px', fontWeight: '600', 
+                  cursor: viewState === 'signing_in' ? 'wait' : (isFormValid ? 'pointer' : 'not-allowed'),
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+                  transition: 'all 0.2s'
+                }}
+                    onMouseOver={(e) => { if(viewState !== 'signing_in' && isFormValid) e.currentTarget.style.backgroundColor = colors.hoverAccent; }}
+                    onMouseOut={(e) => { if(viewState !== 'signing_in' && isFormValid) e.currentTarget.style.backgroundColor = colors.accent; }}
                   >
                     {viewState === 'signing_in' ? (
                       <>Signing In... <Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} /></>
@@ -247,90 +297,105 @@ const LoginView = ({ onLogin }) => {
             {/* ====== MFA FLOW ====== */}
 
             {(viewState === 'mfa_prompt' || viewState === 'mfa_success') && (
-              <div style={{ animation: 'fadeIn 0.3s ease-out forwards', textAlign: 'center' }}>
-                <h2 style={{ fontSize: '24px', fontWeight: '700', color: '#111827', marginBottom: '8px', letterSpacing: '-0.5px' }}>
+              <div style={{ animation: 'fadeIn 0.3s ease-out forwards', textAlign: 'center', width: '100%', maxWidth: '440px', margin: '0 auto' }}>
+                <h2 style={{ fontSize: '28px', fontWeight: '600', color: colors.text, marginBottom: '12px', letterSpacing: '-1px' }}>
                   Two-Factor Authentication
                 </h2>
-                <p style={{ fontSize: '13px', color: '#6b7280', marginBottom: '32px' }}>
+                <p style={{ fontSize: '15px', color: colors.textSecondary, marginBottom: '40px', fontWeight: '400' }}>
                   Enter the 6-digit code from your Authenticator App
                 </p>
 
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginBottom: '32px' }}>
-                  {[0, 1, 2].map((i) => (
-                    <input
-                      key={`mfa1-${i}`}
-                      ref={(el) => (mfaInputsRef.current[i] = el)}
-                      type="text" maxLength={1} value={mfaCode[i]}
-                      onChange={(e) => handleMfaChange(i, e.target.value)}
-                      onKeyDown={(e) => handleMfaKeyDown(i, e)}
-                      style={{
-                        width: '44px', height: '44px', textAlign: 'center', fontSize: '18px', fontWeight: '600',
-                        color: viewState === 'mfa_success' ? '#166534' : '#111827',
-                        border: '1px solid #e5e7eb', borderRadius: '8px', outline: 'none',
-                        transition: 'all 0.2s'
-                      }}
-                      onFocus={(e) => { e.currentTarget.style.borderColor = '#3b82f6'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(59, 130, 246, 0.1)'; }}
-                      onBlur={(e) => { e.currentTarget.style.borderColor = '#e5e7eb'; e.currentTarget.style.boxShadow = 'none'; }}
-                    />
-                  ))}
-                  
-                  <div style={{ width: '4px', height: '4px', borderRadius: '50%', backgroundColor: '#d1d5db', margin: '0 8px' }} />
-                  
-                  {[3, 4, 5].map((i) => (
-                    <input
-                      key={`mfa2-${i}`}
-                      ref={(el) => (mfaInputsRef.current[i] = el)}
-                      type="text" maxLength={1} value={mfaCode[i]}
-                      onChange={(e) => handleMfaChange(i, e.target.value)}
-                      onKeyDown={(e) => handleMfaKeyDown(i, e)}
-                      style={{
-                        width: '44px', height: '44px', textAlign: 'center', fontSize: '18px', fontWeight: '600',
-                        color: viewState === 'mfa_success' ? '#166534' : '#111827',
-                        border: '1px solid #e5e7eb', borderRadius: '8px', outline: 'none',
-                        transition: 'all 0.2s'
-                      }}
-                      onFocus={(e) => { e.currentTarget.style.borderColor = '#3b82f6'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(59, 130, 246, 0.1)'; }}
-                      onBlur={(e) => { e.currentTarget.style.borderColor = '#e5e7eb'; e.currentTarget.style.boxShadow = 'none'; }}
-                    />
-                  ))}
-                </div>
-
-                {viewState === 'mfa_success' ? (
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#dcfce7', padding: '6px 12px', borderRadius: '20px', border: '1px solid #bbf7d0', animation: 'fadeIn 0.3s ease-out' }}>
-                     <CheckCircle2 size={14} color="#16a34a" />
-                     <span style={{ fontSize: '12px', fontWeight: '600', color: '#166534' }}>Code verified successfully</span>
-                  </div>
-                ) : (
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'relative' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', position: 'relative' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '20px', marginBottom: '40px' }}>
                     
-                    <button 
-                      onClick={() => setShowOtherMethods(!showOtherMethods)}
-                      style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'none', border: 'none', color: '#6b7280', fontSize: '12px', cursor: 'pointer', padding: '0', textDecoration: 'underline' }}
-                    >
-                      <Shield size={14} /> Try using other methods
-                    </button>
-
-                    {showOtherMethods && (
-                      <div style={{
-                        position: 'absolute', top: '30px', left: 0, width: '160px',
-                        backgroundColor: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '8px',
-                        boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)', zIndex: 10, padding: '8px'
-                      }}>
-                         <button style={{ width: '100%', padding: '8px', display: 'flex', alignItems: 'center', gap: '8px', background: 'none', border: 'none', textAlign: 'left', fontSize: '12px', color: '#4b5563', borderRadius: '4px', cursor: 'pointer' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='#f3f4f6'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>
-                           <MessageSquare size={14} color="#9ca3af" /> Mobile Number
-                         </button>
-                         <button style={{ width: '100%', padding: '8px', display: 'flex', alignItems: 'center', gap: '8px', background: 'none', border: 'none', textAlign: 'left', fontSize: '12px', color: '#4b5563', borderRadius: '4px', cursor: 'pointer' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='#f3f4f6'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>
-                           <Mail size={14} color="#9ca3af" /> Email Address
-                         </button>
-                      </div>
-                    )}
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#eff6ff', padding: '4px 10px', borderRadius: '20px', border: '1px solid #bfdbfe' }}>
-                      <RefreshCcw size={12} color="#3b82f6" />
-                      <span style={{ fontSize: '11px', fontWeight: '600', color: '#3b82f6' }}>Expires in 30s</span>
+                    {/* Group 1: Digits 0-2 */}
+                    <div style={{ display: 'flex', border: `1px solid ${colors.border}`, borderRadius: '16px', overflow: 'hidden', backgroundColor: colors.inputBg, boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
+                      {[0, 1, 2].map((i) => (
+                        <input
+                          key={`mfa1-${i}`}
+                          ref={(el) => (mfaInputsRef.current[i] = el)}
+                          type="text" maxLength={1} value={mfaCode[i]}
+                          onChange={(e) => handleMfaChange(i, e.target.value)}
+                          onKeyDown={(e) => handleMfaKeyDown(i, e)}
+                          style={{
+                            width: '56px', height: '64px', textAlign: 'center', fontSize: '24px', fontWeight: '600',
+                            color: colors.text,
+                            border: 'none', borderRight: i < 2 ? `1px solid ${colors.border}` : 'none', outline: 'none',
+                            transition: 'all 0.2s', backgroundColor: 'transparent'
+                          }}
+                          onFocus={(e) => { e.currentTarget.parentElement.style.borderColor = colors.accent; e.currentTarget.parentElement.style.boxShadow = `0 0 0 4px ${colors.accent + '20'}`; }}
+                          onBlur={(e) => { e.currentTarget.parentElement.style.borderColor = colors.border; e.currentTarget.parentElement.style.boxShadow = '0 1px 2px rgba(0,0,0,0.05)'; }}
+                        />
+                      ))}
+                    </div>
+                    
+                    {/* Central Separator */}
+                    <div style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#cbd5e1' }} />
+                    
+                    {/* Group 2: Digits 3-5 */}
+                    <div style={{ display: 'flex', border: `1px solid ${colors.border}`, borderRadius: '16px', overflow: 'hidden', backgroundColor: colors.inputBg, boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
+                      {[3, 4, 5].map((i) => (
+                        <input
+                          key={`mfa2-${i}`}
+                          ref={(el) => (mfaInputsRef.current[i] = el)}
+                          type="text" maxLength={1} value={mfaCode[i]}
+                          onChange={(e) => handleMfaChange(i, e.target.value)}
+                          onKeyDown={(e) => handleMfaKeyDown(i, e)}
+                          style={{
+                            width: '56px', height: '64px', textAlign: 'center', fontSize: '24px', fontWeight: '600',
+                            color: colors.text,
+                            border: 'none', borderRight: i < 5 ? `1px solid ${colors.border}` : 'none', outline: 'none',
+                            transition: 'all 0.2s', backgroundColor: 'transparent'
+                          }}
+                          onFocus={(e) => { e.currentTarget.parentElement.style.borderColor = colors.accent; e.currentTarget.parentElement.style.boxShadow = `0 0 0 4px ${colors.accent + '20'}`; }}
+                          onBlur={(e) => { e.currentTarget.parentElement.style.borderColor = colors.border; e.currentTarget.parentElement.style.boxShadow = '0 1px 2px rgba(0,0,0,0.05)'; }}
+                        />
+                      ))}
                     </div>
                   </div>
-                )}
+
+                  {viewState === 'mfa_success' ? (
+                    <div style={{
+                      display: 'inline-flex', alignItems: 'center', gap: '8px',
+                      padding: '10px 24px', backgroundColor: colors.successBg, borderRadius: '30px',
+                      border: `1px solid ${theme === 'dark' ? 'rgba(52, 211, 153, 0.2)' : '#d1fae5'}`,
+                      animation: 'fadeIn 0.4s ease-out'
+                    }}>
+                      <CheckCircle2 size={18} color={colors.successText} />
+                      <span style={{ fontSize: '14px', fontWeight: '600', color: colors.successText }}>Code verified successfully</span>
+                    </div>
+                  ) : (
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', position: 'relative', marginTop: '4px' }}>
+                      
+                      <button 
+                        onClick={() => setShowOtherMethods(!showOtherMethods)}
+                        style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'none', border: 'none', color: colors.textSecondary, fontSize: '13px', fontWeight: '500', cursor: 'pointer', padding: '0', textDecoration: 'underline' }}
+                      >
+                        <Shield size={15} /> Try using other methods
+                      </button>
+
+                      {showOtherMethods && (
+                        <div style={{
+                          position: 'absolute', top: '32px', left: 0, width: '180px',
+                          backgroundColor: colors.panel, border: `1px solid ${colors.border}`, borderRadius: '12px',
+                          boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)', zIndex: 10, padding: '8px', textAlign: 'left'
+                        }}>
+                           <button style={{ width: '100%', padding: '10px', display: 'flex', alignItems: 'center', gap: '10px', background: 'none', border: 'none', textAlign: 'left', fontSize: '13px', color: colors.text, borderRadius: '8px', cursor: 'pointer' }} onMouseOver={e=>e.currentTarget.style.backgroundColor=colors.mutedBg} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>
+                             <MessageSquare size={14} color="#9ca3af" /> Mobile Number
+                           </button>
+                           <button style={{ width: '100%', padding: '10px', display: 'flex', alignItems: 'center', gap: '10px', background: 'none', border: 'none', textAlign: 'left', fontSize: '13px', color: colors.text, borderRadius: '8px', cursor: 'pointer' }} onMouseOver={e=>e.currentTarget.style.backgroundColor=colors.mutedBg} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>
+                             <Mail size={14} color="#9ca3af" /> Email Address
+                           </button>
+                        </div>
+                      )}
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: colors.mutedBg, padding: '8px 16px', borderRadius: '30px', border: `1px solid ${colors.border}`, color: colors.textSecondary, fontSize: '12px', fontWeight: '600' }}>
+                        <RefreshCcw size={14} color="#9ca3af" />
+                        <span>Expires in 30s</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 
@@ -342,20 +407,20 @@ const LoginView = ({ onLogin }) => {
                   {/* Simulating Hexagon icon loosely using standard shield alert */}
                   <Shield size={32} strokeWidth={1.5} />
                 </div>
-                <h2 style={{ fontSize: '20px', fontWeight: '700', color: '#111827', marginBottom: '12px', letterSpacing: '-0.5px' }}>
+                <h2 style={{ fontSize: '20px', fontWeight: '600', color: colors.text, marginBottom: '12px', letterSpacing: '-0.5px' }}>
                   Account temporarily locked
                 </h2>
-                <p style={{ fontSize: '12px', color: '#6b7280', lineHeight: '1.6', marginBottom: '16px' }}>
+                <p style={{ fontSize: '12px', color: colors.textSecondary, lineHeight: '1.6', marginBottom: '16px' }}>
                   For security reasons, your account has<br/>been temporarily locked.
                 </p>
-                <p style={{ fontSize: '12px', color: '#9ca3af', marginBottom: '32px' }}>
+                <p style={{ fontSize: '12px', color: theme === 'light' ? '#9ca3af' : 'rgba(255,255,255,0.4)', marginBottom: '32px' }}>
                   To regain access, please contact support.
                 </p>
                 <button style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
                   width: '60%', padding: '10px', margin: '0 auto',
-                  backgroundColor: '#ffffff', color: '#3b82f6',
-                  border: '1px solid #bfdbfe', borderRadius: '8px',
+                  backgroundColor: colors.panel, color: colors.accent,
+                  border: `1px solid ${theme === 'light' ? '#bfdbfe' : colors.border}`, borderRadius: '8px',
                   fontSize: '13px', fontWeight: '500', cursor: 'pointer',
                   marginBottom: '16px', transition: 'all 0.2s'
                 }}>
@@ -363,7 +428,7 @@ const LoginView = ({ onLogin }) => {
                 </button>
                 <button 
                   onClick={() => setViewState('default')} // For demo purposes to loop back
-                  style={{ background: 'none', border: 'none', color: '#3b82f6', fontSize: '11px', textDecoration: 'underline', cursor: 'pointer' }}
+                  style={{ background: 'none', border: 'none', color: colors.accent, fontSize: '11px', textDecoration: 'underline', cursor: 'pointer' }}
                 >
                   Or contact support via email
                 </button>
@@ -375,7 +440,7 @@ const LoginView = ({ onLogin }) => {
           {/* Footer Text */}
           <div style={{
             position: 'absolute', bottom: '24px', left: '0', right: '0',
-            textAlign: 'center', fontSize: '10px', color: '#9ca3af',
+            textAlign: 'center', fontSize: '10px', color: colors.textSecondary,
             display: 'flex', justifyContent: 'center', gap: '12px', fontWeight: '500'
           }}>
             <span>© 2026 Ziptruck. Internal System Only.</span>
@@ -389,6 +454,21 @@ const LoginView = ({ onLogin }) => {
         {`
           @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
           @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+          /* Custom Scrollbar for better consistency */
+          ::-webkit-scrollbar { width: 6px; }
+          ::-webkit-scrollbar-track { background: transparent; }
+          ::-webkit-scrollbar-thumb { background: ${theme === 'light' ? '#e2e8f0' : '#334155'}; borderRadius: 10px; }
+
+          /* Browser Autofill Overrides */
+          input:-webkit-autofill,
+          input:-webkit-autofill:hover, 
+          input:-webkit-autofill:focus, 
+          input:-webkit-autofill:active {
+            -webkit-box-shadow: 0 0 0 30px ${colors.inputBg} inset !important;
+            -webkit-text-fill-color: ${colors.text} !important;
+            transition: background-color 5000s ease-in-out 0s;
+          }
 
           @media (max-width: 1024px) {
             .login-left-panel {

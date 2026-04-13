@@ -3,14 +3,26 @@ import { MapPin, Clock, Package, Truck, CreditCard, CheckCircle, XCircle, AlertT
 
 /* ===== SHARED PRIMITIVES ===== */
 const PER_PAGE = 10;
-const Badge = ({ status }) => { const m = { Active:'#2563EB',Completed:'#16A34A',Paid:'#16A34A',Success:'#16A34A',Approved:'#16A34A',Verified:'#16A34A',Released:'#16A34A',Funded:'#16A34A','Fully Released':'#16A34A','Yes':'#16A34A',Pending:'#D97706','In Escrow':'#D97706','Partially Released':'#D97706','In Progress':'#D97706','On Hold':'#D97706','Under Investigation':'#D97706',Cancelled:'#DC2626',Failed:'#DC2626',Rejected:'#DC2626',Frozen:'#DC2626','N/A':'#64748B',Open:'#2563EB',Escalated:'#EA580C',Resolved:'#16A34A',Breakdown:'#DC2626',Accident:'#DC2626',Emergency:'#DC2626',Other:'#64748B',No:'#DC2626',Fuel:'#2563EB',Toll:'#7C3AED',Food:'#D97706',Maintenance:'#EA580C' }; const c = m[status] || '#64748B'; return <span style={{ fontSize: '11px', fontWeight: '600', padding: '3px 10px', borderRadius: '20px', backgroundColor: `${c}12`, color: c, border: `1px solid ${c}25`, whiteSpace: 'nowrap', display: 'inline-block' }}>{status}</span>; };
+const Badge = ({ status }) => { 
+  const m = { 
+    Active:'info', Completed:'success', Paid:'success', Success:'success', Approved:'success', Verified:'success', Released:'success', Funded:'success', 'Fully Released':'success', 'Yes':'success', 
+    Pending:'warning', 'In Escrow':'warning', 'Partially Released':'warning', 'In Progress':'warning', 'On Hold':'warning', 'Under Investigation':'warning', 
+    Cancelled:'error', Failed:'error', Rejected:'error', Frozen:'error', Breakdown:'error', Accident:'error', Emergency:'error', No:'error',
+    'N/A':'muted', Other':'muted', Open:'info', Escalated:'warning', Resolved:'success', Fuel:'info', Toll:'info', Food:'warning', Maintenance:'warning' 
+  }; 
+  const p = m[status] || 'muted'; 
+  const text = p === 'muted' ? 'var(--text-muted)' : `var(--semantic-${p}-text)`;
+  const bg = p === 'muted' ? 'var(--bg-color)' : `var(--semantic-${p}-bg)`;
+  const border = p === 'muted' ? 'var(--border-medium)' : `var(--semantic-${p}-border)`;
+  return <span style={{ fontSize: '11px', fontWeight: '600', padding: '3px 10px', borderRadius: '20px', backgroundColor: bg, color: text, border: `1px solid ${border}`, whiteSpace: 'nowrap', display: 'inline-block' }}>{status}</span>; 
+};
 const Th = ({ children, style: s }) => (<th style={{ padding: '11px 16px', fontSize: '11px', fontWeight: '600', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.5px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)', whiteSpace: 'nowrap', backgroundColor: 'var(--bg-color)', ...s }}>{children}</th>);
 const Td = ({ children, style: s }) => (<td style={{ padding: '12px 16px', color: 'var(--text-main)', whiteSpace: 'nowrap', fontSize: '13px', borderBottom: '1px solid var(--border-light)', ...s }}>{children}</td>);
 const TR = ({ children }) => (<tr style={{ transition: 'background 0.1s' }} onMouseOver={e => e.currentTarget.style.backgroundColor = 'var(--bg-color)'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'transparent'}>{children}</tr>);
 const Link = ({ id }) => <span style={{ color: 'var(--primary-blue)', fontWeight: '600', cursor: 'pointer', fontSize: '13px' }}>{id}</span>;
 const Btn = ({ icon, label, primary, danger }) => (<button style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '5px 12px', borderRadius: '6px', border: `1px solid ${danger ? '#FECACA' : primary ? 'var(--primary-blue)' : 'var(--border-medium)'}`, backgroundColor: danger ? '#FEF2F2' : primary ? 'var(--primary-blue)' : 'var(--card-bg)', color: danger ? '#DC2626' : primary ? 'white' : 'var(--text-main)', fontSize: '11px', fontWeight: '500', cursor: 'pointer', whiteSpace: 'nowrap' }}>{icon} {label}</button>);
 const SectionHead = ({ icon, title }) => (<h3 style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', margin: '0 0 16px 0', textTransform: 'uppercase', letterSpacing: '0.4px', display: 'flex', alignItems: 'center', gap: '8px' }}>{icon} {title}</h3>);
-const InfoRow = ({ label, value, note, warn }) => (<div style={{ padding: '6px 0' }}><div style={{ fontSize: '11px', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: '4px' }}>{label}</div><div style={{ fontSize: '13px', color: warn ? '#DC2626' : 'var(--text-main)', fontWeight: '500' }}>{value} {note && <span style={{ fontSize: '10px', color: '#16A34A', marginLeft: '6px', fontWeight: '600' }}>{note}</span>}</div></div>);
+const InfoRow = ({ label, value, note, warn }) => (<div style={{ padding: '6px 0' }}><div style={{ fontSize: '11px', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: '4px' }}>{label}</div><div style={{ fontSize: '13px', color: warn ? 'var(--semantic-error-text)' : 'var(--text-main)', fontWeight: '500' }}>{value} {note && <span style={{ fontSize: '10px', color: 'var(--semantic-success-text)', marginLeft: '6px', fontWeight: '600' }}>{note}</span>}</div></div>);
 const MiniStat = ({ label, value, color, icon }) => (<div style={{ padding: '16px 20px', borderRadius: '12px', border: '1px solid var(--border-light)', backgroundColor: 'var(--card-bg)', flex: '1 1 200px', minWidth: '180px' }}><div style={{ fontSize: '10px', color: 'var(--text-lighter)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '5px' }}>{icon && <span style={{ fontSize: '13px' }}>{icon}</span>}{label}</div><div style={{ fontSize: '20px', fontWeight: '700', color: color || 'var(--primary-blue)', letterSpacing: '-0.3px' }}>{value}</div></div>);
 const SearchInput = ({ value, onChange, placeholder }) => (<div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '7px 14px', borderRadius: '8px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)', minWidth: '220px' }}><Search size={14} color="var(--text-lighter)" /><input value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder || 'Search...'} style={{ border: 'none', outline: 'none', fontSize: '12px', color: 'var(--text-main)', backgroundColor: 'transparent', width: '100%' }} /></div>);
 const Pagination = ({ currentPage, totalPages, onPageChange, totalItems }) => (<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 28px', borderTop: '1px solid var(--border-light)', backgroundColor: 'var(--bg-color)', marginTop: 'auto' }}><span style={{ fontSize: '12px', color: 'var(--text-lighter)' }}>Showing {Math.min((currentPage - 1) * PER_PAGE + 1, totalItems)}–{Math.min(currentPage * PER_PAGE, totalItems)} of {totalItems}</span><div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><PgBtn onClick={() => onPageChange(Math.max(1, currentPage - 1))} disabled={currentPage === 1}><ChevronLeft size={14} /></PgBtn>{Array.from({ length: Math.min(totalPages, 5) }, (_, i) => { let p; if (totalPages <= 5) p = i + 1; else if (currentPage <= 3) p = i + 1; else if (currentPage >= totalPages - 2) p = totalPages - 4 + i; else p = currentPage - 2 + i; return <PgBtn key={p} onClick={() => onPageChange(p)} active={p === currentPage}>{p}</PgBtn>; })}<PgBtn onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))} disabled={currentPage >= totalPages}><ChevronRight size={14} /></PgBtn></div></div>);
@@ -46,11 +58,11 @@ const TripOverviewTab = ({ t, roles }) => {
     </div>
     <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
       <MiniStat icon="🕐" label="Trip Duration" value="1d 14h 30m" />
-      {roles.isManagerOrAbove && <MiniStat icon="⏱️" label="Delay" value="45 min" color="#D97706" />}
+      {roles.isManagerOrAbove && <MiniStat icon="⏱️" label="Delay" value="45 min" color="var(--semantic-warning-text)" />}
       <MiniStat icon="📏" label="Distance (est.)" value="1,450 km" />
     </div>
-    {isCancelled && (<div style={{ borderRadius: '12px', border: '1px solid #FECACA', backgroundColor: '#FEF2F2', padding: '20px 24px' }}>
-      <SectionHead icon={<XCircle size={15} color="#DC2626" />} title="Cancellation Details" />
+    {isCancelled && (<div style={{ borderRadius: '12px', border: '1px solid var(--semantic-error-border)', backgroundColor: 'var(--semantic-error-bg)', padding: '20px 24px' }}>
+      <SectionHead icon={<XCircle size={15} color="var(--semantic-error-text)" />} title="Cancellation Details" />
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px 32px' }}>
         <InfoRow label="Cancellation Reason" value="Cargo not ready at pickup" warn />
         <InfoRow label="Cancelled By" value="Company — Reliance Retail" />
@@ -121,9 +133,9 @@ const PaymentTab = ({ t, roles }) => {
   return (<div style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: '28px' }}>
     <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
       <MiniStat icon="💰" label="Trip Amount" value={`₹${amt.toLocaleString('en-IN')}`} />
-      <MiniStat icon="📥" label="Advance (30%)" value={`₹${Math.round(amt * 0.3).toLocaleString('en-IN')}`} color="#2563EB" />
-      <MiniStat icon="📤" label="Balance (70%)" value={`₹${Math.round(amt * 0.7).toLocaleString('en-IN')}`} color="#D97706" />
-      <MiniStat icon="🏦" label="Platform Fee (4%)" value={`₹${Math.round(amt * 0.04).toLocaleString('en-IN')}`} color="#7C3AED" />
+      <MiniStat icon="📥" label="Advance (30%)" value={`₹${Math.round(amt * 0.3).toLocaleString('en-IN')}`} color="var(--primary-blue)" />
+      <MiniStat icon="📤" label="Balance (70%)" value={`₹${Math.round(amt * 0.7).toLocaleString('en-IN')}`} color="var(--semantic-warning-text)" />
+      <MiniStat icon="🏦" label="Platform Fee (4%)" value={`₹${Math.round(amt * 0.04).toLocaleString('en-IN')}`} color="var(--primary-blue)" />
     </div>
     <div><SectionHead icon={<CreditCard size={15} color="var(--primary-blue)" />} title="Payment Details" />
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 32px' }}>
@@ -154,19 +166,19 @@ const MilestonesTab = ({ t, roles }) => {
     { label: 'DELIVERED', time: t.status === 'Completed' ? '12 Jan 2026, 08:00 PM' : '—', status: t.status === 'Completed' ? 'done' : 'pending' },
     { label: 'TRIP CLOSED', time: t.status === 'Completed' ? '12 Jan 2026, 08:30 PM' : '—', status: t.status === 'Completed' ? 'done' : 'pending' },
   ];
-  const mColors = { done: '#16A34A', current: '#2563EB', pending: '#CBD5E1' };
+  const mColors = { done: 'var(--semantic-success-text)', current: 'var(--primary-blue)', pending: 'var(--text-lighter)' };
   return (<div style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: '28px' }}>
     <div><SectionHead icon={<Clock size={15} color="var(--primary-blue)" />} title="Trip Timeline" />
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0', marginLeft: '6px' }}>
         {milestones.map((m, i) => (<div key={i} style={{ display: 'flex', gap: '16px', minHeight: '54px' }}>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '20px' }}>
-            <div style={{ width: '14px', height: '14px', borderRadius: '50%', backgroundColor: mColors[m.status], border: m.status === 'current' ? '3px solid #BFDBFE' : '3px solid var(--card-bg)', boxShadow: `0 0 0 1px ${mColors[m.status]}`, flexShrink: 0, zIndex: 1 }} />
-            {i < milestones.length - 1 && <div style={{ width: '2px', flex: 1, backgroundColor: m.status === 'pending' ? '#E2E8F0' : '#16A34A', marginTop: '-1px' }} />}
+            <div style={{ width: '14px', height: '14px', borderRadius: '50%', backgroundColor: mColors[m.status], border: m.status === 'current' ? '3px solid var(--primary-light)' : '3px solid var(--card-bg)', boxShadow: `0 0 0 1px ${mColors[m.status]}`, flexShrink: 0, zIndex: 1 }} />
+            {i < milestones.length - 1 && <div style={{ width: '2px', flex: 1, backgroundColor: m.status === 'pending' ? 'var(--border-light)' : 'var(--semantic-success-text)', marginTop: '-1px' }} />}
           </div>
           <div style={{ paddingBottom: '12px' }}>
             <div style={{ fontSize: '12px', fontWeight: '600', color: m.status === 'pending' ? 'var(--text-lighter)' : 'var(--text-main)', letterSpacing: '0.3px' }}>{m.label}</div>
             <div style={{ fontSize: '12px', color: 'var(--text-lighter)', marginTop: '2px' }}>{m.time}</div>
-            {m.note && <div style={{ fontSize: '11px', color: '#16A34A', marginTop: '2px', fontWeight: '500' }}>{m.note}</div>}
+            {m.note && <div style={{ fontSize: '11px', color: 'var(--semantic-success-text)', marginTop: '2px', fontWeight: '500' }}>{m.note}</div>}
           </div>
         </div>))}
       </div>
@@ -203,14 +215,14 @@ const GPSTab = ({ t, roles }) => {
       <span style={{ fontSize: '11px', color: 'var(--text-lighter)' }}>Real-time driver tracking will appear here</span>
     </div>
     <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-      <MiniStat icon="📍" label="Current Position" value="19.076°N, 72.877°E" /><MiniStat icon="📡" label="Last GPS Update" value={t.lastGPS || '5 min ago'} color={t.status === 'Active' ? '#16A34A' : '#64748B'} />
-      <MiniStat icon="📏" label="Distance Covered" value="845 km" /><MiniStat icon="⏰" label="ETA" value="6h 30m" color="#2563EB" />
+      <MiniStat icon="📍" label="Current Position" value="19.076°N, 72.877°E" /><MiniStat icon="📡" label="Last GPS Update" value={t.lastGPS || '5 min ago'} color={t.status === 'Active' ? 'var(--semantic-success-text)' : 'var(--text-muted)'} />
+      <MiniStat icon="📏" label="Distance Covered" value="845 km" /><MiniStat icon="⏰" label="ETA" value="6h 30m" color="var(--primary-blue)" />
       <MiniStat icon="🚗" label="Speed" value="62 km/h" />
     </div>
     <div><SectionHead icon={<Clock size={15} color="var(--primary-blue)" />} title="Location History" />
       <div style={{ borderRadius: '10px', border: '1px solid var(--border-light)', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '600px' }}><thead><tr><Th>Timestamp</Th><Th>Latitude</Th><Th>Longitude</Th><Th>Speed</Th><Th>Event</Th></tr></thead>
-          <tbody>{[{ ts: '12 Jan 2026, 02:15 PM', lat: '19.076', lng: '72.877', speed: '62 km/h', ev: 'Moving' }, { ts: '12 Jan 2026, 01:30 PM', lat: '19.234', lng: '73.012', speed: '0 km/h', ev: '⏸ Idle — 45 min' }, { ts: '12 Jan 2026, 12:45 PM', lat: '19.456', lng: '73.345', speed: '58 km/h', ev: 'Moving' }, { ts: '12 Jan 2026, 11:00 AM', lat: '19.789', lng: '73.678', speed: '65 km/h', ev: 'Moving' }].map((r, i) => (<TR key={i}><Td>{r.ts}</Td><Td>{r.lat}</Td><Td>{r.lng}</Td><Td>{r.speed}</Td><Td><span style={{ fontSize: '12px', color: r.ev.includes('Idle') ? '#D97706' : '#16A34A', fontWeight: '500' }}>{r.ev}</span></Td></TR>))}</tbody>
+          <tbody>{[{ ts: '12 Jan 2026, 02:15 PM', lat: '19.076', lng: '72.877', speed: '62 km/h', ev: 'Moving' }, { ts: '12 Jan 2026, 01:30 PM', lat: '19.234', lng: '73.012', speed: '0 km/h', ev: '⏸ Idle — 45 min' }, { ts: '12 Jan 2026, 12:45 PM', lat: '19.456', lng: '73.345', speed: '58 km/h', ev: 'Moving' }, { ts: '12 Jan 2026, 11:00 AM', lat: '19.789', lng: '73.678', speed: '65 km/h', ev: 'Moving' }].map((r, i) => (<TR key={i}><Td>{r.ts}</Td><Td>{r.lat}</Td><Td>{r.lng}</Td><Td>{r.speed}</Td><Td><span style={{ fontSize: '12px', color: r.ev.includes('Idle') ? 'var(--semantic-warning-text)' : 'var(--semantic-success-text)', fontWeight: '500' }}>{r.ev}</span></Td></TR>))}</tbody>
         </table>
       </div>
     </div>
@@ -223,7 +235,7 @@ const ExpensesTab = ({ t, roles }) => {
   const expenses = [{ id: 'EXP-001', cat: 'Fuel', amt: '₹4,500', date: '10 Jan 2026', status: 'Approved', approver: 'Transporter Admin' }, { id: 'EXP-002', cat: 'Toll', amt: '₹1,200', date: '11 Jan 2026', status: 'Approved', approver: 'Transporter Admin' }, { id: 'EXP-003', cat: 'Food', amt: '₹350', date: '11 Jan 2026', status: 'Pending', approver: '—' }, { id: 'EXP-004', cat: 'Maintenance', amt: '₹2,800', date: '12 Jan 2026', status: 'Rejected', approver: 'Admin', reason: 'No receipt attached' }];
   return (<div style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
     <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-      <MiniStat icon="💰" label="Total Approved" value="₹5,700" color="#16A34A" /><MiniStat icon="⏳" label="Pending" value="₹350" color="#D97706" /><MiniStat icon="❌" label="Rejected" value="₹2,800" color="#DC2626" />
+      <MiniStat icon="💰" label="Total Approved" value="₹5,700" color="var(--semantic-success-text)" /><MiniStat icon="⏳" label="Pending" value="₹350" color="var(--semantic-warning-text)" /><MiniStat icon="❌" label="Rejected" value="₹2,800" color="var(--semantic-error-text)" />
     </div>
     <div style={{ borderRadius: '10px', border: '1px solid var(--border-light)', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '700px' }}><thead><tr><Th>Expense ID</Th><Th>Category</Th><Th>Amount</Th><Th>Submitted</Th><Th>Status</Th><Th>Approved By</Th><Th>Receipt</Th></tr></thead>
@@ -241,7 +253,7 @@ const DisputesTab = ({ t, roles }) => {
     {disputes.length === 0 ? <EmptyState label="No disputes filed for this trip" /> : disputes.map(d => (<div key={d.id} style={{ borderRadius: '12px', border: '1px solid var(--border-light)', padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}><span style={{ fontSize: '15px', fontWeight: '700', color: 'var(--primary-blue)' }}>{d.id}</span><Badge status={d.status} /><Badge status={d.category} /></div>
-        {d.payFrozen === 'Yes' && <span style={{ fontSize: '11px', fontWeight: '600', padding: '3px 10px', borderRadius: '8px', backgroundColor: '#FEF2F2', color: '#DC2626', border: '1px solid #FECACA' }}>⚠️ Payment Frozen</span>}
+        {d.payFrozen === 'Yes' && <span style={{ fontSize: '11px', fontWeight: '600', padding: '3px 10px', borderRadius: '8px', backgroundColor: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)', border: '1px solid var(--semantic-error-border)' }}>⚠️ Payment Frozen</span>}
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '10px 32px' }}>
         <InfoRow label="Description" value={d.desc} /><InfoRow label="Raised By" value={d.raisedBy} />
@@ -258,8 +270,8 @@ const SOSTab = ({ t, roles }) => {
   const hasSOS = t.hasSOS;
   return (<div style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: '28px' }}>
     {hasSOS ? (<>
-      <div style={{ borderRadius: '12px', border: '1px solid #FECACA', backgroundColor: '#FEF2F2', padding: '20px' }}>
-        <SectionHead icon={<AlertTriangle size={15} color="#DC2626" />} title="Active SOS Alert" />
+      <div style={{ borderRadius: '12px', border: '1px solid var(--semantic-error-border)', backgroundColor: 'var(--semantic-error-bg)', padding: '20px' }}>
+        <SectionHead icon={<AlertTriangle size={15} color="var(--semantic-error-text)" />} title="Active SOS Alert" />
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 32px' }}>
           <InfoRow label="SOS Alert ID" value="SOS-8001" /><InfoRow label="SOS Type" value="Breakdown" warn />
           <InfoRow label="Raised Date & Time" value="12 Jan 2026, 01:45 PM" /><InfoRow label="GPS Location" value="19.234°N, 73.012°E" note="📍 Map" />

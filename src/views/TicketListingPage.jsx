@@ -15,12 +15,13 @@ const TICKET_TYPES = [
   { prefix: 'REL', type: 'Fund Release', label: 'Fund Release' },
 ];
 
-const STATUSES = ['Approved', 'Pending', 'Hold', 'Rejected'];
+const STATUSES = ['Open', 'Approved', 'Pending', 'Hold', 'Rejected'];
 const STATUS_COLORS = {
-  Approved: { dot: '#10b981', bg: '#ecfdf5', text: '#059669' },
-  Pending: { dot: '#6366f1', bg: '#eef2ff', text: '#4f46e5' },
-  Hold: { dot: '#f59e0b', bg: '#fffbeb', text: '#d97706' },
-  Rejected: { dot: '#ef4444', bg: '#fef2f2', text: '#dc2626' },
+  Open: { dot: 'var(--semantic-info-text)', bg: 'var(--semantic-info-bg)', text: 'var(--semantic-info-text)' },
+  Approved: { dot: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)', text: 'var(--semantic-success-text)' },
+  Pending: { dot: 'var(--primary-blue)', bg: 'var(--primary-light)', text: 'var(--primary-blue)' },
+  Hold: { dot: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)', text: 'var(--semantic-warning-text)' },
+  Rejected: { dot: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)', text: 'var(--semantic-error-text)' },
 };
 
 const STAT_OPTIONS = [
@@ -31,14 +32,35 @@ const ROLE_GROUPS = ['Operations', 'Support', 'Finance', 'Compliance', 'Admin'];
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+const STAFF_NAMES = ['Larry R.', 'Priya S.', 'Anil K.', 'Sara M.', 'Raj D.'];
+const COMPANIES = ['Amazon India', 'Flipkart Logistics', 'Delhivery North', 'BlueDart Express', 'ABC Transport', 'Global Exports'];
+
 // Generate realistic mock ticket data
 const generateTickets = () => {
   const names = ['Dinesh Kumar', 'Ramesh Patel', 'Suresh Gupta', 'Priya Sharma', 'Anil Verma', 'Kavita Singh', 'Rajesh Nair', 'Meena Das', 'Vikram Rao', 'Sunita Devi', 'Mohan Lal', 'Geeta Kumari', 'Prakash Jha', 'Neha Mishra', 'Sanjay Thakur', 'Deepika Yadav'];
-  const roles = ['Company', 'Transporter', 'Driver'];
-  const groups = ['Operations', 'Support', 'Finance', 'Compliance', 'Admin'];
+  const baseRoles = ['Company', 'Transporter', 'Driver', 'Others'];
+  const departments = ['Operations', 'Support', 'Finance', 'Compliance', 'Admin'];
   const tickets = [];
   for (let i = 0; i < 84; i++) {
     const ticketType = TICKET_TYPES[i % TICKET_TYPES.length];
+    const status = STATUSES[i % STATUSES.length];
+    const role = baseRoles[i % baseRoles.length];
+    
+    let department = departments[i % departments.length];
+    let assignedTo = STAFF_NAMES[i % STAFF_NAMES.length];
+    let companyName = COMPANIES[i % COMPANIES.length];
+    let userName = names[i % names.length];
+
+    if (status === 'Open') {
+      department = 'Helpdesk';
+      assignedTo = 'Unassigned';
+    }
+
+    if (role === 'Others') {
+      companyName = null;
+      userName = 'Non-Registered User';
+    }
+
     const id = `${ticketType.prefix}${String(100001 + i).padStart(7, '0')}`;
     const day = ((i * 3 + 7) % 28) + 1;
     const monthIdx = (i % 6); // Jan through Jun
@@ -49,15 +71,17 @@ const generateTickets = () => {
     const h12 = hours > 12 ? hours - 12 : hours;
     tickets.push({
       id,
-      callerName: names[i % names.length],
+      userName,
+      companyName,
       type: ticketType.label,
       typeKey: ticketType.type,
       createdOn: `${h12}:${String(mins).padStart(2, '0')} ${ampm} | ${day}${daySuffix(day)} ${MONTHS[monthIdx]} 2026`,
       createdDate: dateObj,
       createdMonth: MONTHS[monthIdx],
-      status: STATUSES[i % STATUSES.length],
-      role: roles[i % roles.length],
-      assignedGroup: groups[i % groups.length]
+      status,
+      role,
+      assignedGroup: department,
+      assignedTo
     });
   }
   return tickets;
@@ -90,7 +114,7 @@ const TicketListingPage = ({ onOpenTicket, onStatDrillDown }) => {
     { label: 'On Hold', value: 5, icon: '⏸️' },
   ]);
 
-  const tabs = ['All', 'Company', 'Transporter', 'Driver'];
+  const tabs = ['All', 'Company', 'Transporter', 'Driver', 'Others'];
   const perPage = 10;
 
   // Filtering logic
@@ -102,7 +126,7 @@ const TicketListingPage = ({ onOpenTicket, onStatDrillDown }) => {
       if (groupFilter && t.assignedGroup !== groupFilter) return false;
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
-        if (!t.id.toLowerCase().includes(q) && !t.callerName.toLowerCase().includes(q) && !t.type.toLowerCase().includes(q)) return false;
+        if (!t.id.toLowerCase().includes(q) && !t.userName.toLowerCase().includes(q) && !t.type.toLowerCase().includes(q) && (t.companyName && !t.companyName.toLowerCase().includes(q))) return false;
       }
       if (fromMonth) {
         const fromIdx = MONTHS.indexOf(fromMonth);
@@ -180,6 +204,7 @@ const TicketListingPage = ({ onOpenTicket, onStatDrillDown }) => {
     Company: ticketsList.filter(t => t.role === 'Company').length,
     Transporter: ticketsList.filter(t => t.role === 'Transporter').length,
     Driver: ticketsList.filter(t => t.role === 'Driver').length,
+    Others: ticketsList.filter(t => t.role === 'Others').length,
   }), [ticketsList]);
 
   const handleAddTicket = (newTicket) => {
@@ -322,7 +347,7 @@ const TicketListingPage = ({ onOpenTicket, onStatDrillDown }) => {
             <MonthPicker label="To" value={toMonth} onChange={(v) => { setToMonth(v); setCurrentPage(1); }} />
             <div style={{ width: '1px', height: '24px', backgroundColor: 'var(--border-medium)', margin: '0 4px' }} />
             <FilterDropdown label="Ticket Type" options={Array.from(new Set(allTickets.map(t => t.type)))} value={typeFilter} onChange={(v) => { setTypeFilter(v); setCurrentPage(1); }} />
-            <FilterDropdown label="Assigned Group" options={['Operations', 'Support', 'Finance', 'Compliance', 'Admin']} value={groupFilter} onChange={(v) => { setGroupFilter(v); setCurrentPage(1); }} />
+            <FilterDropdown label="Department" options={['Operations', 'Support', 'Finance', 'Compliance', 'Admin', 'Helpdesk']} value={groupFilter} onChange={(v) => { setGroupFilter(v); setCurrentPage(1); }} />
             <FilterDropdown label="Status" options={STATUSES} value={statusFilter} onChange={(v) => { setStatusFilter(v); setCurrentPage(1); }} />
             <button 
               onClick={clearFilters}
@@ -353,25 +378,28 @@ const TicketListingPage = ({ onOpenTicket, onStatDrillDown }) => {
           <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '950px' }}>
             <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--card-bg)', zIndex: 10 }}>
               <tr>
-                <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)' }}>
+                <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)', width: '100px' }}>
                   <SortableHeader label="Ticket ID" field="id" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
                 </th>
-                <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)' }}>
-                  <TableHeaderCell label="Caller Name" />
+                <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)', width: '220px' }}>
+                  <TableHeaderCell label="Caller Information" />
                 </th>
-                <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)' }}>
+                <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)', width: '140px' }}>
                   <TableHeaderCell label="Type" />
                 </th>
-                <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)' }}>
-                  <TableHeaderCell label="Group" />
+                <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)', width: '130px' }}>
+                  <TableHeaderCell label="Department" />
                 </th>
-                <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)' }}>
+                <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)', width: '150px' }}>
+                  <TableHeaderCell label="Assigned To" />
+                </th>
+                <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)', width: '180px' }}>
                   <TableHeaderCell label="Created on" />
                 </th>
-                <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)' }}>
+                <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)', width: '120px' }}>
                   <SortableHeader label="Status" field="status" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
                 </th>
-                <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)' }}>
+                <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)', width: '60px' }}>
                   <span />
                 </th>
               </tr>
@@ -406,9 +434,14 @@ const TicketListingPage = ({ onOpenTicket, onStatDrillDown }) => {
                       </span>
                     </td>
                     <td style={{ padding: '16px 12px' }}>
-                      <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '400' }}>
-                        {ticket.callerName}
-                      </span>
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        {ticket.companyName && (
+                          <span style={{ fontSize: '11px', color: 'var(--primary-blue)', fontWeight: '600' }}>{ticket.companyName}</span>
+                        )}
+                        <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '500' }}>
+                          {ticket.userName}
+                        </span>
+                      </div>
                     </td>
                     <td style={{ padding: '16px 12px' }}>
                       <span style={{ 
@@ -425,7 +458,17 @@ const TicketListingPage = ({ onOpenTicket, onStatDrillDown }) => {
                       </span>
                     </td>
                     <td style={{ padding: '16px 12px' }}>
-                      <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-muted)', fontWeight: '400' }}>
+                      <span style={{ 
+                        fontSize: 'var(--body-md)', 
+                        color: ticket.assignedTo === 'Unassigned' ? 'var(--text-lighter)' : 'var(--text-main)', 
+                        fontWeight: ticket.assignedTo === 'Unassigned' ? '400' : '500',
+                        fontStyle: ticket.assignedTo === 'Unassigned' ? 'italic' : 'normal'
+                      }}>
+                        {ticket.assignedTo}
+                      </span>
+                    </td>
+                    <td style={{ padding: '16px 12px' }}>
+                      <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', fontWeight: '400' }}>
                         {ticket.createdOn}
                       </span>
                     </td>
@@ -511,7 +554,7 @@ const MonthPicker = ({ label, value, onChange }) => {
           backgroundColor: value ? 'var(--primary-light)' : 'var(--card-bg)',
           cursor: 'pointer',
           transition: 'all 0.2s',
-          minWidth: '90px'
+          width: '120px'
         }}
       >
         {value || label} <ChevronDown size={13} />
@@ -657,7 +700,8 @@ const FilterDropdown = ({ label, options, value, onChange }) => {
           fontSize: 'var(--body-sm)', fontWeight: value ? '600' : '500',
           color: value ? 'var(--primary-blue)' : 'var(--text-muted)',
           backgroundColor: value ? 'var(--primary-light)' : 'var(--card-bg)',
-          cursor: 'pointer', transition: 'all 0.2s'
+          cursor: 'pointer', transition: 'all 0.2s',
+          minWidth: '150px'
         }}
       >
         {value || label} <ChevronDown size={14} />
@@ -737,7 +781,7 @@ const ALL_CHART_OPTIONS = [
 
 const MONTHS_6 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
 const PALETTE = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
-const STATUS_CHART_COLORS = { Approved: '#10b981', Pending: '#6366f1', Hold: '#f59e0b', Rejected: '#ef4444' };
+const STATUS_CHART_COLORS = { Approved: '#10b981', Pending: '#3b82f6', Hold: '#f59e0b', Rejected: '#ef4444' };
 const ADMIN_NAMES = ['Larry R.', 'Priya S.', 'Anil K.', 'Sara M.', 'Raj D.'];
 
 const renderLegendText = (value, entry) => (
@@ -979,7 +1023,8 @@ const ChartCard = ({ title, subtitle, icon, allOptions, activeKey, currentType, 
         flex: '1 1 0', minWidth: 0, backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
         padding: '16px 18px', boxShadow: 'var(--shadow-sm)',
         border: isHovered ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-        display: 'flex', flexDirection: 'column', position: 'relative', transition: 'border-color 0.2s'
+        display: 'flex', flexDirection: 'column', position: 'relative', transition: 'border-color 0.2s',
+        zIndex: isDropdownOpen ? 10 : 1
       }}
     >
       <button 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Ban, Trash2, Download, RefreshCw } from 'lucide-react';
+import { CheckCircle2, Ban, Trash2, Download, RefreshCw, ArrowLeft } from 'lucide-react';
 import { renderTabContent } from './EntityDetailTabs';
 
 const EntityDetailView = ({ entityData, onBack, userRole = 'superadmin' }) => {
@@ -30,6 +30,19 @@ const EntityDetailView = ({ entityData, onBack, userRole = 'superadmin' }) => {
         position: 'sticky', top: 0, zIndex: 10
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
+          <button 
+            onClick={onBack}
+            style={{ 
+              display: 'flex', alignItems: 'center', justifyContent: 'center', width: '36px', height: '36px', 
+              borderRadius: '10px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)', 
+              color: 'var(--text-main)', cursor: 'pointer', transition: 'all 0.2s', padding: 0
+            }}
+            onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--border-light)'}
+            onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'var(--bg-color)'}
+          >
+            <ArrowLeft size={18} />
+          </button>
+          <div style={{ width: '1px', height: '32px', backgroundColor: 'var(--border-medium)', margin: '0 4px' }} />
           <div style={{
             width: '52px', height: '52px', borderRadius: '14px',
             background: 'linear-gradient(135deg, #3E63DD, #5B7CF7)',

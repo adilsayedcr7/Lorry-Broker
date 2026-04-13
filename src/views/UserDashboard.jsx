@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   Package, IndianRupee, Clock, FileText, Truck, ShieldCheck, Wallet, 
   MapPin, TrendingUp, AlertCircle, CheckCircle2, Navigation, Activity
@@ -12,26 +13,29 @@ import {
 const StatCard = ({ title, value, subtext, icon: Icon, color }) => (
   <div style={{
     backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
-    border: '1px solid var(--border-medium)', padding: '20px 24px',
-    boxShadow: 'var(--shadow-sm)', display: 'flex', alignItems: 'center', gap: '16px'
+    border: '1px solid var(--border-medium)', padding: '24px',
+    boxShadow: 'var(--shadow-sm)', display: 'flex', alignItems: 'center', gap: '20px',
+    transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+    cursor: 'default'
   }}>
     <div style={{
-      width: '48px', height: '48px', borderRadius: '12px',
+      width: '56px', height: '56px', borderRadius: '16px',
       backgroundColor: `var(--bg-color)`, display: 'flex', 
       alignItems: 'center', justifyContent: 'center',
-      border: '1px solid var(--border-light)'
+      border: '1px solid var(--border-light)',
+      flexShrink: 0
     }}>
-      <Icon size={24} color={color} />
+      <Icon size={28} color={color} />
     </div>
-    <div>
-      <h3 style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+    <div style={{ flex: 1 }}>
+      <h3 style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
         {title}
       </h3>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-        <span style={{ fontSize: '24px', fontWeight: '700', color: 'var(--text-main)', letterSpacing: '-0.5px' }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px' }}>
+        <span style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-main)', letterSpacing: '-1px' }}>
           {value}
         </span>
-        {subtext && <span style={{ fontSize: '12px', fontWeight: '500', color: 'var(--semantic-success-text)' }}>{subtext}</span>}
+        {subtext && <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--semantic-success-text)', backgroundColor: 'rgba(34, 197, 94, 0.08)', padding: '2px 8px', borderRadius: '6px' }}>{subtext}</span>}
       </div>
     </div>
   </div>
@@ -43,10 +47,10 @@ const WidgetContainer = ({ title, children, flex = 1, style = {} }) => (
     border: '1px solid var(--border-medium)', boxShadow: 'var(--shadow-sm)',
     display: 'flex', flexDirection: 'column', ...style
   }}>
-    <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-      <h3 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>{title}</h3>
+    <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <h3 style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-main)', margin: 0, letterSpacing: '-0.3px' }}>{title}</h3>
     </div>
-    <div style={{ padding: '20px', flex: 1, display: 'flex', flexDirection: 'column' }}>
+    <div style={{ padding: '24px', flex: 1, display: 'flex', flexDirection: 'column' }}>
       {children}
     </div>
   </div>
@@ -103,8 +107,9 @@ const TRANSPORTER_PAYOUT_TIMELINE = [
 ];
 
 
-const UserDashboard = ({ userRole }) => {
+const UserDashboard = ({ userRole, isKycPending }) => {
   const isCompany = userRole === 'company';
+  const navigate = useNavigate();
   
   const formatterINR = (val) => `₹${(val / 100000).toFixed(1)}L`;
 
@@ -257,9 +262,35 @@ const UserDashboard = ({ userRole }) => {
   );
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', minHeight: '100%' }}>
-      {/* Header */}
-      <div style={{
+    <div style={{ position: 'relative', height: '100%' }}>
+      {isKycPending && (
+        <div style={{
+          backgroundColor: '#fffbeb', border: '1px solid #fef3c7', padding: '20px 32px',
+          borderRadius: '16px', marginBottom: '32px', display: 'flex', alignItems: 'center', gap: '20px',
+          boxShadow: '0 10px 15px -3px rgba(251, 191, 36, 0.1), 0 4px 6px -2px rgba(251, 191, 36, 0.05)', 
+          zIndex: 10, position: 'relative', animation: 'fadeIn 0.5s ease-out'
+        }}>
+          <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: '#fef3c7', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <AlertCircle size={24} color="#d97706" />
+          </div>
+          <div style={{ flex: 1 }}>
+            <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#92400e', margin: '0 0 6px', letterSpacing: '-0.3px' }}>Action Required: Complete KYC Verification</h3>
+            <p style={{ fontSize: '14px', color: '#b45309', margin: 0, lineHeight: '1.5', opacity: 0.9 }}>
+              To unlock full platform features including load booking and payouts, please complete your mandatory identity verification. Your dashboard is currently in restricted view-only mode.
+            </p>
+          </div>
+          <button onClick={() => navigate('/user/kyc')} style={{ padding: '12px 24px', backgroundColor: '#d97706', color: 'white', border: 'none', borderRadius: '10px', fontSize: '14px', fontWeight: '700', cursor: 'pointer', pointerEvents: 'auto', boxShadow: '0 4px 12px rgba(217, 119, 6, 0.25)', transition: 'transform 0.2s' }} onMouseOver={e=>e.currentTarget.style.transform='translateY(-1px)'} onMouseOut={e=>e.currentTarget.style.transform='translateY(0)'}>
+            Verify Account
+          </button>
+        </div>
+      )}
+      
+      {!isKycPending && (
+        <div style={{ 
+          display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', minHeight: '100%'
+        }}>
+        {/* Header */}
+        <div style={{
         backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
         padding: '20px 28px', boxShadow: 'var(--shadow-sm)',
         border: '1px solid var(--border-medium)',
@@ -278,8 +309,9 @@ const UserDashboard = ({ userRole }) => {
         </div>
       </div>
 
-      {isCompany ? renderCompanyView() : renderTransporterView()}
-      
+        {isCompany ? renderCompanyView() : renderTransporterView()}
+        </div>
+      )}
     </div>
   );
 };

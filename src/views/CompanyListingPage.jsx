@@ -1,23 +1,24 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { ListingTableLayout, TopFilterBar, PaginationStrip, StandardTable, StandardThead, StandardTh, StandardTr, StandardTd } from '../components/StandardTableLayout';
-import { Plus, Filter, Search, ChevronLeft, ChevronRight, ChevronDown, Edit3, Trash2, ArrowUpDown, ArrowUp, ArrowDown, X, Building2, Pencil, Star, Calendar } from 'lucide-react';
+import { ListingTableLayout, TopFilterBar, PaginationStrip, StandardTable, StandardThead, StandardTh, StandardTr, StandardTd, SortableHeader } from '../components/StandardTableLayout';
+import { Plus, Filter, Search, ChevronDown, Edit3, Trash2, ArrowUpDown, ArrowUp, ArrowDown, X, Building2, Pencil, Star, Calendar } from 'lucide-react';
 import EditableStatCard from '../components/EditableStatCard';
+import DatePicker from '../components/DatePicker';
 
 const STAT_OPTIONS = ['Total Companies', 'Active Companies', 'Inactive Companies', 'Suspended Companies', 'Total Trips', 'Avg Rating', 'New This Month', 'Verified Companies'];
 
 const KYC_STATUSES = ['Pending', 'Approved', 'Rejected', 'Resubmitted'];
 const KYC_STATUS_COLORS = {
-  Pending:     { bg: '#FFF7ED', text: '#EA580C', border: '#FDBA74' },
-  Approved:    { bg: '#F0FDF4', text: '#16A34A', border: '#86EFAC' },
-  Rejected:    { bg: '#FEF2F2', text: '#DC2626', border: '#FCA5A5' },
-  Resubmitted: { bg: '#EFF6FF', text: '#2563EB', border: '#93C5FD' },
+  Pending:     { bg: 'var(--semantic-warning-bg)', text: 'var(--semantic-warning-text)', border: 'var(--semantic-warning-border)' },
+  Approved:    { bg: 'var(--semantic-success-bg)', text: 'var(--semantic-success-text)', border: 'var(--semantic-success-border)' },
+  Rejected:    { bg: 'var(--semantic-error-bg)', text: 'var(--semantic-error-text)', border: 'var(--semantic-error-border)' },
+  Resubmitted: { bg: 'var(--semantic-info-bg)', text: 'var(--semantic-info-text)', border: 'var(--semantic-info-border)' },
 };
 
 const ACCOUNT_STATUSES = ['Active', 'Inactive', 'Suspended', 'Blocked'];
 const ACCOUNT_STATUS_COLORS = {
   Active:    { dot: 'var(--semantic-success-text)', text: 'var(--semantic-success-text)' },
   Inactive:  { dot: 'var(--text-lighter)', text: 'var(--text-muted)' },
-  Suspended: { dot: '#EA580C', text: '#EA580C' },
+  Suspended: { dot: 'var(--semantic-warning-text)', text: 'var(--semantic-warning-text)' },
   Blocked:   { dot: 'var(--semantic-error-text)', text: 'var(--semantic-error-text)' },
 };
 
@@ -27,14 +28,6 @@ const QUICK_FILTERS = [
   { key: 'approved', label: 'Approved' },
   { key: 'blocked', label: 'Blocked / Suspended' },
   { key: 'expired', label: 'Expired Documents' },
-];
-
-const SORT_OPTIONS = [
-  { value: '', label: 'Default' },
-  { value: 'name-asc', label: 'A → Z' },
-  { value: 'name-desc', label: 'Z → A' },
-  { value: 'date-desc', label: 'Newest First' },
-  { value: 'date-asc', label: 'Oldest First' },
 ];
 
 const BUSINESS_TYPES = ['Logistics', 'Manufacturing', 'FMCG', 'Retail', 'E-Commerce', 'Pharmaceuticals', 'Agriculture', 'Construction'];
@@ -97,10 +90,13 @@ const allCompanies = generateCompanies();
 const CompanyListingPage = ({ onOpenCompany, userRole = 'superadmin' }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortOption, setSortOption] = useState('');
+  const [sortField, setSortField] = useState(null);
+  const [sortDir, setSortDir] = useState('asc');
   const [quickFilter, setQuickFilter] = useState('all');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+  const [kycFilter, setKycFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
 
   const perPage = 10;
 
@@ -121,28 +117,55 @@ const CompanyListingPage = ({ onOpenCompany, userRole = 'superadmin' }) => {
         const from = new Date(dateFrom);
         if (c.createdDate < from) return false;
       }
-      if (dateTo) {
+        if (dateTo) {
         const to = new Date(dateTo);
         to.setHours(23, 59, 59);
         if (c.createdDate > to) return false;
       }
+      if (kycFilter && c.kycStatus !== kycFilter) return false;
+      if (statusFilter && c.accountStatus !== statusFilter) return false;
       return true;
     });
 
     // Sorting
-    if (sortOption === 'name-asc') result = [...result].sort((a, b) => a.businessName.localeCompare(b.businessName));
-    else if (sortOption === 'name-desc') result = [...result].sort((a, b) => b.businessName.localeCompare(a.businessName));
-    else if (sortOption === 'date-desc') result = [...result].sort((a, b) => b.createdDate - a.createdDate);
-    else if (sortOption === 'date-asc') result = [...result].sort((a, b) => a.createdDate - b.createdDate);
+    if (sortField) {
+      result = [...result].sort((a, b) => {
+        let valA = a[sortField];
+        let valB = b[sortField];
+        
+        if (sortField === 'trips') { valA = a.totalTrips; valB = b.totalTrips; }
+        if (sortField === 'rating') { valA = a.avgRating; valB = b.avgRating; }
+        if (sortField === 'date') { valA = a.createdDate; valB = b.createdDate; }
+
+        if (typeof valA === 'string') {
+          return sortDir === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
+        }
+        if (valA instanceof Date) {
+          return sortDir === 'asc' ? valA.getTime() - valB.getTime() : valB.getTime() - valA.getTime();
+        }
+        return sortDir === 'asc' ? valA - valB : valB - valA;
+      });
+    }
 
     return result;
-  }, [searchQuery, quickFilter, dateFrom, dateTo, sortOption]);
+  }, [searchQuery, quickFilter, dateFrom, dateTo, kycFilter, statusFilter, sortField, sortDir]);
 
   const totalPages = Math.max(1, Math.ceil(filteredCompanies.length / perPage));
   const paginatedCompanies = filteredCompanies.slice((currentPage - 1) * perPage, currentPage * perPage);
 
-  const clearFilters = () => { setDateFrom(''); setDateTo(''); setSearchQuery(''); setSortOption(''); setQuickFilter('all'); setCurrentPage(1); };
-  const hasFilters = dateFrom || dateTo || searchQuery || sortOption || quickFilter !== 'all';
+  const handleSort = (field) => {
+    if (sortField === field) {
+      if (sortDir === 'asc') setSortDir('desc');
+      else { setSortField(null); setSortDir('asc'); }
+    } else {
+      setSortField(field);
+      setSortDir('asc');
+    }
+    setCurrentPage(1);
+  };
+
+  const clearFilters = () => { setDateFrom(''); setDateTo(''); setSearchQuery(''); setSortField(null); setSortDir('asc'); setKycFilter(''); setStatusFilter(''); setQuickFilter('all'); setCurrentPage(1); };
+  const hasFilters = dateFrom || dateTo || searchQuery || sortField || kycFilter || statusFilter || quickFilter !== 'all';
 
   const [stats, setStats] = useState([
     { label: 'Total Companies', value: allCompanies.length, icon: '🏢' },
@@ -281,36 +304,21 @@ const CompanyListingPage = ({ onOpenCompany, userRole = 'superadmin' }) => {
           >
             {/* Date Range Picker */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Calendar size={14} color="var(--text-lighter)" />
-              <input
-                type="date"
-                value={dateFrom}
-                onChange={(e) => { setDateFrom(e.target.value); setCurrentPage(1); }}
-                style={{
-                  padding: '6px 10px', borderRadius: '8px', fontSize: '12px', fontWeight: '500',
-                  border: dateFrom ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-                  backgroundColor: dateFrom ? 'var(--primary-light)' : 'var(--card-bg)',
-                  color: dateFrom ? 'var(--primary-blue)' : 'var(--text-muted)',
-                  outline: 'none', cursor: 'pointer'
-                }}
+              <DatePicker 
+                value={dateFrom} 
+                onChange={(val) => { setDateFrom(val); setCurrentPage(1); }} 
+                placeholder="Start Date"
               />
-              <span style={{ fontSize: '11px', color: 'var(--text-lighter)' }}>to</span>
-              <input
-                type="date"
-                value={dateTo}
-                onChange={(e) => { setDateTo(e.target.value); setCurrentPage(1); }}
-                style={{
-                  padding: '6px 10px', borderRadius: '8px', fontSize: '12px', fontWeight: '500',
-                  border: dateTo ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-                  backgroundColor: dateTo ? 'var(--primary-light)' : 'var(--card-bg)',
-                  color: dateTo ? 'var(--primary-blue)' : 'var(--text-muted)',
-                  outline: 'none', cursor: 'pointer'
-                }}
+              <span style={{ fontSize: '14px', color: 'var(--text-muted)', fontWeight: '500', padding: '0 4px' }}>to</span>
+              <DatePicker 
+                value={dateTo} 
+                onChange={(val) => { setDateTo(val); setCurrentPage(1); }} 
+                placeholder="End Date"
               />
             </div>
 
-            {/* Sort Dropdown */}
-            <SortDropdown value={sortOption} onChange={(v) => { setSortOption(v); setCurrentPage(1); }} />
+            <DropdownFilter label="KYC Status" value={kycFilter} options={KYC_STATUSES} onChange={v => { setKycFilter(v); setCurrentPage(1); }} />
+            <DropdownFilter label="Account Status" value={statusFilter} options={ACCOUNT_STATUSES} onChange={v => { setStatusFilter(v); setCurrentPage(1); }} />
 
             <button 
               onClick={clearFilters}
@@ -340,13 +348,13 @@ const CompanyListingPage = ({ onOpenCompany, userRole = 'superadmin' }) => {
         <StandardTable>
           <StandardThead>
             <tr>
-              <StandardTh>Business Name</StandardTh>
+              <SortableHeader label="Business Name" field="businessName" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
               <StandardTh>Contact Phone</StandardTh>
               <StandardTh>Contact Person</StandardTh>
-              <StandardTh>Total Trips</StandardTh>
-              <StandardTh>Avg Rating</StandardTh>
+              <SortableHeader label="Total Trips" field="trips" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
+              <SortableHeader label="Avg Rating" field="rating" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
               <StandardTh>KYC Status</StandardTh>
-              <StandardTh>Created Date</StandardTh>
+              <SortableHeader label="Created Date" field="date" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
               <StandardTh>Last Active</StandardTh>
               <StandardTh><span /></StandardTh>
             </tr>
@@ -422,55 +430,38 @@ const CompanyListingPage = ({ onOpenCompany, userRole = 'superadmin' }) => {
 
 /* ---- Sub Components ---- */
 
-const SortDropdown = ({ value, onChange }) => {
+
+
+const DropdownFilter = ({ label, value, options, onChange }) => {
   const [isOpen, setIsOpen] = useState(false);
   const ref = useRef(null);
   useEffect(() => {
-    const h = (e) => { if (ref.current && !ref.current.contains(e.target)) setIsOpen(false); };
-    document.addEventListener('mousedown', h);
-    return () => document.removeEventListener('mousedown', h);
+    const h = e => { if (ref.current && !ref.current.contains(e.target)) setIsOpen(false); };
+    document.addEventListener('mousedown', h); return () => document.removeEventListener('mousedown', h);
   }, []);
-
-  const selected = SORT_OPTIONS.find(o => o.value === value) || SORT_OPTIONS[0];
-
   return (
     <div ref={ref} style={{ position: 'relative' }}>
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        style={{
-          display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 14px', borderRadius: '8px',
-          border: value ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-          fontSize: '12px', fontWeight: value ? '600' : '500',
-          color: value ? 'var(--primary-blue)' : 'var(--text-muted)',
-          backgroundColor: value ? 'var(--primary-light)' : 'var(--card-bg)',
-          cursor: 'pointer', transition: 'all 0.2s', whiteSpace: 'nowrap'
-        }}
-      >
-        <ArrowUpDown size={13} /> Sort: {selected.label} <ChevronDown size={12} />
+      <button onClick={() => setIsOpen(!isOpen)} style={{
+        display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', borderRadius: '10px',
+        border: value ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
+        fontSize: 'var(--body-sm)', fontWeight: value ? '600' : '500',
+        color: value ? 'var(--primary-blue)' : 'var(--text-muted)', backgroundColor: value ? 'var(--primary-light)' : 'var(--card-bg)',
+        cursor: 'pointer', transition: 'all 0.2s', minWidth: '100px', justifyContent: 'space-between'
+      }}>
+        {value || label} <ChevronDown size={14} />
       </button>
       {isOpen && (
-        <div style={{
-          position: 'absolute', top: '38px', right: 0, zIndex: 20, width: '160px',
-          backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', borderRadius: '10px',
-          boxShadow: 'var(--shadow-md)', padding: '4px'
-        }}>
-          {SORT_OPTIONS.map(o => (
-            <button
-              key={o.value}
-              onClick={() => { onChange(o.value); setIsOpen(false); }}
-              style={{
-                width: '100%', textAlign: 'left', padding: '8px 12px', fontSize: '13px',
-                fontWeight: o.value === value ? '600' : '400',
-                color: o.value === value ? 'var(--primary-blue)' : 'var(--text-main)',
-                backgroundColor: o.value === value ? 'var(--primary-light)' : 'transparent',
-                borderRadius: '6px', cursor: 'pointer', transition: 'background-color 0.1s',
-                border: 'none'
-              }}
-              onMouseOver={(e) => { if (o.value !== value) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
-              onMouseOut={(e) => { if (o.value !== value) e.currentTarget.style.backgroundColor = 'transparent'; }}
-            >
-              {o.label}
-            </button>
+        <div style={{ position: 'absolute', top: '44px', left: 0, zIndex: 20, width: '170px', backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', borderRadius: '12px', boxShadow: 'var(--shadow-md)', padding: '6px' }}>
+          <button onClick={() => { onChange(''); setIsOpen(false); }} style={{ width: '100%', textAlign: 'left', padding: '8px 12px', fontSize: 'var(--body-sm)', color: 'var(--text-muted)', backgroundColor: 'transparent', borderRadius: '8px', cursor: 'pointer', border: 'none' }}>All</button>
+          {options.map(o => (
+            <button key={o} onClick={() => { onChange(o); setIsOpen(false); }} style={{
+              width: '100%', textAlign: 'left', padding: '8px 12px', fontSize: 'var(--body-sm)',
+              fontWeight: o === value ? '600' : '400', color: o === value ? 'var(--primary-blue)' : 'var(--text-main)',
+              backgroundColor: o === value ? 'var(--primary-light)' : 'transparent', borderRadius: '8px', cursor: 'pointer', border: 'none'
+            }}
+            onMouseOver={e => { if (o !== value) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
+            onMouseOut={e => { if (o !== value) e.currentTarget.style.backgroundColor = 'transparent'; }}
+            >{o}</button>
           ))}
         </div>
       )}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Filter, Search, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Filter, Search, ChevronLeft, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 
 export const ListingTableLayout = ({ filters, pagination, children }) => {
   return (
@@ -167,6 +167,25 @@ export const StandardThead = ({ children }) => (
 export const StandardTh = ({ children, style = {} }) => (
   <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)', textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: '11px', color: 'var(--text-lighter)', fontWeight: '600', ...style }}>
     {children}
+  </th>
+);
+
+export const SortableHeader = ({ label, field, sortField, sortDir, onSort }) => (
+  <th 
+    onClick={() => onSort(field)}
+    style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)', textTransform: 'uppercase', letterSpacing: '0.05em', cursor: 'pointer', transition: 'color 0.2s' }}
+  >
+    <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: '600', color: sortField === field ? 'var(--primary-blue)' : 'var(--text-lighter)' }}
+      onMouseOver={(e) => { if (sortField !== field) e.currentTarget.style.color = 'var(--text-main)' }}
+      onMouseOut={(e) => { if (sortField !== field) e.currentTarget.style.color = 'var(--text-lighter)' }}
+    >
+      {label}
+      {sortField === field ? (
+        sortDir === 'asc' ? <ArrowUp size={12} /> : <ArrowDown size={12} />
+      ) : (
+        <ArrowUpDown size={12} style={{ opacity: 0.5 }} />
+      )}
+    </div>
   </th>
 );
 

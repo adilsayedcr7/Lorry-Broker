@@ -1,7 +1,8 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { Plus, Filter, Search, ChevronLeft, ChevronRight, ChevronDown, Edit3, Trash2, ArrowUpDown, ArrowUp, ArrowDown, X, User, Star } from 'lucide-react';
-import { ListingTableLayout, TopFilterBar, PaginationStrip, StandardTable, StandardThead, StandardTh, StandardTr, StandardTd } from '../components/StandardTableLayout';
+import { ListingTableLayout, TopFilterBar, PaginationStrip, StandardTable, StandardThead, StandardTh, StandardTr, StandardTd, SortableHeader } from '../components/StandardTableLayout';
+import { Plus, Filter, Search, ChevronDown, Edit3, Trash2, ArrowUpDown, ArrowUp, ArrowDown, X, User, Star } from 'lucide-react';
 import EditableStatCard from '../components/EditableStatCard';
+import DatePicker from '../components/DatePicker';
 
 const STAT_OPTIONS = ['Total Drivers', 'Active Drivers', 'Inactive Drivers', 'Suspended Drivers', 'Blocked Drivers', 'Avg Rating', 'New This Month', 'Verified Drivers'];
 const STATUSES = ['Active', 'Inactive', 'Suspended', 'Blocked', 'Pending'];
@@ -10,14 +11,14 @@ const DL_EXPIRY_OPTIONS = ['All', 'Valid', 'Expired', 'Near Expiry'];
 const STATUS_COLORS = {
   Active: { dot: 'var(--semantic-success-text)', text: 'var(--semantic-success-text)' },
   Inactive: { dot: 'var(--text-lighter)', text: 'var(--text-muted)' },
-  Suspended: { dot: '#EA580C', text: '#EA580C' },
+  Suspended: { dot: 'var(--semantic-warning-text)', text: 'var(--semantic-warning-text)' },
   Blocked: { dot: 'var(--semantic-error-text)', text: 'var(--semantic-error-text)' },
-  Pending: { dot: '#D97706', text: '#D97706' },
+  Pending: { dot: 'var(--semantic-warning-text)', text: 'var(--semantic-warning-text)' },
 };
 const KYC_BADGE = {
-  Approved: { bg: '#DCFCE7', color: '#15803D', label: 'KYC Verified' },
-  Pending: { bg: '#FEF3C7', color: '#D97706', label: 'KYC Pending' },
-  Rejected: { bg: '#FEF2F2', color: '#DC2626', label: 'KYC Rejected' },
+  Approved: { bg: 'var(--semantic-success-bg)', color: 'var(--semantic-success-text)', border: 'var(--semantic-success-border)', label: 'KYC Verified' },
+  Pending: { bg: 'var(--semantic-warning-bg)', color: 'var(--semantic-warning-text)', border: 'var(--semantic-warning-border)', label: 'KYC Pending' },
+  Rejected: { bg: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)', border: 'var(--semantic-error-border)', label: 'KYC Rejected' },
 };
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
@@ -51,8 +52,8 @@ const DriverListingPage = ({ onOpenDriver }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortField, setSortField] = useState(null);
   const [sortDir, setSortDir] = useState('asc');
-  const [fromMonth, setFromMonth] = useState('');
-  const [toMonth, setToMonth] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [kycFilter, setKycFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [dlFilter, setDlFilter] = useState('All');
@@ -62,13 +63,25 @@ const DriverListingPage = ({ onOpenDriver }) => {
   const filteredDrivers = useMemo(() => {
     let result = allDrivers.filter(d => {
       if (searchQuery) { const q = searchQuery.toLowerCase(); if (!d.name.toLowerCase().includes(q) && !d.phone.includes(q)) return false; }
-      if (fromMonth && d.createdDate.getMonth() < MONTHS.indexOf(fromMonth)) return false;
-      if (toMonth && d.createdDate.getMonth() > MONTHS.indexOf(toMonth)) return false;
+      if (dateFrom) {
+        const from = new Date(dateFrom);
+        if (d.createdDate < from) return false;
+      }
+      if (dateTo) {
+        const to = new Date(dateTo);
+        to.setHours(23, 59, 59);
+        if (d.createdDate > to) return false;
+      }
       if (kycFilter && d.kycStatus !== kycFilter) return false;
       if (statusFilter && d.status !== statusFilter) return false;
       if (dlFilter !== 'All' && d.dlExpiry !== dlFilter) return false;
-      if (quickTab === 'verified' && d.kycStatus !== 'Approved') return false;
-      if (quickTab === 'expiredDocs' && !d.hasExpiredDocs) return false;
+      
+      // Quick tabs
+      if (quickTab === 'pendingKyc' && d.kycStatus !== 'Pending') return false;
+      if (quickTab === 'approved' && d.kycStatus !== 'Approved') return false;
+      if (quickTab === 'blocked' && d.status !== 'Suspended' && d.status !== 'Blocked') return false;
+      if (quickTab === 'expired' && !d.hasExpiredDocs) return false;
+      
       return true;
     });
     if (sortField === 'name') result = [...result].sort((a, b) => sortDir === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name));
@@ -78,7 +91,7 @@ const DriverListingPage = ({ onOpenDriver }) => {
       result = [...result].sort((a, b) => sortDir === 'asc' ? order[a.status] - order[b.status] : order[b.status] - order[a.status]);
     }
     return result;
-  }, [searchQuery, fromMonth, toMonth, kycFilter, statusFilter, dlFilter, quickTab, sortField, sortDir]);
+  }, [searchQuery, dateFrom, dateTo, kycFilter, statusFilter, dlFilter, quickTab, sortField, sortDir]);
 
   const totalPages = Math.max(1, Math.ceil(filteredDrivers.length / perPage));
   const paginatedDrivers = filteredDrivers.slice((currentPage - 1) * perPage, currentPage * perPage);
@@ -88,8 +101,8 @@ const DriverListingPage = ({ onOpenDriver }) => {
     else { setSortField(field); setSortDir('asc'); }
     setCurrentPage(1);
   };
-  const clearFilters = () => { setFromMonth(''); setToMonth(''); setSearchQuery(''); setKycFilter(''); setStatusFilter(''); setDlFilter('All'); setQuickTab('all'); setCurrentPage(1); };
-  const hasFilters = fromMonth || toMonth || searchQuery || kycFilter || statusFilter || dlFilter !== 'All' || quickTab !== 'all';
+  const clearFilters = () => { setDateFrom(''); setDateTo(''); setSearchQuery(''); setKycFilter(''); setStatusFilter(''); setDlFilter('All'); setQuickTab('all'); setCurrentPage(1); };
+  const hasFilters = dateFrom || dateTo || searchQuery || kycFilter || statusFilter || dlFilter !== 'All' || quickTab !== 'all';
 
   const [stats, setStats] = useState([
     { label: 'Total Drivers', value: allDrivers.length, icon: '👨‍✈️' },
@@ -105,14 +118,13 @@ const DriverListingPage = ({ onOpenDriver }) => {
     setStats(newStats);
   };
 
-  const SortHeader = ({ field, label }) => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }} onClick={() => handleSort(field)}>
-      <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}</span>
-      {sortField === field ? (sortDir === 'asc' ? <ArrowUp size={14} color="var(--primary-blue)"/> : <ArrowDown size={14} color="var(--primary-blue)"/>) : <ArrowUpDown size={14} color="var(--text-lighter)"/>}
-    </div>
-  );
-
-  const quickTabs = [{ key: 'all', label: 'All Drivers' }, { key: 'verified', label: 'Verified Drivers' }, { key: 'expiredDocs', label: 'Expired Docs' }];
+  const quickTabs = [
+    { key: 'all', label: 'All Drivers' },
+    { key: 'pendingKyc', label: 'Pending KYC' },
+    { key: 'approved', label: 'Approved' },
+    { key: 'blocked', label: 'Blocked / Suspended' },
+    { key: 'expired', label: 'Expired Documents' },
+  ];
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)' }}>
@@ -122,7 +134,7 @@ const DriverListingPage = ({ onOpenDriver }) => {
           <div><h1 style={{ fontSize: 'var(--heading-xl)', fontWeight: '700', color: 'var(--text-main)', lineHeight: '1.2' }}>All Drivers</h1>
             <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', marginTop: '2px' }}>Manage registered drivers, review KYC, and oversee compliance.</p></div>
         </div>
-        <button style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 20px', backgroundColor: 'var(--primary-blue)', color: 'var(--card-bg)', borderRadius: '10px', fontWeight: '600', fontSize: 'var(--body-md)', boxShadow: '0 2px 8px rgba(37,99,235,0.25)', transition: 'all 0.2s', cursor: 'pointer' }}
+        <button style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 20px', backgroundColor: 'var(--primary-blue)', color: 'var(--card-bg)', borderRadius: '10px', fontWeight: '600', fontSize: 'var(--body-md)', boxShadow: '0 2px 8px rgba(37,99,235,0.25)', transition: 'all 0.2s', cursor: 'pointer', border: 'none' }}
           onMouseOver={e => e.currentTarget.style.backgroundColor = 'var(--primary-hover)'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--primary-blue)'}>
           Add new Driver <Plus size={16} />
         </button>
@@ -132,14 +144,51 @@ const DriverListingPage = ({ onOpenDriver }) => {
         {stats.map((stat, idx) => (<EditableStatCard key={idx} label={stat.label} value={stat.value} icon={stat.icon} options={STAT_OPTIONS} onChangeLabel={nl => handleStatChange(idx, nl)} activeStats={stats.map(s => s.label)} />))}
       </div>
 
-      <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)', display: 'flex', padding: '0 24px', flexShrink: 0 }}>
-        {quickTabs.map(tab => (<button key={tab.key} onClick={() => { setQuickTab(tab.key); setCurrentPage(1); }} style={{ padding: '12px 20px', fontSize: '12.5px', fontWeight: quickTab === tab.key ? '600' : '500', color: quickTab === tab.key ? 'var(--primary-blue)' : 'var(--text-muted)', backgroundColor: 'transparent', border: 'none', borderBottom: `2px solid ${quickTab === tab.key ? 'var(--primary-blue)' : 'transparent'}`, cursor: 'pointer', transition: 'all 0.15s', whiteSpace: 'nowrap' }}>{tab.label}</button>))}
+      {/* Quick Filter Tabs */}
+      <div style={{
+        backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
+        padding: '6px', border: '1px solid var(--border-medium)',
+        display: 'flex', gap: '4px', flexShrink: 0
+      }}>
+        {quickTabs.map(tab => (
+          <button
+            key={tab.key}
+            onClick={() => { setQuickTab(tab.key); setCurrentPage(1); }}
+            style={{
+              flex: 1, padding: '10px 16px', borderRadius: '10px', border: 'none',
+              fontSize: '13px', fontWeight: quickTab === tab.key ? '600' : '500',
+              color: quickTab === tab.key ? 'var(--primary-blue)' : 'var(--text-muted)',
+              backgroundColor: quickTab === tab.key ? 'var(--primary-light)' : 'transparent',
+              cursor: 'pointer', transition: 'all 0.2s', whiteSpace: 'nowrap'
+            }}
+            onMouseOver={(e) => { if (quickTab !== tab.key) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
+            onMouseOut={(e) => { if (quickTab !== tab.key) e.currentTarget.style.backgroundColor = 'transparent'; }}
+          >
+            {tab.label}
+            {tab.key !== 'all' && (
+              <span style={{
+                marginLeft: '6px', fontSize: '11px', fontWeight: '700',
+                padding: '1px 6px', borderRadius: '8px',
+                backgroundColor: quickTab === tab.key ? 'var(--primary-blue)' : 'var(--bg-color)',
+                color: quickTab === tab.key ? 'white' : 'var(--text-lighter)'
+              }}>
+                {tab.key === 'pendingKyc' ? allDrivers.filter(d => d.kycStatus === 'Pending').length :
+                 tab.key === 'approved' ? allDrivers.filter(d => d.kycStatus === 'Approved').length :
+                 tab.key === 'blocked' ? allDrivers.filter(d => d.status === 'Suspended' || d.status === 'Blocked').length :
+                 allDrivers.filter(d => d.hasExpiredDocs).length}
+              </span>
+            )}
+          </button>
+        ))}
       </div>
 
       <ListingTableLayout
         filters={<TopFilterBar resultCount={filteredDrivers.length} searchQuery={searchQuery} onSearchChange={q => { setSearchQuery(q); setCurrentPage(1); }} searchPlaceholder="Search by name or mobile...">
-          <MonthPicker label="From" value={fromMonth} onChange={v => { setFromMonth(v); setCurrentPage(1); }} />
-          <MonthPicker label="To" value={toMonth} onChange={v => { setToMonth(v); setCurrentPage(1); }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <DatePicker value={dateFrom} onChange={v => { setDateFrom(v); setCurrentPage(1); }} placeholder="Start Date" />
+            <span style={{ fontSize: '14px', color: 'var(--text-muted)', fontWeight: '500', padding: '0 4px' }}>to</span>
+            <DatePicker value={dateTo} onChange={v => { setDateTo(v); setCurrentPage(1); }} placeholder="End Date" />
+          </div>
           <DropdownFilter label="KYC Status" value={kycFilter} options={KYC_STATUSES} onChange={v => { setKycFilter(v); setCurrentPage(1); }} />
           <DropdownFilter label="Account Status" value={statusFilter} options={['Active','Inactive','Suspended','Blocked','Pending']} onChange={v => { setStatusFilter(v); setCurrentPage(1); }} />
           <DropdownFilter label="DL Expiry" value={dlFilter === 'All' ? '' : dlFilter} options={['Valid','Expired','Near Expiry']} onChange={v => { setDlFilter(v || 'All'); setCurrentPage(1); }} />
@@ -150,12 +199,12 @@ const DriverListingPage = ({ onOpenDriver }) => {
         pagination={<PaginationStrip currentPage={currentPage} totalResults={filteredDrivers.length} resultsPerPage={perPage} onPageChange={setCurrentPage} />}
       >
         <StandardTable><StandardThead><tr>
-          <StandardTh><SortHeader field="name" label="Driver Name" /></StandardTh>
+          <SortableHeader label="Driver Name" field="name" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
           <StandardTh>Registered Mobile</StandardTh>
           <StandardTh>Associated Transporter</StandardTh>
-          <StandardTh><SortHeader field="rating" label="Avg Rating" /></StandardTh>
+          <SortableHeader label="Avg Rating" field="rating" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
           <StandardTh>KYC Status</StandardTh>
-          <StandardTh><SortHeader field="status" label="Account Status" /></StandardTh>
+          <SortableHeader label="Account Status" field="status" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
           <StandardTh><span /></StandardTh>
         </tr></StandardThead>
         <tbody>
@@ -167,7 +216,7 @@ const DriverListingPage = ({ onOpenDriver }) => {
                 <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)' }}>{d.phone}</span></StandardTd>
                 <StandardTd><span style={{ fontSize: 'var(--body-md)', color: d.transporter === 'Independent' ? '#7C3AED' : 'var(--text-main)', fontWeight: d.transporter === 'Independent' ? '600' : '400', fontStyle: d.transporter === 'Independent' ? 'italic' : 'normal' }}>{d.transporter}</span></StandardTd>
                 <StandardTd><div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><Star size={13} color="#F59E0B" fill="#F59E0B" /><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '500' }}>{d.rating}</span></div></StandardTd>
-                <StandardTd><span style={{ fontSize: '10px', fontWeight: '600', padding: '3px 10px', borderRadius: '20px', backgroundColor: kyc.bg, color: kyc.color, letterSpacing: '0.2px' }}>{kyc.label}</span></StandardTd>
+                <StandardTd><span style={{ fontSize: '10px', fontWeight: '600', padding: '3px 10px', borderRadius: '20px', backgroundColor: kyc.bg, color: kyc.color, border: `1px solid ${kyc.border}`, letterSpacing: '0.2px' }}>{kyc.label}</span></StandardTd>
                 <StandardTd><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: STATUS_COLORS[d.status]?.dot || '#64748B' }} /><span style={{ fontSize: 'var(--body-md)', color: STATUS_COLORS[d.status]?.text || '#64748B', fontWeight: '500' }}>{d.status}</span></div></StandardTd>
                 <StandardTd><div className="row-actions" style={{ display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'flex-end' }}>
                   <button style={{ padding: '8px', borderRadius: '8px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'var(--shadow-sm)' }}><Edit3 size={16} /></button>
@@ -183,17 +232,6 @@ const DriverListingPage = ({ onOpenDriver }) => {
 };
 
 /* -------- Sub Components -------- */
-const MonthPicker = ({ label, value, onChange }) => {
-  const [isOpen, setIsOpen] = useState(false); const ref = useRef(null);
-  useEffect(() => { const h = e => { if (ref.current && !ref.current.contains(e.target)) setIsOpen(false); }; document.addEventListener('mousedown', h); return () => document.removeEventListener('mousedown', h); }, []);
-  return (<div ref={ref} style={{ position: 'relative' }}>
-    <button onClick={() => setIsOpen(!isOpen)} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', borderRadius: '10px', border: value ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)', fontSize: 'var(--body-sm)', fontWeight: value ? '600' : '500', color: value ? 'var(--primary-blue)' : 'var(--text-muted)', backgroundColor: value ? 'var(--primary-light)' : 'var(--card-bg)', cursor: 'pointer', transition: 'all 0.2s', minWidth: '100px', justifyContent: 'space-between' }}>{value || label} <ChevronDown size={14} /></button>
-    {isOpen && (<div style={{ position: 'absolute', top: '44px', left: 0, zIndex: 20, width: '160px', backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', borderRadius: '12px', boxShadow: 'var(--shadow-md)', padding: '6px', maxHeight: '240px', overflowY: 'auto' }}>
-      {MONTHS.map(m => (<button key={m} onClick={() => { onChange(m); setIsOpen(false); }} style={{ width: '100%', textAlign: 'left', padding: '8px 12px', fontSize: 'var(--body-sm)', fontWeight: m === value ? '600' : '400', color: m === value ? 'var(--primary-blue)' : 'var(--text-main)', backgroundColor: m === value ? 'var(--primary-light)' : 'transparent', borderRadius: '8px', cursor: 'pointer' }}
-        onMouseOver={e => { if (m !== value) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }} onMouseOut={e => { if (m !== value) e.currentTarget.style.backgroundColor = 'transparent'; }}>{m} 2026</button>))}
-    </div>)}
-  </div>);
-};
 const DropdownFilter = ({ label, value, options, onChange }) => {
   const [isOpen, setIsOpen] = useState(false); const ref = useRef(null);
   useEffect(() => { const h = e => { if (ref.current && !ref.current.contains(e.target)) setIsOpen(false); }; document.addEventListener('mousedown', h); return () => document.removeEventListener('mousedown', h); }, []);

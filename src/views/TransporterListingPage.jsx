@@ -1,7 +1,8 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { Plus, Filter, Search, ChevronLeft, ChevronRight, ChevronDown, Edit3, Trash2, ArrowUpDown, ArrowUp, ArrowDown, X, Truck, Star } from 'lucide-react';
-import { ListingTableLayout, TopFilterBar, PaginationStrip, StandardTable, StandardThead, StandardTh, StandardTr, StandardTd } from '../components/StandardTableLayout';
+import { ListingTableLayout, TopFilterBar, PaginationStrip, StandardTable, StandardThead, StandardTh, StandardTr, StandardTd, SortableHeader } from '../components/StandardTableLayout';
+import { Plus, Filter, Search, ChevronDown, Edit3, Trash2, ArrowUpDown, ArrowUp, ArrowDown, X, Truck, Star } from 'lucide-react';
 import EditableStatCard from '../components/EditableStatCard';
+import DatePicker from '../components/DatePicker';
 
 const STAT_OPTIONS = ['Total Transporters', 'Active Transporters', 'Inactive Transporters', 'Suspended Transporters', 'Total Fleet', 'Avg Rating', 'New This Month', 'Verified Transporters'];
 
@@ -13,9 +14,9 @@ const STATUS_COLORS = {
   Suspended: { dot: 'var(--semantic-error-text)', text: 'var(--semantic-error-text)' },
 };
 const KYC_BADGE_STYLES = {
-  Approved: { bg: '#DCFCE7', color: '#15803D', label: 'KYC Verified' },
-  Pending:  { bg: '#FEF3C7', color: '#D97706', label: 'KYC Pending' },
-  Rejected: { bg: '#FEF2F2', color: '#DC2626', label: 'KYC Rejected' },
+  Approved: { bg: 'var(--semantic-success-bg)', color: 'var(--semantic-success-text)', border: 'var(--semantic-success-border)', label: 'KYC Verified' },
+  Pending:  { bg: 'var(--semantic-warning-bg)', color: 'var(--semantic-warning-text)', border: 'var(--semantic-warning-border)', label: 'KYC Pending' },
+  Rejected: { bg: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)', border: 'var(--semantic-error-border)', label: 'KYC Rejected' },
 };
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FLEET_RANGES = ['All', '1-10', '11-25', '26-50', '50+'];
@@ -51,9 +52,10 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortField, setSortField] = useState(null);
   const [sortDir, setSortDir] = useState('asc');
-  const [fromMonth, setFromMonth] = useState('');
-  const [toMonth, setToMonth] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [kycFilter, setKycFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
   const [fleetFilter, setFleetFilter] = useState('All');
   const [quickTab, setQuickTab] = useState('all');
   const perPage = 10;
@@ -64,9 +66,17 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
         const q = searchQuery.toLowerCase();
         if (!t.name.toLowerCase().includes(q) && !t.contact.toLowerCase().includes(q) && !t.phone.includes(q)) return false;
       }
-      if (fromMonth && t.createdDate.getMonth() < MONTHS.indexOf(fromMonth)) return false;
-      if (toMonth && t.createdDate.getMonth() > MONTHS.indexOf(toMonth)) return false;
+      if (dateFrom) {
+        const from = new Date(dateFrom);
+        if (t.createdDate < from) return false;
+      }
+      if (dateTo) {
+        const to = new Date(dateTo);
+        to.setHours(23, 59, 59);
+        if (t.createdDate > to) return false;
+      }
       if (kycFilter && t.kycStatus !== kycFilter) return false;
+      if (statusFilter && t.status !== statusFilter) return false;
       if (fleetFilter !== 'All') {
         if (fleetFilter === '1-10' && (t.fleetSize < 1 || t.fleetSize > 10)) return false;
         if (fleetFilter === '11-25' && (t.fleetSize < 11 || t.fleetSize > 25)) return false;
@@ -75,8 +85,9 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
       }
       // Quick tabs
       if (quickTab === 'pendingKyc' && t.kycStatus !== 'Pending') return false;
-      if (quickTab === 'blocked' && t.status !== 'Suspended') return false;
-      if (quickTab === 'expiredDocs' && !t.hasExpiredDocs) return false;
+      if (quickTab === 'approved' && t.kycStatus !== 'Approved') return false;
+      if (quickTab === 'blocked' && t.status !== 'Suspended' && t.status !== 'Blocked') return false;
+      if (quickTab === 'expired' && !t.hasExpiredDocs) return false;
       return true;
     });
     if (sortField === 'name') result = [...result].sort((a, b) => sortDir === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name));
@@ -86,7 +97,7 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
     } else if (sortField === 'trips') result = [...result].sort((a, b) => sortDir === 'asc' ? a.totalTrips - b.totalTrips : b.totalTrips - a.totalTrips);
     else if (sortField === 'fleet') result = [...result].sort((a, b) => sortDir === 'asc' ? a.fleetSize - b.fleetSize : b.fleetSize - a.fleetSize);
     return result;
-  }, [searchQuery, fromMonth, toMonth, kycFilter, fleetFilter, quickTab, sortField, sortDir]);
+  }, [searchQuery, dateFrom, dateTo, kycFilter, statusFilter, fleetFilter, quickTab, sortField, sortDir]);
 
   const totalPages = Math.max(1, Math.ceil(filteredTransporters.length / perPage));
   const paginatedTransporters = filteredTransporters.slice((currentPage - 1) * perPage, currentPage * perPage);
@@ -99,8 +110,8 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
     setCurrentPage(1);
   };
 
-  const clearFilters = () => { setFromMonth(''); setToMonth(''); setSearchQuery(''); setKycFilter(''); setFleetFilter('All'); setQuickTab('all'); setCurrentPage(1); };
-  const hasFilters = fromMonth || toMonth || searchQuery || kycFilter || fleetFilter !== 'All' || quickTab !== 'all';
+  const clearFilters = () => { setDateFrom(''); setDateTo(''); setSearchQuery(''); setKycFilter(''); setStatusFilter(''); setFleetFilter('All'); setQuickTab('all'); setCurrentPage(1); };
+  const hasFilters = dateFrom || dateTo || searchQuery || kycFilter || statusFilter || fleetFilter !== 'All' || quickTab !== 'all';
 
   const [stats, setStats] = useState([
     { label: 'Total Transporters', value: allTransporters.length, icon: '🚛' },
@@ -126,18 +137,12 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
     setStats(newStats);
   };
 
-  const SortHeader = ({ field, label }) => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }} onClick={() => handleSort(field)}>
-      <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}</span>
-      {sortField === field ? (sortDir === 'asc' ? <ArrowUp size={14} color="var(--primary-blue)"/> : <ArrowDown size={14} color="var(--primary-blue)"/>) : <ArrowUpDown size={14} color="var(--text-lighter)"/>}
-    </div>
-  );
-
   const quickTabs = [
     { key: 'all', label: 'All Transporters' },
     { key: 'pendingKyc', label: 'Pending KYC' },
-    { key: 'blocked', label: 'Blocked' },
-    { key: 'expiredDocs', label: 'Expired Docs' },
+    { key: 'approved', label: 'Approved' },
+    { key: 'blocked', label: 'Blocked / Suspended' },
+    { key: 'expired', label: 'Expired Documents' },
   ];
 
   return (
@@ -167,7 +172,7 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
           display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 20px',
           backgroundColor: 'var(--primary-blue)', color: 'var(--card-bg)', borderRadius: '10px',
           fontWeight: '600', fontSize: 'var(--body-md)', boxShadow: '0 2px 8px rgba(37,99,235,0.25)',
-          transition: 'all 0.2s', cursor: 'pointer'
+          transition: 'all 0.2s', cursor: 'pointer', border: 'none'
         }}
         onMouseOver={e => e.currentTarget.style.backgroundColor = 'var(--primary-hover)'}
         onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--primary-blue)'}
@@ -186,18 +191,37 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
       {/* Quick Filter Tabs */}
       <div style={{
         backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
-        boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
-        display: 'flex', padding: '0 24px', flexShrink: 0
+        padding: '6px', border: '1px solid var(--border-medium)',
+        display: 'flex', gap: '4px', flexShrink: 0
       }}>
         {quickTabs.map(tab => (
-          <button key={tab.key} onClick={() => { setQuickTab(tab.key); setCurrentPage(1); }} style={{
-            padding: '12px 20px', fontSize: '12.5px', fontWeight: quickTab === tab.key ? '600' : '500',
-            color: quickTab === tab.key ? 'var(--primary-blue)' : 'var(--text-muted)',
-            backgroundColor: 'transparent', border: 'none',
-            borderBottom: `2px solid ${quickTab === tab.key ? 'var(--primary-blue)' : 'transparent'}`,
-            cursor: 'pointer', transition: 'all 0.15s', whiteSpace: 'nowrap'
-          }}>
+          <button
+            key={tab.key}
+            onClick={() => { setQuickTab(tab.key); setCurrentPage(1); }}
+            style={{
+              flex: 1, padding: '10px 16px', borderRadius: '10px', border: 'none',
+              fontSize: '13px', fontWeight: quickTab === tab.key ? '600' : '500',
+              color: quickTab === tab.key ? 'var(--primary-blue)' : 'var(--text-muted)',
+              backgroundColor: quickTab === tab.key ? 'var(--primary-light)' : 'transparent',
+              cursor: 'pointer', transition: 'all 0.2s', whiteSpace: 'nowrap'
+            }}
+            onMouseOver={(e) => { if (quickTab !== tab.key) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
+            onMouseOut={(e) => { if (quickTab !== tab.key) e.currentTarget.style.backgroundColor = 'transparent'; }}
+          >
             {tab.label}
+            {tab.key !== 'all' && (
+              <span style={{
+                marginLeft: '6px', fontSize: '11px', fontWeight: '700',
+                padding: '1px 6px', borderRadius: '8px',
+                backgroundColor: quickTab === tab.key ? 'var(--primary-blue)' : 'var(--bg-color)',
+                color: quickTab === tab.key ? 'white' : 'var(--text-lighter)'
+              }}>
+                {tab.key === 'pendingKyc' ? allTransporters.filter(t => t.kycStatus === 'Pending').length :
+                 tab.key === 'approved' ? allTransporters.filter(t => t.kycStatus === 'Approved').length :
+                 tab.key === 'blocked' ? allTransporters.filter(t => t.status === 'Suspended' || t.status === 'Blocked').length :
+                 allTransporters.filter(t => t.hasExpiredDocs).length}
+              </span>
+            )}
           </button>
         ))}
       </div>
@@ -206,9 +230,13 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
       <ListingTableLayout
         filters={
           <TopFilterBar resultCount={filteredTransporters.length} searchQuery={searchQuery} onSearchChange={q => { setSearchQuery(q); setCurrentPage(1); }} searchPlaceholder="Search by name, phone, or contact person...">
-            <MonthPicker label="From" value={fromMonth} onChange={v => { setFromMonth(v); setCurrentPage(1); }} />
-            <MonthPicker label="To" value={toMonth} onChange={v => { setToMonth(v); setCurrentPage(1); }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <DatePicker value={dateFrom} onChange={v => { setDateFrom(v); setCurrentPage(1); }} placeholder="Start Date" />
+              <span style={{ fontSize: '14px', color: 'var(--text-muted)', fontWeight: '500', padding: '0 4px' }}>to</span>
+              <DatePicker value={dateTo} onChange={v => { setDateTo(v); setCurrentPage(1); }} placeholder="End Date" />
+            </div>
             <DropdownFilter label="KYC Status" value={kycFilter} options={KYC_STATUSES} onChange={v => { setKycFilter(v); setCurrentPage(1); }} />
+            <DropdownFilter label="Account Status" value={statusFilter} options={STATUSES} onChange={v => { setStatusFilter(v); setCurrentPage(1); }} />
             <DropdownFilter label="Fleet Size" value={fleetFilter === 'All' ? '' : fleetFilter} options={FLEET_RANGES.filter(f => f !== 'All')} onChange={v => { setFleetFilter(v || 'All'); setCurrentPage(1); }} />
             <button onClick={clearFilters} style={{
               padding: '6px 14px', borderRadius: '8px', border: hasFilters ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
@@ -225,14 +253,14 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
         <StandardTable>
           <StandardThead>
             <tr>
-              <StandardTh><SortHeader field="name" label="Business Name" /></StandardTh>
+              <SortableHeader label="Business Name" field="name" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
               <StandardTh>Phone Number</StandardTh>
               <StandardTh>Contact Person</StandardTh>
-              <StandardTh><SortHeader field="trips" label="Total Trips" /></StandardTh>
-              <StandardTh><SortHeader field="fleet" label="Fleet Size" /></StandardTh>
+              <SortableHeader label="Total Trips" field="trips" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
+              <SortableHeader label="Fleet Size" field="fleet" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
               <StandardTh>Avg Rating</StandardTh>
               <StandardTh>KYC Status</StandardTh>
-              <StandardTh><SortHeader field="status" label="Status" /></StandardTh>
+              <SortableHeader label="Status" field="status" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
               <StandardTh><span /></StandardTh>
             </tr>
           </StandardThead>
@@ -256,7 +284,7 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
                       </div>
                     </StandardTd>
                     <StandardTd>
-                      <span style={{ fontSize: '10px', fontWeight: '600', padding: '3px 10px', borderRadius: '20px', backgroundColor: kyc.bg, color: kyc.color, letterSpacing: '0.2px' }}>
+                      <span style={{ fontSize: '10px', fontWeight: '600', padding: '3px 10px', borderRadius: '20px', backgroundColor: kyc.bg, color: kyc.color, border: `1px solid ${kyc.border}`, letterSpacing: '0.2px' }}>
                         {kyc.label}
                       </span>
                     </StandardTd>
@@ -284,43 +312,6 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
 };
 
 /* -------- Sub Components -------- */
-const MonthPicker = ({ label, value, onChange }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const ref = useRef(null);
-  useEffect(() => {
-    const h = e => { if (ref.current && !ref.current.contains(e.target)) setIsOpen(false); };
-    document.addEventListener('mousedown', h); return () => document.removeEventListener('mousedown', h);
-  }, []);
-  return (
-    <div ref={ref} style={{ position: 'relative' }}>
-      <button onClick={() => setIsOpen(!isOpen)} style={{
-        display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', borderRadius: '10px',
-        border: value ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-        fontSize: 'var(--body-sm)', fontWeight: value ? '600' : '500',
-        color: value ? 'var(--primary-blue)' : 'var(--text-muted)', backgroundColor: value ? 'var(--primary-light)' : 'var(--card-bg)',
-        cursor: 'pointer', transition: 'all 0.2s', minWidth: '100px', justifyContent: 'space-between'
-      }}>
-        {value || label} <ChevronDown size={14} />
-      </button>
-      {isOpen && (
-        <div style={{ position: 'absolute', top: '44px', left: 0, zIndex: 20, width: '160px', backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', borderRadius: '12px', boxShadow: 'var(--shadow-md)', padding: '6px', maxHeight: '240px', overflowY: 'auto' }}>
-          {MONTHS.map(m => (
-            <button key={m} onClick={() => { onChange(m); setIsOpen(false); }} style={{
-              width: '100%', textAlign: 'left', padding: '8px 12px', fontSize: 'var(--body-sm)',
-              fontWeight: m === value ? '600' : '400', color: m === value ? 'var(--primary-blue)' : 'var(--text-main)',
-              backgroundColor: m === value ? 'var(--primary-light)' : 'transparent', borderRadius: '8px',
-              cursor: 'pointer', transition: 'background-color 0.1s'
-            }}
-            onMouseOver={e => { if (m !== value) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
-            onMouseOut={e => { if (m !== value) e.currentTarget.style.backgroundColor = 'transparent'; }}
-            >{m} 2026</button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
-
 const DropdownFilter = ({ label, value, options, onChange }) => {
   const [isOpen, setIsOpen] = useState(false);
   const ref = useRef(null);

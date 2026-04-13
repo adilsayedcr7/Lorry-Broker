@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Ban, Download, Bell, XCircle } from 'lucide-react';
+import { CheckCircle2, Ban, Download, Bell, XCircle, ArrowLeft } from 'lucide-react';
 import { renderDriverTabContent } from './DriverDetailTabs';
 
 const DriverDetailView = ({ entityData, onBack, userRole = 'superadmin' }) => {
@@ -21,6 +21,19 @@ const DriverDetailView = ({ entityData, onBack, userRole = 'superadmin' }) => {
       {/* PROFILE HEADER */}
       <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '20px 28px', boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '20px', flexWrap: 'wrap', position: 'sticky', top: 0, zIndex: 10 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
+          <button 
+            onClick={onBack}
+            style={{ 
+              display: 'flex', alignItems: 'center', justifyContent: 'center', width: '36px', height: '36px', 
+              borderRadius: '10px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)', 
+              color: 'var(--text-main)', cursor: 'pointer', transition: 'all 0.2s', padding: 0
+            }}
+            onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--border-light)'}
+            onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'var(--bg-color)'}
+          >
+            <ArrowLeft size={18} />
+          </button>
+          <div style={{ width: '1px', height: '32px', backgroundColor: 'var(--border-medium)', margin: '0 4px' }} />
           <div style={{ width: '52px', height: '52px', borderRadius: '50%', background: 'linear-gradient(135deg, #6366F1, #818CF8)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', fontWeight: '700', color: 'white', flexShrink: 0, boxShadow: '0 4px 12px rgba(99,102,241,0.25)' }}>
             {(d.name || 'D')[0]}
           </div>
@@ -28,7 +41,7 @@ const DriverDetailView = ({ entityData, onBack, userRole = 'superadmin' }) => {
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <h1 style={{ fontSize: '17px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>{d.name || 'Driver Name'}</h1>
               <KycBadge status={kycStatus} />
-              {isFinanceVisible && <span style={{ fontSize: '10px', fontWeight: '600', padding: '3px 10px', borderRadius: '10px', backgroundColor: bankVerification === 'Verified' ? '#DCFCE7' : '#FEF3C7', color: bankVerification === 'Verified' ? '#15803D' : '#D97706', letterSpacing: '0.2px' }}>{bankVerification === 'Verified' ? '🏦 Bank Verified' : '🏦 Bank Pending'}</span>}
+              {isFinanceVisible && <span style={{ fontSize: '10px', fontWeight: '600', padding: '3px 10px', borderRadius: '10px', backgroundColor: bankVerification === 'Verified' ? 'var(--semantic-success-bg)' : 'var(--semantic-warning-bg)', color: bankVerification === 'Verified' ? 'var(--semantic-success-text)' : 'var(--semantic-warning-text)', border: `1px solid ${bankVerification === 'Verified' ? 'var(--semantic-success-border)' : 'var(--semantic-warning-border)'}`, letterSpacing: '0.2px' }}>{bankVerification === 'Verified' ? '🏦 Bank Verified' : '🏦 Bank Pending'}</span>}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '3px' }}>
               <span style={{ fontSize: '12px', color: 'var(--text-lighter)' }}>{d.type || 'Heavy Vehicle Driver'}</span>
@@ -46,14 +59,14 @@ const DriverDetailView = ({ entityData, onBack, userRole = 'superadmin' }) => {
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
-          {kycStatus === 'Pending' && isHelpdeskOrAbove && <ActionBtn icon={<CheckCircle2 size={14}/>} label="Approve KYC" bg="#16A34A" color="white" border="none" />}
-          {kycStatus === 'Pending' && isManagerOrAbove && <ActionBtn icon={<XCircle size={14}/>} label="Reject KYC" bg="#FEF2F2" color="#DC2626" border="1px solid #FECACA" />}
-          {isManagerOrAbove && <ActionBtn icon={<Ban size={14}/>} label="Suspend" bg="transparent" color="#EA580C" border="1px solid #EA580C" />}
+          {kycStatus === 'Pending' && isHelpdeskOrAbove && <ActionBtn icon={<CheckCircle2 size={14}/>} label="Approve KYC" bg="var(--semantic-success-text)" color="white" border="none" />}
+          {kycStatus === 'Pending' && isManagerOrAbove && <ActionBtn icon={<XCircle size={14}/>} label="Reject KYC" bg="var(--semantic-error-bg)" color="var(--semantic-error-text)" border="1px solid var(--semantic-error-border)" />}
+          {isManagerOrAbove && <ActionBtn icon={<Ban size={14}/>} label="Suspend" bg="transparent" color="var(--semantic-warning-text)" border="1px solid var(--semantic-warning-text)" />}
           {isHelpdeskOrAbove && <ActionBtn icon={<Bell size={14}/>} label="Notify" bg="var(--card-bg)" color="var(--text-main)" border="1px solid var(--border-medium)" />}
           <ActionBtn icon={<Download size={14}/>} label="Export" bg="var(--card-bg)" color="var(--text-main)" border="1px solid var(--border-medium)" />
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: '4px' }}>
-            <span style={{ fontSize: '12px', color: accountStatus === 'Active' ? '#16A34A' : 'var(--text-muted)', fontWeight: '600' }}>{accountStatus}</span>
-            <div style={{ width: '42px', height: '22px', borderRadius: '11px', padding: '2px', cursor: 'pointer', backgroundColor: accountStatus === 'Active' ? '#16A34A' : '#CBD5E1', transition: 'all 0.2s' }}>
+            <span style={{ fontSize: '12px', color: accountStatus === 'Active' ? 'var(--semantic-success-text)' : 'var(--text-muted)', fontWeight: '600' }}>{accountStatus}</span>
+            <div style={{ width: '42px', height: '22px', borderRadius: '11px', padding: '2px', cursor: 'pointer', backgroundColor: accountStatus === 'Active' ? 'var(--semantic-success-text)' : 'var(--disabled-bg)', border: accountStatus === 'Active' ? 'none' : '1px solid var(--border-medium)', transition: 'all 0.2s' }}>
               <div style={{ width: '18px', height: '18px', borderRadius: '50%', backgroundColor: 'white', transition: 'all 0.2s', transform: accountStatus === 'Active' ? 'translateX(20px)' : 'translateX(0)', boxShadow: '0 1px 3px rgba(0,0,0,0.15)' }} />
             </div>
           </div>
@@ -102,4 +115,12 @@ export default DriverDetailView;
 const ActionBtn = ({ icon, label, bg, color, border }) => (<button style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '7px 14px', borderRadius: '8px', backgroundColor: bg, color, fontSize: '12px', fontWeight: '600', border: border || 'none', cursor: 'pointer', transition: 'all 0.15s', whiteSpace: 'nowrap' }}>{icon} {label}</button>);
 const DetailRow = ({ label, value }) => (<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '4px 0' }}><span style={{ fontSize: '13px', color: 'var(--primary-blue)', opacity: 0.85 }}>{label}</span><span style={{ fontSize: '13px', color: 'var(--text-main)', fontWeight: '500', textAlign: 'right', maxWidth: '60%' }}>{value}</span></div>);
 const MetaItem = ({ label, value }) => (<div style={{ textAlign: 'center' }}><div style={{ fontSize: '10px', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '2px' }}>{label}</div><div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)' }}>{value}</div></div>);
-const KycBadge = ({ status }) => { const m = { Approved: { bg: '#DCFCE7', color: '#15803D', label: '✓ KYC Verified' }, Pending: { bg: '#FEF3C7', color: '#D97706', label: 'KYC Pending' }, Rejected: { bg: '#FEF2F2', color: '#DC2626', label: 'KYC Rejected' } }; const s = m[status] || m.Pending; return <span style={{ fontSize: '10px', fontWeight: '600', padding: '3px 10px', borderRadius: '10px', backgroundColor: s.bg, color: s.color, letterSpacing: '0.3px' }}>{s.label}</span>; };
+const KycBadge = ({ status }) => { 
+  const m = { 
+    Approved: { bg: 'var(--semantic-success-bg)', color: 'var(--semantic-success-text)', border: 'var(--semantic-success-border)', label: '✓ KYC Verified' }, 
+    Pending: { bg: 'var(--semantic-warning-bg)', color: 'var(--semantic-warning-text)', border: 'var(--semantic-warning-border)', label: 'KYC Pending' }, 
+    Rejected: { bg: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)', border: 'var(--semantic-error-border)', label: 'KYC Rejected' } 
+  }; 
+  const s = m[status] || m.Pending; 
+  return <span style={{ fontSize: '10px', fontWeight: '600', padding: '3px 10px', borderRadius: '10px', backgroundColor: s.bg, color: s.color, border: `1px solid ${s.border}`, letterSpacing: '0.3px' }}>{s.label}</span>; 
+};

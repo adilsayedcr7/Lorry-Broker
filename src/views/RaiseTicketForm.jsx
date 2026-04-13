@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Send, Paperclip, X, CheckCircle, Clock, FileText, AlertTriangle, HelpCircle, Shield, Zap, ChevronRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowLeft, Send, Paperclip, X, CheckCircle, Clock, FileText, AlertTriangle, HelpCircle, Shield, Zap, ChevronRight, AlertCircle as AlertCircleIcon } from 'lucide-react';
 
 const CATEGORIES = [
   { id: 'dispute', label: 'Dispute' },
@@ -49,7 +50,8 @@ const SUB_CATEGORIES = {
   ]
 };
 
-const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
+const RaiseTicketForm = ({ userRole, onBack, onSubmit, isKycPending }) => {
+  const navigate = useNavigate();
   const [category, setCategory] = useState('');
   const [subCategory, setSubCategory] = useState('');
   const [subject, setSubject] = useState('');
@@ -152,6 +154,32 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit }) => {
             Your support request has been submitted successfully. We'll review it and get back to you shortly.
           </p>
           <p style={{ fontSize: '13px', color: 'var(--text-lighter)' }}>Redirecting to your tickets...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (isKycPending) {
+    return (
+      <div style={{ position: 'relative', height: '100%' }}>
+        <div style={{
+          backgroundColor: '#fffbeb', border: '1px solid #fef3c7', padding: '20px 32px',
+          borderRadius: '16px', marginBottom: '32px', display: 'flex', alignItems: 'center', gap: '20px',
+          boxShadow: '0 10px 15px -3px rgba(251, 191, 36, 0.1), 0 4px 6px -2px rgba(251, 191, 36, 0.05)', 
+          zIndex: 10, position: 'relative', animation: 'fadeIn 0.5s ease-out'
+        }}>
+          <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: '#fef3c7', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <AlertCircleIcon size={24} color="#d97706" />
+          </div>
+          <div style={{ flex: 1 }}>
+            <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#92400e', margin: '0 0 6px', letterSpacing: '-0.3px' }}>Action Required: Complete KYC Verification</h3>
+            <p style={{ fontSize: '14px', color: '#b45309', margin: 0, lineHeight: '1.5', opacity: 0.9 }}>
+              To unlock full platform features including load booking and payouts, please complete your mandatory identity verification. Your dashboard is currently in restricted view-only mode.
+            </p>
+          </div>
+          <button onClick={() => navigate('/user/kyc')} style={{ padding: '12px 24px', backgroundColor: '#d97706', color: 'white', border: 'none', borderRadius: '10px', fontSize: '14px', fontWeight: '700', cursor: 'pointer', pointerEvents: 'auto', boxShadow: '0 4px 12px rgba(217, 119, 6, 0.25)', transition: 'transform 0.2s' }} onMouseOver={e=>e.currentTarget.style.transform='translateY(-1px)'} onMouseOut={e=>e.currentTarget.style.transform='translateY(0)'}>
+            Verify Account
+          </button>
         </div>
       </div>
     );
