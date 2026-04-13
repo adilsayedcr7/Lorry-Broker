@@ -8,7 +8,7 @@ const Badge = ({ status }) => {
     Active:'info', Completed:'success', Paid:'success', Success:'success', Approved:'success', Verified:'success', Released:'success', Funded:'success', 'Fully Released':'success', 'Yes':'success', 
     Pending:'warning', 'In Escrow':'warning', 'Partially Released':'warning', 'In Progress':'warning', 'On Hold':'warning', 'Under Investigation':'warning', 
     Cancelled:'error', Failed:'error', Rejected:'error', Frozen:'error', Breakdown:'error', Accident:'error', Emergency:'error', No:'error',
-    'N/A':'muted', Other':'muted', Open:'info', Escalated:'warning', Resolved:'success', Fuel:'info', Toll:'info', Food:'warning', Maintenance:'warning' 
+    'N/A':'muted', 'Other':'muted', Open:'info', Escalated:'warning', Resolved:'success', Fuel:'info', Toll:'info', Food:'warning', Maintenance:'warning' 
   }; 
   const p = m[status] || 'muted'; 
   const text = p === 'muted' ? 'var(--text-muted)' : `var(--semantic-${p}-text)`;
