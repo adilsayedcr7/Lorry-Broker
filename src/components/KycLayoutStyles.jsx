@@ -1,5 +1,5 @@
 import React from 'react';
-import { Upload, ChevronDown, CheckCircle2, CloudUpload, ArrowLeft, ImageIcon, Shield, Clock, Loader2 } from 'lucide-react';
+import { Upload, ChevronDown, CheckCircle2, CloudUpload, ArrowLeft, ImageIcon, Shield, Clock, Loader2, Eye, FileText, X, Trash2 } from 'lucide-react';
 import infinityLogo from '../assets/logo-icon.png';
 
 // --- Shared Components for KYC ---
@@ -227,11 +227,249 @@ export const KycMfaVerificationStep = ({ mfaCode, handleMfaChange, handleMfaKeyD
     <KycOtpInput mfaCode={mfaCode} handleMfaChange={handleMfaChange} handleMfaKeyDown={handleMfaKeyDown} mfaInputsRef={mfaInputsRef} countdown={countdown} setCountdown={setCountdown} viewState={viewState} />
   </div>
 );
+export const KycReviewSubmitStep = ({ onFinalSubmit }) => {
+    const [showModal, setShowModal] = React.useState(false);
+    const [agreed, setAgreed] = React.useState(false);
+    return (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: '32px', animation: 'fadeIn 0.3s ease-out' }}>
+      <div style={{
+          backgroundColor: '#f9fafb', borderRadius: '16px', padding: '24px',
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          border: '1px solid #f3f4f6'
+      }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+              <div style={{
+                  width: '48px', height: '48px', backgroundColor: '#e0f2fe',
+                  borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center'
+              }}>
+                  <div style={{ position: 'relative' }}>
+                    <FileText size={24} color="#0284c7" />
+                    <div style={{ position: 'absolute', bottom: -4, right: -4, backgroundColor: 'white', borderRadius: '50%', padding: '2px' }}>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </div>
+                  </div>
+              </div>
+              <h3 style={{ fontSize: '15px', fontWeight: '600', color: '#111827', margin: 0 }}>View Full Application Summary</h3>
+          </div>
+          <SecondaryButton onClick={() => setShowModal(true)}>
+              Preview <Eye size={16} style={{ marginLeft: '8px' }} />
+          </SecondaryButton>
+      </div>
+      
+      {showModal && (
+         <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(17,24,39,0.4)', padding: '24px' }}>
+             <div style={{ width: '100%', maxWidth: '800px', backgroundColor: 'white', borderRadius: '16px', display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)', animation: 'fadeIn 0.2s ease-out' }}>
+                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '24px 32px', borderBottom: '1px solid #e5e7eb' }}>
+                     <h2 style={{ fontSize: '18px', fontWeight: 'bold', margin: 0, color: '#111827' }}>Preview Signup</h2>
+                     <button onClick={() => setShowModal(false)} style={{ border: '1px solid #e5e7eb', background: 'white', cursor: 'pointer', borderRadius: '6px', padding: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X size={16} color="#6b7280" /></button>
+                 </div>
+                 <div style={{ padding: '32px', backgroundColor: '#ffffff' }}>
+                     <div style={{ height: '400px', backgroundColor: '#f3f4f6', borderRadius: '12px', border: '1px solid #e5e7eb', marginBottom: '24px' }} />
+                     <label style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', cursor: 'pointer' }}>
+                         <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} style={{ width: '18px', height: '18px', marginTop: '4px' }} />
+                         <span style={{ fontSize: '13px', color: '#6b7280', lineHeight: '1.6' }}>
+                             I agree to the <strong style={{ color: '#374151' }}>Terms of Service</strong> and <strong style={{ color: '#374151' }}>Privacy Policy</strong> of Kerala Logistics. I declare that the business details are accurate and belong to my organization.
+                         </span>
+                     </label>
+                 </div>
+                 <div style={{ padding: '24px 32px', backgroundColor: '#ffffff', display: 'flex', justifyContent: 'flex-end', gap: '12px', borderTop: '1px solid #e5e7eb' }}>
+                     <SecondaryButton onClick={() => setShowModal(false)}>Back</SecondaryButton>
+                     <button 
+                         onClick={() => { setShowModal(false); onFinalSubmit(); }}
+                         disabled={!agreed}
+                         style={{ padding: '10px 24px', backgroundColor: agreed ? '#3b82f6' : '#9ca3af', color: 'white', borderRadius: '8px', fontWeight: '500', cursor: agreed ? 'pointer' : 'not-allowed', border: 'none' }}
+                     >
+                         Submit
+                     </button>
+                 </div>
+             </div>
+         </div>
+      )}
+  </div>
+);
+};
+
+export const KycCompletionStep = ({ method }) => {
+    const isPending = method === 'upload';
+    return (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', minHeight: '400px', textAlign: 'center', animation: 'fadeIn 0.4s ease-out' }}>
+            <div style={{ position: 'relative', marginBottom: '32px' }}>
+                <div style={{ width: '120px', height: '100px', backgroundColor: '#dbeafe', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                   <span style={{ fontSize: '48px' }}>🚚</span>
+                </div>
+                {isPending ? (
+                   <div style={{ position: 'absolute', right: '-12px', bottom: '-12px', backgroundColor: '#fff', borderRadius: '50%', padding: '4px', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
+                       <Clock size={32} color="#3b82f6" fill="#bfdbfe" />
+                   </div>
+                ) : (
+                   <div style={{ position: 'absolute', right: '-12px', bottom: '-12px', backgroundColor: '#fff', borderRadius: '50%', padding: '4px', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
+                       <CheckCircle2 size={32} color="#10b981" fill="#d1fae5" />
+                   </div>
+                )}
+            </div>
+            {isPending ? (
+                <p style={{ fontSize: '18px', color: '#4b5563', maxWidth: '400px', margin: '0 0 32px', lineHeight: '1.5' }}>
+                    Your account status is <strong style={{ color: '#111827' }}>Pending</strong> until Admin verifies your documents.
+                </p>
+            ) : (
+                <p style={{ fontSize: '18px', color: '#4b5563', maxWidth: '400px', margin: '0 0 32px', lineHeight: '1.5' }}>
+                    Your account has been securely <strong style={{ color: '#111827' }}>Verified</strong> through Digilocker.
+                </p>
+            )}
+            <PrimaryButton onClick={() => window.location.href = '/'}>Go to Login</PrimaryButton>
+        </div>
+    );
+};
+
+export const DocumentDropzone = ({ fieldId, label, acceptedText, state, onUpload, onDelete, flex }) => {
+   const isIdle = state.status === 'idle';
+   const isUploading = state.status === 'uploading';
+   const isUploaded = state.status === 'uploaded';
+   
+   return (
+      <div 
+         onClick={() => { if (isIdle) onUpload(fieldId); }}
+         style={{
+            flex: flex || 'none', height: '80px', borderRadius: '12px',
+            backgroundColor: '#ffffff',
+            border: '1px solid #e5e7eb',
+            display: 'flex', alignItems: 'center', cursor: isIdle ? 'pointer' : 'default',
+            position: 'relative', overflow: 'hidden',
+            padding: '0 20px', transition: 'border-color 0.2s', ...((isIdle) && { '&:hover': { borderColor: '#3b82f6' } })
+         }}
+      >
+          {isUploading && (
+             <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${state.progress}%`, backgroundColor: '#f1f5f9', zIndex: 0, transition: 'width 0.3s ease' }} />
+          )}
+          
+          <div style={{ position: 'relative', zIndex: 1, width: '100%', display: 'flex', alignItems: 'center', justifyContent: isIdle ? 'center' : 'space-between' }}>
+              {isIdle && (
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#6b7280', fontWeight: '500', fontSize: '13px' }}>
+                         <Upload size={14} /> {label}
+                      </div>
+                      <span style={{ fontSize: '10px', color: '#9ca3af' }}>{acceptedText}</span>
+                  </div>
+              )}
+              {!isIdle && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '16px', width: '100%' }}>
+                      <div style={{ width: '40px', height: '40px', backgroundColor: '#f0f4f8', borderRadius: '8px', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                         <FileText size={20} color="#1d4ed8" />
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                          <span style={{ fontSize: '13px', fontWeight: '500', color: '#111827' }}>{state.name}</span>
+                          <span style={{ fontSize: '11px', color: '#9ca3af', marginTop: '2px' }}>{state.size} {isUploading && <span style={{ color: '#6b7280' }}>- Uploading File...</span>}</span>
+                      </div>
+                      {isUploading && (
+                          <span style={{ fontSize: '13px', fontWeight: '600', color: '#6b7280' }}>{state.progress}%</span>
+                      )}
+                      {isUploaded && (
+                          <button onClick={(e) => { e.stopPropagation(); onDelete(fieldId); }} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '4px' }}>
+                              <Trash2 size={16} color="#ef4444" />
+                          </button>
+                      )}
+                  </div>
+              )}
+          </div>
+      </div>
+   );
+};
+
+export const KycDocumentUploadStep = ({ handleNext, handleCancel }) => {
+  const [docs, setDocs] = React.useState({
+      gstin: { status: 'idle' },
+      panFront: { status: 'idle' },
+      panBack: { status: 'idle' },
+      tin: { status: 'idle' },
+      cin: { status: 'idle' }
+  });
+
+  const handleUpload = (fieldId) => {
+      let fileName = `${fieldId.toUpperCase()}.pdf`;
+      if (fieldId === 'panFront') fileName = 'PAN_front.pdf';
+      if (fieldId === 'panBack') fileName = 'PAN_back.pdf';
+
+      setDocs(prev => ({ ...prev, [fieldId]: { status: 'uploading', progress: 0, name: fileName, size: '356 KB' } }));
+      
+      let progress = 0;
+      const interval = setInterval(() => {
+          progress += 20;
+          setDocs(prev => ({ ...prev, [fieldId]: { ...prev[fieldId], progress: Math.min(progress, 100) } }));
+          if (progress >= 100) {
+              clearInterval(interval);
+              setDocs(prev => ({ ...prev, [fieldId]: { ...prev[fieldId], status: 'uploaded' } }));
+          }
+      }, 300);
+  };
+
+  const handleDelete = (fieldId) => {
+      setDocs(prev => ({ ...prev, [fieldId]: { status: 'idle' } }));
+  };
+
+  const isSubmitEnabled = docs.gstin.status === 'uploaded' && docs.panFront.status === 'uploaded' && docs.panBack.status === 'uploaded';
+
+  return (
+    <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', position: 'relative', animation: 'fadeIn 0.3s ease-out', border: '1px solid #f3f4f6', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)', textAlign: 'left' }}>
+       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '24px 32px', borderBottom: '1px solid #f3f4f6' }}>
+         <h2 style={{ fontSize: '20px', fontWeight: '600', color: '#111827', margin: 0, letterSpacing: '-0.3px' }}>Upload Documents</h2>
+         <button onClick={handleCancel} style={{ width: '32px', height: '32px', border: '1px solid #e5e7eb', borderRadius: '6px', background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', transition: 'all 0.2s', outline: 'none' }}>
+            <X size={16} color="#4b5563" />
+         </button>
+       </div>
+       <div style={{ padding: '32px', display: 'flex', flexDirection: 'column', gap: '32px' }}>
+          
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '24px' }}>
+             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                 <label style={{ fontSize: '13px', fontWeight: '600', color: '#6b7280' }}>GSTIN <span style={{ color: '#ef4444' }}>*</span></label>
+                 <DocumentDropzone fieldId="gstin" acceptedText="PDF, JPG and PNG" state={docs.gstin} onUpload={handleUpload} onDelete={handleDelete} label="Upload GSTIN" />
+             </div>
+             
+             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                 <label style={{ fontSize: '13px', fontWeight: '600', color: '#6b7280' }}>PAN <span style={{ color: '#ef4444' }}>*</span></label>
+                 <div style={{ display: 'flex', gap: '16px' }}>
+                     <DocumentDropzone fieldId="panFront" acceptedText="PDF, JPG and PNG" state={docs.panFront} onUpload={handleUpload} onDelete={handleDelete} label="Upload PAN front" flex={1} />
+                     <DocumentDropzone fieldId="panBack" acceptedText="PDF, JPG and PNG" state={docs.panBack} onUpload={handleUpload} onDelete={handleDelete} label="Upload PAN back" flex={1} />
+                 </div>
+             </div>
+          </div>
+          
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '24px' }}>
+             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                 <label style={{ fontSize: '13px', fontWeight: '600', color: '#6b7280' }}>TIN <span style={{ color: '#9ca3af', fontWeight: '400' }}>(optional)</span></label>
+                 <DocumentDropzone fieldId="tin" acceptedText="PDF, JPG and PNG" state={docs.tin} onUpload={handleUpload} onDelete={handleDelete} label="Upload TIN" />
+             </div>
+             
+             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                 <label style={{ fontSize: '13px', fontWeight: '600', color: '#6b7280' }}>CIN <span style={{ color: '#9ca3af', fontWeight: '400' }}>(optional)</span></label>
+                 <DocumentDropzone fieldId="cin" acceptedText="PDF, JPG and PNG" state={docs.cin} onUpload={handleUpload} onDelete={handleDelete} label="Upload CIN" />
+             </div>
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '16px' }}>
+            <SecondaryButton onClick={handleCancel}>Cancel</SecondaryButton>
+            <button
+               onClick={() => { if (isSubmitEnabled) { handleNext(); } }}
+               disabled={!isSubmitEnabled}
+               style={{
+                   padding: '10px 24px', backgroundColor: isSubmitEnabled ? '#3b82f6' : '#a5b4fc', 
+                   color: 'white', borderRadius: '8px', border: 'none', fontWeight: '500', fontSize: '14px', 
+                   cursor: isSubmitEnabled ? 'pointer' : 'not-allowed', transition: 'all 0.2s'
+               }}
+            >
+               Submit
+            </button>
+          </div>
+       </div>
+    </div>
+  );
+};
+
+
 
 // We'll export the exact Figma layout as LayoutStyle3 for now.
 export const LayoutStyle3 = ({ 
   step, setStep, handleNext, kycData, setKycData, 
-  mfaCode, setMfaCode, handleMfaChange, handleMfaKeyDown, mfaInputsRef, countdown, setCountdown, viewState
+  mfaCode, setMfaCode, handleMfaChange, handleMfaKeyDown, mfaInputsRef, countdown, setCountdown, viewState, startDigilockerVerification, uploadMode, setUploadMode, verificationMethod, handleUploadSubmit, onFinalSubmit
 }) => {
   return (
     <div style={{
@@ -249,21 +487,23 @@ export const LayoutStyle3 = ({
       }}>
         {/* We'll fill in the steps next based on Figma */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '32px' }}>
-          {step > 1 && step < 6 && (
+          {step > 1 && step < 7 && (
              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                 <KycHeaderBadge stepNumber={step - 1} />
                 <div>
-                   <h2 style={{ fontSize: '20px', fontWeight: '600', color: '#111827', margin: '0 0 4px', letterSpacing: '-0.3px' }}>
+                    <h2 style={{ fontSize: '20px', fontWeight: '600', color: '#111827', margin: '0 0 4px', letterSpacing: '-0.3px' }}>
                       {step === 2 && 'Business Details'}
                       {step === 3 && 'Business Address'}
                       {step === 4 && 'Legal & Compliance'}
                       {step === 5 && 'Document Verification'}
+                      {step === 6 && 'Review & Submit'}
                    </h2>
                    <p style={{ fontSize: '12px', color: '#9ca3af', margin: 0 }}>
                       {step === 2 && 'Enter your Basic company information'}
                       {step === 3 && 'Enter your registered office address'}
-                      {step === 4 && 'Enter the your Business Legal Details'}
+                      {step === 4 && 'Enter your Business Legal Details'}
                       {step === 5 && 'Choose a method to verify your business documents.'}
+                      {step === 6 && 'Please review your application details before final submission.'}
                    </p>
                 </div>
              </div>
@@ -368,7 +608,7 @@ export const LayoutStyle3 = ({
         )}
 
         {/* STEP 5: Document Verification */}
-        {step === 5 && (
+        {step === 5 && !uploadMode && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '32px', animation: 'fadeIn 0.3s ease-out' }}>
              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
                 
@@ -383,7 +623,7 @@ export const LayoutStyle3 = ({
                   </div>
                   <h3 style={{ fontSize: '18px', fontWeight: '600', color: '#111827', margin: '0 0 8px' }}>Verify via Digilocker</h3>
                   <p style={{ fontSize: '12px', color: '#6b7280', margin: '0 0 24px' }}>Instant approval. No document upload required.</p>
-                  <SecondaryButton onClick={() => alert('Digilocker Flow Not Implemented')}>
+                  <SecondaryButton onClick={startDigilockerVerification}>
                     <Upload size={14} style={{ marginRight: '8px' }} /> Connect Digilocker
                   </SecondaryButton>
                 </div>
@@ -399,19 +639,23 @@ export const LayoutStyle3 = ({
                   </div>
                   <h3 style={{ fontSize: '18px', fontWeight: '600', color: '#111827', margin: '0 0 8px' }}>Upload Documents</h3>
                   <p style={{ fontSize: '12px', color: '#6b7280', margin: '0 0 24px' }}>Manually upload your certificates.</p>
-                  <SecondaryButton onClick={() => handleNext()}>
+                  <SecondaryButton onClick={() => setUploadMode(true)}>
                     <Upload size={14} style={{ marginRight: '8px' }} /> Upload Files
                   </SecondaryButton>
                 </div>
 
              </div>
              
-             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '16px', marginTop: '8px' }}>
-                <SecondaryButton onClick={() => setStep(4)}>Back</SecondaryButton>
-                <PrimaryButton onClick={() => alert('Verification Submitted!')}>Submit Verification</PrimaryButton>
-             </div>
+
           </div>
         )}
+        {step === 5 && uploadMode && (
+           <KycDocumentUploadStep handleNext={handleUploadSubmit} handleCancel={() => setUploadMode(false)} />
+        )}
+
+        {/* STEP 6: Review & Submit */}
+        {step === 6 && <KycReviewSubmitStep onFinalSubmit={onFinalSubmit} />}
+        {step === 7 && <KycCompletionStep method={verificationMethod} />}
 
       </div>
     </div>
@@ -422,7 +666,7 @@ export const LayoutStyle3 = ({
 // --- LAYOUT STYLE 1 — Split Panel (Clubbed View, matching Login) ---
 export const LayoutStyle1 = ({ 
   step, setStep, handleNext, kycData, setKycData, 
-  mfaCode, setMfaCode, handleMfaChange, handleMfaKeyDown, mfaInputsRef, countdown, setCountdown, viewState
+  mfaCode, setMfaCode, handleMfaChange, handleMfaKeyDown, mfaInputsRef, countdown, setCountdown, viewState, startDigilockerVerification, uploadMode, setUploadMode, verificationMethod, handleUploadSubmit, onFinalSubmit
 }) => {
   return (
     <div style={{
@@ -484,17 +728,31 @@ export const LayoutStyle1 = ({
           </div>
 
           <div style={{ width: '100%', maxWidth: '540px', animation: 'fadeIn 0.3s ease-out' }}>
-              {step > 1 && (
-                <div style={{ marginBottom: '32px' }}>
-                   <h2 style={{ fontSize: '26px', fontWeight: '600', color: '#111827', margin: '0 0 8px', letterSpacing: '-0.5px' }}>
-                      {step === 2 && 'Business Information'}
-                      {step === 3 && 'Business Address'}
-                      {step === 4 && 'Legal & Compliance'}
-                      {step === 5 && 'Document Upload'}
-                   </h2>
-                   <p style={{ fontSize: '14px', color: '#6b7280', margin: 0 }}>
-                      {step === 2 && 'Clubbed view: Basic details.'}
-                   </p>
+              {(step > 1 && step < 7) && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '32px' }}>
+                   <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                      <KycHeaderBadge stepNumber={step - 1} />
+                      <div>
+                         <h2 style={{ fontSize: '24px', fontWeight: '600', color: '#111827', margin: '0 0 4px', letterSpacing: '-0.5px' }}>
+                            {step === 2 && 'Business Details'}
+                            {step === 3 && 'Business Address'}
+                            {step === 4 && 'Legal & Compliance'}
+                            {step === 5 && 'Document Upload'}
+                            {step === 6 && 'Review & Submit'}
+                         </h2>
+                         <p style={{ fontSize: '13px', color: '#6b7280', margin: 0 }}>
+                            {step === 2 && 'Enter your Basic company information'}
+                            {step === 3 && 'Enter your registered office address'}
+                            {step === 4 && 'Enter your Business Legal Details'}
+                            {step === 5 && 'Choose a method to verify documents.'}
+                            {step === 6 && 'Please review your application details before final submission.'}
+                         </p>
+                      </div>
+                   </div>
+                   {/* Top Right Logo Icon */}
+                   <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                     <span style={{ color: 'white', fontWeight: 'bold', fontSize: '18px' }}>&#8734;</span> 
+                   </div>
                 </div>
               )}
 
@@ -522,9 +780,14 @@ export const LayoutStyle1 = ({
                      </div>
 
                      {/* Right Fields */}
-                     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '24px' }}>
-                        <KycInputField label="Legal Business Name" required><KycTextInput value={kycData.name} onChange={e=>setKycData({...kycData, name: e.target.value})} /></KycInputField>
-                        <KycInputField label="Business Activity" required><KycTextInput value={kycData.businessActivity} onChange={e=>setKycData({...kycData, businessActivity: e.target.value})} /></KycInputField>
+                     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                        <div style={{ display: 'flex', gap: '20px' }}>
+                           <KycInputField label="Legal Business Name" required><KycTextInput value={kycData.name} onChange={e=>setKycData({...kycData, name: e.target.value})} placeholder="e.g. ATX Holdings" /></KycInputField>
+                           <KycInputField label="Contact Person Name" required><KycTextInput value={kycData.contactName} onChange={e=>setKycData({...kycData, contactName: e.target.value})} placeholder="e.g. John Doe" /></KycInputField>
+                        </div>
+                        <KycInputField label="Business Activity" required>
+                           <KycTextInput value={kycData.businessActivity} onChange={e=>setKycData({...kycData, businessActivity: e.target.value})} placeholder="Enter business activity" style={{ minHeight: '80px' }} />
+                        </KycInputField>
                      </div>
                   </div>
                   
@@ -541,36 +804,55 @@ export const LayoutStyle1 = ({
                   </div>
                 </div>
               )}
-
+              
               {step === 4 && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-                  <KycInputField label="GSTIN" required><KycTextInput value={kycData.gstin} onChange={e=>setKycData({...kycData, gstin: e.target.value})} /></KycInputField>
-                  <KycInputField label="PAN" required><KycTextInput value={kycData.pan} onChange={e=>setKycData({...kycData, pan: e.target.value})} /></KycInputField>
                   <div style={{ display: 'flex', gap: '16px' }}>
-                    <KycInputField label="Employees"><KycTextInput value={kycData.employees} onChange={e=>setKycData({...kycData, employees: e.target.value})} /></KycInputField>
-                    <KycInputField label="Years Active"><KycTextInput value={kycData.yearsInBiz} onChange={e=>setKycData({...kycData, yearsInBiz: e.target.value})} /></KycInputField>
+                    <KycInputField label="GSTIN" required><KycTextInput value={kycData.gstin} onChange={e=>setKycData({...kycData, gstin: e.target.value})} placeholder="Enter GSTIN number" /></KycInputField>
+                    <KycInputField label="PAN" required><KycTextInput value={kycData.pan} onChange={e=>setKycData({...kycData, pan: e.target.value})} placeholder="Enter PAN number" /></KycInputField>
                   </div>
-                  <div style={{ display: 'flex', gap: '12px' }}>
+                  <div style={{ display: 'flex', gap: '16px' }}>
+                    <KycInputField label="TIN" optional><KycTextInput value={kycData.tin} onChange={e=>setKycData({...kycData, tin: e.target.value})} placeholder="Enter TIN number" /></KycInputField>
+                    <KycInputField label="CIN" optional><KycTextInput value={kycData.cin} onChange={e=>setKycData({...kycData, cin: e.target.value})} placeholder="Enter CIN number" /></KycInputField>
+                  </div>
+                  <div style={{ display: 'flex', gap: '16px' }}>
+                    <KycInputField label="Number of Employees" required><KycTextInput value={kycData.employees} onChange={e=>setKycData({...kycData, employees: e.target.value})} placeholder="Enter a number" /></KycInputField>
+                    <KycInputField label="Number of years in Business" required><KycTextInput value={kycData.yearsInBiz} onChange={e=>setKycData({...kycData, yearsInBiz: e.target.value})} placeholder="Enter a number" /></KycInputField>
+                  </div>
+                  <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
                     <SecondaryButton onClick={() => setStep(2)}>Back</SecondaryButton>
                     <PrimaryButton onClick={handleNext}>Next</PrimaryButton>
                   </div>
                 </div>
               )}
 
-              {step === 5 && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-                  <div style={{ padding: '24px', border: '1px solid #e5e7eb', borderRadius: '12px', textAlign: 'center', cursor: 'pointer' }}>
-                     <h4>Digilocker Verification</h4>
-                  </div>
-                  <div style={{ padding: '24px', border: '1px solid #e5e7eb', borderRadius: '12px', textAlign: 'center', cursor: 'pointer' }}>
-                     <h4>Upload Files Manually</h4>
-                  </div>
-                  <div style={{ display: 'flex', gap: '12px' }}>
-                    <SecondaryButton onClick={() => setStep(4)}>Back</SecondaryButton>
-                    <PrimaryButton onClick={() => alert('Done')}>Submit</PrimaryButton>
-                  </div>
+              {step === 5 && !uploadMode && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '32px', animation: 'fadeIn 0.3s ease-out' }}>
+                   <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                      {/* Option 1: Digilocker */}
+                      <div style={{ backgroundColor: '#f9fafb', borderRadius: '16px', padding: '40px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', border: '1px solid #f3f4f6' }}>
+                        <div style={{ width: '64px', height: '64px', backgroundColor: '#6366f1', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px' }}><CloudUpload color="white" size={32} /></div>
+                        <h3 style={{ fontSize: '18px', fontWeight: '600', color: '#111827', margin: '0 0 8px' }}>Verify via Digilocker</h3>
+                        <p style={{ fontSize: '12px', color: '#6b7280', margin: '0 0 24px' }}>Instant approval. No document upload required.</p>
+                        <SecondaryButton onClick={startDigilockerVerification}><Upload size={14} style={{ marginRight: '8px' }} /> Connect Digilocker</SecondaryButton>
+                      </div>
+                      {/* Option 2: Upload Documents */}
+                      <div style={{ backgroundColor: '#f9fafb', borderRadius: '16px', padding: '40px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', border: '1px solid #f3f4f6' }}>
+                        <div style={{ width: '64px', height: '64px', backgroundColor: '#fcd34d', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px' }}><Upload color="#92400e" size={32} /></div>
+                        <h3 style={{ fontSize: '18px', fontWeight: '600', color: '#111827', margin: '0 0 8px' }}>Upload Documents</h3>
+                        <p style={{ fontSize: '12px', color: '#6b7280', margin: '0 0 24px' }}>Manually upload your certificates.</p>
+                        <SecondaryButton onClick={() => setUploadMode(true)}><Upload size={14} style={{ marginRight: '8px' }} /> Upload Files</SecondaryButton>
+                      </div>
+                   </div>
                 </div>
               )}
+
+              {step === 5 && uploadMode && (
+                 <KycDocumentUploadStep handleNext={handleUploadSubmit} handleCancel={() => setUploadMode(false)} />
+              )}
+
+              {step === 6 && <KycReviewSubmitStep onFinalSubmit={onFinalSubmit} />}
+              {step === 7 && <KycCompletionStep method={verificationMethod} />}
           </div>
        </div>
 
@@ -594,7 +876,7 @@ export const LayoutStyle1 = ({
 // --- LAYOUT STYLE 4 — Floating Card with Side Image ---
 export const LayoutStyle4 = ({ 
   step, setStep, handleNext, kycData, setKycData, 
-  mfaCode, setMfaCode, handleMfaChange, handleMfaKeyDown, mfaInputsRef, countdown, setCountdown, viewState
+  mfaCode, setMfaCode, handleMfaChange, handleMfaKeyDown, mfaInputsRef, countdown, setCountdown, viewState, startDigilockerVerification, uploadMode, setUploadMode, verificationMethod, handleUploadSubmit, onFinalSubmit
 }) => {
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'linear-gradient(135deg, #e8edf5, #f0f4fa)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif' }}>
@@ -607,15 +889,34 @@ export const LayoutStyle4 = ({
                 <p style={{ fontSize: '12px', opacity: 0.8 }}>Protecting our logistics network.</p>
              </div>
           </div>       {/* Right Content */}
-       <div style={{ flex: 1, padding: '48px', overflowY: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-          
-          <div style={{ width: '100%', maxWidth: '440px' }}>
-             {step > 1 && (
-               <h2 style={{ fontSize: '26px', fontWeight: 'bold', marginBottom: '24px' }}>
-                  {step === 2 && 'Business Details'}
-                  {(step === 3 || step === 4) && 'Address & Legal Info'}
-                  {step === 5 && 'Verify Documents'}
-               </h2>
+        <div style={{ flex: 1, padding: '48px', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
+           
+           <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
+             {(step > 1 && step < 7) && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '32px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                     <KycHeaderBadge stepNumber={step - 1} />
+                     <div>
+                        <h2 style={{ fontSize: '24px', fontWeight: 'bold', margin: '0 0 4px', color: '#111827' }}>
+                           {step === 2 && 'Business Details'}
+                           {step === 3 && 'Business Address'}
+                           {step === 4 && 'Legal & Compliance'}
+                           {step === 5 && 'Verify Documents'}
+                           {step === 6 && 'Review & Submit'}
+                        </h2>
+                        <p style={{ fontSize: '12px', color: '#6b7280', margin: 0 }}>
+                           {step === 2 && 'Enter your Basic company information'}
+                           {step === 3 && 'Enter your registered office address'}
+                           {step === 4 && 'Enter your Business Legal Details'}
+                           {step === 6 && 'Please review your application details before final submission.'}
+                        </p>
+                     </div>
+                  </div>
+                  {/* Top Right Logo Icon */}
+                  <div style={{ width: '28px', height: '28px', borderRadius: '50%', backgroundColor: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <span style={{ color: 'white', fontWeight: 'bold', fontSize: '14px' }}>&#8734;</span> 
+                  </div>
+               </div>
              )}
 
              {step === 0 && <KycEmailVerificationStep kycData={kycData} setKycData={setKycData} handleNext={handleNext} />}
@@ -623,37 +924,111 @@ export const LayoutStyle4 = ({
              {step === 1 && <KycMfaVerificationStep mfaCode={mfaCode} handleMfaChange={handleMfaChange} handleMfaKeyDown={handleMfaKeyDown} mfaInputsRef={mfaInputsRef} countdown={countdown} setCountdown={setCountdown} viewState={viewState} />}
 
              {step === 2 && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                  <KycInputField label="Legal Business Name"><KycTextInput value={kycData.name} onChange={e=>setKycData({...kycData, name: e.target.value})} /></KycInputField>
-                  <KycInputField label="Contact Person"><KycTextInput value={kycData.contactName} onChange={e=>setKycData({...kycData, contactName: e.target.value})} /></KycInputField>
-                  <KycInputField label="Business Activity"><KycTextInput value={kycData.businessActivity} onChange={e=>setKycData({...kycData, businessActivity: e.target.value})} /></KycInputField>
-                  <PrimaryButton onClick={handleNext}>Continue</PrimaryButton>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '28px', animation: 'fadeIn 0.3s ease-out' }}>
+                  <div style={{ display: 'flex', gap: '24px' }}>
+                     {/* Logo Section */}
+                     <div style={{ flex: '0 0 140px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <label style={{ fontSize: '11px', fontWeight: '600', color: '#111827' }}>Logo <span style={{ color: '#9ca3af', fontWeight: '400', fontStyle: 'italic' }}>(optional)</span></label>
+                        <div style={{ width: '100%', height: '140px', borderRadius: '12px', border: '2px dashed #e5e7eb', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f9fafb', color: '#9ca3af', gap: '12px', cursor: 'pointer' }}>
+                          <ImageIcon size={24} color="#d1d5db" />
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: '500', color: '#6b7280' }}><Upload size={14} /> Upload</div>
+                        </div>
+                     </div>
+                     {/* Right Fields */}
+                     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                        <KycInputField label="Legal Business Name" required><KycTextInput value={kycData.name} onChange={e=>setKycData({...kycData, name: e.target.value})} placeholder="ATX Holdings" /></KycInputField>
+                        <KycInputField label="Contact Person Name" required><KycTextInput value={kycData.contactName} onChange={e=>setKycData({...kycData, contactName: e.target.value})} placeholder="John Doe" /></KycInputField>
+                     </div>
+                  </div>
+                  <KycInputField label="Business Activity" required>
+                    <KycTextInput value={kycData.businessActivity} onChange={e=>setKycData({...kycData, businessActivity: e.target.value})} placeholder="Enter business activity" style={{ minHeight: '80px' }} />
+                  </KycInputField>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+                    <SecondaryButton onClick={() => setStep(1)}>Back</SecondaryButton>
+                    <PrimaryButton onClick={handleNext}>Next</PrimaryButton>
+                  </div>
                 </div>
              )}
 
-             {/* Partially Clubbed: Address + Legal */}
-             {(step === 3 || step === 4) && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                  <KycInputField label="Address"><KycTextInput value={kycData.address} onChange={e=>setKycData({...kycData, address: e.target.value})} /></KycInputField>
-                  <div style={{ display: 'flex', gap: '12px' }}>
-                     <KycInputField label="Pincode"><KycTextInput value={kycData.pincode} onChange={e=>setKycData({...kycData, pincode: e.target.value})} /></KycInputField>
-                     <KycInputField label="City"><KycSelectInput value={kycData.city} onChange={e=>setKycData({...kycData, city: e.target.value})} options={['Kochi', 'Mumbai']} /></KycInputField>
+             {step === 3 && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', animation: 'fadeIn 0.3s ease-out', textAlign: 'left' }}>
+                  <KycInputField label="Address" required><KycTextInput value={kycData.address} onChange={e=>setKycData({...kycData, address: e.target.value})} placeholder="Enter Address" /></KycInputField>
+                  <div style={{ display: 'flex', gap: '16px' }}>
+                     <KycInputField label="Pincode" required><KycTextInput value={kycData.pincode} onChange={e=>setKycData({...kycData, pincode: e.target.value})} placeholder="Enter Pincode" /></KycInputField>
+                     <KycInputField label="City" required><KycSelectInput value={kycData.city} onChange={e=>setKycData({...kycData, city: e.target.value})} options={['Kochi', 'Mumbai']} /></KycInputField>
+                     <KycInputField label="State" required><KycTextInput value={kycData.state} disabled placeholder="State" /></KycInputField>
                   </div>
-                  <div style={{ borderTop: '1px solid #eee', margin: '8px 0' }} />
-                  <div style={{ display: 'flex', gap: '12px' }}>
-                     <KycInputField label="GSTIN"><KycTextInput value={kycData.gstin} onChange={e=>setKycData({...kycData, gstin: e.target.value})} /></KycInputField>
-                     <KycInputField label="PAN"><KycTextInput value={kycData.pan} onChange={e=>setKycData({...kycData, pan: e.target.value})} /></KycInputField>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '8px' }}>
+                    <SecondaryButton onClick={() => setStep(2)}>Back</SecondaryButton>
+                    <PrimaryButton onClick={handleNext}>Next</PrimaryButton>
                   </div>
-                  <PrimaryButton onClick={() => setStep(5)}>Submit Details</PrimaryButton>
                 </div>
-             )}
+              )}
+              {step === 4 && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', animation: 'fadeIn 0.3s ease-out', textAlign: 'left' }}>
+                  <div style={{ display: 'flex', gap: '16px' }}>
+                    <KycInputField label="GSTIN" required><KycTextInput value={kycData.gstin} onChange={e=>setKycData({...kycData, gstin: e.target.value})} placeholder="Enter GSTIN number" /></KycInputField>
+                    <KycInputField label="PAN" required><KycTextInput value={kycData.pan} onChange={e=>setKycData({...kycData, pan: e.target.value})} placeholder="Enter PAN number" /></KycInputField>
+                  </div>
+                  <div style={{ display: 'flex', gap: '16px' }}>
+                    <KycInputField label="TIN" optional><KycTextInput value={kycData.tin} onChange={e=>setKycData({...kycData, tin: e.target.value})} placeholder="Enter TIN number" /></KycInputField>
+                    <KycInputField label="CIN" optional><KycTextInput value={kycData.cin} onChange={e=>setKycData({...kycData, cin: e.target.value})} placeholder="Enter CIN number" /></KycInputField>
+                  </div>
+                  <div style={{ display: 'flex', gap: '16px' }}>
+                    <KycInputField label="Number of Employees" required><KycTextInput value={kycData.employees} onChange={e=>setKycData({...kycData, employees: e.target.value})} placeholder="Enter a number" /></KycInputField>
+                    <KycInputField label="Number of years in Business" required><KycTextInput value={kycData.yearsInBiz} onChange={e=>setKycData({...kycData, yearsInBiz: e.target.value})} placeholder="Enter a number" /></KycInputField>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '8px' }}>
+                    <SecondaryButton onClick={() => setStep(3)}>Back</SecondaryButton>
+                    <PrimaryButton onClick={handleNext}>Next</PrimaryButton>
+                  </div>
+                </div>
+              )}
 
-             {step === 5 && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                  <div style={{ padding: '24px', border: '1px solid #e5e7eb', borderRadius: '12px', textAlign: 'center' }}>Digilocker</div>
-                  <PrimaryButton onClick={() => alert('Done')}>Finish</PrimaryButton>
+             {step === 5 && !uploadMode && (
+                <div style={{ display: 'flex', flexDirection: 'column', height: '100%', animation: 'fadeIn 0.3s ease-out' }}>
+                   <div style={{ display: 'flex', gap: '32px', flex: 1, alignItems: 'stretch' }}>
+                      {/* Option 1: Digilocker */}
+                      <div style={{ 
+                        flex: 1, backgroundColor: '#f9fafb', borderRadius: '20px', padding: '48px 32px', 
+                        display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', 
+                        border: '1px solid #f3f4f6', transition: 'all 0.3s ease', cursor: 'pointer'
+                      }}
+                      onMouseOver={e => { e.currentTarget.style.backgroundColor = '#ffffff'; e.currentTarget.style.boxShadow = '0 10px 25px rgba(0,0,0,0.05)'; e.currentTarget.style.borderColor = '#3b82f6'; }}
+                      onMouseOut={e => { e.currentTarget.style.backgroundColor = '#f9fafb'; e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.borderColor = '#f3f4f6'; }}
+                      >
+                        <div style={{ width: '64px', height: '64px', backgroundColor: '#6366f1', borderRadius: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '24px', boxShadow: '0 8px 16px rgba(99, 102, 241, 0.2)' }}><CloudUpload color="white" size={32} /></div>
+                        <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#111827', margin: '0 0 10px' }}>Verify via Digilocker</h3>
+                        <p style={{ fontSize: '13px', color: '#6b7280', margin: '0 0 32px', lineHeight: '1.6', maxWidth: '200px' }}>Instant approval. No document upload required.</p>
+                        <div style={{ marginTop: 'auto', width: '100%' }}>
+                          <SecondaryButton onClick={startDigilockerVerification}><Upload size={14} style={{ marginRight: '8px' }} /> Connect Digilocker</SecondaryButton>
+                        </div>
+                      </div>
+
+                      {/* Option 2: Upload Documents */}
+                      <div style={{ 
+                        flex: 1, backgroundColor: '#f9fafb', borderRadius: '20px', padding: '48px 32px', 
+                        display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', 
+                        border: '1px solid #f3f4f6', transition: 'all 0.3s ease', cursor: 'pointer'
+                      }}
+                      onMouseOver={e => { e.currentTarget.style.backgroundColor = '#ffffff'; e.currentTarget.style.boxShadow = '0 10px 25px rgba(0,0,0,0.05)'; e.currentTarget.style.borderColor = '#3b82f6'; }}
+                      onMouseOut={e => { e.currentTarget.style.backgroundColor = '#f9fafb'; e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.borderColor = '#f3f4f6'; }}
+                      >
+                        <div style={{ width: '64px', height: '64px', backgroundColor: '#fcd34d', borderRadius: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '24px', boxShadow: '0 8px 16px rgba(252, 211, 77, 0.2)' }}><Upload color="#92400e" size={32} /></div>
+                        <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#111827', margin: '0 0 10px' }}>Upload Documents</h3>
+                        <p style={{ fontSize: '13px', color: '#6b7280', margin: '0 0 32px', lineHeight: '1.6', maxWidth: '200px' }}>Manually upload your business certificates.</p>
+                        <div style={{ marginTop: 'auto', width: '100%' }}>
+                          <SecondaryButton onClick={() => setUploadMode(true)}><Upload size={14} style={{ marginRight: '8px' }} /> Upload Files</SecondaryButton>
+                        </div>
+                      </div>
+                   </div>
                 </div>
-             )}
+              )}
+              {step === 5 && uploadMode && (
+                 <KycDocumentUploadStep handleNext={handleUploadSubmit} handleCancel={() => setUploadMode(false)} />
+              )}
+              {step === 6 && <KycReviewSubmitStep onFinalSubmit={onFinalSubmit} />}
+              {step === 7 && <KycCompletionStep method={verificationMethod} />}
           </div></div>
        </div>
     </div>
@@ -662,7 +1037,7 @@ export const LayoutStyle4 = ({
 // --- LAYOUT STYLE 5 — Glassmorphism with Sidebar Nav ---
 export const LayoutStyle5 = ({ 
   step, setStep, handleNext, kycData, setKycData, 
-  mfaCode, setMfaCode, handleMfaChange, handleMfaKeyDown, mfaInputsRef, countdown, setCountdown, viewState
+  mfaCode, setMfaCode, handleMfaChange, handleMfaKeyDown, mfaInputsRef, countdown, setCountdown, viewState, startDigilockerVerification, uploadMode, setUploadMode, verificationMethod, handleUploadSubmit, onFinalSubmit
 }) => {
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'linear-gradient(160deg, #0f172a 0%, #1e293b 40%, #334155 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif' }}>
@@ -687,21 +1062,126 @@ export const LayoutStyle5 = ({
 
           {/* Right Form */}
           <div style={{ flex: 1, backgroundColor: '#ffffff', borderRadius: '20px', padding: '48px 52px', boxShadow: '0 20px 60px rgba(0, 0, 0, 0.15)' }}>
-             {step > 1 && (
-               <h2 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '24px' }}>
-                  {step === 2 && 'Business Details'}
-                  {step === 3 && 'Business Address'}
-                  {step === 4 && 'Legal compliance'}
-                  {step === 5 && 'Document Upload'}
-               </h2>
+             {(step > 1 && step < 7) && (
+               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '32px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                     <KycHeaderBadge stepNumber={step - 1} />
+                     <div style={{ textAlign: 'left' }}>
+                        <h2 style={{ fontSize: '24px', fontWeight: 'bold', margin: '0 0 4px', color: '#111827' }}>
+                           {step === 2 && 'Business Details'}
+                           {step === 3 && 'Business Address'}
+                           {step === 4 && 'Legal & Compliance'}
+                           {step === 5 && 'Document Verification'}
+                           {step === 6 && 'Review & Submit'}
+                        </h2>
+                        <p style={{ fontSize: '13px', color: '#6b7280', margin: 0 }}>
+                           {step === 2 && 'Enter your Basic company information'}
+                           {step === 3 && 'Enter your registered office address'}
+                           {step === 4 && 'Enter your Business Legal Details'}
+                           {step === 5 && 'Choose a method to verify your business documents.'}
+                           {step === 6 && 'Please review your application details before final submission.'}
+                        </p>
+                     </div>
+                  </div>
+                  {/* Top Right Logo Icon */}
+                  <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <span style={{ color: 'white', fontWeight: 'bold', fontSize: '18px' }}>&#8734;</span> 
+                  </div>
+               </div>
              )}
              
              {step === 0 && <KycEmailVerificationStep kycData={kycData} setKycData={setKycData} handleNext={handleNext} />}
              {step === 1 && <KycMfaVerificationStep mfaCode={mfaCode} handleMfaChange={handleMfaChange} handleMfaKeyDown={handleMfaKeyDown} mfaInputsRef={mfaInputsRef} countdown={countdown} setCountdown={setCountdown} viewState={viewState} />}
-             {step === 2 && (<div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}><KycInputField label="Name"><KycTextInput value={kycData.name} onChange={e=>setKycData({...kycData, name: e.target.value})} /></KycInputField><PrimaryButton onClick={handleNext}>Next</PrimaryButton></div>)}
-             {step === 3 && (<div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}><KycInputField label="Address"><KycTextInput value={kycData.address} onChange={e=>setKycData({...kycData, address: e.target.value})} /></KycInputField><PrimaryButton onClick={handleNext}>Next</PrimaryButton></div>)}
-             {step === 4 && (<div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}><KycInputField label="PAN"><KycTextInput value={kycData.pan} onChange={e=>setKycData({...kycData, pan: e.target.value})} /></KycInputField><PrimaryButton onClick={handleNext}>Next</PrimaryButton></div>)}
-             {step === 5 && (<div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}><div>Digilocker</div><PrimaryButton onClick={()=>alert('Done')}>Submit</PrimaryButton></div>)}
+             {step === 2 && (
+               <div style={{ display: 'flex', flexDirection: 'column', gap: '32px', animation: 'fadeIn 0.3s ease-out' }}>
+                  <div style={{ display: 'flex', gap: '24px' }}>
+                     {/* Logo Section */}
+                     <div style={{ flex: '0 0 140px', display: 'flex', flexDirection: 'column', gap: '8px', textAlign: 'left' }}>
+                        <label style={{ fontSize: '11px', fontWeight: '600', color: '#111827' }}>Logo <span style={{ color: '#9ca3af', fontWeight: '400', fontStyle: 'italic' }}>(optional)</span></label>
+                        <div style={{ width: '100%', height: '140px', borderRadius: '12px', border: '2px dashed #e5e7eb', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f9fafb', color: '#9ca3af', gap: '12px', cursor: 'pointer' }}>
+                          <ImageIcon size={24} color="#d1d5db" />
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: '500', color: '#6b7280' }}><Upload size={14} /> Upload</div>
+                        </div>
+                     </div>
+                     {/* Right Fields */}
+                     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '20px', textAlign: 'left' }}>
+                        <KycInputField label="Legal Business Name" required><KycTextInput value={kycData.name} onChange={e=>setKycData({...kycData, name: e.target.value})} placeholder="e.g. ATX Holdings" /></KycInputField>
+                        <KycInputField label="Contact Person Name" required><KycTextInput value={kycData.contactName} onChange={e=>setKycData({...kycData, contactName: e.target.value})} placeholder="e.g. John Doe" /></KycInputField>
+                     </div>
+                  </div>
+                  <div style={{ textAlign: 'left' }}>
+                    <KycInputField label="Business Activity" required>
+                      <KycTextInput value={kycData.businessActivity} onChange={e=>setKycData({...kycData, businessActivity: e.target.value})} placeholder="Enter business activity" style={{ minHeight: '80px' }} />
+                    </KycInputField>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+                    <SecondaryButton onClick={() => setStep(1)}>Back</SecondaryButton>
+                    <PrimaryButton onClick={handleNext}>Next</PrimaryButton>
+                  </div>
+               </div>
+             )}
+             {step === 3 && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '28px', animation: 'fadeIn 0.3s ease-out', textAlign: 'left' }}>
+                  <KycInputField label="Address" required>
+                    <KycTextInput value={kycData.address || ''} onChange={e => setKycData({...kycData, address: e.target.value})} placeholder="Enter Address" />
+                  </KycInputField>
+                  <div style={{ display: 'flex', gap: '16px' }}>
+                    <div style={{ flex: 1 }}><KycInputField label="Pincode" required><KycTextInput value={kycData.pincode || ''} onChange={e => setKycData({...kycData, pincode: e.target.value})} placeholder="Enter Pincode" /></KycInputField></div>
+                    <div style={{ flex: 1.5 }}><KycInputField label="City" required><KycSelectInput value={kycData.city || ''} onChange={e => setKycData({...kycData, city: e.target.value})} options={['Kochi', 'Mumbai']} /></KycInputField></div>
+                    <div style={{ flex: 1.5 }}><KycInputField label="State" required><KycTextInput value={kycData.state || ''} onChange={e => setKycData({...kycData, state: e.target.value})} placeholder="Enter State" disabled /></KycInputField></div>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '16px' }}>
+                    <SecondaryButton onClick={() => setStep(2)}>Back</SecondaryButton>
+                    <PrimaryButton onClick={handleNext}>Next</PrimaryButton>
+                  </div>
+                </div>
+              )}
+             {step === 4 && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', animation: 'fadeIn 0.3s ease-out', textAlign: 'left' }}>
+                  <div style={{ display: 'flex', gap: '16px' }}>
+                    <KycInputField label="GSTIN" required><KycTextInput value={kycData.gstin} onChange={e=>setKycData({...kycData, gstin: e.target.value})} placeholder="Enter GSTIN number" /></KycInputField>
+                    <KycInputField label="PAN" required><KycTextInput value={kycData.pan} onChange={e=>setKycData({...kycData, pan: e.target.value})} placeholder="Enter PAN number" /></KycInputField>
+                  </div>
+                  <div style={{ display: 'flex', gap: '16px' }}>
+                    <KycInputField label="TIN" optional><KycTextInput value={kycData.tin} onChange={e=>setKycData({...kycData, tin: e.target.value})} placeholder="Enter TIN number" /></KycInputField>
+                    <KycInputField label="CIN" optional><KycTextInput value={kycData.cin} onChange={e=>setKycData({...kycData, cin: e.target.value})} placeholder="Enter CIN number" /></KycInputField>
+                  </div>
+                  <div style={{ display: 'flex', gap: '16px' }}>
+                    <KycInputField label="Number of Employees" required><KycTextInput value={kycData.employees} onChange={e=>setKycData({...kycData, employees: e.target.value})} placeholder="Enter a number" /></KycInputField>
+                    <KycInputField label="Number of years in Business" required><KycTextInput value={kycData.yearsInBiz} onChange={e=>setKycData({...kycData, yearsInBiz: e.target.value})} placeholder="Enter a number" /></KycInputField>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '8px' }}>
+                    <SecondaryButton onClick={() => setStep(3)}>Back</SecondaryButton>
+                    <PrimaryButton onClick={handleNext}>Next</PrimaryButton>
+                  </div>
+                </div>
+              )}
+             {step === 5 && !uploadMode && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '32px', animation: 'fadeIn 0.3s ease-out' }}>
+                   <div style={{ display: 'flex', gap: '24px' }}>
+                      {/* Option 1: Digilocker */}
+                      <div style={{ flex: 1, backgroundColor: '#f9fafb', borderRadius: '16px', padding: '40px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', border: '1px solid #f3f4f6' }}>
+                        <div style={{ width: '64px', height: '64px', backgroundColor: '#6366f1', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px' }}><CloudUpload color="white" size={32} /></div>
+                        <h3 style={{ fontSize: '18px', fontWeight: '600', color: '#111827', margin: '0 0 8px' }}>Verify via Digilocker</h3>
+                        <p style={{ fontSize: '12px', color: '#6b7280', margin: '0 0 24px' }}>Instant approval. No document upload required.</p>
+                        <SecondaryButton onClick={startDigilockerVerification}><Upload size={14} style={{ marginRight: '8px' }} /> Connect Digilocker</SecondaryButton>
+                      </div>
+                      {/* Option 2: Upload Documents */}
+                      <div style={{ flex: 1, backgroundColor: '#f9fafb', borderRadius: '16px', padding: '40px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', border: '1px solid #f3f4f6' }}>
+                        <div style={{ width: '64px', height: '64px', backgroundColor: '#fcd34d', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px' }}><Upload color="#92400e" size={32} /></div>
+                        <h3 style={{ fontSize: '18px', fontWeight: '600', color: '#111827', margin: '0 0 8px' }}>Upload Documents</h3>
+                        <p style={{ fontSize: '12px', color: '#6b7280', margin: '0 0 24px' }}>Manually upload your certificates.</p>
+                        <SecondaryButton onClick={() => setUploadMode(true)}><Upload size={14} style={{ marginRight: '8px' }} /> Upload Files</SecondaryButton>
+                      </div>
+                   </div>
+
+                </div>
+              )}
+              {step === 5 && uploadMode && (
+                 <KycDocumentUploadStep handleNext={handleUploadSubmit} handleCancel={() => setUploadMode(false)} />
+              )}
+              {step === 6 && <KycReviewSubmitStep onFinalSubmit={onFinalSubmit} />}
+              {step === 7 && <KycCompletionStep method={verificationMethod} />}
           </div>
        </div>
     </div>

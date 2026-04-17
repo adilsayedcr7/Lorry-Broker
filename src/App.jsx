@@ -32,12 +32,19 @@ const LiveTrackingView = React.lazy(() => import('./views/LiveTrackingView'));
 const LoadMonitoringView = React.lazy(() => import('./views/LoadMonitoringView'));
 const ExceptionsControlsView = React.lazy(() => import('./views/ExceptionsControlsView'));
 const KYCVerificationView = React.lazy(() => import('./views/KYCVerificationView'));
+const KYCVerificationDetailView = React.lazy(() => import('./views/KYCVerificationDetailView'));
 const DocumentControlView = React.lazy(() => import('./views/DocumentControlView'));
+const DocumentControlDetailView = React.lazy(() => import('./views/DocumentControlDetailView'));
 const BankVerificationView = React.lazy(() => import('./views/BankVerificationView'));
+const BankVerificationDetailView = React.lazy(() => import('./views/BankVerificationDetailView'));
 const RatingsManagementView = React.lazy(() => import('./views/RatingsManagementView'));
+const RatingsDetailView = React.lazy(() => import('./views/RatingsDetailView'));
+const EntityRatingProfileView = React.lazy(() => import('./views/EntityRatingProfileView'));
 const ModerationView = React.lazy(() => import('./views/ModerationView'));
+const ModerationDetailView = React.lazy(() => import('./views/ModerationDetailView'));
 const InvoicesView = React.lazy(() => import('./views/InvoicesView'));
 const RiskMonitoringView = React.lazy(() => import('./views/RiskMonitoringView'));
+const RiskDetailView = React.lazy(() => import('./views/RiskDetailView'));
 const AnalyticsDashboardView = React.lazy(() => import('./views/AnalyticsDashboardView'));
 const ReportsView = React.lazy(() => import('./views/ReportsView'));
 const ExportsView = React.lazy(() => import('./views/ExportsView'));
@@ -231,11 +238,17 @@ function App() {
                 <Route path="live-tracking" element={<LiveTrackingView onOpenTrip={handleOpenTrip} />} />
                 <Route path="load-monitoring" element={<LoadMonitoringView />} />
                 <Route path="exceptions" element={<ExceptionsControlsView />} />
-                <Route path="kyc-verification" element={<KYCVerificationView onReviewKYC={handleOpenTicket} />} />
+                <Route path="kyc-verification" element={<KYCVerificationView />} />
+                <Route path="kyc-verification/detail" element={<KYCVerificationDetailView onBack={() => navigate('/admin/kyc-verification')} />} />
                 <Route path="document-control" element={<DocumentControlView />} />
+                <Route path="document-control/detail" element={<DocumentControlDetailView onBack={() => navigate('/admin/document-control')} />} />
                 <Route path="bank-verification" element={<BankVerificationView />} />
+                <Route path="bank-verification/detail" element={<BankVerificationDetailView onBack={() => navigate('/admin/bank-verification')} />} />
                 <Route path="ratings-management" element={<RatingsManagementView />} />
+                <Route path="ratings-management/detail" element={<RatingsDetailView onBack={() => navigate('/admin/ratings-management')} />} />
+                <Route path="ratings-management/entity" element={<EntityRatingProfileView onBack={() => navigate('/admin/ratings-management')} />} />
                 <Route path="moderation" element={<ModerationView />} />
+                <Route path="moderation/detail" element={<ModerationDetailView onBack={() => navigate('/admin/moderation')} />} />
                 <Route path="tickets" element={<TicketListingPage onOpenTicket={handleOpenTicket} onStatDrillDown={handleStatDrillDown} />} />
                 <Route path="tickets/detail" element={
                   <TicketLayout 
@@ -261,6 +274,7 @@ function App() {
                 <Route path="settings" element={<SettingsView userRole={userRole} />} />
                 <Route path="invoices" element={<InvoicesView />} />
                 <Route path="risk-monitoring" element={<RiskMonitoringView />} />
+                <Route path="risk-monitoring/detail" element={<RiskDetailView onBack={() => navigate('/admin/risk-monitoring')} />} />
                 <Route path="analytics" element={<AnalyticsDashboardView userRole={userRole} />} />
                 <Route path="reports" element={<ReportsView userRole={userRole} />} />
                 <Route path="exports" element={<ExportsView userRole={userRole} />} />
