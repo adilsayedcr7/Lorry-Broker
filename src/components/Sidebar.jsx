@@ -40,7 +40,7 @@ const Sidebar = ({ userRole = 'admin' }) => {
       reviews: ['ratings-management', 'moderation'],
       analytics: ['analytics', 'reports', 'exports'],
       admin: ['roles', 'audit', 'policies'],
-      system: ['integrations', 'notifications', 'system-data']
+      system: ['integrations', 'system-notifications', 'system-data']
     };
     for (const [parent, children] of Object.entries(parentMap)) {
       if (children.some(child => path.includes(`${root}/${child}`)) || path.includes(`${root}/${parent}`)) {
@@ -110,7 +110,7 @@ const Sidebar = ({ userRole = 'admin' }) => {
     { icon: <Monitor {...iconProps} />, id: 'system', label: 'System & Integrations', hasChild: true,
       children: [
         { id: 'integrations', path: '/admin/integrations', label: 'Integrations' },
-        { id: 'notifications', path: '/admin/notifications', label: 'Notifications' },
+        { id: 'system-notifications', path: '/admin/system-notifications', label: 'Notifications' },
         { id: 'system-data', path: '/admin/system-data', label: 'Data Management' }
       ]
     },
@@ -134,6 +134,7 @@ const Sidebar = ({ userRole = 'admin' }) => {
     { icon: <LayoutGrid {...iconProps} />, id: 'dashboard', path: '/user/dashboard', label: 'Dashboard' },
     { icon: <Ticket {...iconProps} />, id: 'userTickets', path: '/user/tickets', label: 'My Tickets' },
     { icon: <PlusCircle {...iconProps} />, id: 'raiseTicket', path: '/user/raise-ticket', label: 'Raise a Request' },
+    { icon: <Users {...iconProps} />, id: 'userRoles', path: '/user/users-roles', label: 'Users & Roles' },
     { icon: <Settings {...iconProps} />, id: 'settings', path: '/user/settings', label: 'Settings' },
   ];
 

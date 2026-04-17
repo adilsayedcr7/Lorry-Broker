@@ -62,6 +62,7 @@ const TemplateListingPage = React.lazy(() => import('./views/TemplateListingPage
 const DashboardListingPage = React.lazy(() => import('./views/DashboardListingPage'));
 const TermsOfServicePage = React.lazy(() => import('./views/TermsOfServicePage'));
 const PrivacyPolicyPage = React.lazy(() => import('./views/PrivacyPolicyPage'));
+const UserUsersRolesView = React.lazy(() => import('./views/UserUsersRolesView'));
 
 // --- HELPERS ---
 const ProtectedRoute = ({ isAllowed, redirectPath = '/admin/login', children }) => {
@@ -206,10 +207,11 @@ function App() {
     if (path.includes('/admin/refunds')) return 'financeRefunds';
     if (path.includes('/admin/payouts')) return 'financePayouts';
     if (path.includes('/admin/integrations')) return 'systemIntegrations';
-    if (path.includes('/admin/notifications')) return 'systemNotifications';
+    if (path.includes('/admin/system-notifications')) return 'systemNotifications';
     if (path.includes('/admin/system-data')) return 'systemData';
     if (path.includes('/user/dashboard')) return 'dashboard';
     if (path.includes('/user/tickets')) return 'userTickets';
+    if (path.includes('/user/users-roles')) return 'userRoles';
     if (path.includes('/user/settings')) return 'settings';
     return 'dashboard';
   };
@@ -286,7 +288,8 @@ function App() {
                 <Route path="refunds" element={<FinanceRefundsView userRole={userRole} />} />
                 <Route path="payouts" element={<FinancePayoutsView userRole={userRole} />} />
                 <Route path="integrations" element={<SystemIntegrationsView userRole={userRole} />} />
-                <Route path="notifications" element={<SystemNotificationsView userRole={userRole} />} />
+                <Route path="system-notifications" element={<SystemNotificationsView userRole={userRole} />} />
+                <Route path="notifications" element={<NotificationListingPage />} />
                 <Route path="system-data" element={<SystemDataManagementView userRole={userRole} />} />
                 <Route path="*" element={<Navigate to="dashboard" replace />} />
               </Routes>
@@ -304,6 +307,8 @@ function App() {
                 <Route path="tickets" element={<UserTicketListingPage userRole={userRole} onOpenTicket={handleOpenUserTicket} onRaiseTicket={() => navigate('/user/raise-ticket')} isKycPending={isKycPending} />} />
                 <Route path="tickets/detail" element={<UserTicketDetailView ticket={selectedTicket} onBack={() => navigate('/user/tickets')} />} />
                 <Route path="raise-ticket" element={<RaiseTicketForm userRole={userRole} onBack={() => navigate('/user/tickets')} onSubmit={() => navigate('/user/tickets')} isKycPending={isKycPending} />} />
+                <Route path="notifications" element={<NotificationListingPage />} />
+                <Route path="users-roles" element={<UserUsersRolesView userRole={userRole} />} />
                 <Route path="settings" element={<SettingsView userRole={userRole} />} />
                 <Route path="*" element={<Navigate to="dashboard" replace />} />
               </Routes>
