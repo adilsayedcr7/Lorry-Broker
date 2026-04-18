@@ -2,7 +2,7 @@
   "hash": "4eda72ed",
   "configHash": "9ca1fcf4",
   "lockfileHash": "c1320938",
-  "browserHash": "fd121c55",
+  "browserHash": "a373e3ab",
   "optimized": {
     "lucide-react": {
       "src": "../../node_modules/lucide-react/dist/esm/lucide-react.js",
@@ -10,16 +10,22 @@
       "fileHash": "3f0a1641",
       "needsInterop": false
     },
+    "react-dom": {
+      "src": "../../node_modules/react-dom/index.js",
+      "file": "react-dom.js",
+      "fileHash": "d028c8f5",
+      "needsInterop": true
+    },
     "react-dom/client": {
       "src": "../../node_modules/react-dom/client.js",
       "file": "react-dom_client.js",
-      "fileHash": "f9c16b66",
+      "fileHash": "90085d42",
       "needsInterop": true
     },
     "react-router-dom": {
       "src": "../../node_modules/react-router-dom/dist/index.mjs",
       "file": "react-router-dom.js",
-      "fileHash": "1bbee2ce",
+      "fileHash": "8c253950",
       "needsInterop": false
     },
     "react": {
@@ -37,17 +43,13 @@
     "recharts": {
       "src": "../../node_modules/recharts/es6/index.js",
       "file": "recharts.js",
-      "fileHash": "94eba9c9",
+      "fileHash": "bcdf0d02",
       "needsInterop": false
     }
   },
   "chunks": {
     "react-3_O8oni9": {
       "file": "react-3_O8oni9.js",
-      "isDynamicEntry": false
-    },
-    "react-dom-DKYhWFhx": {
-      "file": "react-dom-DKYhWFhx.js",
       "isDynamicEntry": false
     }
   }

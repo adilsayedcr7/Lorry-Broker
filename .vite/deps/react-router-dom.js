@@ -1,5 +1,5 @@
 import { i as __toESM, n as __commonJSMin, t as require_react } from "./react-3_O8oni9.js";
-import { t as require_react_dom } from "./react-dom-DKYhWFhx.js";
+import { t as require_react_dom } from "./react-dom.js";
 //#region node_modules/react-router/dist/development/chunk-QFMPRPBF.mjs
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 /**

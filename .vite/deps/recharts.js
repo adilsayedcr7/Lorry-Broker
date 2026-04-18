@@ -1,5 +1,5 @@
 import { i as __toESM, n as __commonJSMin, r as __exportAll, t as require_react } from "./react-3_O8oni9.js";
-import { t as require_react_dom } from "./react-dom-DKYhWFhx.js";
+import { t as require_react_dom } from "./react-dom.js";
 //#region node_modules/clsx/dist/clsx.mjs
 var import_react = /* @__PURE__ */ __toESM(require_react());
 function r(e) {
