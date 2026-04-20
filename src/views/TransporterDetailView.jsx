@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { CheckCircle2, Ban, Trash2, Download, Bell, XCircle, ArrowLeft } from 'lucide-react';
 import { renderTransporterTabContent } from './TransporterDetailTabs';
 
-const TransporterDetailView = ({ entityData, onBack, userRole = 'superadmin' }) => {
-  const [activeTab, setActiveTab] = useState('Account Users');
+const TransporterDetailView = ({ entityData, onBack, userRole = 'superadmin', onOpenTicket, onDeleteEntity }) => {
+  const [activeTab, setActiveTab] = useState('Trip History');
   const d = entityData || {};
 
   const isSuperAdmin = userRole === 'superadmin';
@@ -16,7 +16,7 @@ const TransporterDetailView = ({ entityData, onBack, userRole = 'superadmin' }) 
   const accountStatus = d.status || 'Active';
   const bankVerification = 'Verified';
 
-  const tabs = ['Account Users', 'KYC Details', 'Vehicles', 'Drivers', 'Trips', 'Earnings & Finance', 'Address Book', 'Disputes', 'Reviews', 'Network', 'Tickets', 'Rewards'];
+  const tabs = ['Trip History', 'Account Users', 'KYC Details', 'Vehicles', 'Drivers', 'Earnings & Finance', 'Address Book', 'Disputes', 'Reviews', 'Network', 'Tickets', 'Rewards'];
 
   const roles = { isSuperAdmin, isAdminOrAbove, isManagerOrAbove, isFinanceVisible, isHelpdeskOrAbove, userRole };
 
@@ -61,16 +61,6 @@ const TransporterDetailView = ({ entityData, onBack, userRole = 'superadmin' }) 
                 {d.name || 'Transporter Name'}
               </h1>
               <KycBadge status={kycStatus} />
-              {isFinanceVisible && (
-                <span style={{
-                  fontSize: '10px', fontWeight: '600', padding: '3px 10px', borderRadius: '10px',
-                  backgroundColor: bankVerification === 'Verified' ? '#DCFCE7' : '#FEF3C7',
-                  color: bankVerification === 'Verified' ? '#15803D' : '#D97706',
-                  letterSpacing: '0.2px'
-                }}>
-                  {bankVerification === 'Verified' ? '🏦 Bank Verified' : '🏦 Bank Pending'}
-                </span>
-              )}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '3px' }}>
               <span style={{ fontSize: '12px', color: 'var(--text-lighter)' }}>
@@ -83,24 +73,31 @@ const TransporterDetailView = ({ entityData, onBack, userRole = 'superadmin' }) 
           </div>
           {/* Meta info */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginLeft: '24px', padding: '8px 20px', borderRadius: '10px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-light)' }}>
-            <MetaItem label="Fleet Size" value={d.fleetSize || 24} />
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: '10px', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '2px' }}>Fleet Size</div>
+              <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)' }}>{d.fleetSize || 0}</div>
+            </div>
             <div style={{ width: '1px', height: '28px', backgroundColor: 'var(--border-medium)' }} />
-            <MetaItem label="Active Drivers" value={d.activeDrivers || 18} />
-            <div style={{ width: '1px', height: '28px', backgroundColor: 'var(--border-medium)' }} />
-            <MetaItem label="Created" value="15 Jan 2025" />
-            <div style={{ width: '1px', height: '28px', backgroundColor: 'var(--border-medium)' }} />
-            <MetaItem label="Last Active" value="2 hrs ago" />
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: '10px', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '2px' }}>Active Drivers</div>
+              <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)' }}>{d.activeDrivers || 0}</div>
+            </div>
           </div>
         </div>
         {/* Actions */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
           {kycStatus === 'Pending' && isHelpdeskOrAbove && (
-            <ActionBtn icon={<CheckCircle2 size={14}/>} label="Approve KYC" bg="#16A34A" color="white" border="none" />
+            <ActionBtn 
+              icon={<CheckCircle2 size={14}/>} 
+              label="Approve KYC" bg="#16A34A" color="white" border="none" 
+              onClick={() => onOpenTicket({ id: `TON-55${String(d.id || 1).padStart(2,'0')}`, name: d.name, type: 'KYC' })}
+            />
           )}
           {kycStatus === 'Pending' && isManagerOrAbove && (
             <ActionBtn icon={<XCircle size={14}/>} label="Reject KYC" bg="#FEF2F2" color="#DC2626" border="1px solid #FECACA" />
           )}
           {isManagerOrAbove && <ActionBtn icon={<Ban size={14}/>} label="Suspend" bg="transparent" color="#EA580C" border="1px solid #EA580C" />}
+          {isSuperAdmin && <ActionBtn icon={<Trash2 size={14}/>} label="Delete" bg="#FEF2F2" color="#DC2626" border="1px solid #FCA5A5" onClick={onDeleteEntity} />}
           {isHelpdeskOrAbove && <ActionBtn icon={<Bell size={14}/>} label="Notify" bg="var(--card-bg)" color="var(--text-main)" border="1px solid var(--border-medium)" />}
           <ActionBtn icon={<Download size={14}/>} label="Export" bg="var(--card-bg)" color="var(--text-main)" border="1px solid var(--border-medium)" />
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: '4px' }}>
@@ -171,8 +168,8 @@ const TransporterDetailView = ({ entityData, onBack, userRole = 'superadmin' }) 
 export default TransporterDetailView;
 
 /* ===== Helper Components ===== */
-const ActionBtn = ({ icon, label, bg, color, border }) => (
-  <button style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '7px 14px', borderRadius: '8px', backgroundColor: bg, color, fontSize: '12px', fontWeight: '600', border: border || 'none', cursor: 'pointer', transition: 'all 0.15s', whiteSpace: 'nowrap' }}>
+const ActionBtn = ({ icon, label, bg, color, border, onClick }) => (
+  <button onClick={onClick} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '7px 14px', borderRadius: '8px', backgroundColor: bg, color, fontSize: '12px', fontWeight: '600', border: border || 'none', cursor: 'pointer', transition: 'all 0.15s', whiteSpace: 'nowrap' }}>
     {icon} {label}
   </button>
 );

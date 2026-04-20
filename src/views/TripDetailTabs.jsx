@@ -135,7 +135,7 @@ const PaymentTab = ({ t, roles }) => {
       <MiniStat icon="💰" label="Trip Amount" value={`₹${amt.toLocaleString('en-IN')}`} />
       <MiniStat icon="📥" label="Advance (30%)" value={`₹${Math.round(amt * 0.3).toLocaleString('en-IN')}`} color="var(--primary-blue)" />
       <MiniStat icon="📤" label="Balance (70%)" value={`₹${Math.round(amt * 0.7).toLocaleString('en-IN')}`} color="var(--semantic-warning-text)" />
-      <MiniStat icon="🏦" label="Platform Fee (4%)" value={`₹${Math.round(amt * 0.04).toLocaleString('en-IN')}`} color="var(--primary-blue)" />
+      <MiniStat icon="🏦" label="Platform Fee (3%)" value={`₹${Math.round(amt * 0.03).toLocaleString('en-IN')}`} color="var(--primary-blue)" />
     </div>
     <div><SectionHead icon={<CreditCard size={15} color="var(--primary-blue)" />} title="Payment Details" />
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 32px' }}>
@@ -216,8 +216,8 @@ const GPSTab = ({ t, roles }) => {
     </div>
     <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
       <MiniStat icon="📍" label="Current Position" value="19.076°N, 72.877°E" /><MiniStat icon="📡" label="Last GPS Update" value={t.lastGPS || '5 min ago'} color={t.status === 'Active' ? 'var(--semantic-success-text)' : 'var(--text-muted)'} />
-      <MiniStat icon="📏" label="Distance Covered" value="845 km" /><MiniStat icon="⏰" label="ETA" value="6h 30m" color="var(--primary-blue)" />
-      <MiniStat icon="🚗" label="Speed" value="62 km/h" />
+      <MiniStat icon="📏" label="Approximate Distance" value="845 km" /><MiniStat icon="⏰" label="ETA" value="6h 30m" color="var(--primary-blue)" />
+      <MiniStat icon="🚗" label="Approximate Speed" value="62 km/h" />
     </div>
     <div><SectionHead icon={<Clock size={15} color="var(--primary-blue)" />} title="Location History" />
       <div style={{ borderRadius: '10px', border: '1px solid var(--border-light)', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Star, Download, Plus, Edit3, Eye, Trash2, ChevronLeft, ChevronRight, Search, Clock, Shield, CheckCircle, XCircle, Users, Award, CreditCard, Flag, EyeOff, FileText, RefreshCw, AlertTriangle } from 'lucide-react';
+import UserPanel from '../components/UserPanel';
+import ConfirmationModal from '../components/ConfirmationModal';
 
 const PER_PAGE = 10;
 const Badge = ({status}) => { const m={Active:'#16A34A',Completed:'#16A34A',Paid:'#16A34A',Success:'#16A34A',Approved:'#16A34A',Resolved:'#16A34A',Verified:'#16A34A',Valid:'#16A34A',Match:'#16A34A','Yes':'#16A34A',Pending:'#D97706','In Escrow':'#D97706',Hold:'#D97706',Idle:'#D97706','In Progress':'#D97706','Near Expiry':'#EA580C',Flagged:'#EA580C',Cancelled:'#DC2626',Failed:'#DC2626',Rejected:'#DC2626',Expired:'#DC2626',Blocked:'#DC2626',Suspended:'#DC2626',Mismatch:'#DC2626','No':'#DC2626',Open:'#2563EB',Busy:'#2563EB',Maintenance:'#D97706',Inactive:'#64748B',Hidden:'#64748B',Urgent:'#DC2626',High:'#EA580C',Medium:'#D97706',Low:'#16A34A','Driver-owned':'#2563EB','Transporter-owned':'#7C3AED','Advance Credit':'#2563EB','Final Credit':'#16A34A',Withdrawal:'#DC2626'}; const c=m[status]||'#64748B'; return <span style={{fontSize:'11px',fontWeight:'600',padding:'3px 10px',borderRadius:'20px',backgroundColor:`${c}15`,color:c,border:`1px solid ${c}30`,whiteSpace:'nowrap',display:'inline-block'}}>{status}</span>;};
@@ -9,7 +11,7 @@ const StatCard = ({icon,label,value,accent}) => (<div style={{flex:'1 1 140px',p
 const Th = ({children,style:s})=>(<th style={{padding:'11px 16px',fontSize:'11px',fontWeight:'600',color:'var(--text-lighter)',textTransform:'uppercase',letterSpacing:'0.5px',textAlign:'left',borderBottom:'1px solid var(--border-medium)',whiteSpace:'nowrap',backgroundColor:'var(--bg-color)',...s}}>{children}</th>);
 const Td = ({children,style:s})=>(<td style={{padding:'12px 16px',color:'var(--text-main)',whiteSpace:'nowrap',fontSize:'13px',borderBottom:'1px solid var(--border-light)',...s}}>{children}</td>);
 const Link = ({id})=><span style={{color:'var(--primary-blue)',fontWeight:'600',cursor:'pointer',fontSize:'13px'}}>{id}</span>;
-const Btn = ({icon,label,danger,primary})=>(<button style={{display:'flex',alignItems:'center',gap:'4px',padding:'5px 12px',borderRadius:'6px',border:`1px solid ${danger?'#FECACA':primary?'var(--primary-blue)':'var(--border-medium)'}`,backgroundColor:danger?'#FEF2F2':primary?'var(--primary-blue)':'var(--card-bg)',color:danger?'#DC2626':primary?'white':'var(--text-main)',fontSize:'11px',fontWeight:'500',cursor:'pointer',whiteSpace:'nowrap'}}>{icon} {label}</button>);
+const Btn = ({icon,label,danger,primary,onClick})=>(<button onClick={onClick} style={{display:'flex',alignItems:'center',gap:'4px',padding:'5px 12px',borderRadius:'6px',border:`1px solid ${danger?'#FECACA':primary?'var(--primary-blue)':'var(--border-medium)'}`,backgroundColor:danger?'#FEF2F2':primary?'var(--primary-blue)':'var(--card-bg)',color:danger?'#DC2626':primary?'white':'var(--text-main)',fontSize:'11px',fontWeight:'500',cursor:'pointer',whiteSpace:'nowrap'}}>{icon} {label}</button>);
 const SearchInput = ({value,onChange,placeholder})=>(<div style={{display:'flex',alignItems:'center',gap:'8px',padding:'7px 14px',borderRadius:'8px',border:'1px solid var(--border-medium)',backgroundColor:'var(--card-bg)',minWidth:'240px'}}><Search size={14} color="var(--text-lighter)"/><input value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder||'Search...'} style={{border:'none',outline:'none',fontSize:'12px',color:'var(--text-main)',backgroundColor:'transparent',width:'100%'}}/></div>);
 const SectionHead = ({icon,title})=>(<h3 style={{fontSize:'13px',fontWeight:'600',color:'var(--text-main)',margin:'0 0 16px 0',textTransform:'uppercase',letterSpacing:'0.4px',display:'flex',alignItems:'center',gap:'8px'}}>{icon} {title}</h3>);
 const MiniStat = ({label,value,color})=>(<div style={{padding:'16px 20px',borderRadius:'12px',border:'1px solid var(--border-light)',backgroundColor:'var(--card-bg)'}}><div style={{fontSize:'10px',color:'var(--text-lighter)',marginBottom:'6px',textTransform:'uppercase',letterSpacing:'0.5px',fontWeight:'500'}}>{label}</div><div style={{fontSize:'18px',fontWeight:'700',color:color||'var(--primary-blue)'}}>{value}</div></div>);
@@ -27,19 +29,87 @@ const mockRewards = {summary:{current:850,lifetime:1500,redeemed:650,tier:'Silve
 const mockUsers = [{name:'Rajesh Kumar',email:'rajesh.k@gmail.com',phone:'+91 98450 12345',role:'Driver (Primary)',status:'Active',lastLogin:'30 min ago'},{name:'RoadKing Transport Admin',email:'admin@roadking.com',phone:'+91 87654 09876',role:'Transporter Admin (Linked)',status:'Active',lastLogin:'2 hrs ago'}];
 
 export const renderDriverTabContent = (tab, d, roles) => {
-  const map = {'Account Users':AccountUsersTab,'Contact Details':ContactTab,'KYC Documents':KYCTab,'Vehicle Mapping':VehicleTab,'Trips':TripsTab,'Bank Account':BankTab,'Rewards & Incentives':RewardsTab,'Ratings & Reviews':ReviewsTab,'Tickets':TicketsTab,'Wallet':WalletTab};
+  const map = {'Trip History':TripsTab,'Account Users':AccountUsersTab,'Contact Details':ContactTab,'KYC Documents':KYCTab,'Vehicle Mapping':VehicleTab,'Bank Account':BankTab,'Rewards & Incentives':RewardsTab,'Ratings & Reviews':ReviewsTab,'Tickets':TicketsTab,'Wallet':WalletTab};
   const C = map[tab]; return C ? <C d={d} roles={roles}/> : null;
 };
 
 /* TAB: ACCOUNT USERS */
 const AccountUsersTab = ({d,roles}) => {
-  const [page,setPage]=useState(1);const [search,setSearch]=useState('');
-  const filtered=mockUsers.filter(u=>!search||u.name.toLowerCase().includes(search.toLowerCase())||u.email.toLowerCase().includes(search.toLowerCase()));
-  const tp=Math.max(1,Math.ceil(filtered.length/PER_PAGE));const pg=filtered.slice((page-1)*PER_PAGE,page*PER_PAGE);
-  return (<><div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 28px',borderBottom:'1px solid var(--border-light)',flexWrap:'wrap',gap:'12px'}}><span style={{fontSize:'13px',color:'var(--text-muted)'}}>{filtered.length} linked accounts</span><SearchInput value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search users..."/></div>
-    <div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'800px'}}><thead><tr><Th>User Name</Th><Th>Email</Th><Th>Phone</Th><Th>Role</Th><Th>Status</Th><Th>Last Login</Th></tr></thead>
-      <tbody>{pg.map((u,i)=>(<TR key={i}><Td style={{fontWeight:'500'}}>{u.name}</Td><Td style={{color:'var(--text-muted)'}}>{u.email}</Td><Td>{u.phone}</Td><Td>{u.role}</Td><Td><Badge status={u.status}/></Td><Td style={{color:'var(--text-lighter)',fontSize:'12px'}}>{u.lastLogin}</Td></TR>))}</tbody>
-    </table></div><Pagination currentPage={page} totalPages={tp} onPageChange={setPage} totalItems={filtered.length}/></>);
+  const [users, setUsers] = useState(mockUsers);
+  const [page,setPage]=useState(1);
+  const [search,setSearch]=useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [userToEdit, setUserToEdit] = useState(null);
+  const [confirmRemoval, setConfirmRemoval] = useState({ isOpen: false, userEmail: null });
+
+  const filtered = users.filter(u=>!search||u.name.toLowerCase().includes(search.toLowerCase())||u.email.toLowerCase().includes(search.toLowerCase()));
+  const tp=Math.max(1,Math.ceil(filtered.length/PER_PAGE));
+  const pg=filtered.slice((page-1)*PER_PAGE,page*PER_PAGE);
+
+  const handleSaveUser = (userData) => {
+    if (userToEdit) {
+      setUsers(users.map(u => u.email === userToEdit.email ? userData : u));
+    } else {
+      setUsers([...users, { ...userData, lastLogin: 'Just now' }]);
+    }
+    setIsModalOpen(false);
+    setUserToEdit(null);
+  };
+
+  const handleRemoveUser = (email) => {
+    setConfirmRemoval({ isOpen: true, userEmail: email });
+  };
+
+  const confirmDelete = () => {
+    setUsers(users.filter(u => u.email !== confirmRemoval.userEmail));
+    setConfirmRemoval({ isOpen: false, userEmail: null });
+  };
+
+  return (<>
+    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 28px',borderBottom:'1px solid var(--border-light)',flexWrap:'wrap',gap:'12px'}}>
+      <span style={{fontSize:'13px',color:'var(--text-muted)'}}>{filtered.length} linked accounts</span>
+      <div style={{display:'flex',alignItems:'center',gap:'10px',flexWrap:'wrap'}}>
+        <SearchInput value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search users..."/>
+        {roles.isAdminOrAbove && (
+          <button 
+            onClick={() => { setUserToEdit(null); setIsModalOpen(true); }}
+            style={{display:'flex',alignItems:'center',gap:'6px',padding:'8px 18px',borderRadius:'8px',backgroundColor:'var(--primary-blue)',color:'white',fontSize:'12px',fontWeight:'600',border:'none',cursor:'pointer'}}
+          ><Plus size={14}/> Add Account</button>
+        )}
+      </div>
+    </div>
+    <div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'800px'}}><thead><tr><Th>User Name</Th><Th>Email</Th><Th>Phone</Th><Th>Role</Th><Th>Status</Th><Th>Last Login</Th>{roles.isAdminOrAbove && <Th>Actions</Th>}</tr></thead>
+      <tbody>{pg.map((u,i)=>(<TR key={i}><Td style={{fontWeight:'500'}}>{u.name}</Td><Td style={{color:'var(--text-muted)'}}>{u.email}</Td><Td>{u.phone}</Td><Td>{u.role}</Td><Td><Badge status={u.status}/></Td><Td style={{color:'var(--text-lighter)',fontSize:'12px'}}>{u.lastLogin}</Td>
+        {roles.isAdminOrAbove && (
+          <Td>
+            <div style={{display:'flex',gap:'6px'}}>
+              <Btn icon={<Edit3 size={12}/>} label="Edit" onClick={() => { setUserToEdit(u); setIsModalOpen(true); }} />
+              {roles.isSuperAdmin && <Btn icon={<Trash2 size={12}/>} label="Remove" danger onClick={() => handleRemoveUser(u.email)} />}
+            </div>
+          </Td>
+        )}
+      </TR>))}</tbody>
+    </table></div>
+    <Pagination currentPage={page} totalPages={tp} onPageChange={setPage} totalItems={filtered.length}/>
+
+    <UserPanel 
+      isOpen={isModalOpen} 
+      onClose={() => setIsModalOpen(false)} 
+      onSave={handleSaveUser} 
+      userToEdit={userToEdit}
+      title="Linked Account"
+    />
+
+    <ConfirmationModal 
+      isOpen={confirmRemoval.isOpen}
+      onClose={() => setConfirmRemoval({ isOpen: false, userEmail: null })}
+      onConfirm={confirmDelete}
+      title="Remove Account"
+      message={`Are you sure you want to remove access for ${confirmRemoval.userEmail}? This action cannot be undone.`}
+      type="danger"
+      confirmLabel="Confirm Removal"
+    />
+  </>);
 };
 
 /* TAB: CONTACT DETAILS */

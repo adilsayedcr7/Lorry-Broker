@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Star, Download, Plus, Edit3, Eye, EyeOff, Flag, FileText, AlertTriangle, Trash2, ChevronLeft, ChevronRight, Search, Calendar, Clock, Shield, CheckCircle, XCircle, MapPin, Users, Truck, Award, Bell } from 'lucide-react';
+import UserPanel from '../components/UserPanel';
+import ConfirmationModal from '../components/ConfirmationModal';
 
 /* ===== SHARED COMPONENTS ===== */
 const PER_PAGE = 10;
@@ -38,7 +40,7 @@ const StatCard = ({ icon, label, value, accent }) => (
 const Th = ({children,style:s})=>(<th style={{padding:'11px 16px',fontSize:'11px',fontWeight:'600',color:'var(--text-lighter)',textTransform:'uppercase',letterSpacing:'0.5px',textAlign:'left',borderBottom:'1px solid var(--border-medium)',whiteSpace:'nowrap',backgroundColor:'var(--bg-color)',...s}}>{children}</th>);
 const Td = ({children,style:s})=>(<td style={{padding:'12px 16px',color:'var(--text-main)',whiteSpace:'nowrap',fontSize:'13px',borderBottom:'1px solid var(--border-light)',...s}}>{children}</td>);
 const Link = ({id})=><span style={{color:'var(--primary-blue)',fontWeight:'600',cursor:'pointer',fontSize:'13px'}}>{id}</span>;
-const Btn = ({icon,label,danger,primary})=>(<button style={{display:'flex',alignItems:'center',gap:'4px',padding:'5px 12px',borderRadius:'6px',border:`1px solid ${danger?'#FECACA':primary?'var(--primary-blue)':'var(--border-medium)'}`,backgroundColor:danger?'#FEF2F2':primary?'var(--primary-blue)':'var(--card-bg)',color:danger?'#DC2626':primary?'white':'var(--text-main)',fontSize:'11px',fontWeight:'500',cursor:'pointer',whiteSpace:'nowrap'}}>{icon} {label}</button>);
+const Btn = ({icon,label,danger,primary,onClick})=>(<button onClick={onClick} style={{display:'flex',alignItems:'center',gap:'4px',padding:'5px 12px',borderRadius:'6px',border:`1px solid ${danger?'#FECACA':primary?'var(--primary-blue)':'var(--border-medium)'}`,backgroundColor:danger?'#FEF2F2':primary?'var(--primary-blue)':'var(--card-bg)',color:danger?'#DC2626':primary?'white':'var(--text-main)',fontSize:'11px',fontWeight:'500',cursor:'pointer',whiteSpace:'nowrap'}}>{icon} {label}</button>);
 const SearchInput = ({value,onChange,placeholder})=>(<div style={{display:'flex',alignItems:'center',gap:'8px',padding:'7px 14px',borderRadius:'8px',border:'1px solid var(--border-medium)',backgroundColor:'var(--card-bg)',minWidth:'240px'}}><Search size={14} color="var(--text-lighter)"/><input value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder||'Search...'} style={{border:'none',outline:'none',fontSize:'12px',color:'var(--text-main)',backgroundColor:'transparent',width:'100%'}}/></div>);
 const SectionHead = ({icon,title})=>(<h3 style={{fontSize:'13px',fontWeight:'600',color:'var(--text-main)',margin:'0 0 16px 0',textTransform:'uppercase',letterSpacing:'0.4px',display:'flex',alignItems:'center',gap:'8px'}}>{icon} {title}</h3>);
 const MiniStat = ({label,value,color})=>(<div style={{padding:'16px 20px',borderRadius:'12px',border:'1px solid var(--border-light)',backgroundColor:'var(--card-bg)'}}><div style={{fontSize:'10px',color:'var(--text-lighter)',marginBottom:'6px',textTransform:'uppercase',letterSpacing:'0.5px',fontWeight:'500'}}>{label}</div><div style={{fontSize:'18px',fontWeight:'700',color:color||'var(--primary-blue)'}}>{value}</div></div>);
@@ -65,7 +67,7 @@ const initNotes = [{id:1,text:'Transporter fleet inspection scheduled for next w
 
 /* ===== RENDER ===== */
 export const renderTransporterTabContent = (tab, d, roles) => {
-  const map = {'Account Users':AccountUsersTab,'KYC Details':KYCTab,'Vehicles':VehiclesTab,'Drivers':DriversTab,'Trips':TripsTab,'Earnings & Finance':EarningsTab,'Address Book':AddressBookTab,'Disputes':DisputesTab,'Reviews':ReviewsTab,'Network':NetworkTab,'Tickets':TicketsTab,'Rewards':RewardsTab};
+  const map = {'Account Users':AccountUsersTab,'KYC Details':KYCTab,'Vehicles':VehiclesTab,'Drivers':DriversTab,'Trip History':TripsTab,'Earnings & Finance':EarningsTab,'Address Book':AddressBookTab,'Disputes':DisputesTab,'Reviews':ReviewsTab,'Network':NetworkTab,'Tickets':TicketsTab,'Rewards':RewardsTab};
   const C = map[tab]; return C ? <C d={d} roles={roles}/> : null;
 };
 
@@ -79,23 +81,74 @@ const mockUsers = [
   {name:'Suresh Pillai',email:'suresh@roadking.com',phone:'+91 77665 54433',role:'Standard User',status:'Suspended',lastLogin:'30 days ago'},
 ];
 const AccountUsersTab = ({d,roles}) => {
-  const [page,setPage]=useState(1);const [search,setSearch]=useState('');
-  const filtered = mockUsers.filter(u=>!search||u.name.toLowerCase().includes(search.toLowerCase())||u.email.toLowerCase().includes(search.toLowerCase()));
-  const tp=Math.max(1,Math.ceil(filtered.length/PER_PAGE));const pg=filtered.slice((page-1)*PER_PAGE,page*PER_PAGE);
+  const [users, setUsers] = useState(mockUsers);
+  const [page,setPage]=useState(1);
+  const [search,setSearch]=useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [userToEdit, setUserToEdit] = useState(null);
+  const [confirmRemoval, setConfirmRemoval] = useState({ isOpen: false, userEmail: null });
+
+  const filtered = users.filter(u=>!search||u.name.toLowerCase().includes(search.toLowerCase())||u.email.toLowerCase().includes(search.toLowerCase()));
+  const tp=Math.max(1,Math.ceil(filtered.length/PER_PAGE));
+  const pg=filtered.slice((page-1)*PER_PAGE,page*PER_PAGE);
+
+  const handleSaveUser = (userData) => {
+    if (userToEdit) {
+      setUsers(users.map(u => u.email === userToEdit.email ? userData : u));
+    } else {
+      setUsers([...users, { ...userData, lastLogin: 'Just now' }]);
+    }
+    setIsModalOpen(false);
+    setUserToEdit(null);
+  };
+
+  const handleRemoveUser = (email) => {
+    setConfirmRemoval({ isOpen: true, userEmail: email });
+  };
+
+  const confirmDelete = () => {
+    setUsers(users.filter(u => u.email !== confirmRemoval.userEmail));
+    setConfirmRemoval({ isOpen: false, userEmail: null });
+  };
+
   return (<>
     <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 28px',borderBottom:'1px solid var(--border-light)'}}>
       <span style={{fontSize:'13px',color:'var(--text-muted)'}}>{filtered.length} users under this transporter</span>
       <div style={{display:'flex',alignItems:'center',gap:'10px'}}>
         <SearchInput value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search users..."/>
-        {roles.isSuperAdmin&&<button style={{display:'flex',alignItems:'center',gap:'6px',padding:'8px 18px',borderRadius:'8px',backgroundColor:'var(--primary-blue)',color:'white',fontSize:'12px',fontWeight:'600',border:'none',cursor:'pointer'}}><Plus size={14}/> Add User</button>}
+        {roles.isSuperAdmin&&<button 
+          onClick={() => { setUserToEdit(null); setIsModalOpen(true); }}
+          style={{display:'flex',alignItems:'center',gap:'6px',padding:'8px 18px',borderRadius:'8px',backgroundColor:'var(--primary-blue)',color:'white',fontSize:'12px',fontWeight:'600',border:'none',cursor:'pointer'}}
+        ><Plus size={14}/> Add User</button>}
       </div>
     </div>
     <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><Th>User Name</Th><Th>Email</Th><Th>Phone</Th><Th>Role</Th><Th>Status</Th><Th>Last Login</Th>{roles.isAdminOrAbove&&<Th>Actions</Th>}</tr></thead>
       <tbody>{pg.map((u,i)=>(<TR key={i}><Td style={{fontWeight:'500'}}>{u.name}</Td><Td style={{color:'var(--text-muted)'}}>{u.email}</Td><Td>{u.phone}</Td><Td>{u.role}</Td><Td><Badge status={u.status}/></Td><Td style={{color:'var(--text-lighter)',fontSize:'12px'}}>{u.lastLogin}</Td>
-        {roles.isAdminOrAbove&&<Td><div style={{display:'flex',gap:'6px'}}><Btn icon={<Edit3 size={12}/>} label="Edit"/>{roles.isSuperAdmin&&<Btn icon={<Trash2 size={12}/>} label="Remove" danger/>}</div></Td>}
+        {roles.isAdminOrAbove&&<Td><div style={{display:'flex',gap:'6px'}}>
+          <Btn icon={<Edit3 size={12}/>} label="Edit" onClick={() => { setUserToEdit(u); setIsModalOpen(true); }} />
+          {roles.isSuperAdmin&&<Btn icon={<Trash2 size={12}/>} label="Remove" danger onClick={() => handleRemoveUser(u.email)} />}
+        </div></Td>}
       </TR>))}</tbody>
     </table></div>
     <Pagination currentPage={page} totalPages={tp} onPageChange={setPage} totalItems={filtered.length}/>
+
+    <UserPanel 
+      isOpen={isModalOpen} 
+      onClose={() => setIsModalOpen(false)} 
+      onSave={handleSaveUser} 
+      userToEdit={userToEdit}
+      title="Transporter User"
+    />
+
+    <ConfirmationModal 
+      isOpen={confirmRemoval.isOpen}
+      onClose={() => setConfirmRemoval({ isOpen: false, userEmail: null })}
+      onConfirm={confirmDelete}
+      title="Remove User"
+      message={`Are you sure you want to remove ${confirmRemoval.userEmail}? This will revoke their access to this transporter account.`}
+      type="danger"
+      confirmLabel="Remove Access"
+    />
   </>);
 };
 

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Star, Download, Plus, Edit3, Eye, EyeOff, Flag, FileText, AlertTriangle, Trash2, ChevronLeft, ChevronRight, Search, Calendar, ArrowUpDown, Clock, Shield, CheckCircle, XCircle } from 'lucide-react';
+import UserPanel from '../components/UserPanel';
+import ConfirmationModal from '../components/ConfirmationModal';
 
 /* ===== STATUS BADGE ===== */
 const STATUS_STYLES = {
@@ -115,8 +117,8 @@ const Td = ({ children, style: s }) => (
   <td style={{ padding:'12px 16px', color:'var(--text-main)', whiteSpace:'nowrap', fontSize:'13px', borderBottom:'1px solid var(--border-light)', ...s }}>{children}</td>
 );
 const TripLink = ({ id }) => <span style={{ color:'var(--primary-blue)', fontWeight:'600', cursor:'pointer', fontSize:'13px' }}>{id}</span>;
-const SmallBtn = ({ icon, label, danger, primary }) => (
-  <button style={{ display:'flex', alignItems:'center', gap:'4px', padding:'5px 12px', borderRadius:'6px', border:`1px solid ${danger?'#FECACA':primary?'var(--primary-blue)':'var(--border-medium)'}`, backgroundColor:danger?'#FEF2F2':primary?'var(--primary-blue)':'var(--card-bg)', color:danger?'#DC2626':primary?'white':'var(--text-main)', fontSize:'11px', fontWeight:'500', cursor:'pointer', whiteSpace:'nowrap', transition:'all 0.15s' }}>
+const SmallBtn = ({ icon, label, danger, primary, onClick }) => (
+  <button onClick={onClick} style={{ display:'flex', alignItems:'center', gap:'4px', padding:'5px 12px', borderRadius:'6px', border:`1px solid ${danger?'#FECACA':primary?'var(--primary-blue)':'var(--border-medium)'}`, backgroundColor:danger?'#FEF2F2':primary?'var(--primary-blue)':'var(--card-bg)', color:danger?'#DC2626':primary?'white':'var(--text-main)', fontSize:'11px', fontWeight:'500', cursor:'pointer', whiteSpace:'nowrap', transition:'all 0.15s' }}>
     {icon} {label}
   </button>
 );
@@ -159,24 +161,75 @@ const companyUsers = [
   {name:'Arjun Das',email:'arjun@fasttrack.com',phone:'+91 88776 65544',role:'Viewer',status:'Active',lastLogin:'5 hrs ago'},
 ];
 const AccountUsersTab = ({d,roles}) => {
-  const [page,setPage]=useState(1);const [search,setSearch]=useState('');
-  const filtered = companyUsers.filter(u=>!search||u.name.toLowerCase().includes(search.toLowerCase())||u.email.toLowerCase().includes(search.toLowerCase()));
-  const tp=Math.max(1,Math.ceil(filtered.length/PER_PAGE));const pg=filtered.slice((page-1)*PER_PAGE,page*PER_PAGE);
+  const [users, setUsers] = useState(companyUsers);
+  const [page,setPage]=useState(1);
+  const [search,setSearch]=useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [userToEdit, setUserToEdit] = useState(null);
+  const [confirmRemoval, setConfirmRemoval] = useState({ isOpen: false, userEmail: null });
+
+  const filtered = users.filter(u=>!search||u.name.toLowerCase().includes(search.toLowerCase())||u.email.toLowerCase().includes(search.toLowerCase()));
+  const tp=Math.max(1,Math.ceil(filtered.length/PER_PAGE));
+  const pg=filtered.slice((page-1)*PER_PAGE,page*PER_PAGE);
+
+  const handleSaveUser = (userData) => {
+    if (userToEdit) {
+      setUsers(users.map(u => u.email === userToEdit.email ? userData : u));
+    } else {
+      setUsers([...users, { ...userData, lastLogin: 'Just now' }]);
+    }
+    setIsModalOpen(false);
+    setUserToEdit(null);
+  };
+
+  const handleRemoveUser = (email) => {
+    setConfirmRemoval({ isOpen: true, userEmail: email });
+  };
+
+  const confirmDelete = () => {
+    setUsers(users.filter(u => u.email !== confirmRemoval.userEmail));
+    setConfirmRemoval({ isOpen: false, userEmail: null });
+  };
+
   return (<>
     <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 28px',borderBottom:'1px solid var(--border-light)',flexWrap:'wrap',gap:'12px'}}>
       <span style={{fontSize:'13px',color:'var(--text-muted)'}}>{filtered.length} users under this company</span>
       <div style={{display:'flex',alignItems:'center',gap:'10px',flexWrap:'wrap'}}>
         <SearchBar value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search users..."/>
-        {roles.isSuperAdmin&&<button style={{display:'flex',alignItems:'center',gap:'6px',padding:'8px 18px',borderRadius:'8px',backgroundColor:'var(--primary-blue)',color:'white',fontSize:'12px',fontWeight:'600',border:'none',cursor:'pointer'}}><Plus size={14}/> Add User</button>}
+        {roles.isSuperAdmin&&<button 
+          onClick={() => { setUserToEdit(null); setIsModalOpen(true); }}
+          style={{display:'flex',alignItems:'center',gap:'6px',padding:'8px 18px',borderRadius:'8px',backgroundColor:'var(--primary-blue)',color:'white',fontSize:'12px',fontWeight:'600',border:'none',cursor:'pointer'}}
+        ><Plus size={14}/> Add User</button>}
       </div>
     </div>
     <div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'800px'}}><thead><tr><Th>User Name</Th><Th>Email</Th><Th>Phone</Th><Th>Role</Th><Th>Status</Th><Th>Last Login</Th>{roles.isAdminOrAbove&&<Th>Actions</Th>}</tr></thead>
       <tbody>{pg.map((u,i)=>(<tr key={i} style={{transition:'background 0.1s'}} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>
         <Td style={{fontWeight:'500'}}>{u.name}</Td><Td style={{color:'var(--text-muted)'}}>{u.email}</Td><Td>{u.phone}</Td><Td>{u.role}</Td><Td><Badge status={u.status}/></Td><Td style={{color:'var(--text-lighter)',fontSize:'12px'}}>{u.lastLogin}</Td>
-        {roles.isAdminOrAbove&&<Td><div style={{display:'flex',gap:'6px'}}><SmallBtn icon={<Edit3 size={12}/>} label="Edit"/>{roles.isSuperAdmin&&<SmallBtn icon={<Trash2 size={12}/>} label="Remove" danger/>}</div></Td>}
+        {roles.isAdminOrAbove&&<Td><div style={{display:'flex',gap:'6px'}}>
+          <SmallBtn icon={<Edit3 size={12}/>} label="Edit" onClick={() => { setUserToEdit(u); setIsModalOpen(true); }} />
+          {roles.isSuperAdmin&&<SmallBtn icon={<Trash2 size={12}/>} label="Remove" danger onClick={() => handleRemoveUser(u.email)} />}
+        </div></Td>}
       </tr>))}</tbody>
     </table></div>
     <Pagination currentPage={page} totalPages={tp} onPageChange={setPage} totalItems={filtered.length}/>
+
+    <UserPanel 
+      isOpen={isModalOpen} 
+      onClose={() => setIsModalOpen(false)} 
+      onSave={handleSaveUser} 
+      userToEdit={userToEdit}
+      title="Company User"
+    />
+
+    <ConfirmationModal 
+      isOpen={confirmRemoval.isOpen}
+      onClose={() => setConfirmRemoval({ isOpen: false, userEmail: null })}
+      onConfirm={confirmDelete}
+      title="Remove User"
+      message={`Are you sure you want to remove ${confirmRemoval.userEmail}? This will revoke their access to this company profile.`}
+      type="danger"
+      confirmLabel="Remove Access"
+    />
   </>);
 };
 
@@ -323,7 +376,6 @@ const FinanceTab = ({ d, roles }) => {
   return (
     <>
       <div style={{ display:'flex', gap:'12px', padding:'20px 28px', flexWrap:'wrap' }}>
-        <StatCard icon="💰" label="Current Balance" value="₹1,42,350"/>
         <StatCard icon="📊" label="Total Spent" value="₹8,47,120"/>
         <StatCard icon="🔒" label="Escrow Held" value="₹42,354" accent="#D97706"/>
         <StatCard icon="💵" label="Total Loaded" value="₹12,00,000" accent="#16A34A"/>

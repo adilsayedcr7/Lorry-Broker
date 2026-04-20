@@ -2,6 +2,7 @@ import React, { useState, Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
 import TicketLayout from './components/TicketLayout';
+import ConfirmationModal from './components/ConfirmationModal';
 
 // Lazy-load all views for code-splitting
 const KYCView = React.lazy(() => import('./views/KYCView'));
@@ -95,6 +96,7 @@ function App() {
   const [selectedTrip, setSelectedTrip] = useState(null);
   const [statDrillDownContext, setStatDrillDownContext] = useState(null);
   const [dashboardDrillDownContext, setDashboardDrillDownContext] = useState(null);
+  const [confirmModal, setConfirmModal] = useState({ isOpen: false, title: '', message: '', onConfirm: () => {}, type: 'danger' });
 
   // Theme support
   useEffect(() => {
@@ -130,7 +132,7 @@ function App() {
     localStorage.setItem('isAuthenticated', 'true');
     localStorage.setItem('userRole', role);
     localStorage.setItem('isKycPending', 'true');
-    navigate('/user/dashboard');
+    navigate(`/user/kyc?role=${role}`);
   };
 
   const handleLogout = () => {
@@ -218,6 +220,25 @@ function App() {
 
   const isAdminRole = ['superadmin', 'admin', 'manager', 'finance', 'helpdesk'].includes(userRole);
 
+  const handleDeleteEntity = (entity) => {
+    setConfirmModal({
+      isOpen: true,
+      title: 'Delete Profile',
+      message: `Are you sure you want to delete ${entity.businessName || entity.name || 'this profile'}? This action cannot be undone and will remove all associated data.`,
+      type: 'danger',
+      onConfirm: () => {
+        // In a real app, API call here
+        setConfirmModal({
+          isOpen: true,
+          title: 'Deleted successfully',
+          message: 'The profile has been removed from the system.',
+          type: 'info',
+          onConfirm: () => navigate(-1)
+        });
+      }
+    });
+  };
+
   return (
     <Suspense fallback={<LoadingFallback />}>
       <Routes>
@@ -267,18 +288,42 @@ function App() {
                 <Route path="dashboard-details" element={<DashboardListingPage subsetLabel={dashboardDrillDownContext} onBack={() => navigate('/admin/dashboard')} />} />
                 <Route path="companies" element={<CompanyListingPage onOpenCompany={handleOpenEntity} userRole={userRole} />} />
                 <Route path="transporters" element={<TransporterListingPage onOpenTransporter={handleOpenEntity} />} />
-                <Route path="drivers" element={<DriverListingPage onOpenDriver={handleOpenEntity} />} />
+                <Route path="drivers" element={<DriverListingPage onOpenDriver={handleOpenEntity} onOpenTransporter={handleOpenEntity} />} />
                 <Route path="entities/detail" element={
-                  selectedEntity?.type === 'Logistics Partner' ? <TransporterDetailView entityData={selectedEntity} onBack={() => navigate(-1)} userRole={userRole} /> :
-                  selectedEntity?.type === 'Heavy Vehicle Driver' ? <DriverDetailView entityData={selectedEntity} onBack={() => navigate(-1)} userRole={userRole} /> :
-                  <EntityDetailView entityData={selectedEntity} onBack={() => navigate(-1)} userRole={userRole} />
+                  selectedEntity?.type === 'Logistics Partner' ? (
+                    <TransporterDetailView 
+                      entityData={selectedEntity} 
+                      onBack={() => navigate(-1)} 
+                      userRole={userRole} 
+                      onOpenTicket={handleOpenTicket}
+                      onDeleteEntity={() => handleDeleteEntity(selectedEntity)}
+                    />
+                  ) :
+                  selectedEntity?.type === 'Heavy Vehicle Driver' ? (
+                    <DriverDetailView 
+                      entityData={selectedEntity} 
+                      onBack={() => navigate(-1)} 
+                      userRole={userRole} 
+                      onOpenTicket={handleOpenTicket}
+                      onDeleteEntity={() => handleDeleteEntity(selectedEntity)}
+                      onOpenTransporter={handleOpenEntity}
+                    />
+                  ) : (
+                    <EntityDetailView 
+                      entityData={selectedEntity} 
+                      onBack={() => navigate(-1)} 
+                      userRole={userRole} 
+                      onOpenTicket={handleOpenTicket}
+                      onDeleteEntity={() => handleDeleteEntity(selectedEntity)}
+                    />
+                  )
                 } />
                 <Route path="settings" element={<SettingsView userRole={userRole} />} />
                 <Route path="invoices" element={<InvoicesView />} />
                 <Route path="risk-monitoring" element={<RiskMonitoringView />} />
                 <Route path="risk-monitoring/detail" element={<RiskDetailView onBack={() => navigate('/admin/risk-monitoring')} />} />
                 <Route path="analytics" element={<AnalyticsDashboardView userRole={userRole} />} />
-                <Route path="reports" element={<ReportsView userRole={userRole} />} />
+                <Route path="reports" element={<ReportsView onStatDrillDown={handleStatDrillDown} userRole={userRole} />} />
                 <Route path="exports" element={<ExportsView userRole={userRole} />} />
                 <Route path="roles" element={<AdminUsersRolesView userRole={userRole} />} />
                 <Route path="audit" element={<AdminAuditLogsView userRole={userRole} />} />
@@ -289,36 +334,41 @@ function App() {
                 <Route path="payouts" element={<FinancePayoutsView userRole={userRole} />} />
                 <Route path="integrations" element={<SystemIntegrationsView userRole={userRole} />} />
                 <Route path="system-notifications" element={<SystemNotificationsView userRole={userRole} />} />
-                <Route path="notifications" element={<NotificationListingPage />} />
                 <Route path="system-data" element={<SystemDataManagementView userRole={userRole} />} />
-                <Route path="*" element={<Navigate to="dashboard" replace />} />
               </Routes>
             </Layout>
           </ProtectedRoute>
         } />
 
         {/* User Portal */}
-        <Route path="/user/kyc" element={<UserKycFlowView />} />
         <Route path="/user/*" element={
-          <ProtectedRoute isAllowed={isAuthenticated && !isAdminRole} redirectPath="/user/login">
-            <Layout activePage={getSidebarActive()} onNavigate={(path) => navigate(`/user/${path}`)} onLogout={handleLogout} userRole={userRole} isDarkMode={isDarkMode} toggleTheme={toggleTheme}>
+          <ProtectedRoute isAllowed={isAuthenticated && !isAdminRole}>
+            <Layout activePage={getSidebarActive()} onNavigate={(p) => navigate(`/user/${p}`)} onLogout={handleLogout} userRole={userRole} isDarkMode={isDarkMode} toggleTheme={toggleTheme}>
               <Routes>
-                <Route path="dashboard" element={<UserDashboard userRole={userRole} isKycPending={isKycPending} />} />
-                <Route path="tickets" element={<UserTicketListingPage userRole={userRole} onOpenTicket={handleOpenUserTicket} onRaiseTicket={() => navigate('/user/raise-ticket')} isKycPending={isKycPending} />} />
-                <Route path="tickets/detail" element={<UserTicketDetailView ticket={selectedTicket} onBack={() => navigate('/user/tickets')} />} />
-                <Route path="raise-ticket" element={<RaiseTicketForm userRole={userRole} onBack={() => navigate('/user/tickets')} onSubmit={() => navigate('/user/tickets')} isKycPending={isKycPending} />} />
-                <Route path="notifications" element={<NotificationListingPage />} />
-                <Route path="users-roles" element={<UserUsersRolesView userRole={userRole} />} />
+                <Route path="dashboard" element={<UserDashboard />} />
+                <Route path="tickets" element={<UserTicketListingPage onOpenTicket={handleOpenUserTicket} />} />
+                <Route path="tickets/detail" element={<UserTicketDetailView onBack={() => navigate('/user/tickets')} />} />
+                <Route path="raise-ticket" element={<RaiseTicketForm onBack={() => navigate('/user/tickets')} />} />
+                <Route path="kyc" element={<UserKycFlowView onComplete={() => navigate('/user/dashboard')} />} />
+                <Route path="users-roles" element={<UserUsersRolesView />} />
                 <Route path="settings" element={<SettingsView userRole={userRole} />} />
-                <Route path="*" element={<Navigate to="dashboard" replace />} />
+                <Route path="*" element={<Navigate to="/user/dashboard" replace />} />
               </Routes>
             </Layout>
           </ProtectedRoute>
         } />
 
-        {/* Fallback */}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to={isAuthenticated ? (isAdminRole ? '/admin/dashboard' : '/user/dashboard') : '/admin/login'} replace />} />
       </Routes>
+
+      <ConfirmationModal 
+        isOpen={confirmModal.isOpen}
+        onClose={() => setConfirmModal({ ...confirmModal, isOpen: false })}
+        onConfirm={confirmModal.onConfirm}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        type={confirmModal.type}
+      />
     </Suspense>
   );
 }

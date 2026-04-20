@@ -466,11 +466,271 @@ export const KycDocumentUploadStep = ({ handleNext, handleCancel }) => {
 
 
 
+// ── TRANSPORTER VEHICLE STEPS ──────────────────────────────────────
+
+export const VehicleProfileStep = ({ vehicleData, setVehicleData, vehicleDocs, handleVehicleDocUpload, handleVehicleDocDelete, onCreateProfile, onBack }) => {
+  const [showPayloadModal, setShowPayloadModal] = React.useState(false);
+  const [isFetching, setIsFetching] = React.useState(false);
+
+  const handleRcBlur = () => {
+    if (vehicleData.rcNumber && vehicleData.rcNumber.length >= 8 && !vehicleData.modelMakeYear) {
+      setIsFetching(true);
+      setTimeout(() => {
+        setVehicleData(prev => ({
+          ...prev,
+          modelMakeYear: 'Tata Ultra T.6 (2025)',
+          rcValidUntil: '01/01/2027',
+          payload: '6,950',
+        }));
+        setIsFetching(false);
+      }, 1200);
+    }
+  };
+
+  const handleCreateProfile = () => {
+    setShowPayloadModal(true);
+  };
+
+  const handleConfirmPayload = () => {
+    setShowPayloadModal(false);
+    onCreateProfile();
+  };
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '28px', animation: 'fadeIn 0.3s ease-out' }}>
+      <div style={{ display: 'flex', gap: '24px' }}>
+        {/* Left Fields */}
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '24px' }}>
+          <div style={{ display: 'flex', gap: '20px' }}>
+            <KycInputField label="Vehicle RC Number" required>
+              <KycTextInput
+                value={vehicleData.rcNumber || ''} placeholder="Enter RC number"
+                onChange={e => setVehicleData({...vehicleData, rcNumber: e.target.value})}
+                style={{ onBlur: handleRcBlur }}
+              />
+            </KycInputField>
+            <KycInputField label="RC Valid until" required>
+              <div style={{ position: 'relative' }}>
+                <KycTextInput value={vehicleData.rcValidUntil || ''} placeholder="DD/MM/YYYY"
+                  onChange={e => setVehicleData({...vehicleData, rcValidUntil: e.target.value})}
+                />
+                <svg style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+              </div>
+            </KycInputField>
+          </div>
+
+          <div style={{ display: 'flex', gap: '20px' }}>
+            <KycInputField label="Vehicle Model, Make & Year">
+              <KycTextInput value={vehicleData.modelMakeYear || ''} placeholder={isFetching ? 'Fetching from API...' : 'Auto-filled from RC'}
+                disabled={true}
+                style={{ backgroundColor: '#f3f4f6', color: '#6b7280' }}
+              />
+            </KycInputField>
+            <KycInputField label="Vehicle Payload" required>
+              <div style={{ position: 'relative' }}>
+                <KycTextInput value={vehicleData.payload || ''} placeholder="Enter your Vehicle payload"
+                  onChange={e => setVehicleData({...vehicleData, payload: e.target.value})}
+                />
+                <span style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', fontSize: '13px', color: '#9ca3af', pointerEvents: 'none' }}>Kg</span>
+              </div>
+            </KycInputField>
+          </div>
+
+          {/* Vehicle RC Upload */}
+          <div>
+            <label style={{ fontSize: '11px', fontWeight: '600', color: '#3b82f6', marginBottom: '8px', display: 'block' }}>Vehicle RC <span style={{ color: '#ef4444' }}>*</span></label>
+            <div style={{ display: 'flex', gap: '16px' }}>
+              <DocumentDropzone fieldId="rcFront" acceptedText="PDF, JPG and PNG" state={vehicleDocs.rcFront} onUpload={handleVehicleDocUpload} onDelete={handleVehicleDocDelete} label="Upload RC front" flex={1} />
+              <DocumentDropzone fieldId="rcBack" acceptedText="PDF, JPG and PNG" state={vehicleDocs.rcBack} onUpload={handleVehicleDocUpload} onDelete={handleVehicleDocDelete} label="Upload RC back" flex={1} />
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Vehicle Image */}
+        <div style={{ flex: '0 0 200px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <label style={{ fontSize: '11px', fontWeight: '600', color: '#3b82f6' }}>Vehicle Image</label>
+          {vehicleData.vehicleImagePreview ? (
+            <div style={{ width: '100%', height: '200px', borderRadius: '12px', overflow: 'hidden', border: '1px solid #e5e7eb' }}>
+              <img src={vehicleData.vehicleImagePreview} alt="Vehicle" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            </div>
+          ) : (
+            <div
+              onClick={() => {
+                setVehicleData(prev => ({...prev, vehicleImagePreview: 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&q=80&w=400'}));
+              }}
+              style={{ width: '100%', height: '200px', borderRadius: '12px', border: '2px dashed #e5e7eb', backgroundColor: '#f9fafb', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', gap: '8px' }}
+            >
+              <ImageIcon size={24} color="#d1d5db" />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: '500', color: '#6b7280' }}>
+                <Upload size={14} /> Upload
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '16px' }}>
+        <SecondaryButton onClick={onBack}>Back</SecondaryButton>
+        <PrimaryButton onClick={handleCreateProfile}>Create Profile</PrimaryButton>
+      </div>
+
+      {/* Confirm Vehicle Payload Modal */}
+      {showPayloadModal && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(17,24,39,0.4)', backdropFilter: 'blur(4px)', padding: '24px' }}>
+          <div style={{ width: '100%', maxWidth: '480px', backgroundColor: 'white', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)', animation: 'fadeIn 0.2s ease-out' }}>
+            <div style={{ padding: '32px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px' }}>
+                <div>
+                  <h2 style={{ fontSize: '20px', fontWeight: '600', color: '#111827', margin: '0 0 8px' }}>Confirm Vehicle Payload</h2>
+                  <p style={{ fontSize: '13px', color: '#6b7280', margin: 0 }}>Ensure you have given the correct payload</p>
+                </div>
+                <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <span style={{ color: 'white', fontWeight: 'bold' }}>&#8734;</span>
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '24px' }}>
+                <label style={{ fontSize: '11px', fontWeight: '600', color: '#3b82f6', marginBottom: '8px', display: 'block' }}>Vehicle Payload <span style={{ color: '#ef4444' }}>*</span></label>
+                <div style={{ position: 'relative' }}>
+                  <KycTextInput value={vehicleData.payload || ''} onChange={e => setVehicleData({...vehicleData, payload: e.target.value})} />
+                  <span style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', fontSize: '13px', color: '#9ca3af', pointerEvents: 'none' }}>Kg</span>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+                <SecondaryButton onClick={() => setShowPayloadModal(false)}>Cancel</SecondaryButton>
+                <PrimaryButton onClick={handleConfirmPayload}>Confirm</PrimaryButton>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export const VehicleDetailsStep = ({ vehicleDetails, setVehicleDetails, onNext, onBack }) => {
+  const fields = [
+    { id: 'insurance', label: 'Vehicle Insurance', numPlaceholder: 'Insurance Number', numKey: 'insuranceNumber', dateKey: 'insuranceValid' },
+    { id: 'fitness', label: 'Vehicle Fitness', numPlaceholder: 'Fitness Number', numKey: 'fitnessNumber', dateKey: 'fitnessValid' },
+    { id: 'permit', label: 'Vehicle Permit', numPlaceholder: 'Permit Number', numKey: 'permitNumber', dateKey: 'permitValid' },
+    { id: 'puc', label: 'PUC Certificate', numPlaceholder: 'Certificate Number', numKey: 'pucNumber', dateKey: 'pucValid' },
+    { id: 'gps', label: 'GPS Certificate', numPlaceholder: 'Certificate Number', numKey: 'gpsNumber', dateKey: 'gpsValid' },
+    { id: 'tax', label: 'Vehicle Tax', numPlaceholder: 'Tax Number', numKey: 'taxNumber', dateKey: 'taxValid' },
+  ];
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '28px', animation: 'fadeIn 0.3s ease-out' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+        {fields.map(f => (
+          <div key={f.id}>
+            <label style={{ fontSize: '11px', fontWeight: '600', color: '#3b82f6', marginBottom: '8px', display: 'block' }}>
+              {f.label} <span style={{ color: '#ef4444' }}>*</span>
+            </label>
+            <div style={{ display: 'flex', gap: '12px' }}>
+              <div style={{ flex: 1 }}>
+                <KycTextInput value={vehicleDetails[f.numKey] || ''} placeholder={f.numPlaceholder}
+                  onChange={e => setVehicleDetails({...vehicleDetails, [f.numKey]: e.target.value})}
+                />
+              </div>
+              <div style={{ flex: 1, position: 'relative' }}>
+                <KycTextInput value={vehicleDetails[f.dateKey] || ''} placeholder="DD/MM/YYYY"
+                  onChange={e => setVehicleDetails({...vehicleDetails, [f.dateKey]: e.target.value})}
+                />
+                <svg style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '16px' }}>
+        <SecondaryButton onClick={onBack}>Back</SecondaryButton>
+        <PrimaryButton onClick={onNext}>Next</PrimaryButton>
+      </div>
+    </div>
+  );
+};
+
+export const VehicleDocUploadStep = ({ vehicleDocFiles, handleVehicleFileUpload, handleVehicleFileDelete, onNext, onBack }) => {
+  const docFields = [
+    { id: 'vInsurance', label: 'Vehicle Insurance', uploadLabel: 'Upload Insurance' },
+    { id: 'vFitness', label: 'Vehicle Fitness', uploadLabel: 'Upload Fitness' },
+    { id: 'vPermit', label: 'Vehicle Permit', uploadLabel: 'Upload Permit' },
+    { id: 'vPuc', label: 'PUC Certificate', uploadLabel: 'Upload PUC' },
+    { id: 'vGps', label: 'GPS Certificate', uploadLabel: 'Upload GPS Certificate' },
+    { id: 'vTax', label: 'Vehicle Tax', uploadLabel: 'Upload Tax' },
+  ];
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '28px', animation: 'fadeIn 0.3s ease-out' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+        {docFields.map(f => (
+          <div key={f.id} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <label style={{ fontSize: '11px', fontWeight: '600', color: '#3b82f6' }}>
+              {f.label} <span style={{ color: '#ef4444' }}>*</span>
+            </label>
+            <DocumentDropzone fieldId={f.id} acceptedText="PDF, JPG and PNG" state={vehicleDocFiles[f.id]} onUpload={handleVehicleFileUpload} onDelete={handleVehicleFileDelete} label={f.uploadLabel} />
+          </div>
+        ))}
+      </div>
+
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '16px' }}>
+        <SecondaryButton onClick={onBack}>Back</SecondaryButton>
+        <PrimaryButton onClick={onNext}>Next</PrimaryButton>
+      </div>
+    </div>
+  );
+};
+
+export const VehiclePictureUploadStep = ({ vehicleImages, handleVehicleImageUpload, handleVehicleImageDelete, onNext, onBack }) => {
+  const imageFields = [
+    { id: 'front', label: 'Front side', uploadLabel: 'Upload Vehicle Front Side' },
+    { id: 'back', label: 'Back side', uploadLabel: 'Upload Vehicle Back Side' },
+    { id: 'left', label: 'Left side', uploadLabel: 'Upload Vehicle Left Side' },
+    { id: 'right', label: 'Right side', uploadLabel: 'Upload Vehicle Right Side' },
+    { id: 'floor', label: 'Floor', uploadLabel: 'Upload Loading Floor' },
+  ];
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '28px', animation: 'fadeIn 0.3s ease-out' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+        {imageFields.slice(0, 4).map(f => (
+          <div key={f.id} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <label style={{ fontSize: '11px', fontWeight: '600', color: '#3b82f6' }}>
+              {f.label} <span style={{ color: '#ef4444' }}>*</span>
+            </label>
+            <DocumentDropzone fieldId={f.id} acceptedText="PDF, JPG and PNG" state={vehicleImages[f.id]} onUpload={handleVehicleImageUpload} onDelete={handleVehicleImageDelete} label={f.uploadLabel} />
+          </div>
+        ))}
+      </div>
+      {/* Floor — single column */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxWidth: 'calc(50% - 12px)' }}>
+        <label style={{ fontSize: '11px', fontWeight: '600', color: '#3b82f6' }}>
+          Floor <span style={{ color: '#ef4444' }}>*</span>
+        </label>
+        <DocumentDropzone fieldId="floor" acceptedText="PDF, JPG and PNG" state={vehicleImages.floor} onUpload={handleVehicleImageUpload} onDelete={handleVehicleImageDelete} label="Upload Loading Floor" />
+      </div>
+
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '16px' }}>
+        <SecondaryButton onClick={onBack}>Back</SecondaryButton>
+        <PrimaryButton onClick={onNext}>Next</PrimaryButton>
+      </div>
+    </div>
+  );
+};
+
 // We'll export the exact Figma layout as LayoutStyle3 for now.
 export const LayoutStyle3 = ({ 
   step, setStep, handleNext, kycData, setKycData, 
-  mfaCode, setMfaCode, handleMfaChange, handleMfaKeyDown, mfaInputsRef, countdown, setCountdown, viewState, startDigilockerVerification, uploadMode, setUploadMode, verificationMethod, handleUploadSubmit, onFinalSubmit
+  mfaCode, setMfaCode, handleMfaChange, handleMfaKeyDown, mfaInputsRef, countdown, setCountdown, viewState, startDigilockerVerification, uploadMode, setUploadMode, verificationMethod, handleUploadSubmit, onFinalSubmit,
+  // Transporter vehicle props
+  role, vehicleData, setVehicleData, vehicleDocs, handleVehicleDocUpload, handleVehicleDocDelete,
+  vehicleDetails, setVehicleDetails, vehicleDocFiles, handleVehicleFileUpload, handleVehicleFileDelete,
+  vehicleImages, handleVehicleImageUpload, handleVehicleImageDelete,
+  reviewStep, completionStep
 }) => {
+  const isTransporter = role === 'transporter';
   return (
     <div style={{
       position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, zIndex: 100,
@@ -482,28 +742,43 @@ export const LayoutStyle3 = ({
       <div style={{
         backgroundColor: '#ffffff', borderRadius: '16px',
         boxShadow: '0 20px 40px rgba(0, 0, 0, 0.05)',
-        padding: '40px 48px', width: '100%', maxWidth: step > 1 ? '760px' : '480px', // Wider from step 2
-        transition: 'all 0.3s ease-in-out', animation: 'fadeIn 0.3s ease-out', position: 'relative'
+        padding: '40px 48px', width: '100%', maxWidth: step > 1 ? '760px' : '480px',
+        transition: 'all 0.3s ease-in-out', animation: 'fadeIn 0.3s ease-out', position: 'relative',
+        overflowY: 'auto', maxHeight: 'calc(100vh - 40px)'
       }}>
         {/* We'll fill in the steps next based on Figma */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '32px' }}>
-          {step > 1 && step < 7 && (
+          {step > 1 && step < (completionStep || 7) && (
              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                <KycHeaderBadge stepNumber={step - 1} />
+                <KycHeaderBadge stepNumber={(() => {
+                  if (step <= 5) return step - 1;
+                  if (isTransporter) return step - 1;
+                  return step - 1;
+                })()} />
                 <div>
                     <h2 style={{ fontSize: '20px', fontWeight: '600', color: '#111827', margin: '0 0 4px', letterSpacing: '-0.3px' }}>
                       {step === 2 && 'Business Details'}
                       {step === 3 && 'Business Address'}
                       {step === 4 && 'Legal & Compliance'}
                       {step === 5 && 'Document Verification'}
-                      {step === 6 && 'Review & Submit'}
+                      {step === 6 && isTransporter && 'Add Vehicle Profile'}
+                      {step === 7 && isTransporter && 'Enter Vehicle Details'}
+                      {step === 8 && isTransporter && 'Upload Vehicle Documents'}
+                      {step === 9 && isTransporter && 'Upload Vehicle Picture'}
+                      {step === (reviewStep || 6) && !isTransporter && 'Review & Submit'}
+                      {step === (reviewStep || 10) && isTransporter && 'Review & Submit'}
                    </h2>
                    <p style={{ fontSize: '12px', color: '#9ca3af', margin: 0 }}>
                       {step === 2 && 'Enter your Basic company information'}
                       {step === 3 && 'Enter your registered office address'}
                       {step === 4 && 'Enter your Business Legal Details'}
                       {step === 5 && 'Choose a method to verify your business documents.'}
-                      {step === 6 && 'Please review your application details before final submission.'}
+                      {step === 6 && isTransporter && 'Enter the your Vehicle Details'}
+                      {step === 7 && isTransporter && 'Enter the your Vehicle Details'}
+                      {step === 8 && isTransporter && 'Upload documents of your Vehicle Details'}
+                      {step === 9 && isTransporter && 'Upload images of your Vehicle'}
+                      {step === (reviewStep || 6) && !isTransporter && 'Please review your application details before final submission.'}
+                      {step === (reviewStep || 10) && isTransporter && 'Please review your application details before final submission.'}
                    </p>
                 </div>
              </div>
@@ -653,9 +928,29 @@ export const LayoutStyle3 = ({
            <KycDocumentUploadStep handleNext={handleUploadSubmit} handleCancel={() => setUploadMode(false)} />
         )}
 
-        {/* STEP 6: Review & Submit */}
-        {step === 6 && <KycReviewSubmitStep onFinalSubmit={onFinalSubmit} />}
-        {step === 7 && <KycCompletionStep method={verificationMethod} />}
+        {/* Transporter Vehicle Steps */}
+        {step === 6 && isTransporter && (
+          <VehicleProfileStep
+            vehicleData={vehicleData} setVehicleData={setVehicleData}
+            vehicleDocs={vehicleDocs} handleVehicleDocUpload={handleVehicleDocUpload} handleVehicleDocDelete={handleVehicleDocDelete}
+            onCreateProfile={handleNext} onBack={() => setStep(5)}
+          />
+        )}
+        {step === 7 && isTransporter && (
+          <VehicleDetailsStep vehicleDetails={vehicleDetails} setVehicleDetails={setVehicleDetails} onNext={handleNext} onBack={() => setStep(6)} />
+        )}
+        {step === 8 && isTransporter && (
+          <VehicleDocUploadStep vehicleDocFiles={vehicleDocFiles} handleVehicleFileUpload={handleVehicleFileUpload} handleVehicleFileDelete={handleVehicleFileDelete} onNext={handleNext} onBack={() => setStep(7)} />
+        )}
+        {step === 9 && isTransporter && (
+          <VehiclePictureUploadStep vehicleImages={vehicleImages} handleVehicleImageUpload={handleVehicleImageUpload} handleVehicleImageDelete={handleVehicleImageDelete} onNext={handleNext} onBack={() => setStep(8)} />
+        )}
+
+        {/* Review & Submit — dynamic step number */}
+        {step === (reviewStep || 6) && !isTransporter && <KycReviewSubmitStep onFinalSubmit={onFinalSubmit} />}
+        {step === (reviewStep || 10) && isTransporter && <KycReviewSubmitStep onFinalSubmit={onFinalSubmit} />}
+        {step === (completionStep || 7) && !isTransporter && <KycCompletionStep method={verificationMethod} />}
+        {step === (completionStep || 11) && isTransporter && <KycCompletionStep method={verificationMethod} />}
 
       </div>
     </div>
@@ -666,8 +961,13 @@ export const LayoutStyle3 = ({
 // --- LAYOUT STYLE 1 — Split Panel (Clubbed View, matching Login) ---
 export const LayoutStyle1 = ({ 
   step, setStep, handleNext, kycData, setKycData, 
-  mfaCode, setMfaCode, handleMfaChange, handleMfaKeyDown, mfaInputsRef, countdown, setCountdown, viewState, startDigilockerVerification, uploadMode, setUploadMode, verificationMethod, handleUploadSubmit, onFinalSubmit
+  mfaCode, setMfaCode, handleMfaChange, handleMfaKeyDown, mfaInputsRef, countdown, setCountdown, viewState, startDigilockerVerification, uploadMode, setUploadMode, verificationMethod, handleUploadSubmit, onFinalSubmit,
+  role, vehicleData, setVehicleData, vehicleDocs, handleVehicleDocUpload, handleVehicleDocDelete,
+  vehicleDetails, setVehicleDetails, vehicleDocFiles, handleVehicleFileUpload, handleVehicleFileDelete,
+  vehicleImages, handleVehicleImageUpload, handleVehicleImageDelete,
+  reviewStep, completionStep
 }) => {
+  const isTransporter = role === 'transporter';
   return (
     <div style={{
       width: '100vw',
@@ -728,24 +1028,38 @@ export const LayoutStyle1 = ({
           </div>
 
           <div style={{ width: '100%', maxWidth: '540px', animation: 'fadeIn 0.3s ease-out' }}>
-              {(step > 1 && step < 7) && (
+              {(step > 1 && step < (completionStep || 7)) && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '32px' }}>
                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                      <KycHeaderBadge stepNumber={step - 1} />
+                      <KycHeaderBadge stepNumber={(() => {
+                        if (step <= 5) return step - 1;
+                        if (isTransporter) return step - 1;
+                        return step - 1;
+                      })()} />
                       <div>
                          <h2 style={{ fontSize: '24px', fontWeight: '600', color: '#111827', margin: '0 0 4px', letterSpacing: '-0.5px' }}>
                             {step === 2 && 'Business Details'}
                             {step === 3 && 'Business Address'}
                             {step === 4 && 'Legal & Compliance'}
                             {step === 5 && 'Document Upload'}
-                            {step === 6 && 'Review & Submit'}
+                            {step === 6 && isTransporter && 'Add Vehicle Profile'}
+                            {step === 7 && isTransporter && 'Enter Vehicle Details'}
+                            {step === 8 && isTransporter && 'Upload Vehicle Documents'}
+                            {step === 9 && isTransporter && 'Upload Vehicle Picture'}
+                            {step === (reviewStep || 6) && !isTransporter && 'Review & Submit'}
+                            {step === (reviewStep || 10) && isTransporter && 'Review & Submit'}
                          </h2>
                          <p style={{ fontSize: '13px', color: '#6b7280', margin: 0 }}>
                             {step === 2 && 'Enter your Basic company information'}
                             {step === 3 && 'Enter your registered office address'}
                             {step === 4 && 'Enter your Business Legal Details'}
                             {step === 5 && 'Choose a method to verify documents.'}
-                            {step === 6 && 'Please review your application details before final submission.'}
+                            {step === 6 && isTransporter && 'Enter the your Vehicle Details'}
+                            {step === 7 && isTransporter && 'Enter the your Vehicle Details'}
+                            {step === 8 && isTransporter && 'Upload documents of your Vehicle Details'}
+                            {step === 9 && isTransporter && 'Upload images of your Vehicle'}
+                            {step === (reviewStep || 6) && !isTransporter && 'Please review your application details before final submission.'}
+                            {step === (reviewStep || 10) && isTransporter && 'Please review your application details before final submission.'}
                          </p>
                       </div>
                    </div>
@@ -851,8 +1165,28 @@ export const LayoutStyle1 = ({
                  <KycDocumentUploadStep handleNext={handleUploadSubmit} handleCancel={() => setUploadMode(false)} />
               )}
 
-              {step === 6 && <KycReviewSubmitStep onFinalSubmit={onFinalSubmit} />}
-              {step === 7 && <KycCompletionStep method={verificationMethod} />}
+              {/* Transporter Vehicle Steps */}
+              {step === 6 && isTransporter && (
+                <VehicleProfileStep
+                  vehicleData={vehicleData} setVehicleData={setVehicleData}
+                  vehicleDocs={vehicleDocs} handleVehicleDocUpload={handleVehicleDocUpload} handleVehicleDocDelete={handleVehicleDocDelete}
+                  onCreateProfile={handleNext} onBack={() => setStep(5)}
+                />
+              )}
+              {step === 7 && isTransporter && (
+                <VehicleDetailsStep vehicleDetails={vehicleDetails} setVehicleDetails={setVehicleDetails} onNext={handleNext} onBack={() => setStep(6)} />
+              )}
+              {step === 8 && isTransporter && (
+                <VehicleDocUploadStep vehicleDocFiles={vehicleDocFiles} handleVehicleFileUpload={handleVehicleFileUpload} handleVehicleFileDelete={handleVehicleFileDelete} onNext={handleNext} onBack={() => setStep(7)} />
+              )}
+              {step === 9 && isTransporter && (
+                <VehiclePictureUploadStep vehicleImages={vehicleImages} handleVehicleImageUpload={handleVehicleImageUpload} handleVehicleImageDelete={handleVehicleImageDelete} onNext={handleNext} onBack={() => setStep(8)} />
+              )}
+
+              {step === (reviewStep || 6) && !isTransporter && <KycReviewSubmitStep onFinalSubmit={onFinalSubmit} />}
+              {step === (reviewStep || 10) && isTransporter && <KycReviewSubmitStep onFinalSubmit={onFinalSubmit} />}
+              {step === (completionStep || 7) && !isTransporter && <KycCompletionStep method={verificationMethod} />}
+              {step === (completionStep || 11) && isTransporter && <KycCompletionStep method={verificationMethod} />}
           </div>
        </div>
 
@@ -876,8 +1210,13 @@ export const LayoutStyle1 = ({
 // --- LAYOUT STYLE 4 — Floating Card with Side Image ---
 export const LayoutStyle4 = ({ 
   step, setStep, handleNext, kycData, setKycData, 
-  mfaCode, setMfaCode, handleMfaChange, handleMfaKeyDown, mfaInputsRef, countdown, setCountdown, viewState, startDigilockerVerification, uploadMode, setUploadMode, verificationMethod, handleUploadSubmit, onFinalSubmit
+  mfaCode, setMfaCode, handleMfaChange, handleMfaKeyDown, mfaInputsRef, countdown, setCountdown, viewState, startDigilockerVerification, uploadMode, setUploadMode, verificationMethod, handleUploadSubmit, onFinalSubmit,
+  role, vehicleData, setVehicleData, vehicleDocs, handleVehicleDocUpload, handleVehicleDocDelete,
+  vehicleDetails, setVehicleDetails, vehicleDocFiles, handleVehicleFileUpload, handleVehicleFileDelete,
+  vehicleImages, handleVehicleImageUpload, handleVehicleImageDelete,
+  reviewStep, completionStep
 }) => {
+  const isTransporter = role === 'transporter';
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'linear-gradient(135deg, #e8edf5, #f0f4fa)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif' }}>
        <div style={{ display: 'flex', width: '100%', maxWidth: '900px', height: '600px', backgroundColor: '#ffffff', borderRadius: '20px', overflow: 'hidden', boxShadow: '0 20px 40px rgba(0,0,0,0.08)' }}>
@@ -892,23 +1231,38 @@ export const LayoutStyle4 = ({
         <div style={{ flex: 1, padding: '48px', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
            
            <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
-             {(step > 1 && step < 7) && (
+             {(step > 1 && step < (completionStep || 7)) && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '32px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                     <KycHeaderBadge stepNumber={step - 1} />
+                     <KycHeaderBadge stepNumber={(() => {
+                        if (step <= 5) return step - 1;
+                        if (isTransporter) return step - 1;
+                        return step - 1;
+                      })()} />
                      <div>
                         <h2 style={{ fontSize: '24px', fontWeight: 'bold', margin: '0 0 4px', color: '#111827' }}>
                            {step === 2 && 'Business Details'}
                            {step === 3 && 'Business Address'}
                            {step === 4 && 'Legal & Compliance'}
                            {step === 5 && 'Verify Documents'}
-                           {step === 6 && 'Review & Submit'}
+                           {step === 6 && isTransporter && 'Add Vehicle Profile'}
+                           {step === 7 && isTransporter && 'Enter Vehicle Details'}
+                           {step === 8 && isTransporter && 'Upload Vehicle Documents'}
+                           {step === 9 && isTransporter && 'Upload Vehicle Picture'}
+                           {step === (reviewStep || 6) && !isTransporter && 'Review & Submit'}
+                           {step === (reviewStep || 10) && isTransporter && 'Review & Submit'}
                         </h2>
                         <p style={{ fontSize: '12px', color: '#6b7280', margin: 0 }}>
                            {step === 2 && 'Enter your Basic company information'}
                            {step === 3 && 'Enter your registered office address'}
                            {step === 4 && 'Enter your Business Legal Details'}
-                           {step === 6 && 'Please review your application details before final submission.'}
+                           {step === 5 && 'Choose a method to verify documents.'}
+                           {step === 6 && isTransporter && 'Enter the your Vehicle Details'}
+                           {step === 7 && isTransporter && 'Enter the your Vehicle Details'}
+                           {step === 8 && isTransporter && 'Upload documents of your Vehicle Details'}
+                           {step === 9 && isTransporter && 'Upload images of your Vehicle'}
+                           {step === (reviewStep || 6) && !isTransporter && 'Please review your application details before final submission.'}
+                           {step === (reviewStep || 10) && isTransporter && 'Please review your application details before final submission.'}
                         </p>
                      </div>
                   </div>
@@ -1027,8 +1381,28 @@ export const LayoutStyle4 = ({
               {step === 5 && uploadMode && (
                  <KycDocumentUploadStep handleNext={handleUploadSubmit} handleCancel={() => setUploadMode(false)} />
               )}
-              {step === 6 && <KycReviewSubmitStep onFinalSubmit={onFinalSubmit} />}
-              {step === 7 && <KycCompletionStep method={verificationMethod} />}
+              {/* Transporter Vehicle Steps */}
+              {step === 6 && isTransporter && (
+                <VehicleProfileStep
+                  vehicleData={vehicleData} setVehicleData={setVehicleData}
+                  vehicleDocs={vehicleDocs} handleVehicleDocUpload={handleVehicleDocUpload} handleVehicleDocDelete={handleVehicleDocDelete}
+                  onCreateProfile={handleNext} onBack={() => setStep(5)}
+                />
+              )}
+              {step === 7 && isTransporter && (
+                <VehicleDetailsStep vehicleDetails={vehicleDetails} setVehicleDetails={setVehicleDetails} onNext={handleNext} onBack={() => setStep(6)} />
+              )}
+              {step === 8 && isTransporter && (
+                <VehicleDocUploadStep vehicleDocFiles={vehicleDocFiles} handleVehicleFileUpload={handleVehicleFileUpload} handleVehicleFileDelete={handleVehicleFileDelete} onNext={handleNext} onBack={() => setStep(7)} />
+              )}
+              {step === 9 && isTransporter && (
+                <VehiclePictureUploadStep vehicleImages={vehicleImages} handleVehicleImageUpload={handleVehicleImageUpload} handleVehicleImageDelete={handleVehicleImageDelete} onNext={handleNext} onBack={() => setStep(8)} />
+              )}
+
+              {step === (reviewStep || 6) && !isTransporter && <KycReviewSubmitStep onFinalSubmit={onFinalSubmit} />}
+              {step === (reviewStep || 10) && isTransporter && <KycReviewSubmitStep onFinalSubmit={onFinalSubmit} />}
+              {step === (completionStep || 7) && !isTransporter && <KycCompletionStep method={verificationMethod} />}
+              {step === (completionStep || 11) && isTransporter && <KycCompletionStep method={verificationMethod} />}
           </div></div>
        </div>
     </div>
@@ -1037,8 +1411,13 @@ export const LayoutStyle4 = ({
 // --- LAYOUT STYLE 5 — Glassmorphism with Sidebar Nav ---
 export const LayoutStyle5 = ({ 
   step, setStep, handleNext, kycData, setKycData, 
-  mfaCode, setMfaCode, handleMfaChange, handleMfaKeyDown, mfaInputsRef, countdown, setCountdown, viewState, startDigilockerVerification, uploadMode, setUploadMode, verificationMethod, handleUploadSubmit, onFinalSubmit
+  mfaCode, setMfaCode, handleMfaChange, handleMfaKeyDown, mfaInputsRef, countdown, setCountdown, viewState, startDigilockerVerification, uploadMode, setUploadMode, verificationMethod, handleUploadSubmit, onFinalSubmit,
+  role, vehicleData, setVehicleData, vehicleDocs, handleVehicleDocUpload, handleVehicleDocDelete,
+  vehicleDetails, setVehicleDetails, vehicleDocFiles, handleVehicleFileUpload, handleVehicleFileDelete,
+  vehicleImages, handleVehicleImageUpload, handleVehicleImageDelete,
+  reviewStep, completionStep
 }) => {
+  const isTransporter = role === 'transporter';
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'linear-gradient(160deg, #0f172a 0%, #1e293b 40%, #334155 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif' }}>
        <div style={{ position: 'absolute', top: '10%', left: '15%', width: '300px', height: '300px', background: 'radial-gradient(circle, rgba(59,130,246,0.15) 0%, transparent 70%)', borderRadius: '50%', pointerEvents: 'none' }} />
@@ -1062,24 +1441,38 @@ export const LayoutStyle5 = ({
 
           {/* Right Form */}
           <div style={{ flex: 1, backgroundColor: '#ffffff', borderRadius: '20px', padding: '48px 52px', boxShadow: '0 20px 60px rgba(0, 0, 0, 0.15)' }}>
-             {(step > 1 && step < 7) && (
+             {(step > 1 && step < (completionStep || 7)) && (
                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '32px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                     <KycHeaderBadge stepNumber={step - 1} />
+                     <KycHeaderBadge stepNumber={(() => {
+                        if (step <= 5) return step - 1;
+                        if (isTransporter) return step - 1;
+                        return step - 1;
+                      })()} />
                      <div style={{ textAlign: 'left' }}>
                         <h2 style={{ fontSize: '24px', fontWeight: 'bold', margin: '0 0 4px', color: '#111827' }}>
                            {step === 2 && 'Business Details'}
                            {step === 3 && 'Business Address'}
                            {step === 4 && 'Legal & Compliance'}
                            {step === 5 && 'Document Verification'}
-                           {step === 6 && 'Review & Submit'}
+                           {step === 6 && isTransporter && 'Add Vehicle Profile'}
+                           {step === 7 && isTransporter && 'Enter Vehicle Details'}
+                           {step === 8 && isTransporter && 'Upload Vehicle Documents'}
+                           {step === 9 && isTransporter && 'Upload Vehicle Picture'}
+                           {step === (reviewStep || 6) && !isTransporter && 'Review & Submit'}
+                           {step === (reviewStep || 10) && isTransporter && 'Review & Submit'}
                         </h2>
                         <p style={{ fontSize: '13px', color: '#6b7280', margin: 0 }}>
                            {step === 2 && 'Enter your Basic company information'}
                            {step === 3 && 'Enter your registered office address'}
                            {step === 4 && 'Enter your Business Legal Details'}
                            {step === 5 && 'Choose a method to verify your business documents.'}
-                           {step === 6 && 'Please review your application details before final submission.'}
+                           {step === 6 && isTransporter && 'Enter the your Vehicle Details'}
+                           {step === 7 && isTransporter && 'Enter the your Vehicle Details'}
+                           {step === 8 && isTransporter && 'Upload documents of your Vehicle Details'}
+                           {step === 9 && isTransporter && 'Upload images of your Vehicle'}
+                           {step === (reviewStep || 6) && !isTransporter && 'Please review your application details before final submission.'}
+                           {step === (reviewStep || 10) && isTransporter && 'Please review your application details before final submission.'}
                         </p>
                      </div>
                   </div>
@@ -1180,8 +1573,28 @@ export const LayoutStyle5 = ({
               {step === 5 && uploadMode && (
                  <KycDocumentUploadStep handleNext={handleUploadSubmit} handleCancel={() => setUploadMode(false)} />
               )}
-              {step === 6 && <KycReviewSubmitStep onFinalSubmit={onFinalSubmit} />}
-              {step === 7 && <KycCompletionStep method={verificationMethod} />}
+              {/* Transporter Vehicle Steps */}
+              {step === 6 && isTransporter && (
+                <VehicleProfileStep
+                  vehicleData={vehicleData} setVehicleData={setVehicleData}
+                  vehicleDocs={vehicleDocs} handleVehicleDocUpload={handleVehicleDocUpload} handleVehicleDocDelete={handleVehicleDocDelete}
+                  onCreateProfile={handleNext} onBack={() => setStep(5)}
+                />
+              )}
+              {step === 7 && isTransporter && (
+                <VehicleDetailsStep vehicleDetails={vehicleDetails} setVehicleDetails={setVehicleDetails} onNext={handleNext} onBack={() => setStep(6)} />
+              )}
+              {step === 8 && isTransporter && (
+                <VehicleDocUploadStep vehicleDocFiles={vehicleDocFiles} handleVehicleFileUpload={handleVehicleFileUpload} handleVehicleFileDelete={handleVehicleFileDelete} onNext={handleNext} onBack={() => setStep(7)} />
+              )}
+              {step === 9 && isTransporter && (
+                <VehiclePictureUploadStep vehicleImages={vehicleImages} handleVehicleImageUpload={handleVehicleImageUpload} handleVehicleImageDelete={handleVehicleImageDelete} onNext={handleNext} onBack={() => setStep(8)} />
+              )}
+
+              {step === (reviewStep || 6) && !isTransporter && <KycReviewSubmitStep onFinalSubmit={onFinalSubmit} />}
+              {step === (reviewStep || 10) && isTransporter && <KycReviewSubmitStep onFinalSubmit={onFinalSubmit} />}
+              {step === (completionStep || 7) && !isTransporter && <KycCompletionStep method={verificationMethod} />}
+              {step === (completionStep || 11) && isTransporter && <KycCompletionStep method={verificationMethod} />}
           </div>
        </div>
     </div>

@@ -65,6 +65,20 @@ const TripDetailView = ({ tripData, onBack, userRole = 'superadmin' }) => {
                 <MetaChip label="Created" value="10 Jan 2026, 09:30 AM" />
                 <MetaChip label="Updated" value="12 Jan 2026, 04:15 PM" />
               </div>
+              {/* ADMIN ACTIONS (Moved to top) */}
+              {isManagerOrAbove && (
+                <div style={{ marginTop: '16px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', paddingTop: '16px', borderTop: '1px solid var(--border-light)' }}>
+                  <span style={{ fontSize: '10px', fontWeight: '700', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.8px', marginRight: '4px' }}>Admin Actions</span>
+                  {isAdminOrAbove && <ActionBtn icon={<RefreshCw size={12} />} label="Override Status" color="#7C3AED" />}
+                  {isManagerOrAbove && <ActionBtn icon={<Edit3 size={12} />} label="Reassign Driver" color="var(--primary-blue)" />}
+                  {isAdminOrAbove && <ActionBtn icon={<XCircle size={12} />} label="Cancel Trip" color="#DC2626" danger />}
+                  {isFinanceVisible && <ActionBtn icon={<CreditCard size={12} />} label="Release Payment" color="#16A34A" />}
+                  {isFinanceVisible && <ActionBtn icon={<Lock size={12} />} label="Freeze Payment" color="#EA580C" />}
+                  {isManagerOrAbove && <ActionBtn icon={<FileText size={12} />} label="Resolve Dispute" color="var(--primary-blue)" />}
+                  {isManagerOrAbove && t.hasSOS && <ActionBtn icon={<AlertTriangle size={12} />} label="Close SOS" color="#DC2626" danger />}
+                  {isManagerOrAbove && <ActionBtn icon={<MessageSquare size={12} />} label="Add Note" color="var(--text-main)" />}
+                </div>
+              )}
             </div>
           </div>
           <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
@@ -83,21 +97,6 @@ const TripDetailView = ({ tripData, onBack, userRole = 'superadmin' }) => {
         </div>
       </div>
 
-      {/* ADMIN ACTIONS BAR */}
-      {isManagerOrAbove && (
-        <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)', padding: '14px 28px', display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.5px', marginRight: '8px' }}>Admin Actions</span>
-          {isAdminOrAbove && <ActionBtn icon={<RefreshCw size={13} />} label="Override Status" color="#7C3AED" />}
-          {isManagerOrAbove && <ActionBtn icon={<Edit3 size={13} />} label="Reassign Driver" color="var(--primary-blue)" />}
-          {isAdminOrAbove && <ActionBtn icon={<XCircle size={13} />} label="Cancel Trip" color="#DC2626" danger />}
-          {isFinanceVisible && <ActionBtn icon={<CreditCard size={13} />} label="Release Payment" color="#16A34A" />}
-          {isFinanceVisible && <ActionBtn icon={<Lock size={13} />} label="Freeze Payment" color="#EA580C" />}
-          {isManagerOrAbove && <ActionBtn icon={<FileText size={13} />} label="Resolve Dispute" color="var(--primary-blue)" />}
-          {isManagerOrAbove && t.hasSOS && <ActionBtn icon={<AlertTriangle size={13} />} label="Close SOS" color="#DC2626" danger />}
-          {isManagerOrAbove && <ActionBtn icon={<MessageSquare size={13} />} label="Add Note" color="var(--text-main)" />}
-          {isFinanceVisible && <ActionBtn icon={<Download size={13} />} label="Export Report" color="var(--text-main)" />}
-        </div>
-      )}
     </div>
   );
 };

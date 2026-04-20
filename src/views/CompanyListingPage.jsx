@@ -14,12 +14,13 @@ const KYC_STATUS_COLORS = {
   Resubmitted: { bg: 'var(--semantic-info-bg)', text: 'var(--semantic-info-text)', border: 'var(--semantic-info-border)' },
 };
 
-const ACCOUNT_STATUSES = ['Active', 'Inactive', 'Suspended', 'Blocked'];
+const ACCOUNT_STATUSES = ['Active', 'Inactive', 'Suspended', 'Blocked', 'Pending'];
 const ACCOUNT_STATUS_COLORS = {
   Active:    { dot: 'var(--semantic-success-text)', text: 'var(--semantic-success-text)' },
   Inactive:  { dot: 'var(--text-lighter)', text: 'var(--text-muted)' },
   Suspended: { dot: 'var(--semantic-warning-text)', text: 'var(--semantic-warning-text)' },
   Blocked:   { dot: 'var(--semantic-error-text)', text: 'var(--semantic-error-text)' },
+  Pending:   { dot: 'var(--semantic-warning-text)', text: 'var(--semantic-warning-text)' },
 };
 
 const QUICK_FILTERS = [

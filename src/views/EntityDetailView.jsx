@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { CheckCircle2, Ban, Trash2, Download, RefreshCw, ArrowLeft } from 'lucide-react';
 import { renderTabContent } from './EntityDetailTabs';
 
-const EntityDetailView = ({ entityData, onBack, userRole = 'superadmin' }) => {
-  const [activeTab, setActiveTab] = useState('Account Users');
+const EntityDetailView = ({ entityData, onBack, userRole = 'superadmin', onOpenTicket, onDeleteEntity }) => {
+  const [activeTab, setActiveTab] = useState('Trip History');
   const d = entityData || {};
 
   const isSuperAdmin = userRole === 'superadmin';
@@ -15,7 +15,7 @@ const EntityDetailView = ({ entityData, onBack, userRole = 'superadmin' }) => {
   const kycStatus = d.kycStatus || 'Approved';
   const accountStatus = d.accountStatus || 'Active';
 
-  const tabs = ['Account Users', 'Trip History', 'KYC Details', 'Finance', 'Trip Templates', 'Invoices', 'Disputes', 'Reviews', 'Notes', 'Tickets'];
+  const tabs = ['Trip History', 'Account Users', 'KYC Details', 'Finance', 'Trip Templates', 'Invoices', 'Disputes', 'Reviews', 'Notes', 'Tickets'];
 
   const roles = { isSuperAdmin, isAdminOrAbove, isManagerOrAbove, isFinanceVisible, isHelpdeskOrAbove, userRole };
 
@@ -58,10 +58,11 @@ const EntityDetailView = ({ entityData, onBack, userRole = 'superadmin' }) => {
                 {d.businessName || d.name || 'Company Name'}
               </h1>
               <span style={{
-                fontSize: '10px', fontWeight: '600', padding: '3px 10px', borderRadius: '10px',
-                backgroundColor: kycStatus === 'Approved' ? '#DCFCE7' : kycStatus === 'Pending' ? '#FFF7ED' : '#FEF2F2',
-                color: kycStatus === 'Approved' ? '#15803D' : kycStatus === 'Pending' ? '#C2410C' : '#DC2626',
-                letterSpacing: '0.3px'
+                fontSize: '11px', fontWeight: '600', padding: '3px 10px', borderRadius: '12px',
+                backgroundColor: kycStatus === 'Approved' ? 'var(--semantic-success-bg)' : kycStatus === 'Pending' ? 'var(--semantic-warning-bg)' : 'var(--semantic-error-bg)',
+                color: kycStatus === 'Approved' ? 'var(--semantic-success-text)' : kycStatus === 'Pending' ? 'var(--semantic-warning-text)' : 'var(--semantic-error-text)',
+                border: `1px solid ${kycStatus === 'Approved' ? 'var(--semantic-success-border)' : kycStatus === 'Pending' ? 'var(--semantic-warning-border)' : 'var(--semantic-error-border)'}`,
+                letterSpacing: '0.2px'
               }}>
                 {kycStatus === 'Approved' ? '✓ KYC Verified' : `KYC ${kycStatus}`}
               </span>
@@ -84,14 +85,18 @@ const EntityDetailView = ({ entityData, onBack, userRole = 'superadmin' }) => {
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
           {kycStatus === 'Pending' && isHelpdeskOrAbove && (
-            <ActionBtn icon={<CheckCircle2 size={14}/>} label="Approve KYC" bg="#16A34A" color="white" border="none" />
+            <ActionBtn 
+              icon={<CheckCircle2 size={14}/>} 
+              label="Approve KYC" bg="#16A34A" color="white" border="none" 
+              onClick={() => onOpenTicket({ id: `CON-44${String(d.id || 1).padStart(2,'0')}`, name: d.businessName || d.name, type: 'KYC' })}
+            />
           )}
-          {isManagerOrAbove && <ActionBtn icon={<Ban size={14}/>} label="Suspend" bg="transparent" color="#EA580C" border="1px solid #EA580C" />}
-          {isSuperAdmin && <ActionBtn icon={<Trash2 size={14}/>} label="Delete" bg="#FEF2F2" color="#DC2626" border="1px solid #FCA5A5" />}
+          {isManagerOrAbove && <ActionBtn icon={<Ban size={14}/>} label="Suspend" bg="transparent" color="var(--semantic-warning-text)" border="1px solid var(--semantic-warning-text)" />}
+          {isSuperAdmin && <ActionBtn icon={<Trash2 size={14}/>} label="Delete" bg="var(--semantic-error-bg)" color="var(--semantic-error-text)" border="1px solid var(--semantic-error-border)" onClick={onDeleteEntity} />}
           <ActionBtn icon={<Download size={14}/>} label="Export Data" bg="var(--card-bg)" color="var(--text-main)" border="1px solid var(--border-medium)" />
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: '4px' }}>
-            <span style={{ fontSize: '12px', color: accountStatus === 'Active' ? '#16A34A' : 'var(--text-muted)', fontWeight: '600' }}>{accountStatus}</span>
-            <div style={{ width: '42px', height: '22px', borderRadius: '11px', padding: '2px', cursor: 'pointer', backgroundColor: accountStatus === 'Active' ? '#16A34A' : '#CBD5E1', transition: 'all 0.2s' }}>
+            <span style={{ fontSize: '12px', color: accountStatus === 'Active' ? 'var(--semantic-success-text)' : 'var(--text-muted)', fontWeight: '600' }}>{accountStatus}</span>
+            <div style={{ width: '42px', height: '22px', borderRadius: '11px', padding: '2px', cursor: 'pointer', backgroundColor: accountStatus === 'Active' ? 'var(--semantic-success-text)' : 'var(--border-medium)', transition: 'all 0.2s' }}>
               <div style={{ width: '18px', height: '18px', borderRadius: '50%', backgroundColor: 'white', transition: 'all 0.2s', transform: accountStatus === 'Active' ? 'translateX(20px)' : 'translateX(0)', boxShadow: '0 1px 3px rgba(0,0,0,0.15)' }} />
             </div>
           </div>
@@ -160,8 +165,8 @@ const EntityDetailView = ({ entityData, onBack, userRole = 'superadmin' }) => {
 
 export default EntityDetailView;
 
-const ActionBtn = ({ icon, label, bg, color, border }) => (
-  <button style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '7px 14px', borderRadius: '8px', backgroundColor: bg, color, fontSize: '12px', fontWeight: '600', border: border || 'none', cursor: 'pointer', transition: 'all 0.15s', whiteSpace: 'nowrap' }}>
+const ActionBtn = ({ icon, label, bg, color, border, onClick }) => (
+  <button onClick={onClick} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '7px 14px', borderRadius: '8px', backgroundColor: bg, color, fontSize: '12px', fontWeight: '600', border: border || 'none', cursor: 'pointer', transition: 'all 0.15s', whiteSpace: 'nowrap' }}>
     {icon} {label}
   </button>
 );

@@ -213,7 +213,6 @@ const LoadDetailDrawer = ({ load, onClose }) => {
                       <tr>
                         <th style={{ padding: '16px', textAlign: 'left', fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Transporter</th>
                         <th style={{ padding: '16px', textAlign: 'center', fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Rating</th>
-                        <th style={{ padding: '16px', textAlign: 'right', fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Bid Price</th>
                         <th style={{ padding: '16px', textAlign: 'right', fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Applied on</th>
                       </tr>
                     </thead>
@@ -222,7 +221,6 @@ const LoadDetailDrawer = ({ load, onClose }) => {
                         <tr key={i} style={{ borderBottom: i !== load.applicants.length - 1 ? '1px solid var(--border-light)' : 'none', transition: 'background-color 0.2s' }} onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--bg-color)'} onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}>
                           <td style={{ padding: '20px 16px', fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>{app.transporterName}</td>
                           <td style={{ padding: '20px 16px', fontSize: '13px', color: 'var(--text-main)', textAlign: 'center' }}><span style={{ backgroundColor: 'var(--bg-color)', padding: '4px 8px', borderRadius: '6px', fontWeight: '600' }}>⭐ {app.rating}</span></td>
-                          <td style={{ padding: '20px 16px', fontSize: '15px', fontWeight: '800', color: 'var(--primary-blue)', textAlign: 'right' }}>₹ {new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(app.bidPrice)}</td>
                           <td style={{ padding: '20px 16px', fontSize: '12px', color: 'var(--text-muted)', textAlign: 'right' }}>{app.date}</td>
                         </tr>
                       ))}

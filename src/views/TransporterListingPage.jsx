@@ -6,17 +6,20 @@ import DatePicker from '../components/DatePicker';
 
 const STAT_OPTIONS = ['Total Transporters', 'Active Transporters', 'Inactive Transporters', 'Suspended Transporters', 'Total Fleet', 'Avg Rating', 'New This Month', 'Verified Transporters'];
 
-const STATUSES = ['Active', 'Inactive', 'Suspended'];
-const KYC_STATUSES = ['Approved', 'Pending', 'Rejected'];
+const STATUSES = ['Active', 'Inactive', 'Suspended', 'Blocked', 'Pending'];
+const KYC_STATUSES = ['Pending', 'Approved', 'Rejected', 'Resubmitted'];
 const STATUS_COLORS = {
   Active:    { dot: 'var(--semantic-success-text)', text: 'var(--semantic-success-text)' },
   Inactive:  { dot: 'var(--text-lighter)', text: 'var(--text-muted)' },
-  Suspended: { dot: 'var(--semantic-error-text)', text: 'var(--semantic-error-text)' },
+  Suspended: { dot: 'var(--semantic-warning-text)', text: 'var(--semantic-warning-text)' },
+  Blocked:   { dot: 'var(--semantic-error-text)', text: 'var(--semantic-error-text)' },
+  Pending:   { dot: 'var(--semantic-warning-text)', text: 'var(--semantic-warning-text)' },
 };
 const KYC_BADGE_STYLES = {
-  Approved: { bg: 'var(--semantic-success-bg)', color: 'var(--semantic-success-text)', border: 'var(--semantic-success-border)', label: 'KYC Verified' },
-  Pending:  { bg: 'var(--semantic-warning-bg)', color: 'var(--semantic-warning-text)', border: 'var(--semantic-warning-border)', label: 'KYC Pending' },
-  Rejected: { bg: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)', border: 'var(--semantic-error-border)', label: 'KYC Rejected' },
+  Approved:    { bg: 'var(--semantic-success-bg)', color: 'var(--semantic-success-text)', border: 'var(--semantic-success-border)', label: 'KYC Verified' },
+  Pending:     { bg: 'var(--semantic-warning-bg)', color: 'var(--semantic-warning-text)', border: 'var(--semantic-warning-border)', label: 'KYC Pending' },
+  Rejected:    { bg: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)', border: 'var(--semantic-error-border)', label: 'KYC Rejected' },
+  Resubmitted: { bg: 'var(--semantic-info-bg)', color: 'var(--semantic-info-text)', border: 'var(--semantic-info-border)', label: 'KYC Resubmitted' },
 };
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FLEET_RANGES = ['All', '1-10', '11-25', '26-50', '50+'];
@@ -26,7 +29,9 @@ const generateTransporters = () => {
   const contacts = ['Amit Singh','Sunil Kumar','Kiran Patel','Raju Sharma','Vijay Verma','Rohit Das','Sanjay Yadav'];
   const phones = ['+91 98450 12345','+91 87654 09876','+91 91234 50987','+91 99887 76655','+91 88776 65544'];
   const data = [];
-  for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 60; i++) {
+    const createdDate = new Date(2025, i % 6, ((i * 3) % 28) + 1);
+    const lastActive = new Date(2026, 2, Math.floor(Math.random() * 28) + 1);
     data.push({
       id: i + 1,
       name: names[i % names.length],
@@ -37,7 +42,8 @@ const generateTransporters = () => {
       review: (3.2 + Math.random() * 1.8).toFixed(1),
       kycStatus: KYC_STATUSES[i % 3 === 0 ? 0 : (i % 5 === 0 ? 2 : (i % 2 === 0 ? 0 : 1))],
       status: STATUSES[i % 3],
-      createdDate: new Date(2026, i % 6, ((i * 3) % 28) + 1),
+      createdDate,
+      lastActiveOn: lastActive,
       type: 'Logistics Partner',
       hasExpiredDocs: i % 7 === 0,
     });
@@ -92,7 +98,7 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
     });
     if (sortField === 'name') result = [...result].sort((a, b) => sortDir === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name));
     else if (sortField === 'status') {
-      const order = { Active: 0, Inactive: 1, Suspended: 2 };
+      const order = { Active: 0, Pending: 1, Inactive: 2, Suspended: 3, Blocked: 4 };
       result = [...result].sort((a, b) => sortDir === 'asc' ? order[a.status] - order[b.status] : order[b.status] - order[a.status]);
     } else if (sortField === 'trips') result = [...result].sort((a, b) => sortDir === 'asc' ? a.totalTrips - b.totalTrips : b.totalTrips - a.totalTrips);
     else if (sortField === 'fleet') result = [...result].sort((a, b) => sortDir === 'asc' ? a.fleetSize - b.fleetSize : b.fleetSize - a.fleetSize);
@@ -276,7 +282,6 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
                     <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)' }}>{t.phone}</span></StandardTd>
                     <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)' }}>{t.contact}</span></StandardTd>
                     <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '600' }}>{t.totalTrips}</span></StandardTd>
-                    <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)' }}>{t.fleetSize} vehicles</span></StandardTd>
                     <StandardTd>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                         <Star size={13} color="#F59E0B" fill="#F59E0B" />
@@ -284,15 +289,19 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
                       </div>
                     </StandardTd>
                     <StandardTd>
-                      <span style={{ fontSize: '10px', fontWeight: '600', padding: '3px 10px', borderRadius: '20px', backgroundColor: kyc.bg, color: kyc.color, border: `1px solid ${kyc.border}`, letterSpacing: '0.2px' }}>
-                        {kyc.label}
+                      <span style={{ fontSize: '10px', fontWeight: '600', padding: '3px 10px', borderRadius: '12px',
+                        backgroundColor: KYC_BADGE_STYLES[t.kycStatus]?.bg || 'var(--semantic-info-bg)',
+                        color: KYC_BADGE_STYLES[t.kycStatus]?.color || 'var(--semantic-info-text)',
+                        border: `1px solid ${KYC_BADGE_STYLES[t.kycStatus]?.border || 'var(--semantic-info-border)'}`
+                      }}>
+                        {KYC_BADGE_STYLES[t.kycStatus]?.label || t.kycStatus}
                       </span>
                     </StandardTd>
                     <StandardTd>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: STATUS_COLORS[t.status].dot }} />
-                        <span style={{ fontSize: 'var(--body-md)', color: STATUS_COLORS[t.status].text, fontWeight: '500' }}>{t.status}</span>
-                      </div>
+                      <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>{t.createdDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                    </StandardTd>
+                    <StandardTd>
+                      <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>{t.lastActiveOn.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
                     </StandardTd>
                     <StandardTd>
                       <div className="row-actions" style={{ display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'flex-end' }}>

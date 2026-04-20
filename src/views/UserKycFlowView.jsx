@@ -1,20 +1,21 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { LayoutStyle1, LayoutStyle3, LayoutStyle4, LayoutStyle5 } from '../components/KycLayoutStyles';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 const UserKycFlowView = () => {
     const navigate = useNavigate();
-    
+    const [searchParams] = useSearchParams();
+    const role = searchParams.get('role') || 'company'; // 'company' | 'transporter'
+    const isTransporter = role === 'transporter';
+
+    // Step mapping:
+    // Company:     0:Email, 1:OTP, 2:BizDetails, 3:BizAddress, 4:Legal, 5:Docs, 6:Review, 7:Completion
+    // Transporter: 0:Email, 1:OTP, 2:BizDetails, 3:BizAddress, 4:Legal, 5:Docs, 6:VehicleProfile, 7:VehicleDetails, 8:VehicleDocUpload, 9:VehiclePictures, 10:Review, 11:Completion
+    const reviewStep = isTransporter ? 10 : 6;
+    const completionStep = isTransporter ? 11 : 7;
+
     // Core state
-    const [step, setStep] = useState(0); 
-    /*
-      0: Email
-      1: OTP
-      2: Business Details
-      3: Business Address
-      4: Legal & Compliance
-      5: Documents
-    */
+    const [step, setStep] = useState(0);
     
     // Layout switcher (for demo)
     const [layoutStyle, setLayoutStyle] = useState(3);
@@ -98,7 +99,7 @@ const UserKycFlowView = () => {
     };
 
     const handleNext = () => {
-        if (step < 6) setStep(step + 1);
+        if (step < completionStep) setStep(step + 1);
     };
 
     // Digilocker Modal State
@@ -118,18 +119,96 @@ const UserKycFlowView = () => {
             setIsDigilockerVerifying(false);
             setShowDigilockerModal(false);
             setVerificationMethod('digilocker');
-            handleNext();
+            if (isTransporter) {
+                // DigiLocker → go to Vehicle Profile (step 6)
+                setStep(6);
+            } else {
+                handleNext();
+            }
         }, 2500);
     };
 
     const handleUploadSubmit = () => {
         setVerificationMethod('upload');
-        handleNext();
+        if (isTransporter) {
+            // Manual upload → go to Vehicle Profile (step 6)
+            setStep(6);
+        } else {
+            handleNext();
+        }
     };
 
     const onFinalSubmit = () => {
-        setStep(7);
+        setStep(completionStep);
     };
+
+    // ── TRANSPORTER VEHICLE STATE ──────────────────────────
+
+    const [vehicleData, setVehicleData] = useState({
+        rcNumber: '',
+        rcValidUntil: '',
+        modelMakeYear: '',
+        payload: '',
+        vehicleImagePreview: null,
+    });
+
+    const [vehicleDocs, setVehicleDocs] = useState({
+        rcFront: { status: 'idle' },
+        rcBack: { status: 'idle' },
+    });
+
+    const [vehicleDetails, setVehicleDetails] = useState({
+        insuranceNumber: '', insuranceValid: '',
+        fitnessNumber: '', fitnessValid: '',
+        permitNumber: '', permitValid: '',
+        pucNumber: '', pucValid: '',
+        gpsNumber: '', gpsValid: '',
+        taxNumber: '', taxValid: '',
+    });
+
+    const [vehicleDocFiles, setVehicleDocFiles] = useState({
+        vInsurance: { status: 'idle' }, vFitness: { status: 'idle' },
+        vPermit: { status: 'idle' }, vPuc: { status: 'idle' },
+        vGps: { status: 'idle' }, vTax: { status: 'idle' },
+    });
+
+    const [vehicleImages, setVehicleImages] = useState({
+        front: { status: 'idle' }, back: { status: 'idle' },
+        left: { status: 'idle' }, right: { status: 'idle' },
+        floor: { status: 'idle' },
+    });
+
+    // Generic file upload sim
+    const simulateUpload = (setter, fieldId, fileName) => {
+        setter(prev => ({ ...prev, [fieldId]: { status: 'uploading', progress: 0, name: fileName, size: '356 KB' } }));
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += 20;
+            setter(prev => ({ ...prev, [fieldId]: { ...prev[fieldId], progress: Math.min(progress, 100) } }));
+            if (progress >= 100) {
+                clearInterval(interval);
+                setter(prev => ({ ...prev, [fieldId]: { ...prev[fieldId], status: 'uploaded' } }));
+            }
+        }, 300);
+    };
+
+    const handleVehicleDocUpload = (fieldId) => {
+        const names = { rcFront: 'RC_front.pdf', rcBack: 'RC_back.pdf' };
+        simulateUpload(setVehicleDocs, fieldId, names[fieldId] || `${fieldId}.pdf`);
+    };
+    const handleVehicleDocDelete = (fieldId) => setVehicleDocs(prev => ({ ...prev, [fieldId]: { status: 'idle' } }));
+
+    const handleVehicleFileUpload = (fieldId) => {
+        const names = { vInsurance: 'Insurance.pdf', vFitness: 'Fitness.pdf', vPermit: 'Permit.pdf', vPuc: 'PUC.pdf', vGps: 'GPS Certificate.pdf', vTax: 'Tax.pdf' };
+        simulateUpload(setVehicleDocFiles, fieldId, names[fieldId] || `${fieldId}.pdf`);
+    };
+    const handleVehicleFileDelete = (fieldId) => setVehicleDocFiles(prev => ({ ...prev, [fieldId]: { status: 'idle' } }));
+
+    const handleVehicleImageUpload = (fieldId) => {
+        const names = { front: 'Vehicle Front Side.jpg', back: 'Vehicle Back Side.jpg', left: 'Vehicle Left Side.jpg', right: 'Vehicle Right Side.jpg', floor: 'Loading Floor.jpg' };
+        simulateUpload(setVehicleImages, fieldId, names[fieldId] || `${fieldId}.jpg`);
+    };
+    const handleVehicleImageDelete = (fieldId) => setVehicleImages(prev => ({ ...prev, [fieldId]: { status: 'idle' } }));
 
     const renderLayout = () => {
         const props = {
@@ -137,7 +216,12 @@ const UserKycFlowView = () => {
             mfaCode, setMfaCode, handleMfaChange, handleMfaKeyDown, mfaInputsRef, 
             countdown, setCountdown, viewState,
             startDigilockerVerification, uploadMode, setUploadMode,
-            verificationMethod, handleUploadSubmit, onFinalSubmit
+            verificationMethod, handleUploadSubmit, onFinalSubmit,
+            // Transporter vehicle props
+            role, vehicleData, setVehicleData, vehicleDocs, handleVehicleDocUpload, handleVehicleDocDelete,
+            vehicleDetails, setVehicleDetails, vehicleDocFiles, handleVehicleFileUpload, handleVehicleFileDelete,
+            vehicleImages, handleVehicleImageUpload, handleVehicleImageDelete,
+            reviewStep, completionStep
         };
 
         switch (layoutStyle) {

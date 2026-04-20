@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Ban, Download, Bell, XCircle, ArrowLeft } from 'lucide-react';
+import { CheckCircle2, Ban, Download, Bell, XCircle, ArrowLeft, Trash2 } from 'lucide-react';
 import { renderDriverTabContent } from './DriverDetailTabs';
 
-const DriverDetailView = ({ entityData, onBack, userRole = 'superadmin' }) => {
-  const [activeTab, setActiveTab] = useState('Account Users');
+const DriverDetailView = ({ entityData, onBack, userRole = 'superadmin', onOpenTicket, onDeleteEntity, onOpenTransporter }) => {
+  const [activeTab, setActiveTab] = useState('Trip History');
   const d = entityData || {};
   const isSuperAdmin = userRole === 'superadmin';
   const isAdminOrAbove = ['superadmin', 'admin'].includes(userRole);
@@ -13,7 +13,7 @@ const DriverDetailView = ({ entityData, onBack, userRole = 'superadmin' }) => {
   const kycStatus = d.kycStatus || 'Approved';
   const accountStatus = d.status || 'Active';
   const bankVerification = 'Verified';
-  const tabs = ['Account Users', 'Contact Details', 'KYC Documents', 'Vehicle Mapping', 'Trips', 'Bank Account', 'Rewards & Incentives', 'Ratings & Reviews', 'Tickets', 'Wallet'];
+  const tabs = ['Trip History', 'Account Users', 'Contact Details', 'KYC Documents', 'Vehicle Mapping', 'Bank Account', 'Rewards & Incentives', 'Ratings & Reviews', 'Tickets', 'Wallet'];
   const roles = { isSuperAdmin, isAdminOrAbove, isManagerOrAbove, isFinanceVisible, isHelpdeskOrAbove, userRole };
 
   return (
@@ -34,7 +34,7 @@ const DriverDetailView = ({ entityData, onBack, userRole = 'superadmin' }) => {
             <ArrowLeft size={18} />
           </button>
           <div style={{ width: '1px', height: '32px', backgroundColor: 'var(--border-medium)', margin: '0 4px' }} />
-          <div style={{ width: '52px', height: '52px', borderRadius: '50%', background: 'linear-gradient(135deg, #6366F1, #818CF8)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', fontWeight: '700', color: 'white', flexShrink: 0, boxShadow: '0 4px 12px rgba(99,102,241,0.25)' }}>
+          <div style={{ width: '52px', height: '52px', borderRadius: '14px', background: 'linear-gradient(135deg, #6366F1, #818CF8)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', fontWeight: '700', color: 'white', flexShrink: 0, boxShadow: '0 4px 12px rgba(99,102,241,0.25)' }}>
             {(d.name || 'D')[0]}
           </div>
           <div>
@@ -49,24 +49,37 @@ const DriverDetailView = ({ entityData, onBack, userRole = 'superadmin' }) => {
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginLeft: '24px', padding: '8px 20px', borderRadius: '10px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-light)' }}>
-            <MetaItem label="Transporter" value={d.transporter || 'Independent'} />
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: '10px', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '2px' }}>Associated Transporter</div>
+              <button 
+                onClick={() => onOpenTransporter && onOpenTransporter({ id: d.transporterId || 1, name: d.transporter, type: 'Logistics Partner' })}
+                style={{ background: 'none', border: 'none', padding: 0, color: 'var(--primary-blue)', fontWeight: '700', cursor: 'pointer', fontSize: '15px', textDecoration: 'underline' }}
+              >
+                {d.transporter || 'Independent'}
+              </button>
+            </div>
             <div style={{ width: '1px', height: '28px', backgroundColor: 'var(--border-medium)' }} />
-            <MetaItem label="Vehicle" value="KA-01-AB-1234" />
-            <div style={{ width: '1px', height: '28px', backgroundColor: 'var(--border-medium)' }} />
-            <MetaItem label="Created" value="15 Jan 2025" />
-            <div style={{ width: '1px', height: '28px', backgroundColor: 'var(--border-medium)' }} />
-            <MetaItem label="Last Active" value="30 min ago" />
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: '10px', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '2px' }}>Vehicle</div>
+              <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)' }}>{d.vehicleNumber || 'KA-01-AB-1234'}</div>
+            </div>
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
-          {kycStatus === 'Pending' && isHelpdeskOrAbove && <ActionBtn icon={<CheckCircle2 size={14}/>} label="Approve KYC" bg="var(--semantic-success-text)" color="white" border="none" />}
+          {kycStatus === 'Pending' && isHelpdeskOrAbove && (
+            <ActionBtn 
+              icon={<CheckCircle2 size={14}/>} 
+              label="Approve KYC" bg="var(--semantic-success-text)" color="white" border="none" 
+              onClick={() => onOpenTicket({ id: `DDN-66${String(d.id || 1).padStart(2,'0')}`, name: d.name, type: 'KYC' })}
+            />
+          )}
           {kycStatus === 'Pending' && isManagerOrAbove && <ActionBtn icon={<XCircle size={14}/>} label="Reject KYC" bg="var(--semantic-error-bg)" color="var(--semantic-error-text)" border="1px solid var(--semantic-error-border)" />}
           {isManagerOrAbove && <ActionBtn icon={<Ban size={14}/>} label="Suspend" bg="transparent" color="var(--semantic-warning-text)" border="1px solid var(--semantic-warning-text)" />}
-          {isHelpdeskOrAbove && <ActionBtn icon={<Bell size={14}/>} label="Notify" bg="var(--card-bg)" color="var(--text-main)" border="1px solid var(--border-medium)" />}
-          <ActionBtn icon={<Download size={14}/>} label="Export" bg="var(--card-bg)" color="var(--text-main)" border="1px solid var(--border-medium)" />
+          {isSuperAdmin && <ActionBtn icon={<Trash2 size={14}/>} label="Delete" bg="var(--semantic-error-bg)" color="var(--semantic-error-text)" border="1px solid var(--semantic-error-border)" onClick={onDeleteEntity} />}
+          <ActionBtn icon={<Download size={14}/>} label="Export Data" bg="var(--card-bg)" color="var(--text-main)" border="1px solid var(--border-medium)" />
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: '4px' }}>
             <span style={{ fontSize: '12px', color: accountStatus === 'Active' ? 'var(--semantic-success-text)' : 'var(--text-muted)', fontWeight: '600' }}>{accountStatus}</span>
-            <div style={{ width: '42px', height: '22px', borderRadius: '11px', padding: '2px', cursor: 'pointer', backgroundColor: accountStatus === 'Active' ? 'var(--semantic-success-text)' : 'var(--disabled-bg)', border: accountStatus === 'Active' ? 'none' : '1px solid var(--border-medium)', transition: 'all 0.2s' }}>
+            <div style={{ width: '42px', height: '22px', borderRadius: '11px', padding: '2px', cursor: 'pointer', backgroundColor: accountStatus === 'Active' ? 'var(--semantic-success-text)' : 'var(--border-medium)', transition: 'all 0.2s' }}>
               <div style={{ width: '18px', height: '18px', borderRadius: '50%', backgroundColor: 'white', transition: 'all 0.2s', transform: accountStatus === 'Active' ? 'translateX(20px)' : 'translateX(0)', boxShadow: '0 1px 3px rgba(0,0,0,0.15)' }} />
             </div>
           </div>
@@ -112,7 +125,7 @@ const DriverDetailView = ({ entityData, onBack, userRole = 'superadmin' }) => {
 
 export default DriverDetailView;
 
-const ActionBtn = ({ icon, label, bg, color, border }) => (<button style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '7px 14px', borderRadius: '8px', backgroundColor: bg, color, fontSize: '12px', fontWeight: '600', border: border || 'none', cursor: 'pointer', transition: 'all 0.15s', whiteSpace: 'nowrap' }}>{icon} {label}</button>);
+const ActionBtn = ({ icon, label, bg, color, border, onClick }) => (<button onClick={onClick} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '7px 14px', borderRadius: '8px', backgroundColor: bg, color, fontSize: '12px', fontWeight: '600', border: border || 'none', cursor: 'pointer', transition: 'all 0.15s', whiteSpace: 'nowrap' }}>{icon} {label}</button>);
 const DetailRow = ({ label, value }) => (<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '4px 0' }}><span style={{ fontSize: '13px', color: 'var(--primary-blue)', opacity: 0.85 }}>{label}</span><span style={{ fontSize: '13px', color: 'var(--text-main)', fontWeight: '500', textAlign: 'right', maxWidth: '60%' }}>{value}</span></div>);
 const MetaItem = ({ label, value }) => (<div style={{ textAlign: 'center' }}><div style={{ fontSize: '10px', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '2px' }}>{label}</div><div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)' }}>{value}</div></div>);
 const KycBadge = ({ status }) => { 

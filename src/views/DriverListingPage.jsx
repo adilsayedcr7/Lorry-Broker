@@ -6,7 +6,7 @@ import DatePicker from '../components/DatePicker';
 
 const STAT_OPTIONS = ['Total Drivers', 'Active Drivers', 'Inactive Drivers', 'Suspended Drivers', 'Blocked Drivers', 'Avg Rating', 'New This Month', 'Verified Drivers'];
 const STATUSES = ['Active', 'Inactive', 'Suspended', 'Blocked', 'Pending'];
-const KYC_STATUSES = ['Approved', 'Pending', 'Rejected'];
+const KYC_STATUSES = ['Pending', 'Approved', 'Rejected', 'Resubmitted'];
 const DL_EXPIRY_OPTIONS = ['All', 'Valid', 'Expired', 'Near Expiry'];
 const STATUS_COLORS = {
   Active: { dot: 'var(--semantic-success-text)', text: 'var(--semantic-success-text)' },
@@ -16,9 +16,10 @@ const STATUS_COLORS = {
   Pending: { dot: 'var(--semantic-warning-text)', text: 'var(--semantic-warning-text)' },
 };
 const KYC_BADGE = {
-  Approved: { bg: 'var(--semantic-success-bg)', color: 'var(--semantic-success-text)', border: 'var(--semantic-success-border)', label: 'KYC Verified' },
-  Pending: { bg: 'var(--semantic-warning-bg)', color: 'var(--semantic-warning-text)', border: 'var(--semantic-warning-border)', label: 'KYC Pending' },
-  Rejected: { bg: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)', border: 'var(--semantic-error-border)', label: 'KYC Rejected' },
+  Approved:    { bg: 'var(--semantic-success-bg)', color: 'var(--semantic-success-text)', border: 'var(--semantic-success-border)', label: 'KYC Verified' },
+  Pending:     { bg: 'var(--semantic-warning-bg)', color: 'var(--semantic-warning-text)', border: 'var(--semantic-warning-border)', label: 'KYC Pending' },
+  Rejected:    { bg: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)', border: 'var(--semantic-error-border)', label: 'KYC Rejected' },
+  Resubmitted: { bg: 'var(--semantic-info-bg)', color: 'var(--semantic-info-text)', border: 'var(--semantic-info-border)', label: 'KYC Resubmitted' },
 };
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
@@ -29,15 +30,20 @@ const phones = ['+91 98450 12345','+91 87654 09876','+91 91234 50987','+91 99887
 const generateDrivers = () => {
   const data = [];
   for (let i = 0; i < 60; i++) {
+    const createdDate = new Date(2025, i % 6, ((i * 3) % 28) + 1);
+    const lastActive = new Date(2026, 2, Math.floor(Math.random() * 28) + 1);
     data.push({
       id: i + 1,
       name: driverNames[i % 10],
       phone: phones[i % 5],
       transporter: transporterNames[i % 8],
+      transporterId: (i % 8) + 1,
+      totalTrips: 10 + Math.floor(Math.random() * 150),
       rating: (3.0 + Math.random() * 2).toFixed(1),
       kycStatus: KYC_STATUSES[i % 3 === 0 ? 0 : (i % 5 === 0 ? 2 : (i % 2 === 0 ? 0 : 1))],
       status: ['Active','Active','Inactive','Active','Suspended','Active','Blocked','Active','Pending','Active'][i % 10],
-      createdDate: new Date(2026, i % 6, ((i * 3) % 28) + 1),
+      createdDate,
+      lastActiveOn: lastActive,
       dlExpiry: ['Valid','Valid','Expired','Valid','Near Expiry','Valid','Valid','Expired'][i % 8],
       type: 'Heavy Vehicle Driver',
       hasExpiredDocs: i % 8 === 0,
@@ -47,7 +53,7 @@ const generateDrivers = () => {
 };
 const allDrivers = generateDrivers();
 
-const DriverListingPage = ({ onOpenDriver }) => {
+const DriverListingPage = ({ onOpenDriver, onOpenTransporter }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortField, setSortField] = useState(null);
@@ -200,11 +206,13 @@ const DriverListingPage = ({ onOpenDriver }) => {
       >
         <StandardTable><StandardThead><tr>
           <SortableHeader label="Driver Name" field="name" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
-          <StandardTh>Registered Mobile</StandardTh>
+          <StandardTh>Registered Number</StandardTh>
           <StandardTh>Associated Transporter</StandardTh>
+          <SortableHeader label="Total Trips" field="trips" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
           <SortableHeader label="Avg Rating" field="rating" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
           <StandardTh>KYC Status</StandardTh>
-          <SortableHeader label="Account Status" field="status" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
+          <StandardTh>Created Date</StandardTh>
+          <StandardTh>Last Active</StandardTh>
           <StandardTh><span /></StandardTh>
         </tr></StandardThead>
         <tbody>
@@ -212,12 +220,32 @@ const DriverListingPage = ({ onOpenDriver }) => {
             paginatedDrivers.map(d => {
               const kyc = KYC_BADGE[d.kycStatus];
               return (<StandardTr key={d.id} onClick={() => onOpenDriver(d)}>
-                <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '500' }}>{d.name}</span></StandardTd>
+                <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '600' }}>{d.name}</span></StandardTd>
                 <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)' }}>{d.phone}</span></StandardTd>
-                <StandardTd><span style={{ fontSize: 'var(--body-md)', color: d.transporter === 'Independent' ? '#7C3AED' : 'var(--text-main)', fontWeight: d.transporter === 'Independent' ? '600' : '400', fontStyle: d.transporter === 'Independent' ? 'italic' : 'normal' }}>{d.transporter}</span></StandardTd>
+                <StandardTd>
+                  <button 
+                    onClick={(e) => { 
+                      e.stopPropagation(); 
+                      onOpenTransporter && onOpenTransporter({ id: d.transporterId, name: d.transporter, type: 'Logistics Partner' }); 
+                    }}
+                    style={{ 
+                      background: 'none', border: 'none', padding: 0, 
+                      color: 'var(--primary-blue)', fontWeight: '600', cursor: 'pointer',
+                      fontSize: 'var(--body-md)', textDecoration: 'underline'
+                    }}
+                  >
+                    {d.transporter}
+                  </button>
+                </StandardTd>
+                <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '600' }}>{d.totalTrips}</span></StandardTd>
                 <StandardTd><div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><Star size={13} color="#F59E0B" fill="#F59E0B" /><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '500' }}>{d.rating}</span></div></StandardTd>
-                <StandardTd><span style={{ fontSize: '10px', fontWeight: '600', padding: '3px 10px', borderRadius: '20px', backgroundColor: kyc.bg, color: kyc.color, border: `1px solid ${kyc.border}`, letterSpacing: '0.2px' }}>{kyc.label}</span></StandardTd>
-                <StandardTd><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: STATUS_COLORS[d.status]?.dot || '#64748B' }} /><span style={{ fontSize: 'var(--body-md)', color: STATUS_COLORS[d.status]?.text || '#64748B', fontWeight: '500' }}>{d.status}</span></div></StandardTd>
+                <StandardTd>
+                  <span style={{ fontSize: '10px', fontWeight: '600', padding: '3px 10px', borderRadius: '12px', 
+                    backgroundColor: kyc.bg, color: kyc.color, border: `1px solid ${kyc.border}` 
+                  }}>{kyc.label}</span>
+                </StandardTd>
+                <StandardTd><span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>{d.createdDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span></StandardTd>
+                <StandardTd><span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>{d.lastActiveOn.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span></StandardTd>
                 <StandardTd><div className="row-actions" style={{ display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'flex-end' }}>
                   <button style={{ padding: '8px', borderRadius: '8px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'var(--shadow-sm)' }}><Edit3 size={16} /></button>
                   <button style={{ padding: '8px', borderRadius: '8px', border: '1px solid var(--semantic-error-bg)', backgroundColor: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'var(--shadow-sm)' }}><Trash2 size={16} /></button>
