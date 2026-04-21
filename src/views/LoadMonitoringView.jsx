@@ -446,6 +446,7 @@ const LoadMonitoringView = () => {
               )}
             </tbody>
           </table>
+          )}
         </div>
 
         {/* Pagination */}

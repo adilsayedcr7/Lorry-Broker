@@ -267,7 +267,9 @@ const DriverListingPage = ({ onOpenDriver, onOpenTransporter }) => {
               </StandardTr>);
             })
           )}
-        </tbody></StandardTable>
+        </tbody>
+        </StandardTable>
+        )}
       </ListingTableLayout>
     </div>
   );

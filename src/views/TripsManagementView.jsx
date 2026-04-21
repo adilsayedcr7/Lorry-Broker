@@ -253,6 +253,7 @@ const TripsManagementView = ({ onOpenTrip }) => {
               )}
             </tbody>
           </table>
+          )}
         </div>
 
         {/* Pagination */}

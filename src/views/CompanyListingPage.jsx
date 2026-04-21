@@ -407,6 +407,7 @@ const CompanyListingPage = ({ onOpenCompany, userRole = 'superadmin' }) => {
             )}
           </tbody>
         </StandardTable>
+        )}
       </ListingTableLayout>
     </div>
   );
