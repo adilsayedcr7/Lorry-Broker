@@ -13,7 +13,7 @@ const DriverDetailView = ({ entityData, onBack, userRole = 'superadmin', onOpenT
   const kycStatus = d.kycStatus || 'Approved';
   const accountStatus = d.status || 'Active';
   const bankVerification = 'Verified';
-  const tabs = ['Trip History', 'Account Users', 'Contact Details', 'KYC Documents', 'Vehicle Mapping', 'Bank Account', 'Rewards & Incentives', 'Ratings & Reviews', 'Tickets', 'Wallet'];
+  const tabs = ['Trip History', 'Contact Details', 'KYC Documents', 'Vehicle Mapping', 'Bank Account', 'Rewards & Incentives', 'Ratings & Reviews', 'Tickets', 'Wallet'];
   const roles = { isSuperAdmin, isAdminOrAbove, isManagerOrAbove, isFinanceVisible, isHelpdeskOrAbove, userRole };
 
   return (

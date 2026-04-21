@@ -202,10 +202,19 @@ const UserPanel = ({ isOpen, onClose, onSave, userToEdit = null, title = 'User' 
                   backgroundPosition: 'right 20px center'
                 }}
               >
-                <option value="Admin">Admin</option>
-                <option value="Transporter Admin">Transporter Admin</option>
-                <option value="Standard User">Standard User</option>
-                <option value="Viewer">Viewer</option>
+                {title?.toLowerCase().includes('company') ? (
+                  <>
+                    <option value="Admin">Admin</option>
+                    <option value="Standard User">Standard User</option>
+                    <option value="Viewer">Viewer</option>
+                  </>
+                ) : (
+                  <>
+                    <option value="Transporter Admin">Transporter Admin</option>
+                    <option value="Standard User">Standard User</option>
+                    <option value="Viewer">Viewer</option>
+                  </>
+                )}
               </select>
             </div>
 

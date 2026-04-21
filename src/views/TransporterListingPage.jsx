@@ -3,6 +3,7 @@ import { ListingTableLayout, TopFilterBar, PaginationStrip, StandardTable, Stand
 import { Plus, Filter, Search, ChevronDown, Edit3, Trash2, ArrowUpDown, ArrowUp, ArrowDown, X, Truck, Star } from 'lucide-react';
 import EditableStatCard from '../components/EditableStatCard';
 import DatePicker from '../components/DatePicker';
+import { supabase } from '../lib/supabaseClient';
 
 const STAT_OPTIONS = ['Total Transporters', 'Active Transporters', 'Inactive Transporters', 'Suspended Transporters', 'Total Fleet', 'Avg Rating', 'New This Month', 'Verified Transporters'];
 
@@ -24,36 +25,9 @@ const KYC_BADGE_STYLES = {
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FLEET_RANGES = ['All', '1-10', '11-25', '26-50', '50+'];
 
-const generateTransporters = () => {
-  const names = ['RoadKing Transport','FastFreight Ltd','SafeMover Inc','QuickHaul Solutions','TransNation India','Elite Carrier Pvt Ltd','VeloTransport Group','Prime Cargo Movers','MegaTrucking Corp','Pioneer Logistics'];
-  const contacts = ['Amit Singh','Sunil Kumar','Kiran Patel','Raju Sharma','Vijay Verma','Rohit Das','Sanjay Yadav'];
-  const phones = ['+91 98450 12345','+91 87654 09876','+91 91234 50987','+91 99887 76655','+91 88776 65544'];
-  const data = [];
-    for (let i = 0; i < 60; i++) {
-    const createdDate = new Date(2025, i % 6, ((i * 3) % 28) + 1);
-    const lastActive = new Date(2026, 2, Math.floor(Math.random() * 28) + 1);
-    data.push({
-      id: i + 1,
-      name: names[i % names.length],
-      contact: contacts[i % contacts.length],
-      phone: phones[i % phones.length],
-      totalTrips: 20 + Math.floor(Math.random() * 200),
-      fleetSize: 5 + Math.floor(Math.random() * 50),
-      review: (3.2 + Math.random() * 1.8).toFixed(1),
-      kycStatus: KYC_STATUSES[i % 3 === 0 ? 0 : (i % 5 === 0 ? 2 : (i % 2 === 0 ? 0 : 1))],
-      status: STATUSES[i % 3],
-      createdDate,
-      lastActiveOn: lastActive,
-      type: 'Logistics Partner',
-      hasExpiredDocs: i % 7 === 0,
-    });
-  }
-  return data;
-};
-
-const allTransporters = generateTransporters();
-
 const TransporterListingPage = ({ onOpenTransporter }) => {
+  const [transporters, setTransporters] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortField, setSortField] = useState(null);
@@ -66,8 +40,39 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
   const [quickTab, setQuickTab] = useState('all');
   const perPage = 10;
 
+  useEffect(() => {
+    fetchTransporters();
+  }, []);
+
+  const fetchTransporters = async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('transporters')
+        .select('*');
+
+      if (error) throw error;
+
+      // Map DB fields to UI fields
+      const mappedData = data.map(t => ({
+        ...t,
+        contact: t.contact_person,
+        review: t.avg_rating,
+        status: t.account_status,
+        createdDate: new Date(t.created_at),
+        lastActiveOn: new Date(t.last_active_at)
+      }));
+
+      setTransporters(mappedData);
+    } catch (err) {
+      console.error('Error fetching transporters:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const filteredTransporters = useMemo(() => {
-    let result = allTransporters.filter(t => {
+    let result = transporters.filter(t => {
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
         if (!t.name.toLowerCase().includes(q) && !t.contact.toLowerCase().includes(q) && !t.phone.includes(q)) return false;
@@ -103,7 +108,7 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
     } else if (sortField === 'trips') result = [...result].sort((a, b) => sortDir === 'asc' ? a.totalTrips - b.totalTrips : b.totalTrips - a.totalTrips);
     else if (sortField === 'fleet') result = [...result].sort((a, b) => sortDir === 'asc' ? a.fleetSize - b.fleetSize : b.fleetSize - a.fleetSize);
     return result;
-  }, [searchQuery, dateFrom, dateTo, kycFilter, statusFilter, fleetFilter, quickTab, sortField, sortDir]);
+  }, [transporters, searchQuery, dateFrom, dateTo, kycFilter, statusFilter, fleetFilter, quickTab, sortField, sortDir]);
 
   const totalPages = Math.max(1, Math.ceil(filteredTransporters.length / perPage));
   const paginatedTransporters = filteredTransporters.slice((currentPage - 1) * perPage, currentPage * perPage);
@@ -119,28 +124,25 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
   const clearFilters = () => { setDateFrom(''); setDateTo(''); setSearchQuery(''); setKycFilter(''); setStatusFilter(''); setFleetFilter('All'); setQuickTab('all'); setCurrentPage(1); };
   const hasFilters = dateFrom || dateTo || searchQuery || kycFilter || statusFilter || fleetFilter !== 'All' || quickTab !== 'all';
 
-  const [stats, setStats] = useState([
-    { label: 'Total Transporters', value: allTransporters.length, icon: '🚛' },
-    { label: 'Active Transporters', value: allTransporters.filter(t => t.status === 'Active').length, icon: '✅' },
-    { label: 'Total Fleet', value: allTransporters.reduce((s, t) => s + t.fleetSize, 0), icon: '🚚' },
-    { label: 'Avg Rating', value: (allTransporters.reduce((s, t) => s + parseFloat(t.review), 0) / allTransporters.length).toFixed(1), icon: '⭐' },
-  ]);
+  const stats = useMemo(() => {
+    const activeCount = transporters.filter(t => t.status === 'Active').length;
+    const totalFleet = transporters.reduce((s, t) => s + (t.fleetSize || 0), 0);
+    const avgRating = transporters.length > 0
+      ? (transporters.reduce((s, t) => s + parseFloat(t.review || 0), 0) / transporters.length).toFixed(1)
+      : '0.0';
+
+    return [
+      { label: 'Total Transporters', value: transporters.length, icon: '🚛' },
+      { label: 'Active Transporters', value: activeCount, icon: '✅' },
+      { label: 'Total Fleet', value: totalFleet, icon: '🚚' },
+      { label: 'Avg Rating', value: avgRating, icon: '⭐' },
+    ];
+  }, [transporters]);
 
   const handleStatChange = (index, newLabel) => {
-    const newStats = [...stats];
-    const mockValues = {
-      'Total Transporters': allTransporters.length,
-      'Active Transporters': allTransporters.filter(t => t.status === 'Active').length,
-      'Inactive Transporters': allTransporters.filter(t => t.status === 'Inactive').length,
-      'Suspended Transporters': allTransporters.filter(t => t.status === 'Suspended').length,
-      'Total Fleet': allTransporters.reduce((s, t) => s + t.fleetSize, 0),
-      'Avg Rating': (allTransporters.reduce((s, t) => s + parseFloat(t.review), 0) / allTransporters.length).toFixed(1),
-      'New This Month': allTransporters.filter(t => t.createdDate.getMonth() === new Date().getMonth()).length,
-      'Verified Transporters': allTransporters.filter(t => t.kycStatus === 'Approved').length,
-    };
-    const mockIcons = { 'Total Transporters': '🚛', 'Active Transporters': '✅', 'Inactive Transporters': '⏸️', 'Suspended Transporters': '🚫', 'Total Fleet': '🚚', 'Avg Rating': '⭐', 'New This Month': '🆕', 'Verified Transporters': '✔️' };
-    newStats[index] = { label: newLabel, value: mockValues[newLabel] || 0, icon: mockIcons[newLabel] || '🚛' };
-    setStats(newStats);
+    // This function can be implemented if specific dynamic stat switching is needed,
+    // but for now, we'll keep the core metrics synced with the database.
+    console.log('Stat change requested:', newLabel);
   };
 
   const quickTabs = [
@@ -222,10 +224,10 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
                 backgroundColor: quickTab === tab.key ? 'var(--primary-blue)' : 'var(--bg-color)',
                 color: quickTab === tab.key ? 'white' : 'var(--text-lighter)'
               }}>
-                {tab.key === 'pendingKyc' ? allTransporters.filter(t => t.kycStatus === 'Pending').length :
-                 tab.key === 'approved' ? allTransporters.filter(t => t.kycStatus === 'Approved').length :
-                 tab.key === 'blocked' ? allTransporters.filter(t => t.status === 'Suspended' || t.status === 'Blocked').length :
-                 allTransporters.filter(t => t.hasExpiredDocs).length}
+                {tab.key === 'pendingKyc' ? transporters.filter(t => t.kycStatus === 'Pending').length :
+                 tab.key === 'approved' ? transporters.filter(t => t.kycStatus === 'Approved').length :
+                 tab.key === 'blocked' ? transporters.filter(t => t.status === 'Suspended' || t.status === 'Blocked').length :
+                 transporters.filter(t => t.hasExpiredDocs).length}
               </span>
             )}
           </button>
@@ -256,7 +258,14 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
         }
         pagination={<PaginationStrip currentPage={currentPage} totalResults={filteredTransporters.length} resultsPerPage={perPage} onPageChange={setCurrentPage} />}
       >
-        <StandardTable>
+        {loading ? (
+          <div style={{ padding: '80px', textAlign: 'center', backgroundColor: 'var(--card-bg)', borderRadius: '12px' }}>
+            <div style={{ width: '40px', height: '40px', border: '3px solid var(--border-medium)', borderTopColor: 'var(--primary-blue)', borderRadius: '50%', animation: 'spin 1s linear infinite', margin: '0 auto 16px' }} />
+            <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>Synchronizing with Supabase...</p>
+            <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+          </div>
+        ) : (
+          <StandardTable>
           <StandardThead>
             <tr>
               <SortableHeader label="Business Name" field="name" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
@@ -282,6 +291,7 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
                     <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)' }}>{t.phone}</span></StandardTd>
                     <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)' }}>{t.contact}</span></StandardTd>
                     <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '600' }}>{t.totalTrips}</span></StandardTd>
+                    <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)' }}>{t.fleetSize}</span></StandardTd>
                     <StandardTd>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                         <Star size={13} color="#F59E0B" fill="#F59E0B" />
@@ -298,10 +308,10 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
                       </span>
                     </StandardTd>
                     <StandardTd>
-                      <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>{t.createdDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
-                    </StandardTd>
-                    <StandardTd>
-                      <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>{t.lastActiveOn.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '12px', color: 'var(--text-main)', fontWeight: '500' }}>{t.status}</span>
+                        <span style={{ fontSize: '10px', color: 'var(--text-lighter)' }}>Active: {t.lastActiveOn.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}</span>
+                      </div>
                     </StandardTd>
                     <StandardTd>
                       <div className="row-actions" style={{ display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'flex-end' }}>
@@ -315,6 +325,7 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
             )}
           </tbody>
         </StandardTable>
+      )}
       </ListingTableLayout>
     </div>
   );
