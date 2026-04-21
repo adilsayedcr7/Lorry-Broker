@@ -1,8 +1,5 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { ListingTableLayout, TopFilterBar, PaginationStrip, StandardTable, StandardThead, StandardTh, StandardTr, StandardTd, SortableHeader } from '../components/StandardTableLayout';
-import { Plus, Filter, Search, ChevronDown, Edit3, Trash2, ArrowUpDown, ArrowUp, ArrowDown, X, Building2, Pencil, Star, Calendar } from 'lucide-react';
-import EditableStatCard from '../components/EditableStatCard';
 import DatePicker from '../components/DatePicker';
+import { supabase } from '../lib/supabaseClient';
 
 const STAT_OPTIONS = ['Total Companies', 'Active Companies', 'Inactive Companies', 'Suspended Companies', 'Total Trips', 'Avg Rating', 'New This Month', 'Verified Companies'];
 
@@ -33,62 +30,9 @@ const QUICK_FILTERS = [
 
 const BUSINESS_TYPES = ['Logistics', 'Manufacturing', 'FMCG', 'Retail', 'E-Commerce', 'Pharmaceuticals', 'Agriculture', 'Construction'];
 
-const generateCompanies = () => {
-  const companyNames = [
-    'ABC Logistics Pvt Ltd', 'FastTrack Transport Co', 'GoFreight India Services', 'HaulPro Enterprise Solutions',
-    'IndiaMove Corp Ltd', 'JetHaul Logistics India', 'KargoPro Incorporated', 'LoadStar Express Pvt Ltd',
-    'MegaFreight Solutions Ltd', 'NexGen Carrier Services', 'OmniHaul Solutions LLP', 'PrimeLoad Logistics Co',
-    'QuickShip Transport India', 'RoadKing Movers Pvt Ltd', 'SpeedLine Cargo Services', 'TransGlobal Logistics Ltd',
-    'UltraHaul India Corp', 'VeloTrans Corporation', 'WayMover Express India', 'ZenTruck Logistics Pvt Ltd',
-  ];
-  const contacts = ['Dinesh Kumar', 'Ramesh Patel', 'Suresh Gupta', 'Priya Sharma', 'Anil Verma', 'Kavita Singh', 'Rajesh Mehta', 'Meena Iyer', 'Vikram Rao', 'Sunita Das', 'Mohan Reddy', 'Geeta Nair', 'Prakash Joshi', 'Neha Kapoor', 'Sanjay Mishra', 'Deepika Bhat', 'Arjun Pillai', 'Lakshmi Menon', 'Bhaskar Rajan', 'Pooja Tiwari'];
-  const phones = ['+91 92343 62838', '+91 98765 43210', '+91 87654 32109', '+91 76543 21098', '+91 65432 10987', '+91 54321 09876', '+91 91234 56780', '+91 81234 56789', '+91 71234 56789', '+91 61234 56789'];
-  const emails = ['dinesh@abc.com', 'ramesh@fasttrack.com', 'suresh@gofreight.in', 'priya@haulpro.com', 'anil@indiamove.co', 'kavita@jethaul.in', 'rajesh@kargopro.com', 'meena@loadstar.co', 'vikram@megafreight.in', 'sunita@nexgen.com'];
-
-  const companies = [];
-  for (let i = 0; i < 60; i++) {
-    const kycStatus = KYC_STATUSES[i % 4];
-    const accountStatus = kycStatus === 'Approved' ? 'Active' : (kycStatus === 'Rejected' ? 'Suspended' : (i % 10 === 0 ? 'Blocked' : (i % 7 === 0 ? 'Inactive' : 'Active')));
-    const totalTrips = 10 + Math.floor(Math.random() * 200);
-    const avgRating = (3 + Math.random() * 2).toFixed(1);
-    const createdDate = new Date(2025, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1);
-    const lastActive = new Date(2026, 2, Math.floor(Math.random() * 28) + 1);
-    const hasExpiredDocs = i % 8 === 0;
-
-    companies.push({
-      id: i + 1,
-      businessName: companyNames[i % companyNames.length],
-      contactPerson: contacts[i % contacts.length],
-      contactPhone: phones[i % phones.length],
-      contactEmail: emails[i % emails.length],
-      totalTrips,
-      avgRating: parseFloat(avgRating),
-      kycStatus,
-      accountStatus,
-      createdDate,
-      lastActiveOn: lastActive,
-      hasExpiredDocs,
-      // Enriched data for detail view
-      businessType: BUSINESS_TYPES[i % BUSINESS_TYPES.length],
-      businessBio: `Leading ${BUSINESS_TYPES[i % BUSINESS_TYPES.length].toLowerCase()} company with operations across India.`,
-      businessAddress: `${100 + i} Industrial Area, Phase ${(i % 4) + 1}, ${['Mumbai', 'Delhi', 'Bangalore', 'Chennai', 'Hyderabad', 'Kolkata', 'Pune', 'Kochi'][i % 8]}, India`,
-      numEmployees: 10 + Math.floor(Math.random() * 200),
-      alternatePhone: i % 3 === 0 ? `+91 ${90000 + Math.floor(Math.random() * 9999)} ${10000 + Math.floor(Math.random() * 89999)}` : null,
-      gstin: `${29 + (i % 8)}AABCU${1000 + i}F1Z${i % 10}`,
-      pan: `AABCU${1000 + i}F`,
-      cin: i % 3 !== 0 ? `U74999MH2020PTC${100000 + i}` : null,
-      tin: i % 4 !== 0 ? `MH${10000000 + i}` : null,
-      staffCount: 1 + Math.floor(Math.random() * 5),
-      businessLogo: null,
-      yearOfIncorporation: 2015 + (i % 10),
-    });
-  }
-  return companies;
-};
-
-const allCompanies = generateCompanies();
-
 const CompanyListingPage = ({ onOpenCompany, userRole = 'superadmin' }) => {
+  const [companies, setCompanies] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortField, setSortField] = useState(null);
@@ -101,8 +45,45 @@ const CompanyListingPage = ({ onOpenCompany, userRole = 'superadmin' }) => {
 
   const perPage = 10;
 
+  useEffect(() => {
+    fetchCompanies();
+  }, []);
+
+  const fetchCompanies = async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('companies')
+        .select('*')
+        .order('name', { ascending: true });
+
+      if (error) throw error;
+
+      // Map DB fields to UI fields
+      const mappedData = data.map(c => ({
+        ...c,
+        businessName: c.name,
+        contactPhone: c.phone,
+        contactPerson: c.contact_person,
+        contactEmail: c.contact_email,
+        totalTrips: c.total_trips,
+        avgRating: parseFloat(c.avg_rating || 0),
+        kycStatus: c.kyc_status,
+        accountStatus: c.account_status,
+        createdDate: new Date(c.created_at),
+        lastActiveOn: new Date(c.last_active_at)
+      }));
+
+      setCompanies(mappedData);
+    } catch (err) {
+      console.error('Error fetching companies:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const filteredCompanies = useMemo(() => {
-    let result = allCompanies.filter(c => {
+    let result = companies.filter(c => {
       // Search
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
@@ -168,28 +149,23 @@ const CompanyListingPage = ({ onOpenCompany, userRole = 'superadmin' }) => {
   const clearFilters = () => { setDateFrom(''); setDateTo(''); setSearchQuery(''); setSortField(null); setSortDir('asc'); setKycFilter(''); setStatusFilter(''); setQuickFilter('all'); setCurrentPage(1); };
   const hasFilters = dateFrom || dateTo || searchQuery || sortField || kycFilter || statusFilter || quickFilter !== 'all';
 
-  const [stats, setStats] = useState([
-    { label: 'Total Companies', value: allCompanies.length, icon: '🏢' },
-    { label: 'Active Companies', value: allCompanies.filter(c => c.accountStatus === 'Active').length, icon: '✅' },
-    { label: 'Inactive Companies', value: allCompanies.filter(c => c.accountStatus === 'Inactive').length, icon: '⏸️' },
-    { label: 'Suspended Companies', value: allCompanies.filter(c => c.accountStatus === 'Suspended' || c.accountStatus === 'Blocked').length, icon: '🚫' },
-  ]);
+  const stats = useMemo(() => {
+    const activeCount = companies.filter(c => c.accountStatus === 'Active').length;
+    const totalTrips = companies.reduce((sum, c) => sum + (c.totalTrips || 0), 0);
+    const avgOverallRating = companies.length > 0 
+      ? (companies.reduce((sum, c) => sum + (c.avgRating || 0), 0) / companies.length).toFixed(1)
+      : '0.0';
+
+    return [
+      { label: 'Total Companies', value: companies.length, icon: '🏢' },
+      { label: 'Active Companies', value: activeCount, icon: '✅' },
+      { label: 'Total Trips', value: totalTrips, icon: '🚚' },
+      { label: 'Avg Rating', value: avgOverallRating, icon: '⭐' },
+    ];
+  }, [companies]);
 
   const handleStatChange = (index, newLabel) => {
-    const newStats = [...stats];
-    const mockValues = { 
-      'Total Companies': allCompanies.length, 
-      'Active Companies': allCompanies.filter(c => c.accountStatus === 'Active').length, 
-      'Inactive Companies': allCompanies.filter(c => c.accountStatus === 'Inactive').length, 
-      'Suspended Companies': allCompanies.filter(c => c.accountStatus === 'Suspended' || c.accountStatus === 'Blocked').length,
-      'Total Trips': allCompanies.reduce((sum, c) => sum + c.totalTrips, 0),
-      'Avg Rating': (allCompanies.reduce((sum, c) => sum + c.avgRating, 0) / allCompanies.length).toFixed(1),
-      'New This Month': allCompanies.filter(c => c.createdDate.getMonth() === new Date().getMonth()).length,
-      'Verified Companies': allCompanies.filter(c => c.kycStatus === 'Approved').length,
-    };
-    const mockIcons = { 'Total Companies': '🏢', 'Active Companies': '✅', 'Inactive Companies': '⏸️', 'Suspended Companies': '🚫', 'Total Trips': '🚚', 'Avg Rating': '⭐', 'New This Month': '🆕', 'Verified Companies': '✔️' };
-    newStats[index] = { label: newLabel, value: mockValues[newLabel] || 0, icon: mockIcons[newLabel] || '🏢' };
-    setStats(newStats);
+    console.log('Stat change requested:', newLabel);
   };
 
   const formatDate = (d) => {
@@ -284,10 +260,10 @@ const CompanyListingPage = ({ onOpenCompany, userRole = 'superadmin' }) => {
                 backgroundColor: quickFilter === f.key ? 'var(--primary-blue)' : 'var(--bg-color)',
                 color: quickFilter === f.key ? 'white' : 'var(--text-lighter)'
               }}>
-                {f.key === 'pendingKyc' ? allCompanies.filter(c => c.kycStatus === 'Pending').length :
-                 f.key === 'approved' ? allCompanies.filter(c => c.kycStatus === 'Approved').length :
-                 f.key === 'blocked' ? allCompanies.filter(c => c.accountStatus === 'Blocked' || c.accountStatus === 'Suspended').length :
-                 allCompanies.filter(c => c.hasExpiredDocs).length}
+                {f.key === 'pendingKyc' ? companies.filter(c => c.kycStatus === 'Pending').length :
+                 f.key === 'approved' ? companies.filter(c => c.kycStatus === 'Approved').length :
+                 f.key === 'blocked' ? companies.filter(c => c.accountStatus === 'Blocked' || c.accountStatus === 'Suspended').length :
+                 companies.filter(c => c.hasExpiredDocs).length}
               </span>
             )}
           </button>
@@ -346,7 +322,14 @@ const CompanyListingPage = ({ onOpenCompany, userRole = 'superadmin' }) => {
           />
         }
       >
-        <StandardTable>
+        {loading ? (
+          <div style={{ padding: '80px', textAlign: 'center', backgroundColor: 'var(--card-bg)', borderRadius: '12px' }}>
+            <div style={{ width: '40px', height: '40px', border: '3px solid var(--border-medium)', borderTopColor: 'var(--primary-blue)', borderRadius: '50%', animation: 'spin 1s linear infinite', margin: '0 auto 16px' }} />
+            <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>Synchronizing with Supabase...</p>
+            <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+          </div>
+        ) : (
+          <StandardTable>
           <StandardThead>
             <tr>
               <SortableHeader label="Business Name" field="businessName" sortField={sortField} sortDir={sortDir} onSort={handleSort} />

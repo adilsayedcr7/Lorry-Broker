@@ -1,19 +1,33 @@
--- Ziptruck Database Schema
--- ------------------------------------------------------------
+-- Ziptruck Database Schema (Refined for Advanced UI Features)
+-- -------------------------------------------------------------
+
+-- Clear existing data if any (Ensures a clean state for testing)
+DROP TABLE IF EXISTS trips CASCADE;
+DROP TABLE IF EXISTS loads CASCADE;
+DROP TABLE IF EXISTS drivers CASCADE;
+DROP TABLE IF EXISTS transporters CASCADE;
+DROP TABLE IF EXISTS companies CASCADE;
 
 -- 1. COMPANIES (Shippers)
-CREATE TABLE IF NOT EXISTS companies (
+CREATE TABLE companies (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   phone TEXT,
   contact_person TEXT,
+  contact_email TEXT,
+  business_type TEXT DEFAULT 'Logistics',
+  address TEXT,
+  kyc_status TEXT DEFAULT 'Pending' CHECK (kyc_status IN ('Pending', 'Approved', 'Rejected', 'Resubmitted')),
+  account_status TEXT DEFAULT 'Active' CHECK (account_status IN ('Active', 'Inactive', 'Suspended', 'Blocked', 'Pending')),
+  avg_rating DECIMAL(3, 2) DEFAULT 0,
   total_trips INTEGER DEFAULT 0,
+  has_expired_docs BOOLEAN DEFAULT FALSE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   last_active_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
 -- 2. TRANSPORTERS (Logistics Partners)
-CREATE TABLE IF NOT EXISTS transporters (
+CREATE TABLE transporters (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   phone TEXT,
@@ -21,7 +35,7 @@ CREATE TABLE IF NOT EXISTS transporters (
   fleet_size INTEGER DEFAULT 0,
   avg_rating DECIMAL(3, 2) DEFAULT 0,
   kyc_status TEXT DEFAULT 'Pending' CHECK (kyc_status IN ('Pending', 'Approved', 'Rejected', 'Resubmitted')),
-  account_status TEXT DEFAULT 'Active' CHECK (account_status IN ('Active', 'Inactive', 'Suspended', 'Blocked')),
+  account_status TEXT DEFAULT 'Active' CHECK (account_status IN ('Active', 'Inactive', 'Suspended', 'Blocked', 'Pending')),
   total_trips INTEGER DEFAULT 0,
   has_expired_docs BOOLEAN DEFAULT FALSE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
@@ -29,106 +43,88 @@ CREATE TABLE IF NOT EXISTS transporters (
 );
 
 -- 3. DRIVERS
-CREATE TABLE IF NOT EXISTS drivers (
+CREATE TABLE drivers (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  transporter_id UUID REFERENCES transporters(id),
   name TEXT NOT NULL,
-  phone TEXT,
-  aadhaar_last_4 TEXT,
-  dl_number TEXT,
-  dl_expiry DATE,
-  rating DECIMAL(3, 2) DEFAULT 0,
-  kyc_status TEXT DEFAULT 'Pending' CHECK (kyc_status IN ('Pending', 'Approved', 'Rejected')),
-  account_status TEXT DEFAULT 'Active' CHECK (account_status IN ('Active', 'Suspended', 'Blocked')),
+  phone TEXT NOT NULL,
+  transporter_id UUID REFERENCES transporters(id) ON DELETE SET NULL,
   vehicle_number TEXT,
-  vehicle_type TEXT,
-  balance_points INTEGER DEFAULT 0,
+  kyc_status TEXT DEFAULT 'Pending' CHECK (kyc_status IN ('Pending', 'Approved', 'Rejected', 'Resubmitted')),
+  account_status TEXT DEFAULT 'Active' CHECK (account_status IN ('Active', 'Inactive', 'Suspended', 'Blocked', 'Pending')),
+  rating DECIMAL(3, 2) DEFAULT 0,
+  total_trips INTEGER DEFAULT 0,
+  dl_expiry_status TEXT DEFAULT 'Valid' CHECK (dl_expiry_status IN ('Valid', 'Expired', 'Near Expiry')),
+  type TEXT DEFAULT 'Heavy Vehicle Driver',
+  has_expired_docs BOOLEAN DEFAULT FALSE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   last_active_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 4. TRIPS
-CREATE TABLE IF NOT EXISTS trips (
-  id TEXT PRIMARY KEY, -- e.g., TRP-200001
-  company_id UUID REFERENCES companies(id),
-  transporter_id UUID REFERENCES transporters(id),
-  driver_id UUID REFERENCES drivers(id),
-  route TEXT NOT NULL,
-  start_date DATE,
-  amount DECIMAL(12, 2),
-  platform_fee_percentage DECIMAL(5, 2) DEFAULT 3.00,
-  payment_status TEXT CHECK (payment_status IN ('Paid', 'Pending', 'In Escrow', 'Failed')),
-  trip_status TEXT CHECK (trip_status IN ('Active', 'Completed', 'Cancelled', 'Orphan')),
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-
--- 5. LOADS (Monitoring)
-CREATE TABLE IF NOT EXISTS loads (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+-- 4. LOADS (Pre-trip load postings)
+CREATE TABLE loads (
+  id TEXT PRIMARY KEY, -- e.g., LOD-800001
+  company_id UUID REFERENCES companies(id) ON DELETE CASCADE,
   source TEXT NOT NULL,
   destination TEXT NOT NULL,
-  weight_tons DECIMAL(10, 2),
   cargo_type TEXT,
-  status TEXT CHECK (status IN ('Open', 'In Progress', 'Delivered', 'Cancelled')),
+  weight_tons DECIMAL(10, 2),
+  vehicle_req TEXT,
+  status TEXT DEFAULT 'Untouched' CHECK (status IN ('Untouched', 'Private', 'Failed', 'Rejected', 'Expired', 'High-Value', 'Fragile')),
+  budget DECIMAL(15, 2),
+  is_high_value BOOLEAN DEFAULT FALSE,
+  is_fragile BOOLEAN DEFAULT FALSE,
+  is_insurance_required BOOLEAN DEFAULT FALSE,
+  expiration_date TIMESTAMP WITH TIME ZONE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 6. KYC DOCUMENTS
-CREATE TABLE IF NOT EXISTS kyc_documents (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  entity_id UUID NOT NULL, -- Can be company_id, transporter_id, or driver_id
-  entity_type TEXT CHECK (entity_type IN ('company', 'transporter', 'driver')),
-  document_name TEXT NOT NULL,
-  document_url TEXT,
-  status TEXT CHECK (status IN ('Pending', 'Verified', 'Rejected')),
-  rejection_reason TEXT,
-  expiry_date DATE,
-  verified_at TIMESTAMP WITH TIME ZONE,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+-- 5. TRIPS (Confirmed assignments)
+CREATE TABLE trips (
+  id TEXT PRIMARY KEY, -- e.g., TRP-500001
+  load_id TEXT REFERENCES loads(id) ON DELETE CASCADE,
+  driver_id UUID REFERENCES drivers(id) ON DELETE SET NULL,
+  transporter_id UUID REFERENCES transporters(id) ON DELETE SET NULL,
+  company_id UUID REFERENCES companies(id) ON DELETE SET NULL,
+  status TEXT DEFAULT 'Active' CHECK (status IN ('Active', 'Completed', 'Cancelled', 'Stuck / Delayed', 'Payment Pending', 'Unassigned')),
+  amount DECIMAL(15, 2),
+  payment_status TEXT DEFAULT 'Pending' CHECK (payment_status IN ('Paid', 'Pending', 'In Escrow', 'Failed')),
+  start_date TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  end_date TIMESTAMP WITH TIME ZONE,
+  is_blacklisted BOOLEAN DEFAULT FALSE,
+  is_modified BOOLEAN DEFAULT FALSE,
+  has_sos BOOLEAN DEFAULT FALSE,
+  is_overdue BOOLEAN DEFAULT FALSE
 );
 
--- SEED DATA (Scenarios for Testing)
--- ------------------------------------------------------------
+-- Seed Data (Scenarios for Testing)
+-- -------------------------------
 
--- Seed Companies
-INSERT INTO companies (name, phone, contact_person, total_trips)
+-- 1. Seed Transporters
+INSERT INTO transporters (id, name, phone, contact_person, fleet_size, avg_rating, kyc_status, account_status, total_trips)
 VALUES 
-  ('ABC Logistics Pvt Ltd', '+91 92343 62838', 'Dinesh Kumar', 189),
-  ('FastTrack Transport Co', '+91 98765 43210', 'Ramesh Patel', 121);
+  ('11111111-1111-1111-1111-111111111111', 'RoadKing Transport', '+91 98450 12345', 'Rajesh Mehta', 45, 4.8, 'Approved', 'Active', 150),
+  ('22222222-2222-2222-2222-222222222222', 'VRL Travels', '+91 87654 09876', 'Suresh Babu', 12, 3.2, 'Pending', 'Active', 10);
 
--- Seed Transporters (Varying Scenarios)
-INSERT INTO transporters (name, phone, contact_person, fleet_size, avg_rating, kyc_status, account_status)
+-- 2. Seed Companies
+INSERT INTO companies (id, name, phone, contact_person, business_type, kyc_status, total_trips)
 VALUES 
-  ('RoadKing Transport', '+91 98450 12345', 'Amit Singh', 45, 4.2, 'Approved', 'Active'),
-  ('LowRating Movers', '+91 88776 65544', 'Suresh Pillai', 5, 2.8, 'Rejected', 'Suspended'),
-  ('Newbie Logistics', '+91 77665 54433', 'Kiran Das', 2, 0.0, 'Pending', 'Active');
+  ('33333333-3333-3333-3333-333333333333', 'Reliance Retail', '+91 92343 62838', 'Dinesh Kumar', 'Retail', 'Approved', 85),
+  ('44444444-4444-4444-4444-444444444444', 'Tata Motors', '+91 98765 43210', 'Ramesh Patel', 'Manufacturing', 'Pending', 12);
 
--- Seed Drivers
-INSERT INTO drivers (name, phone, transporter_id, vehicle_number, kyc_status, rating)
-SELECT 'Rajesh Kumar', '+91 98450 12345', id, 'KA-01-AB-1234', 'Approved', 4.5
-FROM transporters WHERE name = 'RoadKing Transport' LIMIT 1;
-
--- Seed Trips
-INSERT INTO trips (id, company_id, transporter_id, driver_id, route, amount, trip_status, payment_status)
-SELECT 
-  'TRP-200001', 
-  (SELECT id FROM companies LIMIT 1),
-  (SELECT id FROM transporters LIMIT 1),
-  (SELECT id FROM drivers LIMIT 1),
-  'Mumbai → Delhi',
-  45000.00,
-  'Completed',
-  'Paid';
-
--- Seed Loads
-INSERT INTO loads (source, destination, weight_tons, cargo_type, status)
+-- 3. Seed Drivers
+INSERT INTO drivers (name, phone, transporter_id, rating, kyc_status, account_status, total_trips)
 VALUES 
-  ('Chennai', 'Bangalore', 16.5, 'Steel Coils', 'In Progress'),
-  ('Kolkata', 'Pune', 12.0, 'FMCG Goods', 'Open');
+  ('Amit Singh', '+91 91234 50987', '11111111-1111-1111-1111-111111111111', 4.5, 'Approved', 'Active', 42),
+  ('Vikram Rathore', '+91 99887 76655', '22222222-2222-2222-2222-222222222222', 2.1, 'Rejected', 'Suspended', 5);
 
--- Seed KYC Documents
-INSERT INTO kyc_documents (entity_id, entity_type, document_name, status)
-SELECT id, 'transporter', 'GST Certificate', 'Verified' FROM transporters WHERE name = 'RoadKing Transport' LIMIT 1;
+-- 4. Seed Loads
+INSERT INTO loads (id, company_id, source, destination, cargo_type, budget, status, is_high_value)
+VALUES 
+  ('LOD-800001', '33333333-3333-3333-3333-333333333333', 'Mumbai', 'Delhi', 'Electronics', 45000, 'Untouched', FALSE),
+  ('LOD-800002', '44444444-4444-4444-4444-444444444444', 'Bangalore', 'Chennai', 'Auto Parts', 120000, 'High-Value', TRUE);
 
-INSERT INTO kyc_documents (entity_id, entity_type, document_name, status, rejection_reason)
-SELECT id, 'transporter', 'PAN Card', 'Rejected', 'Document is blurry' FROM transporters WHERE name = 'LowRating Movers' LIMIT 1;
+-- 5. Seed Trips
+INSERT INTO trips (id, load_id, driver_id, transporter_id, company_id, status, amount, payment_status)
+VALUES 
+  ('TRP-500001', 'LOD-800002', (SELECT id FROM drivers WHERE name='Amit Singh'), '11111111-1111-1111-1111-111111111111', '44444444-4444-4444-4444-444444444444', 'Active', 55000, 'Pending'),
+  ('TRP-500002', 'LOD-800001', NULL, NULL, '33333333-3333-3333-3333-333333333333', 'Unassigned', 32000, 'Pending');

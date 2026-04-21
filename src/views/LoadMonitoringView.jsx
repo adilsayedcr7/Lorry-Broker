@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { Search, ChevronDown, Download, MapPin, Truck, AlertCircle, Package, IndianRupee, Clock, ArrowUpDown, ArrowUp, ArrowDown, ShieldAlert, FileText, X, Users, MessageSquare } from 'lucide-react';
+import { supabase } from '../lib/supabaseClient';
 
 const LOAD_TYPES = ['Untouched', 'Private', 'Failed', 'Rejected', 'Expired', 'High-Value', 'Fragile'];
 
@@ -13,79 +14,6 @@ const STATUS_COLORS = {
   'High-Value': { dot: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)', text: 'var(--semantic-success-text)' },
   'Fragile': { dot: 'var(--semantic-info-text)', bg: 'var(--semantic-info-bg)', text: 'var(--semantic-info-text)' },
 };
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const COMPANIES = ['Reliance Retail', 'Tata Motors', 'ITC Limited', 'Delhivery Hub', 'BlueDart Auth', 'Karan Freight', 'Alpha Tech'];
-const TRANSPORTERS = ['Ramesh Logistics', 'VRL Travels', 'Safe Transit', 'Patel Transports', 'Karan Logistics', 'Kerala Freight', 'National Carriers'];
-
-const generateLoads = () => {
-  const categories = ['Electronics', 'Pharmaceuticals', 'FMCG', 'Automotive Parts', 'Textiles', 'Heavy Machinery'];
-  const cities = ['Mumbai', 'Delhi', 'Bangalore', 'Chennai', 'Kolkata', 'Pune', 'Hyderabad', 'Ahmedabad', 'Surat', 'Jaipur'];
-  const vehicles = ['20ft Open', '32ft Container', '14ft Eicher', '40ft Trailer', 'Reefer Truck'];
-  
-  const loads = [];
-  for (let i = 0; i < 94; i++) {
-    const id = `LOD-${String(800001 + i).padStart(7, '0')}`;
-    const status = LOAD_TYPES[i % LOAD_TYPES.length];
-    const from = cities[i % cities.length];
-    const to = cities[(i + 4) % cities.length];
-    
-    const day = ((i * 3 + 7) % 28) + 1;
-    const expDay = day + 3 > 28 ? 5 : day + 3;
-    const monthIdx = (i % 6); 
-    
-    let basePrice = 15000 + (i * 2000) % 80000;
-    let isHighValue = false;
-    let isFragile = false;
-
-    if (status === 'High-Value') { basePrice += 150000; isHighValue = true; }
-    if (status === 'Fragile') { isFragile = true; }
-    if (basePrice > 100000) isHighValue = true;
-
-    // Generate Applicants
-    const appCount = status === 'Untouched' || status === 'Expired' || status === 'Rejected' ? 0 : Math.floor(Math.random() * 5) + 1;
-    const applicants = [];
-    for(let j=0; j<appCount; j++) {
-      applicants.push({
-        id: `APP-${j+100}`,
-        transporterName: TRANSPORTERS[(i+j) % TRANSPORTERS.length],
-        rating: (4.0 + Math.random()).toFixed(1),
-        bidPrice: basePrice - 1000 + (Math.random() * 5000),
-        date: `${day} ${MONTHS[monthIdx]} 14:00`
-      });
-    }
-
-    loads.push({
-      id,
-      route: `${from} → ${to}`,
-      category: categories[i % categories.length],
-      status: status,
-      vehicleReq: vehicles[i % vehicles.length],
-      price: basePrice,
-      weight: `${1 + (i % 20)} Tons`,
-      createdDate: `${day} ${MONTHS[monthIdx]} 2026, 10:00 AM`,
-      expiryDate: `${expDay} ${MONTHS[monthIdx]} 2026, 18:00`,
-      company: COMPANIES[i % COMPANIES.length],
-      applicantsCount: appCount,
-      applicants: applicants,
-      assignedTransporter: status === 'Private' || status === 'High-Value' || status === 'Fragile' ? (appCount > 0 ? applicants[0].transporterName : '--') : '--',
-      isHighValue,
-      isFragile,
-      isInsuranceRequired: isHighValue || isFragile || (i % 5 === 0),
-      rejections: status === 'Rejected' || status === 'Failed' ? [
-        { transporterAuth: TRANSPORTERS[i % TRANSPORTERS.length], reason: 'Price too low', date: `${day+1} ${MONTHS[monthIdx]}`},
-        { transporterAuth: TRANSPORTERS[(i+1) % TRANSPORTERS.length], reason: 'Vehicle unavailable', date: `${day+1} ${MONTHS[monthIdx]}`}
-      ] : []
-    });
-  }
-  return loads;
-};
-
-const allLoads = generateLoads();
-const loadCounts = LOAD_TYPES.reduce((acc, type) => {
-  acc[type] = allLoads.filter(l => l.status === type).length;
-  return acc;
-}, { 'All Loads': allLoads.length });
 
 const LoadDetailDrawer = ({ load, onClose }) => {
   const [activeTab, setActiveTab] = useState('Cargo Details');
@@ -295,6 +223,52 @@ const LoadMonitoringView = () => {
   const [sortDir, setSortDir] = useState('desc');
   const [selectedLoadId, setSelectedLoadId] = useState(null);
 
+  useEffect(() => {
+    fetchLoads();
+  }, []);
+
+  const fetchLoads = async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('loads')
+        .select('*, companies(name)')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      const mappedData = data.map(l => ({
+        ...l,
+        route: `${l.source} → ${l.destination}`,
+        category: l.cargo_type,
+        vehicleReq: l.vehicle_req,
+        price: l.budget,
+        weight: `${l.weight_tons} Tons`,
+        createdDate: new Date(l.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }),
+        expiryDate: l.expiration_date ? new Date(l.expiration_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : 'No Expiry',
+        company: l.companies?.name || 'Unknown',
+        applicantsCount: 0, // Need applicants table for real count
+        applicants: [],
+        assignedTransporter: '--',
+        rejections: []
+      }));
+
+      setLoadsList(mappedData);
+    } catch (err) {
+      console.error('Error fetching loads:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadCounts = useMemo(() => {
+    const counts = LOAD_TYPES.reduce((acc, type) => {
+        acc[type] = loadsList.filter(l => l.status === type).length;
+        return acc;
+      }, { 'All Loads': loadsList.length });
+    return counts;
+  }, [loadsList]);
+
   const tabs = ['All Loads', ...LOAD_TYPES];
   const perPage = 10;
 
@@ -329,7 +303,7 @@ const LoadMonitoringView = () => {
     else { setSortField(field); setSortDir('asc'); }
   };
 
-  const selectedLoadDetails = allLoads.find(l => l.id === selectedLoadId);
+  const selectedLoadDetails = loadsList.find(l => l.id === selectedLoadId);
 
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', minWidth: 0, height: '100%', position: 'relative' }}>
@@ -338,7 +312,7 @@ const LoadMonitoringView = () => {
       <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '20px 24px', boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
         <div>
           <h1 style={{ fontSize: 'var(--heading-xl)', fontWeight: '700', color: 'var(--text-main)', margin: '0 0 4px 0' }}>Load Monitoring</h1>
-          <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', margin: 0 }}>Manage lifecycle and visibility of {loadCounts['All Loads']} pre-trip loads. Track untouched, rejected, expired, and high-value pre-trip loads.</p>
+          <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', margin: 0 }}>Manage lifecycle and visibility of {loadCounts['All Loads']} loads from the active database.</p>
         </div>
         <button style={{ padding: '10px 18px', borderRadius: '8px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', fontSize: '13px', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', boxShadow: '0 1px 2px rgba(0,0,0,0.05)', transition: 'all 0.2s' }} onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--bg-color)'} onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'var(--card-bg)'}>
           <Download size={16} /> Export Data
@@ -369,7 +343,14 @@ const LoadMonitoringView = () => {
 
         {/* Data Table */}
         <div style={{ flex: 1, overflow: 'auto', padding: '0 24px' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '1300px' }}>
+          {loading ? (
+            <div style={{ padding: '80px', textAlign: 'center' }}>
+              <div style={{ width: '40px', height: '40px', border: '3px solid var(--border-medium)', borderTopColor: 'var(--primary-blue)', borderRadius: '50%', animation: 'spin 1s linear infinite', margin: '0 auto 16px' }} />
+              <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>Synchronizing with Supabase...</p>
+              <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+            </div>
+          ) : (
+            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '1300px' }}>
             <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--card-bg)', zIndex: 10 }}>
               <tr>
                 <th style={{ padding: '16px 12px', textAlign: 'left', borderBottom: '1px solid var(--border-medium)' }}><SortableHeader label="Load ID" field="id" sortField={sortField} sortDir={sortDir} onSort={handleSort} /></th>

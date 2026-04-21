@@ -1,8 +1,5 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { ListingTableLayout, TopFilterBar, PaginationStrip, StandardTable, StandardThead, StandardTh, StandardTr, StandardTd, SortableHeader } from '../components/StandardTableLayout';
-import { Plus, Filter, Search, ChevronDown, Edit3, Trash2, ArrowUpDown, ArrowUp, ArrowDown, X, User, Star } from 'lucide-react';
-import EditableStatCard from '../components/EditableStatCard';
 import DatePicker from '../components/DatePicker';
+import { supabase } from '../lib/supabaseClient';
 
 const STAT_OPTIONS = ['Total Drivers', 'Active Drivers', 'Inactive Drivers', 'Suspended Drivers', 'Blocked Drivers', 'Avg Rating', 'New This Month', 'Verified Drivers'];
 const STATUSES = ['Active', 'Inactive', 'Suspended', 'Blocked', 'Pending'];
@@ -23,37 +20,9 @@ const KYC_BADGE = {
 };
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
-const transporterNames = ['RoadKing Transport','FastFreight Ltd','SafeMover Inc','Independent','QuickHaul Solutions','Elite Carrier','Independent','TransNation India'];
-const driverNames = ['Rajesh Kumar','Suresh Babu','Amit Singh','Vikram Rathore','Mohan Das','Sunil Yadav','Mahesh Patil','Dinesh Kumar','Ramesh Rao','Anil Sharma'];
-const phones = ['+91 98450 12345','+91 87654 09876','+91 91234 50987','+91 99887 76655','+91 88776 65544'];
-
-const generateDrivers = () => {
-  const data = [];
-  for (let i = 0; i < 60; i++) {
-    const createdDate = new Date(2025, i % 6, ((i * 3) % 28) + 1);
-    const lastActive = new Date(2026, 2, Math.floor(Math.random() * 28) + 1);
-    data.push({
-      id: i + 1,
-      name: driverNames[i % 10],
-      phone: phones[i % 5],
-      transporter: transporterNames[i % 8],
-      transporterId: (i % 8) + 1,
-      totalTrips: 10 + Math.floor(Math.random() * 150),
-      rating: (3.0 + Math.random() * 2).toFixed(1),
-      kycStatus: KYC_STATUSES[i % 3 === 0 ? 0 : (i % 5 === 0 ? 2 : (i % 2 === 0 ? 0 : 1))],
-      status: ['Active','Active','Inactive','Active','Suspended','Active','Blocked','Active','Pending','Active'][i % 10],
-      createdDate,
-      lastActiveOn: lastActive,
-      dlExpiry: ['Valid','Valid','Expired','Valid','Near Expiry','Valid','Valid','Expired'][i % 8],
-      type: 'Heavy Vehicle Driver',
-      hasExpiredDocs: i % 8 === 0,
-    });
-  }
-  return data;
-};
-const allDrivers = generateDrivers();
-
 const DriverListingPage = ({ onOpenDriver, onOpenTransporter }) => {
+  const [drivers, setDrivers] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortField, setSortField] = useState(null);
@@ -66,8 +35,41 @@ const DriverListingPage = ({ onOpenDriver, onOpenTransporter }) => {
   const [quickTab, setQuickTab] = useState('all');
   const perPage = 10;
 
+  useEffect(() => {
+    fetchDrivers();
+  }, []);
+
+  const fetchDrivers = async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('drivers')
+        .select('*, transporters(name)')
+        .order('name', { ascending: true });
+
+      if (error) throw error;
+
+      const mappedData = data.map(d => ({
+        ...d,
+        transporter: d.transporters?.name || 'Independent',
+        totalTrips: d.total_trips,
+        rating: parseFloat(d.rating || 0).toFixed(1),
+        status: d.account_status,
+        createdDate: new Date(d.created_at),
+        lastActiveOn: new Date(d.last_active_at),
+        dlExpiry: d.dl_expiry_status
+      }));
+
+      setDrivers(mappedData);
+    } catch (err) {
+      console.error('Error fetching drivers:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const filteredDrivers = useMemo(() => {
-    let result = allDrivers.filter(d => {
+    let result = drivers.filter(d => {
       if (searchQuery) { const q = searchQuery.toLowerCase(); if (!d.name.toLowerCase().includes(q) && !d.phone.includes(q)) return false; }
       if (dateFrom) {
         const from = new Date(dateFrom);
@@ -110,18 +112,23 @@ const DriverListingPage = ({ onOpenDriver, onOpenTransporter }) => {
   const clearFilters = () => { setDateFrom(''); setDateTo(''); setSearchQuery(''); setKycFilter(''); setStatusFilter(''); setDlFilter('All'); setQuickTab('all'); setCurrentPage(1); };
   const hasFilters = dateFrom || dateTo || searchQuery || kycFilter || statusFilter || dlFilter !== 'All' || quickTab !== 'all';
 
-  const [stats, setStats] = useState([
-    { label: 'Total Drivers', value: allDrivers.length, icon: '👨‍✈️' },
-    { label: 'Active Drivers', value: allDrivers.filter(d => d.status === 'Active').length, icon: '✅' },
-    { label: 'Avg Rating', value: (allDrivers.reduce((s, d) => s + parseFloat(d.rating), 0) / allDrivers.length).toFixed(1), icon: '⭐' },
-    { label: 'Verified Drivers', value: allDrivers.filter(d => d.kycStatus === 'Approved').length, icon: '✔️' },
-  ]);
+  const stats = useMemo(() => {
+    const activeCount = drivers.filter(d => d.status === 'Active').length;
+    const avgOverallRating = drivers.length > 0 
+      ? (drivers.reduce((s, d) => s + parseFloat(d.rating), 0) / drivers.length).toFixed(1)
+      : '0.0';
+    const verifiedCount = drivers.filter(d => d.kycStatus === 'Approved').length;
+
+    return [
+      { label: 'Total Drivers', value: drivers.length, icon: '👨‍✈️' },
+      { label: 'Active Drivers', value: activeCount, icon: '✅' },
+      { label: 'Avg Rating', value: avgOverallRating, icon: '⭐' },
+      { label: 'Verified Drivers', value: verifiedCount, icon: '✔️' },
+    ];
+  }, [drivers]);
+
   const handleStatChange = (index, newLabel) => {
-    const newStats = [...stats];
-    const mv = { 'Total Drivers': allDrivers.length, 'Active Drivers': allDrivers.filter(d => d.status === 'Active').length, 'Inactive Drivers': allDrivers.filter(d => d.status === 'Inactive').length, 'Suspended Drivers': allDrivers.filter(d => d.status === 'Suspended').length, 'Blocked Drivers': allDrivers.filter(d => d.status === 'Blocked').length, 'Avg Rating': (allDrivers.reduce((s, d) => s + parseFloat(d.rating), 0) / allDrivers.length).toFixed(1), 'New This Month': allDrivers.filter(d => d.createdDate.getMonth() === new Date().getMonth()).length, 'Verified Drivers': allDrivers.filter(d => d.kycStatus === 'Approved').length };
-    const mi = { 'Total Drivers': '👨‍✈️', 'Active Drivers': '✅', 'Inactive Drivers': '⏸️', 'Suspended Drivers': '🚫', 'Blocked Drivers': '🔴', 'Avg Rating': '⭐', 'New This Month': '🆕', 'Verified Drivers': '✔️' };
-    newStats[index] = { label: newLabel, value: mv[newLabel] || 0, icon: mi[newLabel] || '👨‍✈️' };
-    setStats(newStats);
+    console.log('Stat change requested:', newLabel);
   };
 
   const quickTabs = [
@@ -178,10 +185,10 @@ const DriverListingPage = ({ onOpenDriver, onOpenTransporter }) => {
                 backgroundColor: quickTab === tab.key ? 'var(--primary-blue)' : 'var(--bg-color)',
                 color: quickTab === tab.key ? 'white' : 'var(--text-lighter)'
               }}>
-                {tab.key === 'pendingKyc' ? allDrivers.filter(d => d.kycStatus === 'Pending').length :
-                 tab.key === 'approved' ? allDrivers.filter(d => d.kycStatus === 'Approved').length :
-                 tab.key === 'blocked' ? allDrivers.filter(d => d.status === 'Suspended' || d.status === 'Blocked').length :
-                 allDrivers.filter(d => d.hasExpiredDocs).length}
+                {tab.key === 'pendingKyc' ? drivers.filter(d => d.kycStatus === 'Pending').length :
+                 tab.key === 'approved' ? drivers.filter(d => d.kycStatus === 'Approved').length :
+                 tab.key === 'blocked' ? drivers.filter(d => d.status === 'Suspended' || d.status === 'Blocked').length :
+                 drivers.filter(d => d.hasExpiredDocs).length}
               </span>
             )}
           </button>
@@ -204,7 +211,14 @@ const DriverListingPage = ({ onOpenDriver, onOpenTransporter }) => {
         </TopFilterBar>}
         pagination={<PaginationStrip currentPage={currentPage} totalResults={filteredDrivers.length} resultsPerPage={perPage} onPageChange={setCurrentPage} />}
       >
-        <StandardTable><StandardThead><tr>
+        {loading ? (
+          <div style={{ padding: '80px', textAlign: 'center' }}>
+            <div style={{ width: '40px', height: '40px', border: '3px solid var(--border-medium)', borderTopColor: 'var(--primary-blue)', borderRadius: '50%', animation: 'spin 1s linear infinite', margin: '0 auto 16px' }} />
+            <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>Synchronizing with Supabase...</p>
+            <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+          </div>
+        ) : (
+          <StandardTable><StandardThead><tr>
           <SortableHeader label="Driver Name" field="name" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
           <StandardTh>Registered Number</StandardTh>
           <StandardTh>Associated Transporter</StandardTh>

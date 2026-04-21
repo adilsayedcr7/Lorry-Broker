@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Search, ChevronDown, Download, Clock, MapPin, Truck, AlertTriangle, ShieldAlert, Edit3, ArrowUpDown, ArrowUp, ArrowDown, X, DollarSign, Filter, Save, ToggleLeft, ToggleRight } from 'lucide-react';
+import { supabase } from '../lib/supabaseClient';
 
 /* ===== CONSTANTS ===== */
 const STATUSES = ['Active', 'Completed', 'Cancelled', 'Stuck / Delayed', 'Payment Pending', 'Unassigned'];
@@ -13,57 +14,9 @@ const STATUS_COLORS = {
 };
 const PAY_STATUSES = ['Paid', 'Pending', 'In Escrow', 'Failed'];
 const PAY_COLORS = { Paid:'#16A34A', Pending:'#D97706', 'In Escrow':'#2563EB', Failed:'#DC2626' };
-const COMPANIES = ['Reliance Retail','Tata Motors','ITC Limited','Adani Logistics','Amazon','Flipkart Hub','Samsung Elect','Mahindra Logistics'];
-const TRANSPORTERS = ['Ramesh Logistics','VRL Travels','BlueDart Auth','Karan Freight','Delhivery Hub','Express Cargo','Safe Transit','Alpha Transport'];
-const DRIVERS = ['Suresh K.','Mohammed A.','Vikram R.','Prakash J.','Rajesh M.','Deepak S.','Arjun P.','Manoj T.'];
-const CITIES = ['Mumbai','Delhi','Bangalore','Chennai','Kolkata','Pune','Hyderabad','Ahmedabad','Surat','Jaipur'];
-const VEHICLES = ['KA-01-AB-1234','MH-12-CD-5678','TN-09-EF-9012','KL-07-GH-3456','DL-04-IJ-7890','AP-05-KL-2345','RJ-14-MN-6789','GJ-06-OP-0123'];
-const CARGO_TYPES = ['FMCG','Electronics','Construction','Pharma','Textiles','Auto Parts','Chemicals','Food Grains'];
-
-/* ===== MOCK DATA ===== */
-const generateTrips = () => {
-  const trips = [];
-  for (let i = 0; i < 112; i++) {
-    const status = STATUSES[i % STATUSES.length];
-    const from = CITIES[i % CITIES.length];
-    const to = CITIES[(i + 3) % CITIES.length];
-    const day = ((i * 3 + 7) % 28) + 1;
-    const monthIdx = i % 6;
-    const months = ['Jan','Feb','Mar','Apr','May','Jun'];
-    const amount = 8000 + Math.floor(Math.random() * 85000);
-    const isUnassigned = status === 'Unassigned';
-    trips.push({
-      id: `TRP-${String(500001 + i).padStart(7, '0')}`,
-      route: `${from} → ${to}`,
-      from, to,
-      status,
-      company: COMPANIES[i % COMPANIES.length],
-      transporter: isUnassigned ? '—' : TRANSPORTERS[i % TRANSPORTERS.length],
-      driver: isUnassigned ? '—' : DRIVERS[i % DRIVERS.length],
-      startDate: `${day} ${months[monthIdx]} 2026`,
-      startDateRaw: new Date(2026, monthIdx, day),
-      vehicle: isUnassigned ? '—' : VEHICLES[i % VEHICLES.length],
-      amount,
-      amountStr: `₹${amount.toLocaleString('en-IN')}`,
-      payStatus: isUnassigned ? 'Pending' : PAY_STATUSES[i % PAY_STATUSES.length],
-      consignment: `CON-${700000 + i}`,
-      cargoType: CARGO_TYPES[i % CARGO_TYPES.length],
-      cargoWeight: `${(5 + Math.floor(Math.random() * 30))} tons`,
-      deliveryDate: status === 'Completed' ? `${day + 2} ${months[monthIdx]} 2026` : '—',
-      lastGPS: status === 'Active' ? `${Math.floor(Math.random() * 60)} min ago` : '—',
-      isBlacklisted: i % 17 === 0,
-      isModified: i % 11 === 0,
-      hasSOS: i % 23 === 0 && status === 'Active',
-      isHighValue: amount > 60000,
-      isOverdue: i % 13 === 0 && status === 'Active',
-    });
-  }
-  return trips;
-};
-const allTrips = generateTrips();
-
-/* ===== COMPONENT ===== */
 const TripsManagementView = ({ onOpenTrip }) => {
+  const [tripsList, setTripsList] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('All Trips');
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
@@ -81,8 +34,49 @@ const TripsManagementView = ({ onOpenTrip }) => {
   const [sosFilter, setSosFilter] = useState(false);
   const perPage = 10;
 
+  useEffect(() => {
+    fetchTrips();
+  }, []);
+
+  const fetchTrips = async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('trips')
+        .select(`
+          *,
+          loads(source, destination, cargo_type),
+          drivers(name, vehicle_number),
+          transporters(name),
+          companies(name)
+        `)
+        .order('start_date', { ascending: false });
+
+      if (error) throw error;
+
+      const mappedData = data.map(t => ({
+        ...t,
+        route: t.loads ? `${t.loads.source} → ${t.loads.destination}` : 'Unknown Route',
+        company: t.companies?.name || 'Unknown',
+        transporter: t.transporters?.name || '—',
+        driver: t.drivers?.name || '—',
+        vehicle: t.drivers?.vehicle_number || '—',
+        startDate: new Date(t.start_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+        startDateRaw: new Date(t.start_date),
+        amount: parseFloat(t.amount || 0),
+        payStatus: t.payment_status
+      }));
+
+      setTripsList(mappedData);
+    } catch (err) {
+      console.error('Error fetching trips:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const filteredTrips = useMemo(() => {
-    let result = allTrips.filter(t => {
+    let result = tripsList.filter(t => {
       if (activeTab !== 'All Trips' && t.status !== activeTab) return false;
       if (blacklistFilter === 'Blacklisted' && !t.isBlacklisted) return false;
       if (blacklistFilter === 'Non-blacklisted' && t.isBlacklisted) return false;
@@ -124,15 +118,15 @@ const TripsManagementView = ({ onOpenTrip }) => {
 
   /* Tab counts */
   const counts = useMemo(() => ({
-    all: allTrips.length,
-    active: allTrips.filter(t => t.status === 'Active').length,
-    completed: allTrips.filter(t => t.status === 'Completed').length,
-    cancelled: allTrips.filter(t => t.status === 'Cancelled').length,
-    stuck: allTrips.filter(t => t.status === 'Stuck / Delayed').length,
-    payPending: allTrips.filter(t => t.status === 'Payment Pending').length,
-    payPendingAmt: `₹${(allTrips.filter(t => t.status === 'Payment Pending').reduce((s, t) => s + t.amount, 0)).toLocaleString('en-IN')}`,
-    unassigned: allTrips.filter(t => t.status === 'Unassigned').length,
-  }), []);
+    all: tripsList.length,
+    active: tripsList.filter(t => t.status === 'Active').length,
+    completed: tripsList.filter(t => t.status === 'Completed').length,
+    cancelled: tripsList.filter(t => t.status === 'Cancelled').length,
+    stuck: tripsList.filter(t => t.status === 'Stuck / Delayed').length,
+    payPending: tripsList.filter(t => t.status === 'Payment Pending').length,
+    payPendingAmt: `₹${(tripsList.filter(t => t.status === 'Payment Pending').reduce((s, t) => s + t.amount, 0)).toLocaleString('en-IN')}`,
+    unassigned: tripsList.filter(t => t.status === 'Unassigned').length,
+  }), [tripsList]);
 
   const tabs = [
     { key: 'All Trips', label: 'All Trips', count: counts.all },
@@ -193,7 +187,14 @@ const TripsManagementView = ({ onOpenTrip }) => {
 
         {/* Table Wrapper */}
         <div style={{ flex: 1, overflowX: 'auto', WebkitOverflowScrolling: 'touch', padding: '0', minHeight: 0 }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '1000px' }}>
+          {loading ? (
+            <div style={{ padding: '80px', textAlign: 'center' }}>
+              <div style={{ width: '40px', height: '40px', border: '3px solid var(--border-medium)', borderTopColor: 'var(--primary-blue)', borderRadius: '50%', animation: 'spin 1s linear infinite', margin: '0 auto 16px' }} />
+              <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>Synchronizing with Supabase...</p>
+              <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+            </div>
+          ) : (
+            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '1000px' }}>
             <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--card-bg)', zIndex: 10 }}>
               <tr>
                 <Th><SortH label="Trip ID" field="id" sf={sortField} sd={sortDir} onSort={handleSort} /></Th>
