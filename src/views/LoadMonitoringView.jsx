@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { Search, ChevronDown, Download, MapPin, Truck, AlertCircle, Package, IndianRupee, Clock, ArrowUpDown, ArrowUp, ArrowDown, ShieldAlert, FileText, X, Users, MessageSquare } from 'lucide-react';
-import { supabase } from '../lib/supabaseClient';
+import * as loadService from '../services/loadService';
+
 
 const LOAD_TYPES = ['Untouched', 'Private', 'Failed', 'Rejected', 'Expired', 'High-Value', 'Fragile'];
 
@@ -230,29 +231,7 @@ const LoadMonitoringView = () => {
   const fetchLoads = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
-        .from('loads')
-        .select('*, companies(name)')
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-
-      const mappedData = data.map(l => ({
-        ...l,
-        route: `${l.source} → ${l.destination}`,
-        category: l.cargo_type,
-        vehicleReq: l.vehicle_req,
-        price: l.budget,
-        weight: `${l.weight_tons} Tons`,
-        createdDate: new Date(l.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }),
-        expiryDate: l.expiration_date ? new Date(l.expiration_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : 'No Expiry',
-        company: l.companies?.name || 'Unknown',
-        applicantsCount: 0, // Need applicants table for real count
-        applicants: [],
-        assignedTransporter: '--',
-        rejections: []
-      }));
-
+      const mappedData = await loadService.getLoads();
       setLoadsList(mappedData);
     } catch (err) {
       console.error('Error fetching loads:', err);

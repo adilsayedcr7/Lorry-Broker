@@ -1,5 +1,8 @@
-import React, { useState } from 'react';
-import { Star, Download, Plus, Edit3, Eye, EyeOff, Flag, FileText, AlertTriangle, Trash2, ChevronLeft, ChevronRight, Search, Calendar, ArrowUpDown, Clock, Shield, CheckCircle, XCircle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Star, Download, Plus, Edit3, Eye, EyeOff, Flag, FileText, AlertTriangle, Trash2, ChevronLeft, ChevronRight, Search, Calendar, ArrowUpDown, Clock, Shield, CheckCircle, XCircle, Loader2 } from 'lucide-react';
+import * as tripService from '../services/tripService';
+import * as transactionService from '../services/transactionService';
+
 import UserPanel from '../components/UserPanel';
 import ConfirmationModal from '../components/ConfirmationModal';
 
@@ -237,17 +240,37 @@ const AccountUsersTab = ({d,roles}) => {
 const TripHistoryTab = ({ d, roles }) => {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
-  const filtered = mockTrips.filter(t => !search || t.id.toLowerCase().includes(search.toLowerCase()) || t.pickup.toLowerCase().includes(search.toLowerCase()) || t.drop.toLowerCase().includes(search.toLowerCase()));
+  const [trips, setTrips] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchTrips = async () => {
+      setLoading(true);
+      try {
+        const data = await tripService.getTripsByEntity('company', d.id);
+        setTrips(data);
+      } catch (err) {
+        console.error('Error fetching company trips:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (d.id) fetchTrips();
+  }, [d.id]);
+
+  const filtered = trips.filter(t => !search || t.id.toLowerCase().includes(search.toLowerCase()) || (t.pickup && t.pickup.toLowerCase().includes(search.toLowerCase())) || (t.drop && t.drop.toLowerCase().includes(search.toLowerCase())));
   const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const paginated = filtered.slice((page-1)*PER_PAGE, page*PER_PAGE);
+
+  if (loading) return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '60px', color: 'var(--text-muted)', gap: '10px' }}><Loader2 className="animate-spin" size={20} /> Retrieving Logistics History...</div>;
+
   return (
     <>
       <div style={{ display:'flex', gap:'12px', padding:'20px 28px', flexWrap:'wrap' }}>
-        <StatCard icon="📦" label="Total Trips" value="84"/>
-        <StatCard icon="🟡" label="Active Trips" value="12" accent="#D97706"/>
-        <StatCard icon="✅" label="Completed" value="66" accent="#16A34A"/>
-        <StatCard icon="❌" label="Cancelled" value="04" accent="#DC2626"/>
-        <StatCard icon="👻" label="Orphaned" value="02" accent="#7C3AED"/>
+        <StatCard icon="📦" label="Total Trips" value={trips.length}/>
+        <StatCard icon="🟡" label="Active Trips" value={trips.filter(t=>t.status==='Active').length} accent="#D97706"/>
+        <StatCard icon="✅" label="Completed" value={trips.filter(t=>t.status==='Completed').length} accent="#16A34A"/>
+        <StatCard icon="❌" label="Cancelled" value={trips.filter(t=>t.status==='Cancelled').length} accent="#DC2626"/>
       </div>
       <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px 28px', borderBottom:'1px solid var(--border-light)', borderTop:'1px solid var(--border-light)', flexWrap:'wrap', gap:'12px' }}>
         <div style={{ display:'flex', alignItems:'center', gap:'12px', flexWrap:'wrap' }}>
@@ -259,21 +282,23 @@ const TripHistoryTab = ({ d, roles }) => {
             <span>To</span>
             <input type="date" style={{ border:'1px solid var(--border-medium)', borderRadius:'6px', padding:'4px 8px', fontSize:'11px', color:'var(--text-main)', backgroundColor:'var(--card-bg)', outline:'none' }}/>
           </div>
-          <button style={{ fontSize:'11px', color:'var(--primary-blue)', background:'none', border:'none', cursor:'pointer', fontWeight:'600' }}>Clear All</button>
         </div>
         <SearchBar value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search trips..."/>
       </div>
     <div style={{ overflowX:'auto', WebkitOverflowScrolling: 'touch' }}>
         <table style={{ width:'100%', borderCollapse:'collapse', minWidth:'1200px' }}>
           <thead><tr>
-            <Th>Trip ID ↕</Th><Th>From</Th><Th>To</Th><Th>Status ↕</Th><Th>Driver</Th><Th>Vehicle</Th><Th>Transporter</Th><Th>Start Date</Th><Th>End Date</Th>
-            {roles.isFinanceVisible && <><Th>Amount</Th><Th>Payment</Th></>}
+            <Th>Trip ID</Th><Th>Route</Th><Th>Status</Th><Th>Driver</Th><Th>Vehicle</Th><Th>Transporter</Th><Th>Start Date</Th>
+            {roles.isFinanceVisible && <><Th>Amount</Th><Th>Payment Status</Th></>}
           </tr></thead>
-          <tbody>{paginated.map(t => (
+          <tbody>
+            {filtered.length === 0 ? (
+              <tr><td colSpan="11" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>No live trips found for this company.</td></tr>
+            ) : paginated.map(t => (
             <tr key={t.id} style={{ transition:'background 0.1s' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>
-              <Td><TripLink id={t.id}/></Td><Td>{t.pickup}</Td><Td>{t.drop}</Td><Td><Badge status={t.status}/></Td>
-              <Td>{t.driver}</Td><Td style={{fontSize:'12px',color:'var(--text-muted)'}}>{t.vehicle}</Td><Td>{t.transporter}</Td><Td>{t.startDate}</Td><Td>{t.endDate}</Td>
-              {roles.isFinanceVisible && <><Td style={{fontWeight:'600'}}>{t.amount}</Td><Td><Badge status={t.paymentStatus}/></Td></>}
+              <Td><TripLink id={t.id}/></Td><Td>{t.route}</Td><Td><Badge status={t.status}/></Td>
+              <Td>{t.driver}</Td><Td style={{fontSize:'12px',color:'var(--text-muted)'}}>{t.vehicle}</Td><Td>{t.transporter}</Td><Td>{t.tripDate}</Td>
+              {roles.isFinanceVisible && <><Td style={{fontWeight:'600'}}>{t.amount}</Td><Td><Badge status={t.payStatus || 'Pending'}/></Td></>}
             </tr>
           ))}</tbody>
         </table>
@@ -282,6 +307,7 @@ const TripHistoryTab = ({ d, roles }) => {
     </>
   );
 };
+
 
 /* ===== TAB: KYC DETAILS ===== */
 const KYCDetailsTab = ({ d }) => {
@@ -370,16 +396,37 @@ const KYCDetailsTab = ({ d }) => {
 const FinanceTab = ({ d, roles }) => {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
-  const filtered = mockTransactions.filter(t => !search || t.id.toLowerCase().includes(search.toLowerCase()) || t.type.toLowerCase().includes(search.toLowerCase()));
+  const [invoices, setInvoices] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchInvoices = async () => {
+      setLoading(true);
+      try {
+        const data = await transactionService.getInvoicesByEntity('company', d.id);
+        setInvoices(data);
+      } catch (err) {
+        console.error('Error fetching company invoices:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (d.id) fetchInvoices();
+  }, [d.id]);
+
+  const filtered = invoices.filter(t => !search || t.id.toLowerCase().includes(search.toLowerCase()));
   const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const paginated = filtered.slice((page-1)*PER_PAGE, page*PER_PAGE);
+
+  if (loading) return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '60px', color: 'var(--text-muted)', gap: '10px' }}><Loader2 className="animate-spin" size={20} /> Accessing Billing System...</div>;
+
   return (
     <>
       <div style={{ display:'flex', gap:'12px', padding:'20px 28px', flexWrap:'wrap' }}>
-        <StatCard icon="📊" label="Total Spent" value="₹8,47,120"/>
-        <StatCard icon="🔒" label="Escrow Held" value="₹42,354" accent="#D97706"/>
-        <StatCard icon="💵" label="Total Loaded" value="₹12,00,000" accent="#16A34A"/>
-        <StatCard icon="↩️" label="Total Refunds" value="₹15,200" accent="#7C3AED"/>
+        <StatCard icon="📊" label="Total Invoiced" value={`₹${invoices.reduce((sum, inv) => sum + (parseFloat(inv.amount.replace(/[₹,]/g,'')) || 0), 0).toLocaleString('en-IN')}`}/>
+        <StatCard icon="🔒" label="Escrow Held" value="₹0" accent="#D97706"/>
+        <StatCard icon="💵" label="Paid" value={`₹${invoices.filter(i=>i.status==='Paid').reduce((sum, inv) => sum + (parseFloat(inv.amount.replace(/[₹,]/g,'')) || 0), 0).toLocaleString('en-IN')}`} accent="#16A34A"/>
+        <StatCard icon="↩️" label="Total Refunds" value="₹0" accent="#7C3AED"/>
       </div>
       <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px 28px', borderBottom:'1px solid var(--border-light)', borderTop:'1px solid var(--border-light)', flexWrap:'wrap', gap:'12px' }}>
         <SmallBtn icon={<Download size={13}/>} label="Export Statements"/>
@@ -387,18 +434,28 @@ const FinanceTab = ({ d, roles }) => {
       </div>
       <div style={{ overflowX:'auto', WebkitOverflowScrolling: 'touch' }}>
         <table style={{ width:'100%', borderCollapse:'collapse', minWidth:'1100px' }}>
-          <thead><tr><Th>Txn ID</Th><Th>Date & Time</Th><Th>Type</Th><Th>Amount</Th><Th>Trip ID</Th><Th>Method</Th><Th>Gateway Ref</Th><Th>Status</Th><Th>Failure Reason</Th></tr></thead>
-          <tbody>{paginated.map(t => (
-            <tr key={t.id} style={{ transition:'background 0.1s' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>
-              <Td style={{fontWeight:'600',color:'var(--text-main)'}}>{t.id}</Td><Td style={{fontSize:'12px'}}>{t.date}</Td><Td>{t.type}</Td><Td style={{fontWeight:'700'}}>{t.amount}</Td><Td><TripLink id={t.tripId}/></Td><Td>{t.method}</Td><Td style={{fontSize:'11px',color:'var(--text-lighter)'}}>{t.gatewayRef}</Td><Td><Badge status={t.status}/></Td><Td style={{color:t.failureReason?'#DC2626':'var(--text-lighter)'}}>{t.failureReason||'—'}</Td>
-            </tr>
-          ))}</tbody>
+          <thead><tr><Th>Invoice ID</Th><Th>Amount</Th><Th>Platform Fee</Th><Th>Trip ID</Th><Th>Status</Th><Th>Actions</Th></tr></thead>
+          <tbody>
+            {filtered.length === 0 ? (
+              <tr><td colSpan="6" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>No live invoices found for this company.</td></tr>
+            ) : paginated.map(inv => (
+              <tr key={inv.id} style={{ transition:'background 0.1s' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>
+                <Td style={{fontWeight:'600',color:'var(--text-main)'}}>{inv.id}</Td>
+                <Td style={{fontWeight:'700'}}>{inv.amount}</Td>
+                <Td style={{color:'var(--text-muted)'}}>{inv.platformFee}</Td>
+                <Td><TripLink id={inv.tripId}/></Td>
+                <Td><Badge status={inv.status}/></Td>
+                <Td><SmallBtn icon={<Download size={12}/>} label="PDF" primary/></Td>
+              </tr>
+            ))}
+          </tbody>
         </table>
       </div>
       <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} totalItems={filtered.length}/>
     </>
   );
 };
+
 
 /* ===== TAB: TRIP TEMPLATES ===== */
 const TripTemplatesTab = ({ d, roles }) => {

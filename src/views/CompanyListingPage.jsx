@@ -1,5 +1,6 @@
 import DatePicker from '../components/DatePicker';
-import { supabase } from '../lib/supabaseClient';
+import * as companyService from '../services/companyService';
+
 
 const STAT_OPTIONS = ['Total Companies', 'Active Companies', 'Inactive Companies', 'Suspended Companies', 'Total Trips', 'Avg Rating', 'New This Month', 'Verified Companies'];
 
@@ -52,28 +53,7 @@ const CompanyListingPage = ({ onOpenCompany, userRole = 'superadmin' }) => {
   const fetchCompanies = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
-        .from('companies')
-        .select('*')
-        .order('name', { ascending: true });
-
-      if (error) throw error;
-
-      // Map DB fields to UI fields
-      const mappedData = data.map(c => ({
-        ...c,
-        businessName: c.name,
-        contactPhone: c.phone,
-        contactPerson: c.contact_person,
-        contactEmail: c.contact_email,
-        totalTrips: c.total_trips,
-        avgRating: parseFloat(c.avg_rating || 0),
-        kycStatus: c.kyc_status,
-        accountStatus: c.account_status,
-        createdDate: new Date(c.created_at),
-        lastActiveOn: new Date(c.last_active_at)
-      }));
-
+      const mappedData = await companyService.getCompanies();
       setCompanies(mappedData);
     } catch (err) {
       console.error('Error fetching companies:', err);

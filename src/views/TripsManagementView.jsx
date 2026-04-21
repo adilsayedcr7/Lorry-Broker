@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Search, ChevronDown, Download, Clock, MapPin, Truck, AlertTriangle, ShieldAlert, Edit3, ArrowUpDown, ArrowUp, ArrowDown, X, DollarSign, Filter, Save, ToggleLeft, ToggleRight } from 'lucide-react';
-import { supabase } from '../lib/supabaseClient';
+import * as tripService from '../services/tripService';
+
 
 /* ===== CONSTANTS ===== */
 const STATUSES = ['Active', 'Completed', 'Cancelled', 'Stuck / Delayed', 'Payment Pending', 'Unassigned'];
@@ -41,32 +42,7 @@ const TripsManagementView = ({ onOpenTrip }) => {
   const fetchTrips = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
-        .from('trips')
-        .select(`
-          *,
-          loads(source, destination, cargo_type),
-          drivers(name, vehicle_number),
-          transporters(name),
-          companies(name)
-        `)
-        .order('start_date', { ascending: false });
-
-      if (error) throw error;
-
-      const mappedData = data.map(t => ({
-        ...t,
-        route: t.loads ? `${t.loads.source} → ${t.loads.destination}` : 'Unknown Route',
-        company: t.companies?.name || 'Unknown',
-        transporter: t.transporters?.name || '—',
-        driver: t.drivers?.name || '—',
-        vehicle: t.drivers?.vehicle_number || '—',
-        startDate: new Date(t.start_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
-        startDateRaw: new Date(t.start_date),
-        amount: parseFloat(t.amount || 0),
-        payStatus: t.payment_status
-      }));
-
+      const mappedData = await tripService.getTrips();
       setTripsList(mappedData);
     } catch (err) {
       console.error('Error fetching trips:', err);

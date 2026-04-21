@@ -1,5 +1,8 @@
-import React, { useState } from 'react';
-import { Star, Download, Plus, Edit3, Eye, Trash2, ChevronLeft, ChevronRight, Search, Clock, Shield, CheckCircle, XCircle, Users, Award, CreditCard, Flag, EyeOff, FileText, RefreshCw, AlertTriangle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Star, Download, Plus, Edit3, Eye, Trash2, ChevronLeft, ChevronRight, Search, Clock, Shield, CheckCircle, XCircle, Users, Award, CreditCard, Flag, EyeOff, FileText, RefreshCw, AlertTriangle, Loader2 } from 'lucide-react';
+import * as tripService from '../services/tripService';
+import * as transactionService from '../services/transactionService';
+
 import UserPanel from '../components/UserPanel';
 import ConfirmationModal from '../components/ConfirmationModal';
 
@@ -185,18 +188,47 @@ const VehicleTab = ({d,roles}) => (
 
 /* TAB: TRIPS */
 const TripsTab = ({d,roles}) => {
-  const [page,setPage]=useState(1);const [search,setSearch]=useState('');
-  const filtered=mockTrips.filter(t=>!search||t.id.toLowerCase().includes(search.toLowerCase())||t.company.toLowerCase().includes(search.toLowerCase()));
-  const tp=Math.max(1,Math.ceil(filtered.length/PER_PAGE));const pg=filtered.slice((page-1)*PER_PAGE,page*PER_PAGE);
-  return (<><div style={{display:'flex',gap:'12px',padding:'20px 28px',flexWrap:'wrap'}}>
-    <StatCard icon="📦" label="Total Trips" value="120"/><StatCard icon="🟡" label="Active" value="3" accent="#D97706"/><StatCard icon="✅" label="Completed" value="110" accent="#16A34A"/><StatCard icon="❌" label="Cancelled" value="7" accent="#DC2626"/>
-  </div>
-  <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 28px',borderBottom:'1px solid var(--border-light)',borderTop:'1px solid var(--border-light)',flexWrap:'wrap',gap:'12px'}}><span style={{fontSize:'13px',color:'var(--text-muted)'}}>{filtered.length} trips</span><SearchInput value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search trips..."/></div>
-  <div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'1200px'}}><thead><tr><Th>Trip ID</Th><Th>Transporter</Th><Th>Company</Th><Th>Route</Th><Th>Vehicle</Th><Th>Trip Date</Th><Th>Delivery</Th>{roles.isFinanceVisible&&<><Th>Amount</Th><Th>Wallet Paid</Th></>}<Th>Status</Th><Th>POD</Th><Th>Rating</Th></tr></thead>
-    <tbody>{pg.map(t=>(<TR key={t.id}><Td><Link id={t.id}/></Td><Td style={{fontSize:'12px',color:'var(--text-muted)'}}>{t.transporter}</Td><Td>{t.company}</Td><Td>{t.route}</Td><Td style={{fontSize:'12px'}}>{t.vehicle}</Td><Td>{t.tripDate}</Td><Td>{t.deliveryDate}</Td>
-      {roles.isFinanceVisible&&<><Td style={{fontWeight:'600'}}>{t.amount}</Td><Td style={{fontWeight:'500'}}>{t.walletPaid}</Td></>}<Td><Badge status={t.status}/></Td><Td><Badge status={t.pod}/></Td><Td>{t.rating}</Td></TR>))}</tbody>
-  </table></div><Pagination currentPage={page} totalPages={tp} onPageChange={setPage} totalItems={filtered.length}/></>);
+  const [page,setPage]=useState(1);
+  const [search,setSearch]=useState('');
+  const [trips, setTrips] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchTrips = async () => {
+      setLoading(true);
+      try {
+        const data = await tripService.getTripsByEntity('driver', d.id);
+        setTrips(data);
+      } catch (err) {
+        console.error('Error fetching driver trips:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (d.id) fetchTrips();
+  }, [d.id]);
+
+  const filtered = trips.filter(t => !search || t.id.toLowerCase().includes(search.toLowerCase()) || t.company.toLowerCase().includes(search.toLowerCase()));
+  const tp = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const pg = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+
+  if (loading) return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '60px', color: 'var(--text-muted)', gap: '10px' }}><Loader2 className="animate-spin" size={20} /> Loading Assignment History...</div>;
+
+  return (<>
+    <div style={{display:'flex',gap:'12px',padding:'20px 28px',flexWrap:'wrap'}}>
+      <StatCard icon="📦" label="Total Trips" value={trips.length}/><StatCard icon="🟡" label="Active" value={trips.filter(t=>t.status==='Active').length} accent="#D97706"/><StatCard icon="✅" label="Completed" value={trips.filter(t=>t.status==='Completed').length} accent="#16A34A"/><StatCard icon="❌" label="Cancelled" value={trips.filter(t=>t.status==='Cancelled').length} accent="#DC2626"/>
+    </div>
+    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 28px',borderBottom:'1px solid var(--border-light)',borderTop:'1px solid var(--border-light)',flexWrap:'wrap',gap:'12px'}}><span style={{fontSize:'13px',color:'var(--text-muted)'}}>{filtered.length} trips</span><SearchInput value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search trips..."/></div>
+    <div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'1200px'}}><thead><tr><Th>Trip ID</Th><Th>Transporter</Th><Th>Company</Th><Th>Route</Th><Th>Vehicle</Th><Th>Trip Date</Th><Th>Delivery</Th>{roles.isFinanceVisible&&<><Th>Amount</Th><Th>Wallet Paid</Th></>}<Th>Status</Th><Th>POD</Th><Th>Rating</Th></tr></thead>
+      <tbody>
+        {filtered.length === 0 ? (
+          <tr><td colSpan="11" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>No live trip history found for this driver.</td></tr>
+        ) : pg.map(t=>(<TR key={t.id}><Td><Link id={t.id}/></Td><Td style={{fontSize:'12px',color:'var(--text-muted)'}}>{t.transporter}</Td><Td>{t.company}</Td><Td>{t.route}</Td><Td style={{fontSize:'12px'}}>{t.vehicle}</Td><Td>{t.tripDate}</Td><Td>{t.deliveryDate}</Td>
+        {roles.isFinanceVisible&&<><Td style={{fontWeight:'600'}}>{t.amount}</Td><Td style={{fontWeight:'500'}}>{t.amount}</Td></>}<Td><Badge status={t.status}/></Td><Td><Badge status={t.pod || 'No'}/></Td><Td>{t.rating || '—'}</Td></TR>))}
+      </tbody>
+    </table></div><Pagination currentPage={page} totalPages={tp} onPageChange={setPage} totalItems={filtered.length}/></>);
 };
+
 
 /* TAB: BANK ACCOUNT */
 const BankTab = ({d,roles}) => {
@@ -289,14 +321,42 @@ const TicketsTab = ({d,roles}) => {
 /* TAB: WALLET */
 const WalletTab = ({d,roles}) => {
   if (!roles.isFinanceVisible && !roles.isSuperAdmin) return <div style={{padding:'60px',textAlign:'center'}}><CreditCard size={24} color="var(--text-lighter)" style={{marginBottom:'12px'}}/><div style={{fontSize:'14px',color:'var(--text-lighter)'}}>You do not have permission to view wallet.</div></div>;
-  const [page,setPage]=useState(1);const [search,setSearch]=useState('');
-  const filtered=mockTxns.filter(t=>!search||t.id.toLowerCase().includes(search.toLowerCase()));
-  const tp=Math.max(1,Math.ceil(filtered.length/PER_PAGE));const pg=filtered.slice((page-1)*PER_PAGE,page*PER_PAGE);
+  const [page,setPage]=useState(1);
+  const [search,setSearch]=useState('');
+  const [txns, setTxns] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchTxns = async () => {
+      setLoading(true);
+      try {
+        const data = await transactionService.getTransactionsByEntity('driver', d.id);
+        setTxns(data);
+      } catch (err) {
+        console.error('Error fetching driver wallet:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (d.id) fetchTxns();
+  }, [d.id]);
+
+  const filtered = txns.filter(t => !search || t.id.toLowerCase().includes(search.toLowerCase()));
+  const tp = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const pg = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+
+  if (loading) return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '60px', color: 'var(--text-muted)', gap: '10px' }}><Loader2 className="animate-spin" size={20} /> Fetching Wallet History...</div>;
+
   return (<><div style={{display:'flex',gap:'12px',padding:'20px 28px',flexWrap:'wrap'}}>
     <StatCard icon="💰" label="Wallet Balance" value="₹42,300"/><StatCard icon="📥" label="Total Credited" value="₹3,85,000" accent="#16A34A"/><StatCard icon="📤" label="Total Withdrawn" value="₹3,42,700" accent="#D97706"/><StatCard icon="⏳" label="Pending Withdrawal" value="₹8,500" accent="#EA580C"/>
   </div>
   <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 28px',borderBottom:'1px solid var(--border-light)',borderTop:'1px solid var(--border-light)',flexWrap:'wrap',gap:'12px'}}><span style={{fontSize:'13px',color:'var(--text-muted)'}}>{filtered.length} transactions</span><SearchInput value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search transactions..."/></div>
   <div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'900px'}}><thead><tr><Th>Txn ID</Th><Th>Type</Th><Th>Amount</Th><Th>Trip ID</Th><Th>Date</Th><Th>Status</Th><Th>Bank Ref</Th></tr></thead>
-    <tbody>{pg.map(t=>(<TR key={t.id}><Td style={{fontWeight:'600'}}>{t.id}</Td><Td><Badge status={t.type}/></Td><Td style={{fontWeight:'700'}}>{t.amount}</Td><Td>{t.tripId?<Link id={t.tripId}/>:'—'}</Td><Td>{t.date}</Td><Td><Badge status={t.status}/></Td><Td style={{fontSize:'11px',color:'var(--text-lighter)'}}>{t.bankRef||'—'}</Td></TR>))}</tbody>
+    <tbody>
+      {filtered.length === 0 ? (
+        <tr><td colSpan="7" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>No wallet transactions found.</td></tr>
+      ) : pg.map(t=>(<TR key={t.id}><Td style={{fontWeight:'600'}}>{t.id}</Td><Td><Badge status={t.type}/></Td><Td style={{fontWeight:'700'}}>{t.amount}</Td><Td>{t.tripId?<Link id={t.tripId}/>:'—'}</Td><Td>{t.date}</Td><Td><Badge status={t.status}/></Td><Td style={{fontSize:'11px',color:'var(--text-lighter)'}}>{t.bankRef||'—'}</Td></TR>))}
+    </tbody>
   </table></div><Pagination currentPage={page} totalPages={tp} onPageChange={setPage} totalItems={filtered.length}/></>);
 };
+

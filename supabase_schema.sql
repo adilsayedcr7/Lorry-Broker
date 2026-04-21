@@ -128,3 +128,35 @@ INSERT INTO trips (id, load_id, driver_id, transporter_id, company_id, status, a
 VALUES 
   ('TRP-500001', 'LOD-800002', (SELECT id FROM drivers WHERE name='Amit Singh'), '11111111-1111-1111-1111-111111111111', '44444444-4444-4444-4444-444444444444', 'Active', 55000, 'Pending'),
   ('TRP-500002', 'LOD-800001', NULL, NULL, '33333333-3333-3333-3333-333333333333', 'Unassigned', 32000, 'Pending');
+
+-- 6. TRANSACTIONS
+CREATE TABLE transactions (
+  id TEXT PRIMARY KEY,
+  trip_id TEXT REFERENCES trips(id) ON DELETE SET NULL,
+  transporter_id UUID REFERENCES transporters(id) ON DELETE CASCADE,
+  driver_id UUID REFERENCES drivers(id) ON DELETE SET NULL,
+  type TEXT CHECK (type IN ('Advance', 'Final Settlement', 'Refund', 'Payout', 'Advance Credit', 'Final Credit', 'Withdrawal')),
+  amount DECIMAL(15, 2) NOT NULL,
+  status TEXT DEFAULT 'Pending' CHECK (status IN ('Success', 'Pending', 'Failed')),
+  bank_ref TEXT,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- 7. INVOICES
+CREATE TABLE invoices (
+  id TEXT PRIMARY KEY,
+  trip_id TEXT REFERENCES trips(id) ON DELETE SET NULL,
+  transporter_id UUID REFERENCES transporters(id) ON DELETE CASCADE,
+  company_id UUID REFERENCES companies(id) ON DELETE CASCADE,
+  amount DECIMAL(15, 2) NOT NULL,
+  platform_fee DECIMAL(15, 2) NOT NULL,
+  status TEXT DEFAULT 'Pending' CHECK (status IN ('Paid', 'Pending', 'Overdue')),
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Seed Transactions
+INSERT INTO transactions (id, trip_id, transporter_id, type, amount, status)
+VALUES 
+  ('TXN-800001', 'TRP-500001', '11111111-1111-1111-1111-111111111111', 'Advance', 20000, 'Success'),
+  ('TXN-800002', 'TRP-500001', '11111111-1111-1111-1111-111111111111', 'Final Settlement', 35000, 'Pending');
+

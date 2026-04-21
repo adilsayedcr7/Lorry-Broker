@@ -1,5 +1,6 @@
 import DatePicker from '../components/DatePicker';
-import { supabase } from '../lib/supabaseClient';
+import * as driverService from '../services/driverService';
+
 
 const STAT_OPTIONS = ['Total Drivers', 'Active Drivers', 'Inactive Drivers', 'Suspended Drivers', 'Blocked Drivers', 'Avg Rating', 'New This Month', 'Verified Drivers'];
 const STATUSES = ['Active', 'Inactive', 'Suspended', 'Blocked', 'Pending'];
@@ -42,24 +43,7 @@ const DriverListingPage = ({ onOpenDriver, onOpenTransporter }) => {
   const fetchDrivers = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
-        .from('drivers')
-        .select('*, transporters(name)')
-        .order('name', { ascending: true });
-
-      if (error) throw error;
-
-      const mappedData = data.map(d => ({
-        ...d,
-        transporter: d.transporters?.name || 'Independent',
-        totalTrips: d.total_trips,
-        rating: parseFloat(d.rating || 0).toFixed(1),
-        status: d.account_status,
-        createdDate: new Date(d.created_at),
-        lastActiveOn: new Date(d.last_active_at),
-        dlExpiry: d.dl_expiry_status
-      }));
-
+      const mappedData = await driverService.getDrivers();
       setDrivers(mappedData);
     } catch (err) {
       console.error('Error fetching drivers:', err);

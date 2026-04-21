@@ -1,5 +1,10 @@
-import React, { useState } from 'react';
-import { Star, Download, Plus, Edit3, Eye, EyeOff, Flag, FileText, AlertTriangle, Trash2, ChevronLeft, ChevronRight, Search, Calendar, Clock, Shield, CheckCircle, XCircle, MapPin, Users, Truck, Award, Bell } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Star, Download, Plus, Edit3, Eye, EyeOff, Flag, FileText, AlertTriangle, Trash2, ChevronLeft, ChevronRight, Search, Calendar, Clock, Shield, CheckCircle, XCircle, MapPin, Users, Truck, Award, Bell, Loader2 } from 'lucide-react';
+import * as tripService from '../services/tripService';
+import * as transactionService from '../services/transactionService';
+import * as driverService from '../services/driverService';
+import * as loadService from '../services/loadService';
+
 import UserPanel from '../components/UserPanel';
 import ConfirmationModal from '../components/ConfirmationModal';
 
@@ -208,49 +213,133 @@ const VehiclesTab = ({d,roles}) => {
 
 /* ===== TAB 4: DRIVERS ===== */
 const DriversTab = ({d,roles}) => {
-  const [page,setPage]=useState(1);const tp=Math.max(1,Math.ceil(mockDrivers.length/PER_PAGE));const pg=mockDrivers.slice((page-1)*PER_PAGE,page*PER_PAGE);
+  const [page,setPage]=useState(1);
+  const [drivers, setDrivers] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchDrivers = async () => {
+      setLoading(true);
+      try {
+        const data = await driverService.getDriversByEntity('transporter', d.id);
+        setDrivers(data);
+      } catch (err) {
+        console.error('Error fetching drivers:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (d.id) fetchDrivers();
+  }, [d.id]);
+
+  const tp=Math.max(1,Math.ceil(drivers.length/PER_PAGE));
+  const pg=drivers.slice((page-1)*PER_PAGE,page*PER_PAGE);
+
+  if (loading) return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '60px', color: 'var(--text-muted)', gap: '10px' }}><Loader2 className="animate-spin" size={20} /> Retrieving Personnel...</div>;
+
   return (<>
     <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 28px',borderBottom:'1px solid var(--border-light)'}}>
-      <span style={{fontSize:'13px',color:'var(--text-muted)'}}>{mockDrivers.length} drivers registered</span></div>
+      <span style={{fontSize:'13px',color:'var(--text-muted)'}}>{drivers.length} drivers registered</span></div>
     <div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'1100px'}}><thead><tr><Th>Driver Name</Th><Th>Mobile</Th><Th>Assigned Vehicle</Th><Th>DL Number</Th><Th>DL Expiry</Th><Th>Rating</Th><Th>Status</Th>{roles.isHelpdeskOrAbove&&<><Th>Aadhaar</Th><Th>DL Verified</Th></>}<Th>Actions</Th></tr></thead>
-      <tbody>{pg.map((dr,i)=>(<TR key={i}><Td style={{fontWeight:'500'}}>{dr.name}</Td><Td>{dr.mobile}</Td><Td style={{fontSize:'12px',color:'var(--text-muted)'}}>{dr.vehicle}</Td><Td>{dr.dlNo}</Td>
+      <tbody>
+        {drivers.length === 0 ? (
+          <tr><td colSpan="10" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>No drivers found for this transporter.</td></tr>
+        ) : pg.map((dr,i)=>(<TR key={i}><Td style={{fontWeight:'500'}}>{dr.name}</Td><Td>{dr.mobile}</Td><Td style={{fontSize:'12px',color:'var(--text-muted)'}}>{dr.vehicle}</Td><Td>{dr.dlNo}</Td>
         <Td><Badge status={dr.dlExpiry==='Expired'?'Expired':dr.dlExpiry==='Near Expiry'?'Pending':'Active'}/></Td>
         <Td><div style={{display:'flex',alignItems:'center',gap:'3px'}}><Star size={12} color="var(--semantic-warning-text)" fill="var(--semantic-warning-text)"/>{dr.rating}</div></Td><Td><Badge status={dr.status}/></Td>
         {roles.isHelpdeskOrAbove&&<><Td><Badge status={dr.aadhaarVerified?'Verified':'Pending'}/></Td><Td><Badge status={dr.dlVerified?'Verified':'Pending'}/></Td></>}
-        <Td><div style={{display:'flex',gap:'6px'}}><Btn icon={<Eye size={12}/>} label="DL" primary/>{roles.isAdminOrAbove&&<Btn icon={<Eye size={12}/>} label="Aadhaar"/>}</div></Td></TR>))}</tbody>
+        <Td><div style={{display:'flex',gap:'6px'}}><Btn icon={<Eye size={12}/>} label="DL" primary/>{roles.isAdminOrAbove&&<Btn icon={<Eye size={12}/>} label="Aadhaar"/>}</div></Td></TR>))}
+      </tbody>
     </table></div>
-    <Pagination currentPage={page} totalPages={tp} onPageChange={setPage} totalItems={mockDrivers.length}/>
+    <Pagination currentPage={page} totalPages={tp} onPageChange={setPage} totalItems={drivers.length}/>
   </>);
 };
 
+
 /* ===== TAB 5: TRIPS ===== */
 const TripsTab = ({d,roles}) => {
-  const [page,setPage]=useState(1);const [search,setSearch]=useState('');
-  const filtered=mockTrips.filter(t=>!search||t.id.toLowerCase().includes(search.toLowerCase())||t.company.toLowerCase().includes(search.toLowerCase()));
-  const tp=Math.max(1,Math.ceil(filtered.length/PER_PAGE));const pg=filtered.slice((page-1)*PER_PAGE,page*PER_PAGE);
+  const [page,setPage]=useState(1);
+  const [search,setSearch]=useState('');
+  const [trips, setTrips] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchTrips = async () => {
+      setLoading(true);
+      try {
+        const data = await tripService.getTripsByEntity('transporter', d.id);
+        setTrips(data);
+      } catch (err) {
+        console.error('Error fetching trips:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (d.id) fetchTrips();
+  }, [d.id]);
+
+  const filtered = trips.filter(t => !search || t.id.toLowerCase().includes(search.toLowerCase()) || t.company.toLowerCase().includes(search.toLowerCase()));
+  const tp = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const pg = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+
+  if (loading) return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '60px', color: 'var(--text-muted)', gap: '10px' }}><Loader2 className="animate-spin" size={20} /> Synchronizing with Supabase...</div>;
+
   return (<>
     <div style={{display:'flex',gap:'12px',padding:'20px 28px',flexWrap:'wrap'}}>
-      <StatCard icon="📦" label="Total Trips" value="156"/><StatCard icon="🟡" label="Active" value="8" accent="var(--semantic-warning-text)"/><StatCard icon="✅" label="Completed" value="138" accent="var(--semantic-success-text)"/><StatCard icon="❌" label="Cancelled" value="7" accent="var(--semantic-error-text)"/>
-      {roles.isManagerOrAbove&&<StatCard icon="👻" label="Orphan" value="3" accent="var(--primary-blue)"/>}
+      <StatCard icon="📦" label="Total Trips" value={trips.length}/><StatCard icon="🟡" label="Active" value={trips.filter(t=>t.status==='Active').length} accent="var(--semantic-warning-text)"/><StatCard icon="✅" label="Completed" value={trips.filter(t=>t.status==='Completed').length} accent="var(--semantic-success-text)"/><StatCard icon="❌" label="Cancelled" value={trips.filter(t=>t.status==='Cancelled').length} accent="var(--semantic-error-text)"/>
+      {roles.isManagerOrAbove&&<StatCard icon="👻" label="Orphan" value={trips.filter(t=>t.status==='Unassigned').length} accent="var(--primary-blue)"/>}
     </div>
     <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 28px',borderBottom:'1px solid var(--border-light)',borderTop:'1px solid var(--border-light)',flexWrap:'wrap',gap:'12px'}}>
       <span style={{fontSize:'13px',color:'var(--text-muted)'}}>{filtered.length} trips</span>
       <SearchInput value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search trips..."/>
     </div>
     <div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'1100px'}}><thead><tr><Th>Trip ID</Th><Th>Driver</Th><Th>Vehicle</Th><Th>Company (Shipper)</Th><Th>Route</Th><Th>Date</Th>{roles.isFinanceVisible&&<><Th>Amount</Th><Th>Payment</Th></>}<Th>Status</Th></tr></thead>
-      <tbody>{pg.map(t=>(<TR key={t.id}><Td><Link id={t.id}/></Td><Td>{t.driver}</Td><Td style={{fontSize:'12px',color:'var(--text-muted)'}}>{t.vehicle}</Td><Td>{t.company}</Td><Td>{t.route}</Td><Td>{t.date}</Td>
-        {roles.isFinanceVisible&&<><Td style={{fontWeight:'600'}}>{t.amount}</Td><Td><Badge status={t.payStatus}/></Td></>}<Td><Badge status={t.status}/></Td></TR>))}</tbody>
+      <tbody>
+        {filtered.length === 0 ? (
+          <tr><td colSpan="8" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>No live trips found for this transporter.</td></tr>
+        ) : pg.map(t=>(<TR key={t.id}><Td><Link id={t.id}/></Td><Td>{t.driver}</Td><Td style={{fontSize:'12px',color:'var(--text-muted)'}}>{t.vehicle}</Td><Td>{t.company}</Td><Td>{t.route}</Td><Td>{t.tripDate}</Td>
+        {roles.isFinanceVisible&&<><Td style={{fontWeight:'600'}}>{t.amount}</Td><Td><Badge status={t.payStatus}/></Td></>}<Td><Badge status={t.status}/></Td></TR>))}
+      </tbody>
     </table></div>
     <Pagination currentPage={page} totalPages={tp} onPageChange={setPage} totalItems={filtered.length}/>
   </>);
 };
 
+
 /* ===== TAB 6: EARNINGS & FINANCE ===== */
 const EarningsTab = ({d,roles}) => {
-  const [page,setPage]=useState(1);const [search,setSearch]=useState('');const [view,setView]=useState('transactions');
-  const fTxn=mockTxns.filter(t=>!search||t.id.toLowerCase().includes(search.toLowerCase()));
-  const fInv=mockInvoices.filter(inv=>!search||inv.id.toLowerCase().includes(search.toLowerCase()));
-  const items=view==='transactions'?fTxn:fInv;const tp=Math.max(1,Math.ceil(items.length/PER_PAGE));const pg=items.slice((page-1)*PER_PAGE,page*PER_PAGE);
+  const [page,setPage]=useState(1);
+  const [search,setSearch]=useState('');
+  const [view,setView]=useState('transactions');
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        if (view === 'transactions') {
+          const txns = await transactionService.getTransactionsByEntity('transporter', d.id);
+          setData(txns);
+        } else {
+          const invs = await transactionService.getInvoicesByEntity('transporter', d.id);
+          setData(invs);
+        }
+      } catch (err) {
+        console.error('Error fetching financial data:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (d.id) fetchData();
+  }, [d.id, view]);
+
+  const filtered = data.filter(item => !search || item.id.toLowerCase().includes(search.toLowerCase()));
+  const tp = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const pg = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+
+  if (loading) return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '60px', color: 'var(--text-muted)', gap: '10px' }}><Loader2 className="animate-spin" size={20} /> Accessing Ledger...</div>;
+
   return (<>
     <div style={{display:'flex',gap:'12px',padding:'20px 28px',flexWrap:'wrap'}}>
       <StatCard icon="💰" label="Wallet Balance" value="₹2,18,400"/><StatCard icon="📈" label="Total Earnings" value="₹12,45,000" accent="var(--semantic-success-text)"/>
@@ -265,14 +354,23 @@ const EarningsTab = ({d,roles}) => {
       <SearchInput value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder={`Search ${view}...`}/>
     </div>
     {view==='transactions'?(<div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'900px'}}><thead><tr><Th>Txn ID</Th><Th>Trip ID</Th><Th>Type</Th><Th>Amount</Th><Th>Date</Th><Th>Status</Th><Th>Bank Ref</Th></tr></thead>
-      <tbody>{pg.map(t=>(<TR key={t.id}><Td style={{fontWeight:'600'}}>{t.id}</Td><Td><Link id={t.tripId}/></Td><Td>{t.type}</Td><Td style={{fontWeight:'700'}}>{t.amount}</Td><Td>{t.date}</Td><Td><Badge status={t.status}/></Td><Td style={{fontSize:'11px',color:'var(--text-lighter)'}}>{t.bankRef||'—'}</Td></TR>))}</tbody>
+      <tbody>
+        {filtered.length === 0 ? (
+          <tr><td colSpan="7" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>No live transactions recorded.</td></tr>
+        ) : pg.map(t=>(<TR key={t.id}><Td style={{fontWeight:'600'}}>{t.id}</Td><Td><Link id={t.tripId}/></Td><Td>{t.type}</Td><Td style={{fontWeight:'700'}}>{t.amount}</Td><Td>{t.date}</Td><Td><Badge status={t.status}/></Td><Td style={{fontSize:'11px',color:'var(--text-lighter)'}}>{t.bankRef||'—'}</Td></TR>))}
+      </tbody>
     </table></div>):(<div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'800px'}}><thead><tr><Th>Invoice ID</Th><Th>Trip ID</Th><Th>Amount</Th><Th>Platform Fee</Th><Th>Status</Th><Th>Actions</Th></tr></thead>
-      <tbody>{pg.map(inv=>(<TR key={inv.id}><Td style={{fontWeight:'600'}}>{inv.id}</Td><Td><Link id={inv.tripId}/></Td><Td style={{fontWeight:'600'}}>{inv.amount}</Td><Td style={{color:'var(--text-muted)'}}>{inv.platformFee}</Td><Td><Badge status={inv.status}/></Td>
-        <Td><Btn icon={<Download size={12}/>} label="PDF" primary/></Td></TR>))}</tbody>
+      <tbody>
+        {filtered.length === 0 ? (
+          <tr><td colSpan="6" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>No live invoices found.</td></tr>
+        ) : pg.map(inv=>(<TR key={inv.id}><Td style={{fontWeight:'600'}}>{inv.id}</Td><Td><Link id={inv.tripId}/></Td><Td style={{fontWeight:'600'}}>{inv.amount}</Td><Td style={{color:'var(--text-muted)'}}>{inv.platformFee}</Td><Td><Badge status={inv.status}/></Td>
+        <Td><Btn icon={<Download size={12}/>} label="PDF" primary/></Td></TR>))}
+      </tbody>
     </table></div>)}
-    <Pagination currentPage={page} totalPages={tp} onPageChange={setPage} totalItems={items.length}/>
+    <Pagination currentPage={page} totalPages={tp} onPageChange={setPage} totalItems={filtered.length}/>
   </>);
 };
+
 
 /* ===== TAB 7: ADDRESS BOOK ===== */
 const AddressBookTab = ({d,roles}) => (

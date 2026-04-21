@@ -3,7 +3,8 @@ import { ListingTableLayout, TopFilterBar, PaginationStrip, StandardTable, Stand
 import { Plus, Filter, Search, ChevronDown, Edit3, Trash2, ArrowUpDown, ArrowUp, ArrowDown, X, Truck, Star } from 'lucide-react';
 import EditableStatCard from '../components/EditableStatCard';
 import DatePicker from '../components/DatePicker';
-import { supabase } from '../lib/supabaseClient';
+import * as transporterService from '../services/transporterService';
+
 
 const STAT_OPTIONS = ['Total Transporters', 'Active Transporters', 'Inactive Transporters', 'Suspended Transporters', 'Total Fleet', 'Avg Rating', 'New This Month', 'Verified Transporters'];
 
@@ -47,22 +48,7 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
   const fetchTransporters = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
-        .from('transporters')
-        .select('*');
-
-      if (error) throw error;
-
-      // Map DB fields to UI fields
-      const mappedData = data.map(t => ({
-        ...t,
-        contact: t.contact_person,
-        review: t.avg_rating,
-        status: t.account_status,
-        createdDate: new Date(t.created_at),
-        lastActiveOn: new Date(t.last_active_at)
-      }));
-
+      const mappedData = await transporterService.getTransporters();
       setTransporters(mappedData);
     } catch (err) {
       console.error('Error fetching transporters:', err);
