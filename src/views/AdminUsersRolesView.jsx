@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Shield, ShieldAlert, Lock, Search, 
   MoreVertical, Plus, BadgeCheck, ShieldCheck, Check, Info, Trash2,
@@ -9,14 +9,29 @@ import {
 import AddAdminUserPanel from '../components/AddAdminUserPanel';
 import AdminUserDetailPanel from '../components/AdminUserDetailPanel';
 import RBACMatrixPanel from '../components/RBACMatrixPanel';
+import { getAdminUsers } from '../services/adminUserService';
 
-const MOCK_EXTENDED_USERS = [
-  { id: 'SA-01', firstName: 'Adil', lastName: 'Sayed', name: 'Adil Sayed', username: 'adil_sayed', email: 'adil@ziptruck.com', role: 'Super Admin', status: 'Active', pwResetStatus: 'Normal', lastLogin: 'Right now', daysDormant: 0, createdDate: 'Jan 10, 2025', createdBy: 'System', mfaEnabled: true, permissionsCount: 13 },
-  { id: 'A-001', firstName: 'Sarah', lastName: 'Khan', name: 'Sarah Khan', username: 'sarah.admin', email: 'sarah.k@ziptruck.com', role: 'Admin', status: 'Active', pwResetStatus: 'Normal', lastLogin: '2h ago', daysDormant: 0, createdDate: 'Feb 14, 2025', createdBy: 'adil_sayed', mfaEnabled: true, permissionsCount: 12 },
-  { id: 'M-01', firstName: 'Vikram', lastName: 'Singh', name: 'Vikram Singh', username: 'vsingh_mgr', email: 'vikram.s@ziptruck.com', role: 'Manager', status: 'Active', pwResetStatus: 'Forced Pending', lastLogin: '14 days ago', daysDormant: 14, createdDate: 'Mar 01, 2025', createdBy: 'sarah.admin', mfaEnabled: false, permissionsCount: 8 },
-  { id: 'F-001', firstName: 'Manoj', lastName: 'Tiwari', name: 'Manoj Tiwari', username: 'manoj_fin', email: 'manoj.t@ziptruck.com', role: 'Finance', status: 'Inactive', pwResetStatus: 'Normal', lastLogin: '45 days ago', daysDormant: 45, createdDate: 'Feb 20, 2025', createdBy: 'sarah.admin', mfaEnabled: true, permissionsCount: 4 },
-  { id: 'H-001', firstName: 'Priya', lastName: 'Patel', name: 'Priya Patel', username: 'priya_help', email: 'priya.p@ziptruck.com', role: 'Help Desk', status: 'Locked', pwResetStatus: 'Normal', lastLogin: '3 days ago', daysDormant: 3, createdDate: 'Mar 15, 2025', createdBy: 'sarah.admin', mfaEnabled: true, permissionsCount: 2 }
-];
+function mapAdminUser(u) {
+  return {
+    id: u.id,
+    firstName: u.first_name || (u.full_name || '').split(' ')[0] || 'User',
+    lastName: u.last_name || (u.full_name || '').split(' ')[1] || '',
+    name: u.full_name || `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.username || 'Admin',
+    username: u.username || u.id,
+    email: u.email || '—',
+    role: u.role || 'Admin',
+    status: u.status || 'Active',
+    pwResetStatus: u.pw_reset_status || 'Normal',
+    lastLogin: u.last_login_at ? new Date(u.last_login_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Never',
+    daysDormant: u.days_dormant || 0,
+    createdDate: u.created_at ? new Date(u.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—',
+    createdBy: u.created_by || 'System',
+    mfaEnabled: u.mfa_enabled || false,
+    permissionsCount: u.permissions_count || 0,
+  };
+}
+
+
 
 const INITIAL_RBAC = [
   { id: 'r1', role: 'Help Desk', description: 'Can view and resolve user support tickets.', permissions: ['View Users', 'Manage Support Tickets', 'View Drivers'] },
@@ -27,10 +42,11 @@ const INITIAL_RBAC = [
 ];
 
 const AdminUsersRolesView = ({ userRole = 'Super Admin' }) => {
-  const [viewMode, setViewMode] = useState('directory'); // directory | rbac
+  const [viewMode, setViewMode] = useState('directory');
   
   // Listing State
-  const [users, setUsers] = useState(MOCK_EXTENDED_USERS);
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [isAddUserOpen, setIsAddUserOpen] = useState(false);
@@ -38,6 +54,21 @@ const AdminUsersRolesView = ({ userRole = 'Super Admin' }) => {
   
   // RBAC State
   const [roles, setRoles] = useState(INITIAL_RBAC);
+
+  useEffect(() => {
+    async function load() {
+      setLoading(true);
+      try {
+        const data = await getAdminUsers();
+        setUsers((data || []).map(mapAdminUser));
+      } catch (err) {
+        console.error('Admin users fetch error:', err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
+  }, []);
 
   const roleColors = {
     'Super Admin': '#8b5cf6', // purple

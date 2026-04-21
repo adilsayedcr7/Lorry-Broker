@@ -79,7 +79,7 @@ const TripsManagementView = ({ onOpenTrip }) => {
       return 0;
     });
     return result;
-  }, [activeTab, searchQuery, sortField, sortDir, blacklistFilter, modifiedFilter, statusFilter, companyFilter, transporterFilter, driverFilter, vehicleFilter, routeFilter, payStatusFilter, sosFilter]);
+  }, [tripsList, activeTab, searchQuery, sortField, sortDir, blacklistFilter, modifiedFilter, statusFilter, companyFilter, transporterFilter, driverFilter, vehicleFilter, routeFilter, payStatusFilter, sosFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filteredTrips.length / perPage));
   const paginated = filteredTrips.slice((currentPage - 1) * perPage, currentPage * perPage);
@@ -113,6 +113,11 @@ const TripsManagementView = ({ onOpenTrip }) => {
     { key: 'Payment Pending', label: 'Payment Pending', count: counts.payPending, extra: counts.payPendingAmt },
     { key: 'Unassigned', label: 'Unassigned', count: counts.unassigned },
   ];
+
+  /* Dynamic Filters from Data */
+  const uniqueCompanies = useMemo(() => [...new Set(tripsList.map(t => t.company))].sort(), [tripsList]);
+  const uniqueTransporters = useMemo(() => [...new Set(tripsList.map(t => t.transporter))].sort(), [tripsList]);
+  const uniqueDrivers = useMemo(() => [...new Set(tripsList.map(t => t.driver))].filter(d => d !== '—').sort(), [tripsList]);
 
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', minWidth: 0, height: '100%' }}>
@@ -149,9 +154,9 @@ const TripsManagementView = ({ onOpenTrip }) => {
           <FilterDropdown label="Blacklist" value={blacklistFilter} onChange={setBlacklistFilter} options={['Blacklisted','Non-blacklisted']} />
           <FilterDropdown label="Admin Modified" value={modifiedFilter} onChange={setModifiedFilter} options={['Modified','Not Modified']} />
           <FilterDropdown label="Status" value={statusFilter} onChange={setStatusFilter} options={STATUSES} />
-          <FilterDropdown label="Company" value={companyFilter} onChange={setCompanyFilter} options={COMPANIES} />
-          <FilterDropdown label="Transporter" value={transporterFilter} onChange={setTransporterFilter} options={TRANSPORTERS} />
-          <FilterDropdown label="Driver" value={driverFilter} onChange={setDriverFilter} options={DRIVERS} />
+          <FilterDropdown label="Company" value={companyFilter} onChange={setCompanyFilter} options={uniqueCompanies} />
+          <FilterDropdown label="Transporter" value={transporterFilter} onChange={setTransporterFilter} options={uniqueTransporters} />
+          <FilterDropdown label="Driver" value={driverFilter} onChange={setDriverFilter} options={uniqueDrivers} />
           <FilterDropdown label="Payment" value={payStatusFilter} onChange={setPayStatusFilter} options={PAY_STATUSES} />
           <button onClick={() => setSosFilter(!sosFilter)} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '7px 14px', borderRadius: '8px', border: sosFilter ? '1px solid #DC2626' : '1px solid var(--border-medium)', fontSize: '12px', fontWeight: sosFilter ? '600' : '500', color: sosFilter ? '#DC2626' : 'var(--text-muted)', backgroundColor: sosFilter ? '#FEF2F2' : 'var(--card-bg)', cursor: 'pointer' }}>
             🆘 SOS {sosFilter ? 'ON' : 'Off'}

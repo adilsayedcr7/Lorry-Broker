@@ -1,107 +1,20 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { 
-  BarChart4, SlidersHorizontal, Map, Flame, CalendarRange, 
-  Fuel, Search, Download, Filter, CheckCircle2, Clock, 
-  AlertTriangle, XCircle, ShieldAlert, DollarSign, ArrowRight,
-  ArrowUpRight, CornerDownRight, Settings2, Code, X, Activity, CreditCard
+  CheckCircle2, Clock, AlertTriangle, XCircle, Settings2, 
+  SlidersHorizontal, X, Map, Flame, CalendarRange, 
+  Fuel, Activity, Code, RefreshCw, CornerDownRight, 
+  ShieldAlert, Download, Search, Filter, ArrowUpRight 
 } from 'lucide-react';
-
-const MOCK_TRANSACTIONS = [
-  { 
-    id: 'TXN-9092', ref: 'TRP-99021', type: 'Final Settlement', amount: 48500, feeDeducted: 1500,
-    party: 'ABC Logistics', partyType: 'Company',
-    date: '24 Mar 2026, 14:00', status: 'Cleared',
-    method: 'Net Banking (NEFT)', gatewayRef: 'RZR_pay_4291x', errorCode: null, failReason: null,
-    initiatedBy: 'System Engine', onHoldReason: null,
-    payload: {
-      "gateway": "Razorpay",
-      "event": "transfer.processed",
-      "settlement_id": "setl_F3P2G2424",
-      "utr": "SBIN0221345991",
-      "fees": 0,
-      "tax": 0
-    },
-    auditLog: [
-      { time: '24 Mar 2026, 10:00', action: 'Transfer Initiated', by: 'System Engine' },
-      { time: '24 Mar 2026, 14:00', action: 'Bank Clearing Confirmed', by: 'Gateway Webhook' }
-    ]
-  },
-  { 
-    id: 'TXN-9093', ref: 'TRP-99022', type: 'Pending Settlement', amount: 12400, feeDeducted: 0,
-    party: 'Singh Transport', partyType: 'Transporter',
-    date: '24 Mar 2026, 09:15', status: 'Pending',
-    method: 'Wallet Credit', gatewayRef: 'INT_WLT_99', errorCode: null, failReason: null,
-    initiatedBy: 'Admin - Rajesh', onHoldReason: null, payload: null,
-    auditLog: [
-      { time: '24 Mar 2026, 09:15', action: 'Settlement Queued', by: 'Admin - Rajesh' }
-    ]
-  },
-  { 
-    id: 'TXN-9094', ref: 'TRP-99023', type: 'On-Hold Settlements', amount: 22100, feeDeducted: 0,
-    party: 'FastFreight Corp', partyType: 'Company',
-    date: '23 Mar 2026, 16:30', status: 'On-Hold',
-    method: 'Bank Transfer', gatewayRef: null, errorCode: null, failReason: null,
-    initiatedBy: 'System Risk Engine', onHoldReason: 'Fraud Flag: Irregular Invoice Signature', payload: null,
-    auditLog: [
-      { time: '23 Mar 2026, 16:30', action: 'Fraud Flag Raised (Risk Level: High)', by: 'System Risk Engine' },
-      { time: '23 Mar 2026, 16:31', action: 'Transaction Suspended', by: 'System Risk Engine' }
-    ]
-  },
-  { 
-    id: 'TXN-9095', ref: 'TRP-99020', type: 'Failed / Reversed', amount: 15000, feeDeducted: 0,
-    party: 'SK Transport', partyType: 'Transporter',
-    date: '22 Mar 2026, 11:00', status: 'Failed',
-    method: 'UPI Transfer', gatewayRef: 'PAYU_F8821A', errorCode: 'U69', failReason: 'Beneficiary Bank Offline',
-    initiatedBy: 'System Engine', onHoldReason: null, 
-    payload: {
-      "gateway": "PayU",
-      "error_code": "U69",
-      "error_desc": "REMITTER_BANK_UNAVAILABLE",
-      "retry_eligible": true
-    },
-    auditLog: [
-      { time: '22 Mar 2026, 11:00', action: 'Transfer Initiated via UPI', by: 'System Engine' },
-      { time: '22 Mar 2026, 11:02', action: 'Gateway Failure Response', by: 'PayU Hook' }
-    ]
-  },
-  { 
-    id: 'TXN-9096', ref: 'INS-404', type: 'Insurance Transactions', amount: 50000, feeDeducted: 0,
-    party: 'Reliance General', partyType: 'Insurance Partner',
-    date: '21 Mar 2026, 08:30', status: 'Cleared',
-    method: 'NEFT', gatewayRef: 'RZR_RX22', errorCode: null, failReason: null,
-    initiatedBy: 'Finance Admin', onHoldReason: null, payload: null,
-    auditLog: [
-      { time: '21 Mar 2026, 08:30', action: 'Claim Paid Out', by: 'Reliance General Gateway' }
-    ]
-  },
-  { 
-    id: 'TXN-9097', ref: 'TRP-99021', type: 'Our Income', amount: 4850, feeDeducted: 0,
-    party: 'Internal Revenue', partyType: 'System Account',
-    date: '24 Mar 2026, 14:01', status: 'Cleared',
-    method: 'Internal Transfer', gatewayRef: 'SYS_LEDGER_FWD', errorCode: null, failReason: null,
-    initiatedBy: 'System Engine', onHoldReason: null, payload: null,
-    auditLog: [
-      { time: '24 Mar 2026, 14:01', action: 'Commission Auto-Redirected', by: 'System Engine' }
-    ]
-  },
-  { 
-    id: 'TXN-9098', ref: 'TRP-99110', type: 'Escrow Holds', amount: 65000, feeDeducted: 0,
-    party: 'XYZ Shippers', partyType: 'Company',
-    date: '24 Mar 2026, 18:00', status: 'Pending',
-    method: 'Locked (Escrow)', gatewayRef: 'ESC_ACT_1', errorCode: null, failReason: null,
-    initiatedBy: 'System Engine', onHoldReason: 'Awaiting Advance Release Validation', payload: null,
-    auditLog: [
-      { time: '24 Mar 2026, 18:00', action: 'Fund Locked to Escrow Wallet', by: 'System Engine' }
-    ]
-  }
-];
+import { getTransactions } from '../services/transactionService';
 
 const STATUS_ICONS = {
-  'Cleared': <CheckCircle2 size={14} color="var(--semantic-success-text)" />,
+  'Success': <CheckCircle2 size={14} color="var(--semantic-success-text)" />,
   'Pending': <Clock size={14} color="#f59e0b" />,
   'On-Hold': <AlertTriangle size={14} color="var(--secondary-purple)" />,
-  'Failed': <XCircle size={14} color="var(--semantic-error-text)" />
+  'Failed': <XCircle size={14} color="var(--semantic-error-text)" />,
+  'Cleared': <CheckCircle2 size={14} color="var(--semantic-success-text)" />
 };
 
 const ActionDropdown = ({ actions }) => {
@@ -337,9 +250,13 @@ const TransactionDetailDrawer = ({ txn, onClose }) => {
 
 
 const FinanceTransactionsView = () => {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('All Transactions');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTxn, setSelectedTxn] = useState(null);
+  const [transactions, setTransactions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   
   const [isPricingDrawerOpen, setIsPricingDrawerOpen] = useState(false);
   const [pricingState, setPricingState] = useState({
@@ -349,16 +266,32 @@ const FinanceTransactionsView = () => {
     fuelIndex: 2.5
   });
 
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const data = await getTransactions();
+        setTransactions(data);
+      } catch (err) {
+        console.error('Failed to fetch transactions:', err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
   const categories = [
     'All Transactions', 'Escrow Holds', 'Advance Releases', 'Final Settlements', 
     'Pending Settlements', 'On-Hold Settlements', 'Failed / Reversed', 
     'Insurance Transactions', 'Our Income'
   ];
 
-  const filteredTxns = MOCK_TRANSACTIONS.filter(txn => {
+  const filteredTxns = transactions.filter(txn => {
     let matchCat = activeTab === 'All Transactions';
     if (!matchCat) matchCat = txn.type === activeTab;
-    const matchSearch = String(txn.id).includes(searchQuery) || String(txn.ref).includes(searchQuery) || String(txn.party).toLowerCase().includes(searchQuery.toLowerCase());
+    const matchSearch = String(txn.id).includes(searchQuery) || String(txn.ref || '').includes(searchQuery) || String(txn.party).toLowerCase().includes(searchQuery.toLowerCase());
     return matchCat && matchSearch;
   });
 
@@ -389,7 +322,7 @@ const FinanceTransactionsView = () => {
       {/* Top Header Panel */}
       <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', padding: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0, flexWrap: 'wrap', gap: '16px' }}>
          <div>
-            <h1 style={{ fontSize: '26px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 6px 0', letterSpacing: '-0.5px' }}>Transactions</h1>
+            <h1 style={{ fontSize: 'var(--heading-xl)', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 6px 0', letterSpacing: '-0.5px' }}>Transactions</h1>
             <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: 0 }}>Master ledger reporting showing all inflow, outflow, and held funds.</p>
          </div>
          <div style={{ display: 'flex', gap: '12px' }}>
@@ -499,9 +432,9 @@ const FinanceTransactionsView = () => {
                   <td style={{ padding: '20px 24px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                        <div style={{ fontSize: '16px', fontWeight: '800', color: txn.type.includes('Our Income') ? 'var(--semantic-success-text)' : 'var(--text-main)' }}>
-                          {txn.type.includes('Our Income') ? `+₹${new Intl.NumberFormat('en-IN').format(txn.amount)}` : `₹${new Intl.NumberFormat('en-IN').format(txn.amount)}`}
+                          {txn.type.includes('Our Income') ? `+${txn.displayAmount}` : txn.displayAmount}
                        </div>
-                       {txn.feeDeducted > 0 && <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--semantic-error-text)' }}>Fee: -₹{new Intl.NumberFormat('en-IN').format(txn.feeDeducted)}</span>}
+                       {txn.fee_deducted > 0 && <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--semantic-error-text)' }}>Fee: -₹{new Intl.NumberFormat('en-IN').format(txn.fee_deducted)}</span>}
                     </div>
                   </td>
                   <td style={{ padding: '20px 24px' }}>
@@ -516,12 +449,22 @@ const FinanceTransactionsView = () => {
                         <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>via {txn.method}</span>
                      </div>
                   </td>
-                  <td style={{ padding: '20px 24px', textAlign: 'right' }}>
-                     <ActionDropdown actions={[
-                       { label: 'View Deep Log', icon: <ArrowUpRight size={14} />, onClick: () => setSelectedTxn(txn) },
-                       { label: 'Export Receipt', icon: <Download size={14} /> }
-                     ]} />
-                  </td>
+                  <td style={{ padding: '16px 24px', textAlign: 'right' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', alignItems: 'flex-end' }}>
+                        {txn.status === 'Failed' && (
+                          <button
+                            onClick={(e) => { e.stopPropagation(); navigate('/admin/refunds'); }}
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '4px 9px', borderRadius: '6px', border: '1px solid #fecaca', backgroundColor: '#fef2f2', color: '#b91c1c', fontSize: '10px', fontWeight: '700', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                          >
+                            <ArrowUpRight size={10} /> View Refund
+                          </button>
+                        )}
+                        <ActionDropdown actions={[
+                          { label: 'View Deep Log', icon: <ArrowUpRight size={14} />, onClick: () => setSelectedTxn(txn) },
+                          { label: 'Export Receipt', icon: <Download size={14} /> }
+                        ]} />
+                      </div>
+                   </td>
                 </tr>
               ))}
             </tbody>

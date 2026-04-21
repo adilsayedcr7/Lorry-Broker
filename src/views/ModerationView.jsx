@@ -1,9 +1,13 @@
-import React, { useState } from 'react';
-import { ShieldAlert, Flag, EyeOff, ShieldBan, FileText, Search, Download, AlertCircle, Clock, Filter, AlertTriangle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { 
+  Flag, EyeOff, ShieldBan, Clock, FileText, 
+  ShieldAlert, Download, Search, Filter 
+} from 'lucide-react';
+import { getDisputes } from '../services/supportService';
 
 const KPI_CARDS = [
-  { label: 'Pending Flagged Reviews', count: 12, icon: Flag, badge: 'var(--semantic-warning-text)' },
+  { label: 'Pending Disputes', count: 0, icon: Flag, badge: 'var(--semantic-warning-text)' },
   { label: 'Hidden Reviews (Month)', count: 45, icon: EyeOff, badge: 'var(--text-main)' },
   { label: 'Blacklisted Entities', count: 8, icon: ShieldBan, badge: 'var(--semantic-error-text)' },
   { label: 'Avg Time to Moderate', count: '4.2h', icon: Clock, badge: 'var(--primary-blue)' }
@@ -16,12 +20,6 @@ const TABS = [
   { id: 'history', label: 'Moderation Audit Log', icon: FileText, pending: 0 }
 ];
 
-// --- Mock Data ---
-const flagged = [
-  { id: 'REV-1002', reviewer: 'Alpha Logistics', reviewerType: 'Company', reviewed: 'Ramesh Patel', reviewedType: 'Driver', star: 1, text: 'Terrible driver. Demanded extra cash.', trip: 'TRP-8104', cat: 'Offensive Content', by: 'System Auto', date: '15 Mar 2026', pending: 2, sentiment: 'Negative', bias: 3.8 },
-  { id: 'REV-1088', reviewer: 'Safe Express', reviewerType: 'Transporter', reviewed: 'Delhivery Hub', reviewedType: 'Company', star: 5, text: 'Great hub.', trip: 'TRP-8800', cat: 'Fake Review / Spam', by: 'Reporter (User)', date: '16 Mar 2026', pending: 1, sentiment: 'Positive', bias: 4.9 }
-];
-
 const hidden = [
   { id: 'REV-0941', reviewer: 'Vijay Nair', reviewerType: 'Driver', reviewed: 'Fast Movers', reviewedType: 'Transporter', star: 1, text: '[REDACTED]', hiddenCat: 'Policy Violation', hiddenBy: 'Admin Priya', date: '10 Mar 2026', trip: 'TRP-7111', origFlag: 'FLG-811' }
 ];
@@ -30,7 +28,7 @@ const blacklist = [
   { id: 'BLK-001', badEntity: 'Karan Transport', badType: 'Transporter', by: 'Alpha Logistics', byType: 'Company', reason: 'Fraud / Severe Misconduct', date: '01 Mar 2026', scope: 'Entity-Level', futureHidden: 'Yes', tripsPrior: 24 }
 ];
 
-const history = [
+const historyData = [
   { id: 'LOG-9912', type: 'Hide', affectedRev: 'REV-0941', affectedEntity: 'Vijay Nair', oldStage: 'Active', newStage: 'Hidden', reason: 'Review violated our policies against doxing.', admin: 'Admin Priya', date: '10 Mar 2026, 14:22', ip: '192.168.1.44' },
   { id: 'LOG-9911', type: 'Flag', affectedRev: 'REV-1002', affectedEntity: 'Auto-Detect', oldStage: 'Active', newStage: 'Flagged', reason: 'Triggered by high negative sentiment threshold.', admin: 'System Engine', date: '15 Mar 2026, 09:12', ip: '10.0.0.1' },
 ];
@@ -38,6 +36,23 @@ const history = [
 const ModerationView = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('flagged');
+  const [disputes, setDisputes] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const data = await getDisputes();
+        setDisputes(data);
+      } catch (err) {
+        console.error('Failed to fetch disputes:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
 
   const goToFlagDetail = (id) => navigate(`/admin/moderation/detail?type=flag&id=${id}`);
   const goToBlacklistDetail = (id) => navigate(`/admin/moderation/detail?type=blacklist&id=${id}`);
@@ -62,34 +77,34 @@ const ModerationView = () => {
         </tr>
       </thead>
       <tbody>
-        {flagged.map((r, i) => (
+        {loading ? (
+           <tr><td colSpan={6} style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>Loading disputes...</td></tr>
+        ) : disputes.length === 0 ? (
+           <tr><td colSpan={6} style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>No flagged disputes found.</td></tr>
+        ) : disputes.map((r, i) => (
           <tr key={r.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
             <td style={{ padding: '16px 20px' }}><input type="checkbox" /></td>
             <td style={{ padding: '16px' }}>
                <strong style={{ display: 'block', fontSize: '13px', color: 'var(--text-main)', marginBottom: '4px' }}>{r.id}</strong>
                <div style={{ display: 'flex', gap: '8px', fontSize: '12px' }}>
-                  <span style={{ color: 'var(--primary-blue)', fontWeight:'600', cursor:'pointer' }}>{r.reviewer}</span>
-                  <span style={{ color: 'var(--text-muted)'}}>→</span>
-                  <span style={{ color: 'var(--text-main)', fontWeight:'500', cursor:'pointer'}}>{r.reviewed}</span>
+                  <span style={{ color: 'var(--primary-blue)', fontWeight:'600', cursor:'pointer' }}>{r.tripId}</span>
                </div>
             </td>
             <td style={{ padding: '16px', fontSize: '12px', maxWidth: '280px' }}>
-               <span style={{ display:'block', color: 'var(--semantic-warning-text)', fontWeight: '700', marginBottom: '4px'}}>⭐ {r.star}.0</span>
-               <span style={{ color: 'var(--text-muted)' }}>"{r.text}"</span>
-               <span style={{ display:'block', marginTop: '6px', color: 'var(--primary-blue)', cursor: 'pointer', fontWeight: '600' }}>{r.trip}</span>
+               <span style={{ display:'block', color: 'var(--text-main)', fontWeight: '500', marginBottom: '4px'}}>{r.category}</span>
+               <span style={{ color: 'var(--text-muted)' }}>{r.description}</span>
             </td>
             <td style={{ padding: '16px' }}>
-               {renderBadge(r.cat, 'err')}
-               <span style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', marginTop: '8px' }}>By: <strong>{r.by}</strong></span>
-               <span style={{ display: 'block', fontSize: '11px', color: 'var(--text-lighter)' }}>{r.date}</span>
+               {renderBadge(r.status, r.status === 'Resolved' ? 'succ' : 'warn')}
+               <span style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', marginTop: '8px' }}>By: <strong>Reporter</strong></span>
+               <span style={{ display: 'block', fontSize: '11px', color: 'var(--text-lighter)' }}>{r.raisedOn}</span>
             </td>
             <td style={{ padding: '16px', fontSize: '12px' }}>
-               <span style={{ display: 'block', color: r.pending >= 2 ? 'var(--semantic-error-text)' : 'var(--text-main)', fontWeight:'600'}}>{r.pending} Days Pending</span>
-               <span style={{ display: 'block', color: 'var(--text-muted)', marginTop: '4px'}}>Sentiment: <strong style={{color: r.sentiment==='Negative'?'var(--semantic-error-text)':'var(--semantic-success-text)'}}>{r.sentiment}</strong></span>
-               <span style={{ display: 'block', color: 'var(--text-muted)', marginTop: '4px'}}>Rvwr Bias: <strong>{r.bias}/5</strong></span>
+               {r.hasEvidence ? renderBadge('Has Evidence', 'info') : <span style={{ color: 'var(--text-muted)' }}>No Evidence</span>}
+               <span style={{ display: 'block', color: 'var(--text-muted)', marginTop: '4px'}}>Resolution: <strong>{r.resolution}</strong></span>
             </td>
             <td style={{ padding: '16px' }}>
-               <button onClick={() => goToFlagDetail(r.id)} style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--semantic-error-border)', backgroundColor: 'var(--semantic-error-bg)', fontSize: '12px', fontWeight: '600', color: 'var(--semantic-error-text)', cursor: 'pointer' }}>Resolve Setup</button>
+               <button onClick={() => goToFlagDetail(r.id)} style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--semantic-error-border)', backgroundColor: 'var(--semantic-error-bg)', fontSize: '12px', fontWeight: '600', color: 'var(--semantic-error-text)', cursor: 'pointer' }}>Moderate</button>
             </td>
           </tr>
         ))}
@@ -170,7 +185,7 @@ const ModerationView = () => {
         <tr>{['Log Config', 'Mutation Details', 'Operational Reason', 'Actor / Signature'].map(h => <th key={h} style={{ padding: '16px', textAlign: 'left', fontSize: '12px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{h}</th>)}</tr>
       </thead>
       <tbody>
-        {history.map((r) => (
+        {historyData.map((r) => (
           <tr key={r.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
             <td style={{ padding: '16px' }}>
                <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-main)', display: 'block', marginBottom: '4px' }}>{r.id}</span>

@@ -2,6 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Star, Download, Plus, Edit3, Eye, Trash2, ChevronLeft, ChevronRight, Search, Clock, Shield, CheckCircle, XCircle, Users, Award, CreditCard, Flag, EyeOff, FileText, RefreshCw, AlertTriangle, Loader2 } from 'lucide-react';
 import * as tripService from '../services/tripService';
 import * as transactionService from '../services/transactionService';
+import * as personnelService from '../services/personnelService';
+import * as reviewService from '../services/reviewService';
+import * as supportService from '../services/supportService';
+import * as rewardService from '../services/rewardService';
 
 import UserPanel from '../components/UserPanel';
 import ConfirmationModal from '../components/ConfirmationModal';
@@ -38,35 +42,65 @@ export const renderDriverTabContent = (tab, d, roles) => {
 
 /* TAB: ACCOUNT USERS */
 const AccountUsersTab = ({d,roles}) => {
-  const [users, setUsers] = useState(mockUsers);
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [page,setPage]=useState(1);
   const [search,setSearch]=useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [userToEdit, setUserToEdit] = useState(null);
-  const [confirmRemoval, setConfirmRemoval] = useState({ isOpen: false, userEmail: null });
+  const [confirmRemoval, setConfirmRemoval] = useState({ isOpen: false, userId: null, userEmail: null });
+
+  useEffect(() => {
+    const fetchUsers = async () => {
+      setLoading(true);
+      try {
+        const data = await personnelService.getPersonnelByEntity('driver', d.id);
+        setUsers(data);
+      } catch (err) {
+        console.error('Error fetching personnel:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (d.id) fetchUsers();
+  }, [d.id]);
 
   const filtered = users.filter(u=>!search||u.name.toLowerCase().includes(search.toLowerCase())||u.email.toLowerCase().includes(search.toLowerCase()));
   const tp=Math.max(1,Math.ceil(filtered.length/PER_PAGE));
   const pg=filtered.slice((page-1)*PER_PAGE,page*PER_PAGE);
 
-  const handleSaveUser = (userData) => {
-    if (userToEdit) {
-      setUsers(users.map(u => u.email === userToEdit.email ? userData : u));
-    } else {
-      setUsers([...users, { ...userData, lastLogin: 'Just now' }]);
+  const handleSaveUser = async (userData) => {
+    try {
+      if (userToEdit) {
+        await personnelService.updatePersonnel(userToEdit.id, userData);
+        setUsers(users.map(u => u.id === userToEdit.id ? { ...u, ...userData } : u));
+      } else {
+        const newUser = await personnelService.addPersonnel({ ...userData, entityId: d.id, entityType: 'driver' });
+        setUsers([...users, { ...userData, id: newUser.id, lastLogin: 'Just now' }]);
+      }
+      setIsModalOpen(false);
+      setUserToEdit(null);
+    } catch (err) {
+      console.error('Error saving personnel:', err);
+      alert('Failed to save user.');
     }
-    setIsModalOpen(false);
-    setUserToEdit(null);
   };
 
-  const handleRemoveUser = (email) => {
-    setConfirmRemoval({ isOpen: true, userEmail: email });
+  const handleRemoveUser = (user) => {
+    setConfirmRemoval({ isOpen: true, userId: user.id, userEmail: user.email });
   };
 
-  const confirmDelete = () => {
-    setUsers(users.filter(u => u.email !== confirmRemoval.userEmail));
-    setConfirmRemoval({ isOpen: false, userEmail: null });
+  const confirmDelete = async () => {
+    try {
+      await personnelService.removePersonnel(confirmRemoval.userId);
+      setUsers(users.filter(u => u.id !== confirmRemoval.userId));
+      setConfirmRemoval({ isOpen: false, userId: null, userEmail: null });
+    } catch (err) {
+      console.error('Error removing personnel:', err);
+    }
   };
+
+  if (loading) return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '60px', color: 'var(--text-muted)', gap: '10px' }}><Loader2 className="animate-spin" size={20} /> Loading Linked Accounts...</div>;
 
   return (<>
     <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 28px',borderBottom:'1px solid var(--border-light)',flexWrap:'wrap',gap:'12px'}}>
@@ -259,25 +293,39 @@ const BankTab = ({d,roles}) => {
 
 /* TAB: REWARDS & INCENTIVES */
 const RewardsTab = ({d,roles}) => {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const res = await rewardService.getRewardsByEntity('driver', d.id);
+        setData(res);
+      } catch (err) {
+        console.error('Error fetching driver rewards:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (d.id) fetchData();
+  }, [d.id]);
+
   if (!roles.isAdminOrAbove) return <div style={{padding:'60px',textAlign:'center'}}><Award size={24} color="var(--text-lighter)" style={{marginBottom:'12px'}}/><div style={{fontSize:'14px',color:'var(--text-lighter)'}}>You do not have permission to view rewards.</div></div>;
+  if (loading) return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '60px', color: 'var(--text-muted)', gap: '10px' }}><Loader2 className="animate-spin" size={20} /> Calculating Incentives...</div>;
+
   return (<div style={{padding:'24px 28px',display:'flex',flexDirection:'column',gap:'28px'}}>
     <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(200px, 1fr))',gap:'12px'}}>
-      <MiniStat label="Current Points" value={mockRewards.summary.current}/><MiniStat label="Lifetime Earned" value={mockRewards.summary.lifetime} color="#16A34A"/><MiniStat label="Redeemed" value={mockRewards.summary.redeemed} color="#D97706"/><MiniStat label="Tier / Level" value={mockRewards.summary.tier} color="#7C3AED"/>
+      <MiniStat label="Current Points" value={data?.summary.current || 0}/><MiniStat label="Lifetime Earned" value={data?.summary.lifetime || 0} color="#16A34A"/><MiniStat label="Redeemed" value={data?.summary.redeemed || 0} color="#D97706"/><MiniStat label="Tier / Level" value="Silver" color="#7C3AED"/>
     </div>
-    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'12px 32px'}}>
-      <InfoRow label="Referral Bonus" value={mockRewards.breakdown.referral}/><InfoRow label="Performance Bonus" value={mockRewards.breakdown.performance}/><InfoRow label="Incentive Earnings" value={mockRewards.breakdown.incentive}/>
-    </div>
-    <div><SectionHead icon={<Award size={15} color="var(--primary-blue)"/>} title="Redemption History"/>
+    <div><SectionHead icon={<Award size={15} color="var(--primary-blue)"/>} title="Reward History Log"/>
       <div style={{borderRadius:'10px',border:'1px solid var(--border-light)',overflowX:'auto', WebkitOverflowScrolling: 'touch'}}>
-        <table style={{width:'100%',borderCollapse:'collapse',minWidth:'700px'}}><thead><tr><Th>Redemption ID</Th><Th>Amount / Points</Th><Th>Date</Th><Th>Type</Th></tr></thead>
-          <tbody>{mockRewards.redemptions.map((r,i)=>(<TR key={i}><Td style={{fontWeight:'600'}}>{r.id}</Td><Td>{r.amount}</Td><Td>{r.date}</Td><Td>{r.type}</Td></TR>))}</tbody>
-        </table>
-      </div>
-    </div>
-    <div><SectionHead icon={<Clock size={15} color="var(--primary-blue)"/>} title="Reward History Log"/>
-      <div style={{borderRadius:'10px',border:'1px solid var(--border-light)',overflowX:'auto', WebkitOverflowScrolling: 'touch'}}>
-        <table style={{width:'100%',borderCollapse:'collapse',minWidth:'600px'}}><thead><tr><Th>Event</Th><Th>Points</Th><Th>Date</Th></tr></thead>
-          <tbody>{mockRewards.history.map((r,i)=>(<TR key={i}><Td>{r.event}</Td><Td style={{fontWeight:'700',color:r.points.startsWith('+')?'#16A34A':'#DC2626'}}>{r.points}</Td><Td>{r.date}</Td></TR>))}</tbody>
+        <table style={{width:'100%',borderCollapse:'collapse',minWidth:'600px'}}><thead><tr><Th>Event Description</Th><Th>Points</Th><Th>Date</Th></tr></thead>
+          <tbody>
+            {(data?.history.length || 0) === 0 ? (
+              <tr><td colSpan="3" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>No incentive history for this driver.</td></tr>
+            ) : data.history.map((r,i)=>(<TR key={r.id}><Td>{r.event}</Td><Td style={{fontWeight:'700',color:r.type==='Credit'?'#16A34A':'#DC2626'}}>{r.points}</Td><Td>{r.date}</Td></TR>))}
+          </tbody>
         </table>
       </div>
     </div>
@@ -286,36 +334,99 @@ const RewardsTab = ({d,roles}) => {
 
 /* TAB: RATINGS & REVIEWS */
 const ReviewsTab = ({d,roles}) => {
-  const [page,setPage]=useState(1);const tp=Math.max(1,Math.ceil(mockReviews.length/PER_PAGE));const pg=mockReviews.slice((page-1)*PER_PAGE,page*PER_PAGE);
-  const avg=(mockReviews.reduce((s,r)=>s+r.rating,0)/mockReviews.length).toFixed(1);
-  const breakdown=[5,4,3,2,1].map(s=>({star:s,count:mockReviews.filter(r=>r.rating===s).length}));
-  return (<><div style={{display:'flex',gap:'14px',padding:'20px 28px',flexWrap:'wrap',alignItems:'flex-start'}}>
-    <div style={{flex:'1 1 120px',minWidth:'120px',padding:'20px',borderRadius:'12px',border:'1px solid var(--border-light)',textAlign:'center'}}>
-      <div style={{fontSize:'36px',fontWeight:'800',color:'var(--primary-blue)'}}>{avg}</div>
-      <div style={{display:'flex',justifyContent:'center',gap:'2px',margin:'6px 0'}}>{[1,2,3,4,5].map(s=><Star key={s} size={16} color="#F59E0B" fill={s<=Math.round(avg)?'#F59E0B':'none'}/>)}</div>
-      <div style={{fontSize:'11px',color:'var(--text-lighter)'}}>{mockReviews.length} reviews</div>
+  const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [page,setPage]=useState(1);
+
+  useEffect(() => {
+    const fetchReviews = async () => {
+      setLoading(true);
+      try {
+        const data = await reviewService.getReviewsByEntity(d.id);
+        setReviews(data);
+      } catch (err) {
+        console.error('Error fetching driver reviews:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (d.id) fetchReviews();
+  }, [d.id]);
+
+  const tp=Math.max(1,Math.ceil(reviews.length/PER_PAGE));
+  const pg=reviews.slice((page-1)*PER_PAGE,page*PER_PAGE);
+  const avg = reviews.length > 0 ? (reviews.reduce((s,r)=>s+r.rating,0)/reviews.length).toFixed(1) : '0.0';
+  const breakdown=[5,4,3,2,1].map(s=>({star:s,count:reviews.filter(r=>r.rating===s).length}));
+
+  if (loading) return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '60px', color: 'var(--text-muted)', gap: '10px' }}><Loader2 className="animate-spin" size={20} /> Compiling Performance Feedback...</div>;
+
+  return (<>
+    <div style={{display:'flex',gap:'14px',padding:'20px 28px',flexWrap:'wrap',alignItems:'flex-start'}}>
+      <div style={{flex:'1 1 120px',minWidth:'120px',padding:'20px',borderRadius:'12px',border:'1px solid var(--border-light)',textAlign:'center'}}>
+        <div style={{fontSize:'36px',fontWeight:'800',color:'var(--primary-blue)'}}>{avg}</div>
+        <div style={{display:'flex',justifyContent:'center',gap:'2px',margin:'6px 0'}}>{[1,2,3,4,5].map(s=><Star key={s} size={16} color="#F59E0B" fill={s<=Math.round(parseFloat(avg))?'#F59E0B':'none'}/>)}</div>
+        <div style={{fontSize:'11px',color:'var(--text-lighter)'}}>{reviews.length} reviews</div>
+      </div>
+      <div style={{flex:'1 1 200px',minWidth:'200px',padding:'16px 20px',borderRadius:'12px',border:'1px solid var(--border-light)'}}>
+        {breakdown.map(b=>(<div key={b.star} style={{display:'flex',alignItems:'center',gap:'8px',marginBottom:'4px'}}><span style={{fontSize:'12px',width:'20px'}}>{b.star}★</span><div style={{flex:1,height:'8px',borderRadius:'4px',backgroundColor:'var(--border-light)'}}><div style={{height:'8px',borderRadius:'4px',backgroundColor:'#F59E0B',width:`${reviews.length > 0 ? (b.count/reviews.length)*100 : 0}%`}}/></div><span style={{fontSize:'11px',color:'var(--text-lighter)',width:'20px',textAlign:'right'}}>{b.count}</span></div>))}
+      </div>
     </div>
-    <div style={{flex:'1 1 200px',minWidth:'200px',padding:'16px 20px',borderRadius:'12px',border:'1px solid var(--border-light)'}}>
-      {breakdown.map(b=>(<div key={b.star} style={{display:'flex',alignItems:'center',gap:'8px',marginBottom:'4px'}}><span style={{fontSize:'12px',width:'20px'}}>{b.star}★</span><div style={{flex:1,height:'8px',borderRadius:'4px',backgroundColor:'var(--border-light)'}}><div style={{height:'8px',borderRadius:'4px',backgroundColor:'#F59E0B',width:`${(b.count/mockReviews.length)*100}%`}}/></div><span style={{fontSize:'11px',color:'var(--text-lighter)',width:'20px',textAlign:'right'}}>{b.count}</span></div>))}
-    </div>
-  </div>
-  <div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'1000px'}}><thead><tr><Th>Rated By (Company)</Th><Th>Rating</Th><Th>Feedback</Th><Th>Trip ID</Th><Th>Date</Th>{roles.isManagerOrAbove&&<><Th>Status</Th><Th>Action</Th></>}</tr></thead>
-    <tbody>{pg.map((r,i)=>(<TR key={i}><Td style={{fontWeight:'500'}}>{r.company}</Td><Td><div style={{display:'flex',gap:'1px'}}>{[1,2,3,4,5].map(s=><Star key={s} size={12} color="#F59E0B" fill={s<=r.rating?'#F59E0B':'none'}/>)}</div></Td>
-      <Td style={{maxWidth:'200px',overflow:'hidden',textOverflow:'ellipsis',color:'var(--text-muted)'}}>{r.feedback}</Td><Td><Link id={r.tripId}/></Td><Td>{r.date}</Td>
-      {roles.isManagerOrAbove&&<><Td><Badge status={r.reviewStatus}/></Td><Td><Btn icon={r.reviewStatus==='Hidden'?<Eye size={12}/>:<EyeOff size={12}/>} label={r.reviewStatus==='Hidden'?'Show':'Hide'}/></Td></>}</TR>))}</tbody>
-  </table></div><Pagination currentPage={page} totalPages={tp} onPageChange={setPage} totalItems={mockReviews.length}/></>);
+    <div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'1000px'}}><thead><tr><Th>Trip ID</Th><Th>Rating</Th><Th>Feedback Content</Th><Th>Date</Th>{roles.isManagerOrAbove&&<><Th>Status</Th><Th>Action</Th></>}</tr></thead>
+      <tbody>
+        {reviews.length === 0 ? (
+          <tr><td colSpan="6" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>No trip ratings found for this driver.</td></tr>
+        ) : pg.map((r,i)=>(<TR key={r.id}><Td><Link id={r.tripId}/></Td><Td><div style={{display:'flex',gap:'1px'}}>{[1,2,3,4,5].map(s=><Star key={s} size={12} color="#F59E0B" fill={s<=r.rating?'#F59E0B':'none'}/>)}</div></Td>
+        <Td style={{maxWidth:'200px',overflow:'hidden',textOverflow:'ellipsis',color:'var(--text-muted)'}}>{r.comment}</Td><Td>{r.date}</Td>
+        {roles.isManagerOrAbove&&<><Td><Badge status={r.status}/></Td><Td><Btn icon={r.status==='Hidden'?<Eye size={12}/>:<EyeOff size={12}/>} label={r.status==='Hidden'?'Show':'Hide'}/></Td></>}</TR>))}
+      </tbody>
+    </table></div>
+    <Pagination currentPage={page} totalPages={tp} onPageChange={setPage} totalItems={reviews.length}/>
+  </>);
 };
 
 /* TAB: TICKETS */
 const TicketsTab = ({d,roles}) => {
-  const [page,setPage]=useState(1);const [search,setSearch]=useState('');
-  const filtered=mockTickets.filter(t=>!search||t.id.toLowerCase().includes(search.toLowerCase())||t.subject.toLowerCase().includes(search.toLowerCase()));
-  const tp=Math.max(1,Math.ceil(filtered.length/PER_PAGE));const pg=filtered.slice((page-1)*PER_PAGE,page*PER_PAGE);
-  return (<><div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 28px',borderBottom:'1px solid var(--border-light)',flexWrap:'wrap',gap:'12px'}}><span style={{fontSize:'13px',color:'var(--text-muted)'}}>{filtered.length} tickets</span><SearchInput value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search tickets..."/></div>
-    <div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'1100px'}}><thead><tr><Th>Ticket ID</Th><Th>Type</Th><Th>Subject</Th><Th>Status</Th><Th>Priority</Th><Th>Created</Th><Th>Closed By</Th>{roles.isFinanceVisible&&<><Th>Trip ID</Th><Th>Amount</Th></>}</tr></thead>
-      <tbody>{pg.map(t=>(<TR key={t.id}><Td style={{fontWeight:'600',color:'var(--primary-blue)'}}>{t.id}</Td><Td>{t.type}</Td><Td style={{maxWidth:'200px',overflow:'hidden',textOverflow:'ellipsis'}}>{t.subject}</Td><Td><Badge status={t.status}/></Td><Td><Badge status={t.priority}/></Td><Td>{t.created}</Td><Td style={{color:'var(--text-lighter)',fontSize:'12px'}}>{t.closedBy}</Td>
-        {roles.isFinanceVisible&&<><Td>{t.tripId?<Link id={t.tripId}/>:'—'}</Td><Td style={{fontWeight:t.amount?'600':'400'}}>{t.amount||'—'}</Td></>}</TR>))}</tbody>
-    </table></div><Pagination currentPage={page} totalPages={tp} onPageChange={setPage} totalItems={filtered.length}/></>);
+  const [tickets, setTickets] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [page,setPage]=useState(1);
+  const [search,setSearch]=useState('');
+
+  useEffect(() => {
+    const fetchTickets = async () => {
+      setLoading(true);
+      try {
+        const data = await supportService.getTicketsByEntity('driver', d.id);
+        setTickets(data);
+      } catch (err) {
+        console.error('Error fetching driver tickets:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (d.id) fetchTickets();
+  }, [d.id]);
+
+  const filtered=tickets.filter(t=>!search||t.id.toLowerCase().includes(search.toLowerCase())||t.subject.toLowerCase().includes(search.toLowerCase()));
+  const tp=Math.max(1,Math.ceil(filtered.length/PER_PAGE));
+  const pg=filtered.slice((page-1)*PER_PAGE,page*PER_PAGE);
+
+  if (loading) return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '60px', color: 'var(--text-muted)', gap: '10px' }}><Loader2 className="animate-spin" size={20} /> Accessing Helpdesk Details...</div>;
+
+  return (<>
+    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 28px',borderBottom:'1px solid var(--border-light)',flexWrap:'wrap',gap:'12px'}}>
+      <span style={{fontSize:'13px',color:'var(--text-muted)'}}>{filtered.length} tickets found</span>
+      <SearchInput value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search tickets..."/>
+    </div>
+    <div style={{overflowX:'auto', WebkitOverflowScrolling: 'touch'}}><table style={{width:'100%',borderCollapse:'collapse',minWidth:'1100px'}}><thead><tr><Th>Ticket ID</Th><Th>Type</Th><Th>Subject</Th><Th>Status</Th><Th>Priority</Th><Th>Created</Th>{roles.isFinanceVisible&&<><Th>Trip ID</Th><Th>Amount</Th></>}</tr></thead>
+      <tbody>
+        {filtered.length === 0 ? (
+          <tr><td colSpan="8" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>No live support tickets for this driver.</td></tr>
+        ) : pg.map(t=>(<TR key={t.id}><Td style={{fontWeight:'600',color:'var(--primary-blue)'}}>{t.id}</Td><Td>{t.type}</Td><Td style={{maxWidth:'200px',overflow:'hidden',textOverflow:'ellipsis'}}>{t.subject}</Td><Td><Badge status={t.status}/></Td><Td><Badge status={t.priority}/></Td><Td>{t.created}</Td>
+        {roles.isFinanceVisible&&<><Td>{t.tripId?<Link id={t.tripId}/>:'—'}</Td><Td style={{fontWeight:t.amount?'600':'400'}}>{t.amount||'—'}</Td></>}</TR>))}
+      </tbody>
+    </table></div>
+    <Pagination currentPage={page} totalPages={tp} onPageChange={setPage} totalItems={filtered.length}/>
+  </>);
 };
 
 /* TAB: WALLET */

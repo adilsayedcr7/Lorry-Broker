@@ -1,6 +1,10 @@
-import React, { useState, useMemo } from 'react';
-import { Search, ShieldCheck, CheckCircle2, XCircle, Clock, RotateCcw, FileText, ChevronRight, Filter, Download, ListChecks, CheckSquare } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { 
+  ListChecks, Clock, CheckCircle2, XCircle, RotateCcw, 
+  ShieldCheck, Search, Filter, ChevronRight 
+} from 'lucide-react';
+import { getComplianceRequests } from '../services/complianceService';
 
 const TABS = [
   { id: 'All', label: 'All', icon: ListChecks, color: 'var(--text-main)', bg: 'var(--bg-color)' },
@@ -13,40 +17,6 @@ const TABS = [
 const ROLES = ['All', 'Company', 'Transporter', 'Driver'];
 const METHODS = ['All', 'DigiLocker', 'Offline', 'Not Started'];
 
-const generateMockKYC = () => {
-  const data = [];
-  const roles = ['Company', 'Transporter', 'Driver'];
-  const names = ['Rahul Logistics', 'Karan Transport', 'Amit Singh', 'BlueDart Express', 'Vijay Nair', 'TCI Freight', 'Suresh Patel'];
-  const methods = ['DigiLocker', 'Offline', 'Not Started', 'DigiLocker'];
-  const statuses = ['Pending Review', 'Approved', 'Rejected', 'Re-submitted'];
-  const reviewers = ['admin', 'manager_priya', 'unassigned'];
-  
-  for (let i = 0; i < 48; i++) {
-    const status = statuses[i % 4];
-    const role = roles[i % 3];
-    data.push({
-      id: `KYC-2026-${String(9001 + i).padStart(5, '0')}`,
-      ticketId: `CON-26-${String(100+i)}`,
-      entityId: ['Company', 'Transporter'].includes(role) ? `CMP-${1000 + i}` : `DRV-${8000 + i}`,
-      name: names[i % names.length],
-      role: role,
-      mobile: `+91 98765${String(43210 + i).slice(-5)}`,
-      contactPerson: role !== 'Driver' ? names[(i+1) % names.length] : names[i % names.length],
-      method: methods[i % 4],
-      dateApplied: `2${4 + (i % 5)} Mar 2026, 10:${String(10 + (i % 45)).padStart(2, '0')} AM`,
-      status: status,
-      daysPending: status === 'Pending Review' ? (i % 5) + 1 : 0,
-      resubmissionCount: status === 'Re-submitted' ? (i % 3) + 1 : 0,
-      reviewer: reviewers[i % 3],
-      docCompleteness: i % 2 === 0 ? 'Full' : 'Partial',
-      documents: ['Aadhaar', 'PAN', role==='Driver' ? 'Driving License' : 'GST Certificate']
-    });
-  }
-  return data;
-};
-
-const mockData = generateMockKYC();
-
 const KYCVerificationView = ({ onReviewKYC }) => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('Pending Review');
@@ -54,25 +24,42 @@ const KYCVerificationView = ({ onReviewKYC }) => {
   const [activeMethod, setActiveMethod] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIds, setSelectedIds] = useState([]);
+  const [kycRequests, setKycRequests] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const data = await getComplianceRequests('KYC');
+        setKycRequests(data.map(d => ({ ...d, status: d.kycStatus })));
+      } catch (err) {
+        console.error('Failed to fetch KYC requests:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
 
   const filteredData = useMemo(() => {
-    return mockData.filter(item => {
+    return kycRequests.filter(item => {
       if (activeTab !== 'All' && item.status !== activeTab) return false;
       if (activeRole !== 'All' && item.role !== activeRole) return false;
       if (activeMethod !== 'All' && item.method !== activeMethod) return false;
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
-        return item.name.toLowerCase().includes(q) || item.id.toLowerCase().includes(q) || item.mobile.includes(q) || item.ticketId.toLowerCase().includes(q);
+        return item.name?.toLowerCase().includes(q) || item.id?.toLowerCase().includes(q) || item.mobile?.includes(q) || item.ticketId?.toLowerCase().includes(q);
       }
       return true;
     });
-  }, [activeTab, activeRole, activeMethod, searchQuery]);
+  }, [kycRequests, activeTab, activeRole, activeMethod, searchQuery]);
 
   const kpis = {
-    pending: mockData.filter(d => d.status === 'Pending Review').length,
-    approved: mockData.filter(d => d.status === 'Approved').length,
-    rejected: mockData.filter(d => d.status === 'Rejected').length,
-    resubmitted: mockData.filter(d => d.status === 'Re-submitted').length,
+    pending: kycRequests.filter(d => d.status === 'Pending Review').length,
+    approved: kycRequests.filter(d => d.status === 'Approved').length,
+    rejected: kycRequests.filter(d => d.status === 'Rejected').length,
+    resubmitted: kycRequests.filter(d => d.status === 'Re-submitted').length,
     avgApproval: '1.2 Days'
   };
 
@@ -126,7 +113,6 @@ const KYCVerificationView = ({ onReviewKYC }) => {
         display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0
       }}>
         
-        {/* Status Tabs */}
         <div style={{ 
           display: 'flex', padding: '0 16px', borderBottom: '1px solid var(--border-medium)',
           overflowX: 'auto', flexShrink: 0
@@ -134,7 +120,7 @@ const KYCVerificationView = ({ onReviewKYC }) => {
           {TABS.map(tab => {
             const isActive = activeTab === tab.id;
             const Icon = tab.icon;
-            const count = tab.id === 'All' ? mockData.length : mockData.filter(d => d.status === tab.id).length;
+            const count = tab.id === 'All' ? kycRequests.length : kycRequests.filter(d => d.status === tab.id).length;
             
             return (
               <button
@@ -227,7 +213,9 @@ const KYCVerificationView = ({ onReviewKYC }) => {
               </tr>
             </thead>
             <tbody>
-              {filteredData.map(row => (
+              {loading ? (
+                <tr><td colSpan={7} style={{ padding: '40px', textAlign: 'center' }}>Loading KYC requests...</td></tr>
+              ) : filteredData.map(row => (
                 <tr key={row.id} style={{ borderBottom: '1px solid var(--border-light)', transition: 'background-color 0.15s', backgroundColor: selectedIds.includes(row.id) ? 'var(--primary-light)' : 'transparent' }} onMouseOver={e => e.currentTarget.style.backgroundColor = selectedIds.includes(row.id) ? 'var(--primary-light)' : 'var(--bg-color)'} onMouseOut={e => e.currentTarget.style.backgroundColor = selectedIds.includes(row.id) ? 'var(--primary-light)' : 'transparent'}>
                   
                   <td style={{ padding: '16px 20px' }}>
@@ -246,7 +234,6 @@ const KYCVerificationView = ({ onReviewKYC }) => {
                       }}>
                          {row.status}
                       </span>
-                      {row.resubmissionCount > 0 && <span style={{ fontSize: '11px', color: 'var(--semantic-info-text)', fontWeight: '600' }}>Re-submits: {row.resubmissionCount}</span>}
                     </div>
                   </td>
                   
@@ -269,9 +256,7 @@ const KYCVerificationView = ({ onReviewKYC }) => {
                        <span style={{ fontSize: '12px', display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-main)' }}>
                           Method: <span style={{ padding: '2px 6px', backgroundColor: 'var(--bg-color)', borderRadius: '4px', fontWeight: '500' }}>{row.method}</span>
                        </span>
-                       <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Docs: <strong style={{color: row.docCompleteness === 'Full' ? 'var(--semantic-success-text)' : 'var(--semantic-warning-text)'}}>{row.docCompleteness}</strong></span>
                        <span style={{ fontSize: '11px', color: 'var(--text-lighter)' }}>Submitted: {row.dateApplied}</span>
-                       {row.daysPending > 3 && <span style={{ fontSize: '11px', color: 'var(--semantic-error-text)', fontWeight: '600' }}>{row.daysPending} Days Pending</span>}
                     </div>
                   </td>
 
@@ -301,7 +286,7 @@ const KYCVerificationView = ({ onReviewKYC }) => {
 
                 </tr>
               ))}
-              {filteredData.length === 0 && (
+              {!loading && filteredData.length === 0 && (
                 <tr>
                   <td colSpan={7} style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
                     No KYC requests found matching the current filters.

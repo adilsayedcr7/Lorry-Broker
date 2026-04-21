@@ -17,7 +17,7 @@ export const getLoads = async () => {
     category: l.cargo_type,
     vehicleReq: l.vehicle_req,
     price: l.budget,
-    weight: `${l.weight_tons} Tons`,
+    weight: `${l.weight_tons || 0} Tons`,
     createdDate: new Date(l.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }),
     expiryDate: l.expiration_date ? new Date(l.expiration_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : 'No Expiry',
     company: l.companies?.name || 'Unknown',

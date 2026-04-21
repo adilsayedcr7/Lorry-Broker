@@ -14,9 +14,10 @@ export const getDrivers = async () => {
   return data.map(d => ({
     ...d,
     transporter: d.transporters?.name || 'Independent',
-    totalTrips: d.total_trips,
+    totalTrips: d.total_trips || 0,
     rating: parseFloat(d.rating || 0).toFixed(1),
     status: d.account_status,
+    kycStatus: d.kyc_status || 'Pending',
     createdDate: new Date(d.created_at),
     lastActiveOn: new Date(d.last_active_at),
     dlExpiry: d.dl_expiry_status
@@ -40,9 +41,10 @@ export const getDriversByEntity = async (entityType, entityId) => {
   return data.map(dr => ({
     ...dr,
     transporter: dr.transporters?.name || 'Independent',
-    totalTrips: dr.total_trips,
+    totalTrips: dr.total_trips || 0,
     rating: parseFloat(dr.rating || 0).toFixed(1),
     status: dr.account_status,
+    kycStatus: dr.kyc_status || 'Pending',
     createdDate: new Date(dr.created_at),
     lastActiveOn: new Date(dr.last_active_at),
     dlExpiry: dr.dl_expiry_status,

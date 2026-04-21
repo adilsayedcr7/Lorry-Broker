@@ -1,6 +1,10 @@
-import React, { useState, useMemo } from 'react';
-import { Search, Star, MessageSquare, AlertCircle, EyeOff, CheckCircle2, TrendingUp, Filter, Download, ArrowRight } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { 
+  Star, Download, MessageSquare, TrendingUp, AlertCircle, 
+  Search, Filter, ArrowRight 
+} from 'lucide-react';
+import { getAllReviews } from '../services/reviewService';
 
 const TABS = [
   { id: 'co_to_driver', label: 'Company → Driver' },
@@ -8,52 +12,6 @@ const TABS = [
   { id: 'transporter', label: 'Transporter Ratings' },
   { id: 'all', label: 'All Ratings' },
 ];
-
-const mockReviews = (() => {
-  const data = [];
-  const entitiesCo = ['Alpha Logistics', 'Karan Transport', 'Delhivery Hub', 'BlueDart Express'];
-  const entitiesDr = ['Vijay Nair', 'Suresh Kumar', 'Amit Singh', 'Ramesh Patel'];
-  const entitiesTr = ['Safe Express', 'Fast Movers Logistics'];
-  
-  const fbBad = ['Very rude driver, demanded extra cash.', 'Late by 6 hours.', 'Vehicle was in terrible condition.', 'Unprofessional behavior at loading site.'];
-  const fbGood = ['Excellent service, on time.', 'Very professional.', 'Delivered safely without issues.'];
-
-  for (let i = 0; i < 48; i++) {
-    const isBad = i % 4 === 0;
-    const tabState = i % 3; // 0: co->dr, 1: dr->co, 2: tr
-    
-    let reviewer = '', reviewed = '';
-    let dir = '';
-
-    if (tabState === 0) {
-       reviewer = entitiesCo[i % entitiesCo.length];
-       reviewed = entitiesDr[i % entitiesDr.length];
-       dir = 'co_to_driver';
-    } else if (tabState === 1) {
-       reviewer = entitiesDr[i % entitiesDr.length];
-       reviewed = entitiesCo[i % entitiesCo.length];
-       dir = 'driver_to_co';
-    } else {
-       reviewer = entitiesCo[i % entitiesCo.length];
-       reviewed = entitiesTr[i % entitiesTr.length];
-       dir = 'transporter';
-    }
-
-    data.push({
-      id: `REV-${1000 + i}`,
-      direction: dir,
-      reviewerName: reviewer,
-      reviewedName: reviewed,
-      rating: isBad ? (1 + (i%2)) : (4 + (i%2)), // 1-2 or 4-5
-      feedback: isBad ? fbBad[i % fbBad.length] : fbGood[i % fbGood.length],
-      tripId: `TRP-8${100+i}`,
-      date: `1${4 + (i % 5)} Mar 2026`,
-      status: isBad && i % 3 === 0 ? 'Flagged' : (isBad && i % 4 === 0 ? 'Hidden' : 'Active'),
-      flagReason: isBad && i % 3 === 0 ? 'Offensive Language' : null
-    });
-  }
-  return data;
-})();
 
 const renderStars = (rating) => {
   return (
@@ -81,19 +39,36 @@ const renderModerationBadge = (status) => {
 
 const RatingsManagementView = () => {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('co_to_driver');
+  const [activeTab, setActiveTab] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const data = await getAllReviews();
+        setReviews(data);
+      } catch (err) {
+        console.error('Failed to fetch reviews:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
 
   const filteredData = useMemo(() => {
-    return mockReviews.filter(item => {
+    return reviews.filter(item => {
       if (activeTab !== 'all' && item.direction !== activeTab) return false;
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
-        return item.reviewerName.toLowerCase().includes(q) || item.reviewedName.toLowerCase().includes(q) || item.id.toLowerCase().includes(q);
+        return item.reviewerId?.toLowerCase().includes(q) || item.revieweeId?.toLowerCase().includes(q) || item.id?.toLowerCase().includes(q);
       }
       return true;
     });
-  }, [activeTab, searchQuery]);
+  }, [reviews, activeTab, searchQuery]);
 
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', minWidth: 0, height: '100%' }}>
@@ -142,7 +117,6 @@ const RatingsManagementView = () => {
         display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0
       }}>
         
-        {/* Navigation Tabs */}
         <div style={{ 
           display: 'flex', padding: '0 16px', borderBottom: '1px solid var(--border-medium)',
           overflowX: 'auto', flexShrink: 0
@@ -215,15 +189,19 @@ const RatingsManagementView = () => {
                </tr>
              </thead>
              <tbody>
-               {filteredData.map((row) => (
+               {loading ? (
+                  <tr><td colSpan={7} style={{ padding: '40px', textAlign: 'center' }}>Loading reviews...</td></tr>
+               ) : filteredData.length === 0 ? (
+                  <tr><td colSpan={7} style={{ padding: '40px', textAlign: 'center' }}>No reviews found for this selection.</td></tr>
+               ) : filteredData.map((row) => (
                  <tr key={row.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
                    <td style={{ padding: '16px', fontSize: '13px', fontWeight: '600', color: 'var(--text-main)' }}>{row.id}</td>
                    
                    <td style={{ padding: '16px' }}>
                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span onClick={() => navigate(`/admin/ratings-management/entity`)} style={{ fontSize: '13px', fontWeight: '600', color: 'var(--primary-blue)', cursor: 'pointer' }}>{row.reviewerName}</span>
+                        <span onClick={() => navigate(`/admin/ratings-management/entity`)} style={{ fontSize: '13px', fontWeight: '600', color: 'var(--primary-blue)', cursor: 'pointer' }}>{row.reviewerId?.slice(0, 8)}...</span>
                         <ArrowRight size={14} color="var(--text-muted)" />
-                        <span onClick={() => navigate(`/admin/ratings-management/entity`)} style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', cursor: 'pointer' }}>{row.reviewedName}</span>
+                        <span onClick={() => navigate(`/admin/ratings-management/entity`)} style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', cursor: 'pointer' }}>{row.revieweeId?.slice(0, 8)}...</span>
                      </div>
                    </td>
 
@@ -231,7 +209,7 @@ const RatingsManagementView = () => {
 
                    <td style={{ padding: '16px', fontSize: '12px', color: 'var(--text-muted)', maxWidth: '300px' }}>
                       <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontStyle: row.status === 'Hidden' ? 'italic' : 'normal' }}>
-                         {row.status === 'Hidden' ? '[ This review was hidden by Moderation ]' : `"${row.feedback}"`}
+                         {row.status === 'Hidden' ? '[ This review was hidden by Moderation ]' : `"${row.feedback || 'No feedback provided'}"`}
                       </span>
                    </td>
 
@@ -242,7 +220,6 @@ const RatingsManagementView = () => {
 
                    <td style={{ padding: '16px' }}>
                       {renderModerationBadge(row.status)}
-                      {row.flagReason && <span style={{ fontSize: '10px', color: 'var(--semantic-warning-text)', display: 'block', marginTop: '4px', fontWeight: '600', textTransform: 'uppercase' }}>{row.flagReason}</span>}
                    </td>
 
                    <td style={{ padding: '16px', textAlign: 'center' }}>

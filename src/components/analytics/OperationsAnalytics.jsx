@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Pickaxe, ShieldAlert, Clock, Coins, TrendingUp, TrendingDown, Map as MapIcon, DownloadCloud, AlertTriangle, Route } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Line, ComposedChart, Legend, PieChart, Pie, Cell } from 'recharts';
+import { getOperationsMetrics } from '../../services/analyticsService';
 
 const LOAD_DEMAND_DATA = [
   { day: 'Mon', demand: 1200, supply: 900 },
@@ -20,14 +21,32 @@ const ON_TIME_TREND = [
 ];
 
 export const OperationsAnalytics = ({ dateRange, compare }) => {
+  const [metrics, setMetrics] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const StatCard = ({ title, value, trend, trendUp, icon, suffix = '', alert = false }) => (
+  useEffect(() => {
+    const fetchMetrics = async () => {
+      try {
+        setLoading(true);
+        const data = await getOperationsMetrics();
+        setMetrics(data);
+      } catch (err) {
+        console.error('Failed to fetch operations metrics:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchMetrics();
+  }, []);
+
+  const StatCard = ({ title, value, trend, trendUp, icon, suffix = '', alert = false, isLoading }) => (
     <div style={{
       backgroundColor: alert ? 'var(--semantic-error-bg)' : 'var(--card-bg)', 
       borderRadius: 'var(--card-radius)', padding: '24px',
       border: `1px solid ${alert ? 'var(--semantic-error-border)' : 'var(--border-medium)'}`, 
       boxShadow: 'var(--shadow-sm)',
-      display: 'flex', flexDirection: 'column', gap: '12px'
+      display: 'flex', flexDirection: 'column', gap: '12px',
+      minHeight: '140px'
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h3 style={{ fontSize: '13px', fontWeight: '600', color: alert ? 'var(--semantic-error-text)' : 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
@@ -37,10 +56,10 @@ export const OperationsAnalytics = ({ dateRange, compare }) => {
       </div>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
         <span style={{ fontSize: '28px', fontWeight: '700', color: alert ? 'var(--semantic-error-text)' : 'var(--text-main)' }}>
-          {value}<span style={{ fontSize: '16px', fontWeight: '500', color: alert ? 'var(--semantic-error-text)' : 'var(--text-muted)' }}>{suffix}</span>
+          {isLoading ? '...' : value}<span style={{ fontSize: '16px', fontWeight: '500', color: alert ? 'var(--semantic-error-text)' : 'var(--text-muted)' }}>{suffix}</span>
         </span>
       </div>
-      {trend && (
+      {trend && !isLoading && (
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           {trendUp ? <TrendingUp size={14} color="var(--semantic-success-text)" /> : <TrendingDown size={14} color="var(--semantic-error-text)" />}
           <span style={{ fontSize: '12px', fontWeight: '600', color: trendUp ? 'var(--semantic-success-text)' : 'var(--semantic-error-text)' }}>
@@ -56,15 +75,15 @@ export const OperationsAnalytics = ({ dateRange, compare }) => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)' }}>
       {/* 8 KPI Cards Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 'var(--island-gap)' }}>
-        <StatCard title="Total Active Trips" value="4,218" suffix=" Live" icon={<Route size={18} />} trend="+5.2%" trendUp={true} />
-        <StatCard title="Trips Completed" value="84,092" icon={<Pickaxe size={18} />} trend="+12.4%" trendUp={true} />
-        <StatCard title="Trips Cancelled" value="1,104" icon={<ShieldAlert size={18} />} trend="-2.1%" trendUp={true} />
-        <StatCard title="Cancellation Rate" value="1.3" suffix="%" icon={<TrendingDown size={18} />} trend="-0.4%" trendUp={true} alert={false} />
+        <StatCard title="Total Active Trips" value={metrics?.totalActiveTrips || 0} suffix=" Live" icon={<Route size={18} />} trend="+5.2%" trendUp={true} isLoading={loading} />
+        <StatCard title="Trips Completed" value={metrics?.completedTrips || 0} icon={<Pickaxe size={18} />} trend="+12.4%" trendUp={true} isLoading={loading} />
+        <StatCard title="Trips Cancelled" value={metrics?.cancelledTrips || 0} icon={<ShieldAlert size={18} />} trend="-2.1%" trendUp={true} isLoading={loading} />
+        <StatCard title="Cancellation Rate" value={metrics?.cancellationRate || 0} suffix="%" icon={<TrendingDown size={18} />} trend="-0.4%" trendUp={true} alert={false} isLoading={loading} />
         
-        <StatCard title="On-Time Delivery Rate" value="94.2" suffix="%" icon={<Clock size={18} />} trend="+2.4%" trendUp={true} />
-        <StatCard title="Avg Trip Duration" value="38" suffix=" hrs" icon={<Clock size={18} />} trend="-1.5 hrs" trendUp={true} />
-        <StatCard title="Orphan / Unassigned" value="84" suffix=" Loads" icon={<AlertTriangle size={18} />} alert={true} />
-        <StatCard title="SOS Alerts" value="3" suffix=" Active" icon={<ShieldAlert size={18} />} alert={true} />
+        <StatCard title="On-Time Delivery Rate" value="94.2" suffix="%" icon={<Clock size={18} />} trend="+2.4%" trendUp={true} isLoading={loading} />
+        <StatCard title="Avg Trip Duration" value="38" suffix=" hrs" icon={<Clock size={18} />} trend="-1.5 hrs" trendUp={true} isLoading={loading} />
+        <StatCard title="Orphan / Unassigned" value={metrics?.unassignedLoads || 0} suffix=" Loads" icon={<AlertTriangle size={18} />} alert={true} isLoading={loading} />
+        <StatCard title="SOS Alerts" value={metrics?.sosAlerts || 0} suffix=" Active" icon={<ShieldAlert size={18} />} alert={true} isLoading={loading} />
       </div>
 
       {/* Primary Chart Row */}

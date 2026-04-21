@@ -6,60 +6,32 @@ import {
   ShieldAlert, MoreVertical, ShieldCheck, Ban, CheckCircle2,
   X, History, Plus
 } from 'lucide-react';
+import { getWalletsByType, getWalletStats } from '../services/walletService';
 
-const MOCK_WALLETS = {
-  companies: [
-    { 
-      id: 'C-1001', name: 'ABC Logistics PVT LTD', type: 'Company', kycStat: 'Verified', accStat: 'Active',
-      bankStatus: 'Verified', bankAccount: '4422XXXXXX90', bankIfsc: 'HDFC0001234', bankUpi: null,
-      balance: 1450000, escrow: 250000, pendingPayout: 12000,
-      totalCredits: 9500000, totalDebits: 8050000, totalRefunds: 45000, totalFees: 180000,
-      lastTxn: '2h ago',
-      transactions: [
-        { id: 'TXN-9011', time: '26 Mar 2026, 14:00', type: 'Load Deposit', amount: 50000, balance: 1450000, ref: 'PAY_REQ_9921', status: 'Success', by: 'System' },
-        { id: 'TXN-9010', time: '25 Mar 2026, 18:30', type: 'Platform Fee Deduct', amount: -650, balance: 1400000, ref: 'SYS_FEE_TRP99', status: 'Success', by: 'System Engine' }
-      ]
-    },
-    { 
-      id: 'C-1002', name: 'FastFreight Corp', type: 'Company', kycStat: 'Pending', accStat: 'Restricted',
-      bankStatus: 'Pending', bankAccount: '1111XXXXXX00', bankIfsc: 'SBIN0000300', bankUpi: null,
-      balance: 820000, escrow: 0, pendingPayout: 0,
-      totalCredits: 1200000, totalDebits: 380000, totalRefunds: 0, totalFees: 12000,
-      lastTxn: '1d ago', transactions: []
-    },
-  ],
-  transporters: [
-    { 
-      id: 'T-2041', name: 'Singh Transport', type: 'Transporter', kycStat: 'Verified', accStat: 'Active',
-      bankStatus: 'Verified', bankAccount: '9988XXXXXX11', bankIfsc: 'ICIC0000123', bankUpi: 'singh@okicici',
-      balance: 48500, escrow: 12400, pendingPayout: 8000,
-      totalCredits: 345000, totalDebits: 296500, totalRefunds: 0, totalFees: 9000,
-      lastTxn: '4h ago', transactions: []
-    },
-  ],
-  drivers: [
-    { 
-      id: 'D-8001', name: 'Mohammed Ali', type: 'Driver', kycStat: 'Verified', accStat: 'Active',
-      bankStatus: 'Failed', bankAccount: '3333XXXXXX22', bankIfsc: 'BARB0VJNXXX', bankUpi: null,
-      balance: 2400, escrow: 0, pendingPayout: 0,
-      totalCredits: 18000, totalDebits: 15600, totalRefunds: 0, totalFees: 800,
-      lastTxn: '5d ago', transactions: []
-    },
-    { 
-      id: 'D-8002', name: 'Surya K.', type: 'Driver', kycStat: 'Rejected', accStat: 'Suspended',
-      bankStatus: 'Not Triggered', bankAccount: 'N/A', bankIfsc: 'N/A', bankUpi: null,
-      balance: 400, escrow: 1000, pendingPayout: 0,
-      totalCredits: 5000, totalDebits: 4600, totalRefunds: 0, totalFees: 100,
-      lastTxn: '12d ago', transactions: []
-    },
-  ]
-};
+function mapWallet(w) {
+  return {
+    id: w.entity_id || w.id,
+    name: w.entity_name || 'Unknown',
+    type: w.entity_type === 'company' ? 'Company' : w.entity_type === 'transporter' ? 'Transporter' : 'Driver',
+    kycStat: w.kyc_status || 'Unknown',
+    accStat: w.account_status || 'Active',
+    bankStatus: w.bank_verification_status || 'Not Triggered',
+    bankAccount: w.bank_account || 'N/A',
+    bankIfsc: w.bank_ifsc || 'N/A',
+    bankUpi: w.bank_upi || null,
+    balance: Number(w.balance) || 0,
+    escrow: Number(w.escrow_balance) || 0,
+    pendingPayout: Number(w.pending_payout) || 0,
+    totalCredits: Number(w.total_credits) || 0,
+    totalDebits: Number(w.total_debits) || 0,
+    totalRefunds: Number(w.total_refunds) || 0,
+    totalFees: Number(w.total_fees) || 0,
+    lastTxn: w.last_transaction_at ? new Date(w.last_transaction_at).toLocaleDateString('en-IN') : 'N/A',
+    transactions: [],
+  };
+}
 
-const MOCK_ESCROW = [
-  { tripId: 'TRP-10144', company: 'ABC Logistics', transporter: 'Singh Transport', holdType: 'Advance Hold', amount: 12000, duration: '2 days', status: 'Pending POD' },
-  { tripId: 'TRP-98821', company: 'FastFreight Corp', transporter: 'Rao Logistics', holdType: 'Final Settlement Hold', amount: 45000, duration: '1 day', status: 'Awaiting Bank Clear' },
-  { tripId: 'TRP-99220', company: 'ABC Logistics', transporter: 'SK Trans', holdType: 'Dispute Frozen', amount: 8000, duration: '14 days', status: 'Dispute Active' },
-];
+
 
 const ActionDropdown = ({ actions }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -288,6 +260,36 @@ const FinanceWalletsView = ({ userRole }) => {
   const [activeTab, setActiveTab] = useState('companies');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedWallet, setSelectedWallet] = useState(null);
+  const [walletData, setWalletData] = useState({ companies: [], transporters: [], drivers: [] });
+  const [kpiStats, setKpiStats] = useState({ totalEscrow: 0, totalInTransit: 0, totalPendingPayouts: 0 });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function load() {
+      setLoading(true);
+      try {
+        const [companies, transporters, drivers, stats] = await Promise.all([
+          getWalletsByType('company'),
+          getWalletsByType('transporter'),
+          getWalletsByType('driver'),
+          getWalletStats(),
+        ]);
+        setWalletData({
+          companies: (companies || []).map(mapWallet),
+          transporters: (transporters || []).map(mapWallet),
+          drivers: (drivers || []).map(mapWallet),
+        });
+        setKpiStats(stats);
+      } catch (err) {
+        console.error('Wallets fetch error:', err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
+  }, []);
+
+  const fmt = (n) => new Intl.NumberFormat('en-IN').format(Math.round(n));
 
   const tabs = [
     { id: 'companies', label: 'Company Wallets', icon: <Building2 size={16} /> },
@@ -303,7 +305,7 @@ const FinanceWalletsView = ({ userRole }) => {
   const renderTable = () => {
     if (activeTab === 'escrow') return <EscrowTable />;
 
-    const data = MOCK_WALLETS[activeTab] || [];
+    const data = walletData[activeTab] || [];
     const filteredData = data.filter(w => 
       w.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
       w.id.toLowerCase().includes(searchQuery.toLowerCase())
@@ -433,8 +435,8 @@ const FinanceWalletsView = ({ userRole }) => {
                 <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Escrow Balance</span>
                 <div style={{ padding: '8px', backgroundColor: 'var(--bg-color)', borderRadius: '8px' }}><Wallet size={18} color="var(--primary-blue)" /></div>
               </div>
-              <div style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-main)' }}>₹23,18,500</div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: 'var(--semantic-success-text)' }}><ArrowUpRight size={14} /> +4.2% from last week</div>
+              <div style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-main)' }}>₹{fmt(kpiStats.totalEscrow)}</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: 'var(--semantic-success-text)' }}><ArrowUpRight size={14} /> Aggregated across all ledgers</div>
             </div>
 
             <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', padding: '24px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -442,7 +444,7 @@ const FinanceWalletsView = ({ userRole }) => {
                 <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Currently In Transit</span>
                 <div style={{ padding: '8px', backgroundColor: 'var(--bg-color)', borderRadius: '8px' }}><Truck size={18} color="#f59e0b" /></div>
               </div>
-              <div style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-main)' }}>₹2,62,400</div>
+              <div style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-main)' }}>₹{fmt(kpiStats.totalInTransit)}</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: 'var(--text-muted)' }}>Locked against active trips</div>
             </div>
 
@@ -451,8 +453,8 @@ const FinanceWalletsView = ({ userRole }) => {
                 <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Pending Payouts</span>
                 <div style={{ padding: '8px', backgroundColor: 'var(--bg-color)', borderRadius: '8px' }}><CreditCard size={18} color="var(--secondary-purple)" /></div>
               </div>
-              <div style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-main)' }}>₹85,000</div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: 'var(--semantic-error-text)' }}>3 transfers failed processing</div>
+              <div style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-main)' }}>₹{fmt(kpiStats.totalPendingPayouts)}</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: 'var(--semantic-error-text)' }}>Transfers pending clearance</div>
             </div>
           </>
         )}

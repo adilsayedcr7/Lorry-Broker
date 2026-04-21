@@ -13,8 +13,11 @@ export const getTransporters = async () => {
   return data.map(t => ({
     ...t,
     contact: t.contact_person,
-    review: t.avg_rating,
+    review: t.avg_rating || '0.0',
     status: t.account_status,
+    totalTrips: t.total_trips || 0,
+    fleetSize: t.fleet_size || 0,
+    kycStatus: t.kyc_status || 'Pending',
     createdDate: new Date(t.created_at),
     lastActiveOn: new Date(t.last_active_at)
   }));

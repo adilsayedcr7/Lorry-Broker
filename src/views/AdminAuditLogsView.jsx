@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { 
   ClipboardList, Search, Filter, Calendar, Download, 
@@ -6,19 +6,38 @@ import {
   ChevronDown, ArrowRight, X, Eye, Flag, FileText, Settings, Shield,
   RefreshCw, Clock, AlertTriangle, ExternalLink, MessageSquare
 } from 'lucide-react';
+import { getAuditLogs, getAuditStats } from '../services/auditService';
 
-// ── MOCK DATA ──────────────────────────────────────────────────
+function mapLog(l) {
+  return {
+    id: l.id,
+    timestamp: l.created_at ? new Date(l.created_at).toISOString().replace('T', ' ').slice(0, 23) : '—',
+    actor: l.performed_by_username || l.performed_by || 'system',
+    actorName: l.performed_by_name || l.performed_by || 'System',
+    actorRole: l.actor_role || 'System',
+    category: l.category || 'System & Config',
+    action: l.action || 'Unknown Action',
+    actionFull: l.action_detail || l.action || 'Unknown Action',
+    target: l.target_name || l.target_id || '—',
+    targetId: l.target_id || '—',
+    targetType: l.target_type || 'System',
+    severity: l.severity || 'Standard',
+    prevValue: l.prev_value || '',
+    newValue: l.new_value || '',
+    status: l.status || 'Success',
+    ip: l.ip_address || 'internal',
+    device: l.device || 'System',
+    location: l.location || 'Server',
+    module: l.module || '—',
+    sessionId: l.session_id || '',
+    requestId: l.request_id || '',
+    reason: l.reason || '',
+    relatedLogs: l.related_log_ids || [],
+    fields: l.changed_fields || [],
+  };
+}
 
-const MOCK_LOGS = [
-  { id: 'AL-10042', timestamp: '2025-03-25 10:42:31.445', actor: 'sarah.k', actorName: 'Sarah Khan', actorRole: 'Admin', category: 'Profile Change', action: 'Updated KYC Status', actionFull: 'KYC Approved for entity', target: 'ABC Logistics PVT LTD', targetId: 'ENT-4420', targetType: 'Company', severity: 'Standard', prevValue: 'Pending Review', newValue: 'Verified', status: 'Success', ip: '192.168.1.45', device: 'Mac Chrome 122', location: 'Mumbai, IN', module: 'KYC Verification', sessionId: 'se_k8f2a1', requestId: 'req_9f2b31', reason: '', relatedLogs: ['AL-10040', 'AL-10041'], fields: ['kyc_status', 'verification_date'] },
-  { id: 'AL-10041', timestamp: '2025-03-25 09:15:22.100', actor: 'system', actorName: 'System Auto-Rule', actorRole: 'System', category: 'Trip Override', action: 'Route Recalculation Triggered', actionFull: 'Trip Status Overridden – route recalculated', target: 'TRP-99021', targetId: 'TRP-99021', targetType: 'Driver', severity: 'Medium', prevValue: 'Distance: 245 km', newValue: 'Distance: 290 km (+45 km)', status: 'Success', ip: 'internal', device: 'System', location: 'Server', module: 'Operations', sessionId: '', requestId: 'req_auto_881', reason: 'Highway closure detected by GPS routing', relatedLogs: [], fields: ['route_distance', 'estimated_fare'] },
-  { id: 'AL-10040', timestamp: '2025-03-25 08:30:15.890', actor: 'manoj_fin', actorName: 'Manoj Tiwari', actorRole: 'Finance', category: 'Financial', action: 'Manual Payout Authorized', actionFull: 'Admin User Password Changed by Super Admin', target: 'Singh Transport', targetId: 'TXN-4422', targetType: 'Transporter', severity: 'High Risk', prevValue: 'Hold', newValue: 'Released ₹12,400', status: 'Success', ip: '10.0.0.12', device: 'Win Firefox 115', location: 'Delhi, IN', module: 'Finance & Payments', sessionId: 'se_m9f1b2', requestId: 'req_f4a12c', reason: 'Verified goods receipt by client', relatedLogs: ['AL-10038'], fields: ['payout_status', 'amount'] },
-  { id: 'AL-10039', timestamp: '2025-03-24 16:45:00.200', actor: 'adil_sayed', actorName: 'Adil Sayed', actorRole: 'Super Admin', category: 'Login', action: 'Successful Dashboard Login', actionFull: 'Secure Dashboard Login', target: 'Admin Panel', targetId: 'Platform', targetType: 'Admin User', severity: 'Standard', prevValue: '', newValue: '', status: 'Success', ip: '203.0.113.1', device: 'Mac Chrome 122', location: 'Mumbai, IN', module: 'Authentication', sessionId: 'se_88f9a2', requestId: 'req_l1n42', reason: '', relatedLogs: [], fields: [] },
-  { id: 'AL-10038', timestamp: '2025-03-24 14:22:10.500', actor: 'adil_sayed', actorName: 'Adil Sayed', actorRole: 'Super Admin', category: 'Admin User', action: 'Password Force Reset', actionFull: 'Admin User Password Changed by Super Admin', target: 'vsingh.mgr', targetId: 'USR-M01', targetType: 'Admin User', severity: 'High Risk', prevValue: 'Active password', newValue: 'Force reset pending', status: 'Success', ip: '203.0.113.1', device: 'Mac Chrome 122', location: 'Mumbai, IN', module: 'User Management', sessionId: 'se_88f9a2', requestId: 'req_pw_reset_41', reason: 'User reported compromised credentials', relatedLogs: [], fields: ['password_hash', 'force_reset_flag'] },
-  { id: 'AL-10037', timestamp: '2025-03-24 11:00:44.100', actor: 'priya_help', actorName: 'Priya Patel', actorRole: 'Help Desk', category: 'KYC & Compliance', action: 'Document Rejection', actionFull: 'KYC Document Rejected – ID Upload', target: 'Raju Transporters', targetId: 'DOC-8821', targetType: 'Transporter', severity: 'Medium', prevValue: 'Under Review', newValue: 'Rejected', status: 'Success', ip: '192.168.1.88', device: 'Win Chrome 121', location: 'Pune, IN', module: 'KYC Verification', sessionId: 'se_p4h1a9', requestId: 'req_kyc_88', reason: 'Blurred document, unreadable ID number', relatedLogs: ['AL-10035'], fields: ['doc_status', 'rejection_reason'] },
-  { id: 'AL-10036', timestamp: '2025-03-24 09:30:00.000', actor: 'system', actorName: 'System Auto-Rule', actorRole: 'System', category: 'System & Config', action: 'RBAC Permission Updated', actionFull: 'Role permission matrix updated', target: 'Finance Role', targetId: 'ROLE-FIN', targetType: 'System', severity: 'High Risk', prevValue: 'Export: Disabled', newValue: 'Export: Enabled', status: 'Success', ip: 'internal', device: 'System', location: 'Server', module: 'Administration', sessionId: '', requestId: 'req_rbac_21', reason: 'Policy RBAC auto-sync', relatedLogs: [], fields: ['permission_export'] },
-  { id: 'AL-10035', timestamp: '2025-03-23 17:15:22.300', actor: 'sarah.k', actorName: 'Sarah Khan', actorRole: 'Admin', category: 'Login', action: 'Failed Login Attempt', actionFull: 'Failed MFA verification', target: 'Admin Panel', targetId: 'Platform', targetType: 'Admin User', severity: 'High Risk', prevValue: '', newValue: '', status: 'Failed', ip: '192.168.1.14', device: 'iOS Safari', location: 'Mumbai, IN', module: 'Authentication', sessionId: '', requestId: 'req_l_fail_9', reason: 'Insufficient permissions', relatedLogs: [], fields: [] },
-];
+
 
 const CATEGORY_CONFIG = {
   'Profile Change': { bg: 'rgba(59, 130, 246, 0.1)', text: '#3b82f6', icon: <User size={13} /> },
@@ -62,14 +81,7 @@ const statusBadge = (status) => {
 
 const thStyle = { padding: '12px 16px', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' };
 
-// ── KPI DATA ──────────────────────────────────────────────────
-
-const TODAY_STATS = {
-  totalActions: 142,
-  failedLogins: 3,
-  highRisk: 7,
-  activeAdmins: 4,
-};
+// ── STATIC CONFIG ──────────────────────────────────────────────
 
 // ── DETAIL PANEL ──────────────────────────────────────────────
 
@@ -204,6 +216,37 @@ const AdminAuditLogsView = ({ userRole = 'Super Admin' }) => {
   const [activeCategory, setActiveCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedLog, setSelectedLog] = useState(null);
+  const [logs, setLogs] = useState([]);
+  const [todayStats, setTodayStats] = useState({ totalActions: 0, failedLogins: 0, highRisk: 0, activeAdmins: 0 });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function load() {
+      setLoading(true);
+      try {
+        const [data, stats] = await Promise.all([getAuditLogs(), getAuditStats()]);
+        setLogs((data || []).map(mapLog));
+        setTodayStats(stats);
+      } catch (err) {
+        console.error('Audit logs fetch error:', err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
+  }, []);
+
+  // Dynamic category counts from live data
+  const CATEGORIES = [
+    { id: 'all', label: 'All Actions', count: logs.length },
+    { id: 'Profile Change', label: 'Profile Changes', count: logs.filter(l => l.category === 'Profile Change').length },
+    { id: 'Trip Override', label: 'Trip Overrides', count: logs.filter(l => l.category === 'Trip Override').length },
+    { id: 'Financial', label: 'Financial Actions', count: logs.filter(l => l.category === 'Financial').length },
+    { id: 'Login', label: 'Login History', count: logs.filter(l => l.category === 'Login').length },
+    { id: 'Admin User', label: 'Admin User Actions', count: logs.filter(l => l.category === 'Admin User').length },
+    { id: 'KYC & Compliance', label: 'KYC & Compliance', count: logs.filter(l => l.category === 'KYC & Compliance').length },
+    { id: 'System & Config', label: 'System & Config Changes', count: logs.filter(l => l.category === 'System & Config').length },
+  ];
 
   // Filters
   const [filterPerformedBy, setFilterPerformedBy] = useState('');
@@ -214,7 +257,7 @@ const AdminAuditLogsView = ({ userRole = 'Super Admin' }) => {
   const [filterIp, setFilterIp] = useState('');
   const [showFilters, setShowFilters] = useState(false);
 
-  const filteredLogs = MOCK_LOGS.filter(log => {
+  const filteredLogs = logs.filter(log => {
     const matchCat = activeCategory === 'all' || log.category === activeCategory;
     const matchSearch = searchQuery === '' || Object.values(log).some(val => String(val).toLowerCase().includes(searchQuery.toLowerCase()));
     const matchRole = filterRole === '' || log.actorRole === filterRole;
@@ -247,7 +290,7 @@ const AdminAuditLogsView = ({ userRole = 'Super Admin' }) => {
           </div>
           <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>Immutable record of all admin actions, login events, and system changes</p>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px', fontSize: '12px', color: 'var(--text-lighter)' }}>
-            <span>Total entries in period: <strong style={{ color: 'var(--text-main)' }}>{filteredLogs.length}</strong></span>
+            <span>Total entries in period: <strong style={{ color: 'var(--text-main)' }}>{loading ? '…' : logs.length}</strong></span>
           </div>
         </div>
         <div style={{ display: 'flex', gap: '12px' }}>
@@ -261,21 +304,21 @@ const AdminAuditLogsView = ({ userRole = 'Super Admin' }) => {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--island-gap)' }}>
         <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', padding: '16px 20px' }}>
           <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Total Actions Today</span>
-          <div style={{ fontSize: '28px', fontWeight: '700', color: 'var(--text-main)', marginTop: '4px' }}>{TODAY_STATS.totalActions}</div>
+          <div style={{ fontSize: '28px', fontWeight: '700', color: 'var(--text-main)', marginTop: '4px' }}>{todayStats.totalActions}</div>
         </div>
         <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', padding: '16px 20px' }}>
           <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Failed Login Attempts</span>
-          <div style={{ fontSize: '28px', fontWeight: '700', color: 'var(--semantic-error-text)', marginTop: '4px' }}>{TODAY_STATS.failedLogins}</div>
+          <div style={{ fontSize: '28px', fontWeight: '700', color: 'var(--semantic-error-text)', marginTop: '4px' }}>{todayStats.failedLogins}</div>
           <span style={{ fontSize: '11px', color: 'var(--semantic-error-text)' }}>Red badge if &gt; threshold</span>
         </div>
         <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', padding: '16px 20px' }}>
           <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>High-Risk Actions Today</span>
-          <div style={{ fontSize: '28px', fontWeight: '700', color: 'var(--semantic-warning-text)', marginTop: '4px' }}>{TODAY_STATS.highRisk}</div>
+          <div style={{ fontSize: '28px', fontWeight: '700', color: 'var(--semantic-warning-text)', marginTop: '4px' }}>{todayStats.highRisk}</div>
           <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Deletions, forced resets, permission changes</span>
         </div>
         <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', padding: '16px 20px' }}>
           <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Unique Admins Active Today</span>
-          <div style={{ fontSize: '28px', fontWeight: '700', color: 'var(--text-main)', marginTop: '4px' }}>{TODAY_STATS.activeAdmins}</div>
+          <div style={{ fontSize: '28px', fontWeight: '700', color: 'var(--text-main)', marginTop: '4px' }}>{todayStats.activeAdmins}</div>
         </div>
       </div>
 

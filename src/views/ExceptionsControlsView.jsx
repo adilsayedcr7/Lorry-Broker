@@ -1,61 +1,72 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Search, ShieldAlert, AlertTriangle, Truck, RotateCw, Ban, User, MapPin, MoreVertical, PhoneCall, CheckCircle, ExternalLink, ArrowRight, CornerRightUp, IndianRupee, Package } from 'lucide-react';
+import { getExceptions } from '../services/exceptionsService';
 
 const TABS = ['Trip Cancellation Overrides', 'Vehicle Swap Logs', 'Emergency SOS Cases'];
 
-const mockOverrides = [
-  { 
-    id: 'OVR-9428', tripId: 'TRP-500002', type: 'Cancellation', status: 'Resolved', initiatedBy: 'Admin - Rajesh', timestamp: '26 Mar 2026, 14:32', 
-    reasonCategory: 'Consignor Request', reasonDetail: 'Consignor request due to missing documents', originalState: 'Active', newState: 'Cancelled',
-    policyApplied: 'Standard Cancellation (Pre-Pickup)', refundAmount: 7500, refundStatus: 'Completed', adminOverride: false, overrideReason: '', overrideAuthorisedBy: '', dryRunChargeApplied: false, dryRunChargeAmount: 0
-  },
-  { 
-    id: 'OVR-9311', tripId: 'TRP-500099', type: 'Cancellation', status: 'Pending Review', initiatedBy: 'System Auto', timestamp: '25 Mar 2026, 09:12', 
-    reasonCategory: 'No Driver Assigned', reasonDetail: 'No driver assignment after 48 hours', originalState: 'Unassigned', newState: 'Cancelled',
-    policyApplied: 'Auto-Timeout Protocol', refundAmount: 0, refundStatus: 'Not Applicable', adminOverride: false, overrideReason: '', overrideAuthorisedBy: '', dryRunChargeApplied: false, dryRunChargeAmount: 0
-  },
-  { 
-    id: 'OVR-9102', tripId: 'TRP-500115', type: 'Cancellation', status: 'Resolved', initiatedBy: 'Admin - Priya', timestamp: '24 Mar 2026, 11:45', 
-    reasonCategory: 'Vehicle Breakdown', reasonDetail: 'Vehicle breakdown, replacement refused', originalState: 'En-route', newState: 'Cancelled',
-    policyApplied: 'Transit Failure', refundAmount: 42000, refundStatus: 'Initiated', adminOverride: true, overrideReason: 'Full refund to retain VIP client', overrideAuthorisedBy: 'SuperAdmin - Anil', dryRunChargeApplied: true, dryRunChargeAmount: 2500
+function mapException(e) {
+  const base = {
+    id: e.id,
+    tripId: e.trip_id || '—',
+    type: e.type,
+    status: e.status,
+    initiatedBy: e.initiated_by || 'System Auto',
+    timestamp: e.created_at ? new Date(e.created_at).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—',
+  };
+  if (e.type === 'Cancellation') {
+    return {
+      ...base,
+      reasonCategory: e.reason_category || 'Admin Action',
+      reasonDetail: e.reason_detail || e.notes || '—',
+      originalState: e.original_state || 'Active',
+      newState: e.new_state || 'Cancelled',
+      policyApplied: e.policy_applied || 'Standard',
+      refundAmount: Number(e.refund_amount) || 0,
+      refundStatus: e.refund_status || 'N/A',
+      adminOverride: e.admin_override || false,
+      overrideReason: e.override_reason || '',
+      overrideAuthorisedBy: e.override_authorised_by || '',
+      dryRunChargeApplied: e.dry_run_charge_applied || false,
+      dryRunChargeAmount: Number(e.dry_run_charge_amount) || 0,
+    };
   }
-];
+  if (e.type === 'Vehicle Swap' || e.type === 'Driver Swap') {
+    return {
+      ...base,
+      originalVehicle: e.original_vehicle || '—',
+      newVehicle: e.new_vehicle || '—',
+      originalDriver: e.original_driver || '—',
+      newDriver: e.new_driver || '—',
+      reason: e.notes || '—',
+      authorisedBy: e.initiated_by || 'System',
+      statusAtSwap: e.original_state || '—',
+      gpsLocation: e.location || 'Unknown',
+      etaImpact: Number(e.eta_impact_hours) || 0,
+    };
+  }
+  // SOS
+  return {
+    ...base,
+    severity: e.severity || 'Medium',
+    reportedBy: e.reported_by || 'Driver',
+    location: e.location || '—',
+    issue: e.notes || '—',
+    driverName: e.driver_name || '—',
+    driverMobile: e.driver_mobile || '—',
+    vehicleNumber: e.vehicle_number || '—',
+    responseTimeMins: Number(e.response_time_mins) || 0,
+    assignedResponder: e.initiated_by || 'Unassigned',
+    resolutionNotes: e.resolution_notes || '',
+    resolvedBy: e.resolved_by || '',
+    resolvedAt: e.resolved_at ? new Date(e.resolved_at).toLocaleString('en-IN') : '',
+    isEscalated: e.is_escalated || false,
+    escalationReason: e.escalation_reason || '',
+    slaBreach: e.sla_breach || false,
+  };
+}
 
-const mockSwaps = [
-  { 
-    id: 'SWP-112', tripId: 'TRP-500045', type: 'Vehicle Swap', initiatedBy: 'Transporter - BlueDart', timestamp: '26 Mar 2026, 10:20', 
-    originalVehicle: 'MH-12-AB-1234', newVehicle: 'MH-12-CD-9876', originalDriver: 'Suresh Kumar', newDriver: 'Suresh Kumar', 
-    reason: 'Tyre puncture before dispatch', authorisedBy: 'Admin - Priya', statusAtSwap: 'At Loading', gpsLocation: '18.5204° N, 73.8567° E (Pune)', etaImpact: +0
-  },
-  { 
-    id: 'SWP-098', tripId: 'TRP-500088', type: 'Driver Swap', initiatedBy: 'Admin - Rajesh', timestamp: '25 Mar 2026, 16:45', 
-    originalVehicle: 'KA-01-EF-4444', newVehicle: 'KA-01-EF-4444', originalDriver: 'Rajiv Menon', newDriver: 'Ramesh Patel', 
-    reason: 'Driver reported sick', authorisedBy: 'Admin - Rajesh', statusAtSwap: 'In Transit', gpsLocation: '12.9716° N, 77.5946° E (Bangalore)', etaImpact: +4.5
-  },
-  { 
-    id: 'SWP-074', tripId: 'TRP-500109', type: 'Vehicle Swap', initiatedBy: 'System Auto', timestamp: '23 Mar 2026, 08:30', 
-    originalVehicle: 'DL-01-XY-5555', newVehicle: 'DL-01-XY-6666', originalDriver: 'Amit Singh', newDriver: 'Amit Singh', 
-    reason: 'Load weight exceeded original vehicle capacity at weighbridge', authorisedBy: 'System Auto', statusAtSwap: 'At Loading', gpsLocation: '28.7041° N, 77.1025° E (Delhi)', etaImpact: +2
-  }
-];
 
-const mockSOS = [
-  { 
-    id: 'SOS-991', tripId: 'TRP-500021', type: 'Emergency', status: 'Active', severity: 'Critical', reportedBy: 'Driver', timestamp: '26 Mar 2026, 18:05', 
-    location: 'NH-44, near Nagpur', issue: 'Accident reported on highway', driverName: 'Vijay Nair', driverMobile: '+91 98765 43210', vehicleNumber: 'KA-01-XY-1234', 
-    responseTimeMins: 12, assignedResponder: 'Admin - Rajesh', resolutionNotes: '', resolvedBy: '', resolvedAt: '', isEscalated: true, escalationReason: 'Medical response required', slaBreach: false 
-  },
-  { 
-    id: 'SOS-882', tripId: 'TRP-500120', type: 'Security', status: 'Resolved', severity: 'High', reportedBy: 'Company', timestamp: '25 Mar 2026, 22:30', 
-    location: 'Warehouse Gate 4, Pune', issue: 'Suspicious activity near cargo', driverName: 'Sanjay Dutt', driverMobile: '+91 91234 56789', vehicleNumber: 'MH-14-CZ-7777', 
-    responseTimeMins: 4, assignedResponder: 'Admin - Priya', resolutionNotes: 'Local authorities notified, cargo secured.', resolvedBy: 'Admin - Priya', resolvedAt: '25 Mar 2026, 23:15', isEscalated: false, escalationReason: '', slaBreach: false 
-  },
-  { 
-    id: 'SOS-773', tripId: 'TRP-500095', type: 'Mechanical', status: 'Resolved', severity: 'Medium', reportedBy: 'Driver', timestamp: '24 Mar 2026, 14:15', 
-    location: 'Rest Stop, Jaipur Hwy', issue: 'Engine overheating', driverName: 'Anil Verma', driverMobile: '+91 99887 76655', vehicleNumber: 'RJ-14-GB-1122', 
-    responseTimeMins: 25, assignedResponder: 'Admin - Suresh', resolutionNotes: 'Mechanic arranged. Vehicle swap initiated.', resolvedBy: 'Admin - Suresh', resolvedAt: '24 Mar 2026, 16:00', isEscalated: false, escalationReason: '', slaBreach: true 
-  }
-];
 
 // Helper component for action dropdowns
 const ActionDropdown = ({ actions }) => {
@@ -101,13 +112,36 @@ const ActionDropdown = ({ actions }) => {
   );
 };
 
-const ExceptionsControlsView = () => {
+const ExceptionsControlsView = ({ onOpenTrip }) => {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState(TABS[0]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [exceptions, setExceptions] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function load() {
+      setLoading(true);
+      try {
+        const data = await getExceptions();
+        setExceptions((data || []).map(mapException));
+      } catch (err) {
+        console.error('Exceptions fetch error:', err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
+  }, []);
+
+  const overrides = exceptions.filter(e => e.type === 'Cancellation');
+  const swaps = exceptions.filter(e => e.type === 'Vehicle Swap' || e.type === 'Driver Swap');
+  const sos = exceptions.filter(e => e.type === 'SOS' || e.type === 'Emergency' || e.type === 'Security' || e.type === 'Mechanical');
+  const activeSOS = sos.filter(s => s.status === 'Active').length;
 
   const renderContent = () => {
     if (activeTab === 'Trip Cancellation Overrides') {
-      const filtered = mockOverrides.filter(o => o.tripId.includes(searchQuery) || o.id.includes(searchQuery));
+      const filtered = overrides.filter(o => o.tripId.includes(searchQuery) || o.id.includes(searchQuery));
       return (
         <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '1100px' }}>
           <thead style={{ backgroundColor: 'var(--card-bg)', borderBottom: '1px solid var(--border-medium)' }}>
@@ -125,7 +159,10 @@ const ExceptionsControlsView = () => {
                 <td style={{ padding: '16px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-main)' }}>{row.id}</span>
-                    <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--primary-blue)', cursor: 'pointer' }}>{row.tripId}</span>
+                    <span
+                      onClick={() => onOpenTrip ? onOpenTrip({ id: row.tripId }) : navigate('/admin/trips')}
+                      style={{ fontSize: '12px', fontWeight: '600', color: 'var(--primary-blue)', cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: '2px' }}
+                    >{row.tripId}</span>
                     <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}><User size={10}/> {row.initiatedBy}</span>
                   </div>
                 </td>
@@ -175,7 +212,7 @@ const ExceptionsControlsView = () => {
     }
     
     if (activeTab === 'Vehicle Swap Logs') {
-      const filtered = mockSwaps.filter(s => s.tripId.includes(searchQuery) || s.id.includes(searchQuery));
+      const filtered = swaps.filter(s => s.tripId.includes(searchQuery) || s.id.includes(searchQuery));
       return (
         <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '1100px' }}>
           <thead style={{ backgroundColor: 'var(--card-bg)', borderBottom: '1px solid var(--border-medium)' }}>
@@ -193,7 +230,10 @@ const ExceptionsControlsView = () => {
                 <td style={{ padding: '16px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-main)' }}>{row.id}</span>
-                    <span style={{ fontSize: '12px', fontWeight: '600', color: '#8b5cf6', cursor: 'pointer' }}>{row.tripId}</span>
+                    <span
+                      onClick={() => onOpenTrip ? onOpenTrip({ id: row.tripId }) : navigate('/admin/trips')}
+                      style={{ fontSize: '12px', fontWeight: '600', color: '#8b5cf6', cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: '2px' }}
+                    >{row.tripId}</span>
                     <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{row.timestamp}</span>
                   </div>
                 </td>
@@ -240,7 +280,7 @@ const ExceptionsControlsView = () => {
     }
     
     if (activeTab === 'Emergency SOS Cases') {
-      const filtered = mockSOS.filter(s => s.tripId.includes(searchQuery) || s.id.includes(searchQuery));
+      const filtered = sos.filter(s => s.tripId.includes(searchQuery) || s.id.includes(searchQuery));
       return (
         <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '1200px' }}>
           <thead style={{ backgroundColor: '#fef2f2', borderBottom: '1px solid #fecaca' }}>
@@ -258,7 +298,10 @@ const ExceptionsControlsView = () => {
                 <td style={{ padding: '16px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     <span style={{ fontSize: '14px', fontWeight: '800', color: 'var(--semantic-error-text)' }}>{row.id}</span>
-                    <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--primary-blue)', cursor: 'pointer' }}>{row.tripId}</span>
+                    <span
+                      onClick={() => onOpenTrip ? onOpenTrip({ id: row.tripId }) : navigate('/admin/trips')}
+                      style={{ fontSize: '12px', fontWeight: '600', color: 'var(--primary-blue)', cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: '2px' }}
+                    >{row.tripId}</span>
                     <div style={{ display: 'flex', gap: '4px', marginTop: '4px' }}>
                       <span style={{ padding: '2px 6px', borderRadius: '4px', fontSize: '10px', fontWeight: '700', backgroundColor: 'var(--bg-color)', color: 'var(--text-muted)' }}>{row.type}</span>
                       {row.isEscalated && <span style={{ padding: '2px 6px', borderRadius: '4px', fontSize: '10px', fontWeight: '700', backgroundColor: '#fef2f2', color: '#b91c1c', border: '1px solid #fca5a5' }}>Escalated</span>}
@@ -337,7 +380,7 @@ const ExceptionsControlsView = () => {
           display: 'flex', alignItems: 'center', backgroundColor: 'var(--semantic-error-bg)', border: '1px solid var(--semantic-error-bg)', 
           padding: '8px 16px', borderRadius: '8px', color: 'var(--semantic-error-text)', gap: '8px', fontWeight: '600', fontSize: '13px' 
         }}>
-          <AlertTriangle size={16} /> 1 Active SOS Requires Response
+          <AlertTriangle size={16} /> {activeSOS > 0 ? `${activeSOS} Active SOS Requires Response` : 'No Active SOS Alerts'}
         </div>
       </div>
 

@@ -260,7 +260,7 @@ function App() {
                 <Route path="trips/detail" element={<TripDetailView tripData={selectedTrip} onBack={() => navigate('/admin/trips')} userRole={userRole} />} />
                 <Route path="live-tracking" element={<LiveTrackingView onOpenTrip={handleOpenTrip} />} />
                 <Route path="load-monitoring" element={<LoadMonitoringView />} />
-                <Route path="exceptions" element={<ExceptionsControlsView />} />
+                <Route path="exceptions" element={<ExceptionsControlsView onOpenTrip={handleOpenTrip} />} />
                 <Route path="kyc-verification" element={<KYCVerificationView />} />
                 <Route path="kyc-verification/detail" element={<KYCVerificationDetailView onBack={() => navigate('/admin/kyc-verification')} />} />
                 <Route path="document-control" element={<DocumentControlView />} />

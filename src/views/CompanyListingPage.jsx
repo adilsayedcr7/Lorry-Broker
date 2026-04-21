@@ -1,3 +1,7 @@
+import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { Building2, Plus, Star, X, ChevronDown, Edit3 } from 'lucide-react';
+import { ListingTableLayout, TopFilterBar, PaginationStrip, StandardTable, StandardThead, StandardTh, StandardTr, StandardTd, SortableHeader } from '../components/StandardTableLayout';
+import EditableStatCard from '../components/EditableStatCard';
 import DatePicker from '../components/DatePicker';
 import * as companyService from '../services/companyService';
 
@@ -110,7 +114,7 @@ const CompanyListingPage = ({ onOpenCompany, userRole = 'superadmin' }) => {
     }
 
     return result;
-  }, [searchQuery, quickFilter, dateFrom, dateTo, kycFilter, statusFilter, sortField, sortDir]);
+  }, [companies, searchQuery, quickFilter, dateFrom, dateTo, kycFilter, statusFilter, sortField, sortDir]);
 
   const totalPages = Math.max(1, Math.ceil(filteredCompanies.length / perPage));
   const paginatedCompanies = filteredCompanies.slice((currentPage - 1) * perPage, currentPage * perPage);
@@ -156,7 +160,7 @@ const CompanyListingPage = ({ onOpenCompany, userRole = 'superadmin' }) => {
   const canAddCompany = ['superadmin', 'admin'].includes(userRole);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', flex: 1, minHeight: 0 }}>
       
       {/* Page Header */}
       <div style={{

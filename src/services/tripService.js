@@ -72,3 +72,55 @@ export const getTripsByEntity = async (entityType, entityId) => {
   }));
 };
 
+
+/**
+ * Fetch live (active/stuck) trips that have GPS coordinates — used by LiveTrackingView.
+ */
+export const getLiveTrips = async () => {
+  const { data, error } = await supabase
+    .from('trips')
+    .select(`
+      *,
+      loads(source, destination),
+      drivers(name, phone, vehicle_number),
+      transporters(name),
+      companies(name)
+    `)
+    .in('status', ['Active', 'Stuck / Delayed'])
+    .not('lat', 'is', null)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+
+  return (data || []).map(t => {
+    let status = 'EN_ROUTE';
+    if (t.has_sos) status = 'SOS';
+    else if (t.status === 'Stuck / Delayed') status = 'DELAYED';
+    else if (t.current_speed === '0 km/h') status = 'IDLE';
+
+    const route = t.loads ? `${t.loads.source} → ${t.loads.destination}` : 'Unknown Route';
+
+    return {
+      id: t.drivers?.vehicle_number || t.id,
+      tripId: t.id,
+      driver: t.drivers?.name || '—',
+      phone: t.drivers?.phone || '—',
+      company: t.companies?.name || '—',
+      transporter: t.transporters?.name || '—',
+      vehicleMake: t.drivers?.vehicle_number || '—',
+      speed: t.current_speed || '0 km/h',
+      location: t.lat && t.lng ? `${t.lat}°N, ${t.lng}°E` : 'Unknown',
+      status,
+      lat: parseFloat(t.lat),
+      lng: parseFloat(t.lng),
+      route,
+      eta: t.eta || 'N/A',
+      lastGps: t.last_gps_update || 'Unknown',
+      hasSos: t.has_sos || false,
+      isOverdue: t.is_overdue || false,
+      isModified: t.is_modified || false,
+      idleMin: status === 'IDLE' ? 30 : 0,
+      delayHours: status === 'DELAYED' ? 2 : 0,
+    };
+  });
+};

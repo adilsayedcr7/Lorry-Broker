@@ -140,7 +140,7 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
   ];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', flex: 1, minHeight: 0 }}>
 
       {/* Page Header */}
       <div style={{

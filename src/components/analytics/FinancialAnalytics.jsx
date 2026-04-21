@@ -1,15 +1,7 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Wallet, TrendingUp, TrendingDown, RefreshCcw, ShieldCheck, FileWarning, Search, ChevronDown, CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Line, ComposedChart, Legend, PieChart, Pie, Cell } from 'recharts';
-
-const REVENUE_GROWTH_DATA = [
-  { month: 'Oct', gmv: 4200000, revenue: 168000, margin: 4 },
-  { month: 'Nov', gmv: 4800000, revenue: 195000, margin: 4.06 },
-  { month: 'Dec', gmv: 5100000, revenue: 215000, margin: 4.2 },
-  { month: 'Jan', gmv: 4900000, revenue: 205000, margin: 4.18 },
-  { month: 'Feb', gmv: 6200000, revenue: 260000, margin: 4.19 },
-  { month: 'Mar', gmv: 7500000, revenue: 325000, margin: 4.33 }
-];
+import { getFinancialPerformance } from '../../services/analyticsService';
 
 const ESCROW_DATA = [
   { month: 'Oct', held: 800000, released: 2400000, disputed: 120000 },
@@ -27,45 +19,54 @@ const TRANSACTION_STATUS = [
 ];
 
 export const FinancialAnalytics = ({ dateRange, compare }) => {
+  const [performanceData, setPerformanceData] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchPerformance = async () => {
+      try {
+        setLoading(true);
+        const data = await getFinancialPerformance();
+        setPerformanceData(data);
+      } catch (err) {
+        console.error('Failed to fetch financial performance:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchPerformance();
+  }, []);
 
   const formatCurrency = (val) => {
-    if (val >= 10000000) return `₹${(val / 10000000).toFixed(2)}Cr`;
-    if (val >= 100000) return `₹${(val / 100000).toFixed(2)}L`;
-    if (val >= 1000) return `₹${(val / 1000).toFixed(1)}k`;
+    if (val >= 1000000) return `₹${(val / 1000000).toFixed(1)}M`;
+    if (val >= 1000) return `₹${(val / 1000).toFixed(0)}K`;
     return `₹${val}`;
   };
 
-  const StatCard = ({ title, value, trend, trendUp, icon, alert = false, alertCount }) => (
+  const StatCard = ({ title, value, trend, trendUp, icon, prefix = '', isLoading }) => (
     <div style={{
-      backgroundColor: alert ? 'var(--semantic-error-bg)' : 'var(--card-bg)', 
-      borderRadius: 'var(--card-radius)', padding: '24px',
-      border: `1px solid ${alert ? 'var(--semantic-error-border)' : 'var(--border-medium)'}`, 
-      boxShadow: 'var(--shadow-sm)',
+      backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '24px',
+      border: '1px solid var(--border-medium)', boxShadow: 'var(--shadow-sm)',
       display: 'flex', flexDirection: 'column', gap: '12px'
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h3 style={{ fontSize: '13px', fontWeight: '600', color: alert ? 'var(--semantic-error-text)' : 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+        <h3 style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
           {title}
         </h3>
-        <div style={{ color: alert ? 'var(--semantic-error-text)' : 'var(--text-lighter)' }}>{icon}</div>
+        <div style={{ color: 'var(--text-lighter)' }}>{icon}</div>
       </div>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-        <span style={{ fontSize: '28px', fontWeight: '700', color: alert ? 'var(--semantic-error-text)' : 'var(--text-main)' }}>
-          {value}
+        <span style={{ fontSize: '28px', fontWeight: '700', color: 'var(--text-main)' }}>
+           {isLoading ? '...' : `${prefix}${value}`}
         </span>
-        {alertCount && (
-           <span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--semantic-error-text)' }}>
-            ({alertCount} count)
-           </span>
-        )}
       </div>
-      {trend && (
+      {trend && !isLoading && (
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           {trendUp ? <TrendingUp size={14} color="var(--semantic-success-text)" /> : <TrendingDown size={14} color="var(--semantic-error-text)" />}
           <span style={{ fontSize: '12px', fontWeight: '600', color: trendUp ? 'var(--semantic-success-text)' : 'var(--semantic-error-text)' }}>
             {trend}
           </span>
-          <span style={{ fontSize: '12px', color: alert ? 'rgba(220, 38, 38, 0.7)' : 'var(--text-muted)' }}>vs previous</span>
+          <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>vs last month</span>
         </div>
       )}
     </div>
@@ -73,55 +74,38 @@ export const FinancialAnalytics = ({ dateRange, compare }) => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)' }}>
-      {/* KPI Cards Grid */}
+      {/* Financial KPIs */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 'var(--island-gap)' }}>
-        <StatCard title="Monthly GMV" value="₹7.5Cr" icon={<Wallet size={18} />} trend="+21.3%" trendUp={true} />
-        <StatCard title="Platform Revenue" value="₹32.5L" icon={<TrendingUp size={18} />} trend="+24.8%" trendUp={true} />
-        <StatCard title="Total Escrow Held" value="₹1.4Cr" icon={<ShieldCheck size={18} />} trend="+15.2%" trendUp={true} />
-        <StatCard title="Pending Settlements" value="₹48L" icon={<RefreshCcw size={18} />} trend="-5.4%" trendUp={false} />
-        
-        <StatCard title="Failed Transactions" value="₹1.2L" alertCount="48" icon={<XCircle size={18} />} trend="+12.1%" trendUp={false} alert={true} />
-        <StatCard title="Refunds Issued" value="₹4.5L" icon={<FileWarning size={18} />} trend="-2.1%" trendUp={true} />
-        <StatCard title="Insurance Collected" value="₹8.2L" icon={<ShieldCheck size={18} />} trend="+8.4%" trendUp={true} />
+        <StatCard title="Total Platform GMV" value={loading ? '...' : '₹4.2Cr'} trend="+12.4%" trendUp={true} icon={<Wallet size={20} />} isLoading={loading} />
+        <StatCard title="Direct Revenue (Fees)" value={loading ? '...' : '₹18.4L'} trend="+8.1%" trendUp={true} icon={<TrendingUp size={20} />} isLoading={loading} />
+        <StatCard title="Avg. Take Rate" value="4.35%" trend="+0.2%" trendUp={true} icon={<RefreshCcw size={20} />} isLoading={loading} />
+        <StatCard title="Escrow Liquidity" value="₹2.8Cr" trend="+15.2%" trendUp={true} icon={<ShieldCheck size={20} />} isLoading={loading} />
       </div>
 
-      {/* Main Charts Row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: 'var(--island-gap)' }}>
-        
-        {/* Revenue & Margin Growth */}
-        <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '24px', border: '1px solid var(--border-medium)', gridColumn: 'span 2' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-            <h2 style={{ fontSize: '16px', fontWeight: '600', color: 'var(--text-main)' }}>Revenue & Margin Growth</h2>
-            <div style={{ display: 'flex', gap: '8px' }}>
-               <button style={{ padding: '4px 12px', borderRadius: '4px', border: '1px solid var(--primary-blue)', backgroundColor: 'var(--primary-light)', color: 'var(--primary-blue)', fontSize: '12px', fontWeight: '600' }}>Both</button>
-               <button style={{ padding: '4px 12px', borderRadius: '4px', border: '1px solid var(--border-medium)', backgroundColor: 'transparent', color: 'var(--text-muted)', fontSize: '12px', fontWeight: '500' }}>GMV Only</button>
-               <button style={{ padding: '4px 12px', borderRadius: '4px', border: '1px solid var(--border-medium)', backgroundColor: 'transparent', color: 'var(--text-muted)', fontSize: '12px', fontWeight: '500' }}>Rev Only</button>
-            </div>
-          </div>
-          <div style={{ height: '350px' }}>
+        {/* Revenue Growth Chart */}
+        <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '24px', border: '1px solid var(--border-medium)', gridColumn: 'span 1' }}>
+          <h2 style={{ fontSize: '16px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '24px' }}>Revenue & Margin Growth</h2>
+          <div style={{ height: '300px' }}>
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={REVENUE_GROWTH_DATA}>
+              <ComposedChart data={performanceData.length > 0 ? performanceData : []}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border-medium)" vertical={false} />
                 <XAxis dataKey="month" stroke="var(--text-muted)" fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis yAxisId="left" stroke="var(--text-muted)" fontSize={12} tickLine={false} axisLine={false} tickFormatter={formatCurrency} />
-                <YAxis yAxisId="right" orientation="right" stroke="var(--text-muted)" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(v)=>`${v}%`} domain={[3, 5]} />
-                <RechartsTooltip formatter={(value, name) => name === 'Margin (%)' ? [`${value}%`, name] : [formatCurrency(value), name]} contentStyle={{ backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '8px' }} />
+                <YAxis yAxisId="right" orientation="right" stroke="var(--text-muted)" fontSize={12} tickLine={false} axisLine={false} domain={[0, 10]} />
+                <RechartsTooltip formatter={(value, name) => [name === 'Margin (%)' ? `${value}%` : formatCurrency(value), name]} contentStyle={{ backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '8px' }} />
                 <Legend iconType="circle" wrapperStyle={{ fontSize: '12px', paddingTop: '10px' }} />
-                <Bar yAxisId="left" dataKey="gmv" name="Gross Merchandise Value (GMV)" fill="var(--primary-light)" radius={[4, 4, 0, 0]} maxBarSize={60} />
-                <Bar yAxisId="left" dataKey="revenue" name="Platform Revenue" fill="var(--primary-blue)" radius={[4, 4, 0, 0]} maxBarSize={60} />
+                <Bar yAxisId="left" dataKey="revenue" name="Net Revenue" fill="var(--primary-blue)" radius={[4, 4, 0, 0]} />
                 <Line yAxisId="right" type="monotone" dataKey="margin" name="Margin (%)" stroke="#f59e0b" strokeWidth={3} dot={{ r: 4 }} />
               </ComposedChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 'var(--island-gap)' }}>
-         {/* Escrow Flow Chart */}
-         <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '24px', border: '1px solid var(--border-medium)' }}>
+        {/* Escrow Flow Chart */}
+        <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '24px', border: '1px solid var(--border-medium)' }}>
           <h2 style={{ fontSize: '16px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '24px' }}>Escrow Movement Flow</h2>
-          <div style={{ height: '280px' }}>
+          <div style={{ height: '300px' }}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={ESCROW_DATA}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border-medium)" vertical={false} />
@@ -136,7 +120,9 @@ export const FinancialAnalytics = ({ dateRange, compare }) => {
             </ResponsiveContainer>
           </div>
         </div>
+      </div>
 
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 'var(--island-gap)' }}>
         {/* Transaction Success Rate */}
         <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '24px', border: '1px solid var(--border-medium)', display: 'flex', flexDirection: 'column' }}>
           <h2 style={{ fontSize: '16px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '16px' }}>Transaction Success vs Failure</h2>
@@ -163,7 +149,6 @@ export const FinancialAnalytics = ({ dateRange, compare }) => {
              ))}
           </div>
         </div>
-
       </div>
     </div>
   );

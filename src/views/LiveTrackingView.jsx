@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Search, Navigation, AlertTriangle, Clock, Truck, ShieldAlert, Phone, X, Filter, Map, MapPin, ZoomIn, ZoomOut, RefreshCw, Layers } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Search, Navigation, AlertTriangle, Clock, Truck, ShieldAlert, Phone, X, Filter, Map, MapPin, ZoomIn, ZoomOut, RefreshCw, Layers, ExternalLink } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { getLiveTrips } from '../services/tripService';
 
 const MARKER_STATES = {
   SOS: { color: 'var(--semantic-error-text)', ring: 'var(--semantic-error-bg)', label: 'SOS Raised' },
@@ -12,47 +14,11 @@ const MARKER_STATES = {
   AWAITING: { color: 'var(--text-muted)', ring: 'var(--border-medium)', label: 'Awaiting Trip' },
 };
 
-const MOCK_COMPANIES = ['Reliance Retail', 'Tata Motors', 'ITC Limited', 'Delhivery Hub', 'BlueDart Auth', 'Karan Freight', 'Alpha Transport'];
-const MOCK_TRANSPORTERS = ['Ramesh Logistics', 'VRL Travels', 'Safe Transit', 'Patel Transports', 'Karan Logistics', 'Alpha Logistics', 'Delhivery Logistics'];
-const MOCK_ROUTES = ['Kochi → Calicut', 'Trivandrum → Palakkad', 'Nagercoil → Kollam', 'Calicut → Kannur', 'Palakkad → Coimbatore', 'Mumbai → Pune'];
+const MOCK_COMPANIES = ['Reliance Retail Ltd.', 'Tata AutoComp', 'Hindustan Lever FMCG', 'MedCore Pharma', 'Agro Foods India', 'ColdChain Express'];
+const MOCK_TRANSPORTERS = ['RoadKing Logistics', 'Sunrise Carriers', 'Kerala Freight Lines', 'Malabar Express Movers', 'Western Ghats Haul Co.', 'VRL Logistics Ltd.'];
+const MOCK_ROUTES = ['Kozhikode → Kochi', 'Kochi → Thiruvananthapuram', 'Thrissur → Kozhikode', 'Kannur → Kozhikode', 'Malappuram → Thrissur', 'Kottayam → Kochi', 'Kollam → Kochi', 'Palakkad → Thrissur'];
 
-const mockVehicles = [
-  { 
-    id: 'VHC-1002', tripId: 'TRP-0500002', driver: 'Rajesh Kumar', phone: '+91 98765 43210', 
-    company: 'Delhivery Hub', transporter: 'Delhivery Logistics', speed: '65 km/h', 
-    location: '10.5276°N, 76.2144°E (NH-66, near Thrissur)', status: 'EN_ROUTE', lat: 10.5276, lng: 76.2144,
-    route: 'Kochi → Calicut', eta: '3 hrs 15 mins', lastGps: '2 mins ago',
-    vehicleMake: 'Tata LPT 1918', idleMin: 0, delayHours: 0, hasSos: false
-  },
-  { 
-    id: 'VHC-1094', tripId: 'TRP-0500010', driver: 'Suresh Patel', phone: '+91 87654 32109', 
-    company: 'BlueDart Auth', transporter: 'Patel Transports', speed: '0 km/h', 
-    location: '9.9312°N, 76.2673°E (Rest Stop, Kochi)', status: 'IDLE', lat: 9.9312, lng: 76.2673,
-    route: 'Trivandrum → Palakkad', eta: '5 hrs 40 mins', lastGps: '25 mins ago',
-    vehicleMake: 'Ashok Leyland Ecomet', idleMin: 35, delayHours: 0, hasSos: false
-  },
-  { 
-    id: 'VHC-8832', tripId: 'TRP-0500054', driver: 'Amit Singh', phone: '+91 76543 21098', 
-    company: 'Karan Freight', transporter: 'Karan Logistics', speed: '40 km/h', 
-    location: '8.5241°N, 76.9366°E (Stuck in traffic, Trivandrum)', status: 'DELAYED', lat: 8.5241, lng: 76.9366,
-    route: 'Nagercoil → Kollam', eta: '4 hrs 10 mins', lastGps: '1 min ago',
-    vehicleMake: 'Mahindra Blazo', idleMin: 0, delayHours: 3, hasSos: false
-  },
-  { 
-    id: 'VHC-4021', tripId: 'TRP-0500101', driver: 'Vijay Nair', phone: '+91 65432 10987', 
-    company: 'Reliance Retail', transporter: 'Safe Transit', speed: '0 km/h', 
-    location: '11.2588°N, 75.7804°E (Unknown Location)', status: 'SOS', lat: 11.2588, lng: 75.7804,
-    route: 'Calicut → Kannur', eta: 'N/A', lastGps: '15 mins ago',
-    vehicleMake: 'Tata Signa', idleMin: 0, delayHours: 1, hasSos: true
-  },
-  { 
-    id: 'VHC-5509', tripId: 'TRP-0500105', driver: 'Manoj Tiwari', phone: '+91 54321 09876', 
-    company: 'Alpha Transport', transporter: 'Alpha Logistics', speed: '0 km/h', 
-    location: '10.7867°N, 76.6548°E (Warehouse Doc 4, Palakkad)', status: 'AWAITING', lat: 10.7867, lng: 76.6548,
-    route: 'Palakkad → Coimbatore', eta: 'Not started', lastGps: '5 mins ago',
-    vehicleMake: 'Eicher Pro', idleMin: 60, delayHours: 0, hasSos: false
-  },
-];
+// Live vehicles loaded from DB in LiveTrackingView via getLiveTrips()
 
 const FilterPill = ({ icon: Icon, label, color, active, onClick }) => (
   <button 
@@ -113,7 +79,10 @@ const MapController = ({ mapView, zoomIn, zoomOut }) => {
 
 
 const LiveTrackingView = ({ onOpenTrip }) => {
+  const navigate = useNavigate();
   const [activeFilter, setActiveFilter] = useState('ALL');
+  const [vehicles, setVehicles] = useState([]);
+  const [loadingVehicles, setLoadingVehicles] = useState(true);
   const [search, setSearch] = useState('');
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   
@@ -131,10 +100,18 @@ const LiveTrackingView = ({ onOpenTrip }) => {
   const [isDark, setIsDark] = useState(document.documentElement.classList.contains('dark'));
 
   // Map Controls state
-  const [mapViewType, setMapViewType] = useState('Road'); // Road vs Satellite
+  const [mapViewType, setMapViewType] = useState('Road');
   const [refreshInterval, setRefreshInterval] = useState('30s');
   const [zIn, setZIn] = useState(0);
   const [zOut, setZOut] = useState(0);
+
+  // Load live trips from DB on mount
+  useEffect(() => {
+    getLiveTrips()
+      .then(data => setVehicles(data))
+      .catch(err => { console.error('LiveTracking fetch error:', err); setVehicles([]); })
+      .finally(() => setLoadingVehicles(false));
+  }, []);
 
   useEffect(() => {
     document.body.style.overscrollBehavior = 'none';
@@ -147,8 +124,9 @@ const LiveTrackingView = ({ onOpenTrip }) => {
     return () => { observer.disconnect(); document.body.style.overscrollBehavior = 'auto'; };
   }, []);
 
+  // ✅ vehicles now in deps — filteredVehicles recomputes when DB data arrives
   const filteredVehicles = useMemo(() => {
-    let result = mockVehicles.filter(v => {
+    let result = vehicles.filter(v => {
       if (activeFilter !== 'ALL' && v.status !== activeFilter) return false;
       if (search && !(v.id.toLowerCase().includes(search.toLowerCase()) || v.driver.toLowerCase().includes(search.toLowerCase()) || v.company.toLowerCase().includes(search.toLowerCase()) || v.tripId.toLowerCase().includes(search.toLowerCase()))) return false;
       if (companyF && v.company !== companyF) return false;
@@ -162,7 +140,7 @@ const LiveTrackingView = ({ onOpenTrip }) => {
       return true;
     });
     return result;
-  }, [activeFilter, search, companyF, transporterF, driverF, vehicleF, tripF, routeF, delayedHoursF, idleMinF]);
+  }, [vehicles, activeFilter, search, companyF, transporterF, driverF, vehicleF, tripF, routeF, delayedHoursF, idleMinF]);
 
   const resetFilters = () => {
     setActiveFilter('ALL'); setSearch(''); setCompanyF(''); setTransporterF(''); setDriverF(''); setVehicleF(''); setTripF(''); setRouteF(''); setDelayedHoursF(''); setIdleMinF('');
@@ -414,9 +392,17 @@ const LiveTrackingView = ({ onOpenTrip }) => {
                 Open Full Trip Detail
               </button>
               {selectedVehicle.status === 'SOS' && (
-                <button style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#DC2626', color: 'white', border: 'none', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}>
-                  Resolve Active SOS
-                </button>
+                <>
+                  <button
+                    onClick={() => navigate('/admin/exceptions')}
+                    style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #DC2626', backgroundColor: 'transparent', color: '#DC2626', fontSize: '13px', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+                  >
+                    <ExternalLink size={14} /> View SOS in Exceptions
+                  </button>
+                  <button style={{ width: '100%', padding: '12px', borderRadius: '8px', backgroundColor: '#DC2626', color: 'white', border: 'none', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}>
+                    Resolve Active SOS
+                  </button>
+                </>
               )}
             </div>
 

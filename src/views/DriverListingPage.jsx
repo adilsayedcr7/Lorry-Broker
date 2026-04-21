@@ -1,3 +1,7 @@
+import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { User, Plus, Star, X, ChevronDown, Edit3, Trash2 } from 'lucide-react';
+import { ListingTableLayout, TopFilterBar, PaginationStrip, StandardTable, StandardThead, StandardTh, StandardTr, StandardTd, SortableHeader } from '../components/StandardTableLayout';
+import EditableStatCard from '../components/EditableStatCard';
 import DatePicker from '../components/DatePicker';
 import * as driverService from '../services/driverService';
 
@@ -83,7 +87,7 @@ const DriverListingPage = ({ onOpenDriver, onOpenTransporter }) => {
       result = [...result].sort((a, b) => sortDir === 'asc' ? order[a.status] - order[b.status] : order[b.status] - order[a.status]);
     }
     return result;
-  }, [searchQuery, dateFrom, dateTo, kycFilter, statusFilter, dlFilter, quickTab, sortField, sortDir]);
+  }, [drivers, searchQuery, dateFrom, dateTo, kycFilter, statusFilter, dlFilter, quickTab, sortField, sortDir]);
 
   const totalPages = Math.max(1, Math.ceil(filteredDrivers.length / perPage));
   const paginatedDrivers = filteredDrivers.slice((currentPage - 1) * perPage, currentPage * perPage);
@@ -124,7 +128,7 @@ const DriverListingPage = ({ onOpenDriver, onOpenTransporter }) => {
   ];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', flex: 1, minHeight: 0 }}>
       <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '16px 24px', boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'linear-gradient(135deg, #3E63DD, #5E81F4)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 8px rgba(62,99,221,0.25)' }}><User size={20} color="white" /></div>

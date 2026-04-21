@@ -1,28 +1,15 @@
-import React, { useState } from 'react';
-import {
-  FileText, Download, RefreshCcw, Search, Filter, ChevronDown,
-  Plus, Eye, Calendar, DollarSign, CheckCircle, XCircle, Clock,
-  AlertTriangle, Building, Truck, Shield, ArrowUpDown, ArrowUp, ArrowDown,
-  ChevronLeft, ChevronRight, MoreVertical, Printer, Mail
+import React, { useState, useEffect } from 'react';
+import { 
+  CheckCircle, Clock, AlertTriangle, XCircle, Download, 
+  Plus, FileText, Filter, ChevronDown, ArrowUp, ArrowDown, 
+  Eye, RefreshCcw, Printer, Mail, ChevronLeft, ChevronRight, 
+  DollarSign, Search
 } from 'lucide-react';
+import { getInvoices, getBillingSummary } from '../services/invoiceService';
 import EditableStatCard from '../components/EditableStatCard';
 
 const STAT_OPTIONS_INVOICES = ['Total Invoices', 'Paid', 'Pending', 'Overdue', 'Avg Invoice Value', 'Total Value'];
 const STAT_OPTIONS_GST = ['Total GST Collected', 'Filed (GSTR-1)', 'Mismatches', 'Not Filed', 'Total ITC', 'Pending Filing'];
-
-// --- Mock Invoice Data ---
-const ALL_INVOICES = [
-  { id: 'INV-2026-001', date: 'Mar 25, 2026', dueDate: 'Apr 25, 2026', party: 'Kumar Logistics Pvt. Ltd.', partyType: 'Company', type: 'Trip Invoice', amount: '₹1,25,400', gst: '₹22,572', total: '₹1,47,972', status: 'Paid', paidDate: 'Mar 28, 2026' },
-  { id: 'INV-2026-002', date: 'Mar 24, 2026', dueDate: 'Apr 24, 2026', party: 'Ramesh Fleet Services', partyType: 'Transporter', type: 'Trip Invoice', amount: '₹89,000', gst: '₹16,020', total: '₹1,05,020', status: 'Pending', paidDate: null },
-  { id: 'INV-2026-003', date: 'Mar 22, 2026', dueDate: 'Apr 22, 2026', party: 'ABC Logistics Pvt. Ltd.', partyType: 'Company', type: 'Platform Fee', amount: '₹15,000', gst: '₹2,700', total: '₹17,700', status: 'Paid', paidDate: 'Mar 23, 2026' },
-  { id: 'INV-2026-004', date: 'Mar 20, 2026', dueDate: 'Apr 20, 2026', party: 'SK Transport Corp.', partyType: 'Transporter', type: 'Insurance', amount: '₹8,500', gst: '₹1,530', total: '₹10,030', status: 'Overdue', paidDate: null },
-  { id: 'INV-2026-005', date: 'Mar 18, 2026', dueDate: 'Apr 18, 2026', party: 'Priya Shipping Co.', partyType: 'Company', type: 'Trip Invoice', amount: '₹2,34,800', gst: '₹42,264', total: '₹2,77,064', status: 'Paid', paidDate: 'Mar 20, 2026' },
-  { id: 'INV-2026-006', date: 'Mar 15, 2026', dueDate: 'Apr 15, 2026', party: 'Vijay Transport Services', partyType: 'Transporter', type: 'Platform Fee', amount: '₹12,000', gst: '₹2,160', total: '₹14,160', status: 'Paid', paidDate: 'Mar 16, 2026' },
-  { id: 'INV-2026-007', date: 'Mar 12, 2026', dueDate: 'Apr 12, 2026', party: 'Kumar Logistics Pvt. Ltd.', partyType: 'Company', type: 'Insurance', amount: '₹22,000', gst: '₹3,960', total: '₹25,960', status: 'Pending', paidDate: null },
-  { id: 'INV-2026-008', date: 'Mar 10, 2026', dueDate: 'Apr 10, 2026', party: 'Meena Freight Lines', partyType: 'Transporter', type: 'Trip Invoice', amount: '₹1,56,300', gst: '₹28,134', total: '₹1,84,434', status: 'Cancelled', paidDate: null },
-  { id: 'INV-2026-009', date: 'Mar 08, 2026', dueDate: 'Apr 08, 2026', party: 'ABC Logistics Pvt. Ltd.', partyType: 'Company', type: 'Platform Fee', amount: '₹15,000', gst: '₹2,700', total: '₹17,700', status: 'Paid', paidDate: 'Mar 09, 2026' },
-  { id: 'INV-2026-010', date: 'Mar 05, 2026', dueDate: 'Apr 05, 2026', party: 'Apex Carriers Ltd.', partyType: 'Transporter', type: 'Trip Invoice', amount: '₹67,200', gst: '₹12,096', total: '₹79,296', status: 'Overdue', paidDate: null },
-];
 
 const STATUS_MAP = {
   Paid: { color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)', icon: CheckCircle },
@@ -46,7 +33,26 @@ const InvoicesView = () => {
   const [sortDir, setSortDir] = useState('desc');
   const [showStatusFilter, setShowStatusFilter] = useState(false);
   const [page, setPage] = useState(1);
+  const [invoices, setInvoices] = useState([]);
+  const [billingSummary, setBillingSummary] = useState(null);
+  const [loading, setLoading] = useState(true);
   const perPage = 8;
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const [invData, summary] = await Promise.all([getInvoices(), getBillingSummary()]);
+        setInvoices(invData);
+        setBillingSummary(summary);
+      } catch (err) {
+        console.error('Failed to fetch invoices:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
 
   const toggleSort = (field) => {
     if (sortField === field) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
@@ -54,7 +60,7 @@ const InvoicesView = () => {
   };
 
   const getFilteredInvoices = () => {
-    let data = [...ALL_INVOICES];
+    let data = [...invoices];
     // Tab filter
     if (activeTab === 'platformFee') data = data.filter(i => i.type === 'Platform Fee');
     else if (activeTab === 'insurance') data = data.filter(i => i.type === 'Insurance');
@@ -62,8 +68,8 @@ const InvoicesView = () => {
     if (statusFilter !== 'All') data = data.filter(i => i.status === statusFilter);
     // Search
     if (search) data = data.filter(i =>
-      i.id.toLowerCase().includes(search.toLowerCase()) ||
-      i.party.toLowerCase().includes(search.toLowerCase())
+      String(i.id).toLowerCase().includes(search.toLowerCase()) ||
+      String(i.party || '').toLowerCase().includes(search.toLowerCase())
     );
     return data;
   };
@@ -72,32 +78,13 @@ const InvoicesView = () => {
   const totalPages = Math.ceil(filtered.length / perPage);
   const paged = filtered.slice((page - 1) * perPage, page * perPage);
 
-  // Summary stats
-  const totalInvoiced = ALL_INVOICES.length;
-  const totalPaid = ALL_INVOICES.filter(i => i.status === 'Paid').length;
-  const totalPending = ALL_INVOICES.filter(i => i.status === 'Pending').length;
-  const totalOverdue = ALL_INVOICES.filter(i => i.status === 'Overdue').length;
-
-  const [invoiceStats, setInvoiceStats] = useState([
-    { label: 'Total Invoices', value: totalInvoiced, icon: <FileText size={22} />, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
-    { label: 'Paid', value: totalPaid, icon: <CheckCircle size={22} />, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
-    { label: 'Pending', value: totalPending, icon: <Clock size={22} />, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
-    { label: 'Overdue', value: totalOverdue, icon: <AlertTriangle size={22} />, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
-  ]);
-
-  const handleInvoiceStatChange = (index, newLabel) => {
-    const newStats = [...invoiceStats];
-    const mockData = {
-      'Total Invoices': { value: totalInvoiced, icon: <FileText size={22}/>, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
-      'Paid': { value: totalPaid, icon: <CheckCircle size={22}/>, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
-      'Pending': { value: totalPending, icon: <Clock size={22}/>, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
-      'Overdue': { value: totalOverdue, icon: <AlertTriangle size={22}/>, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
-      'Avg Invoice Value': { value: '₹1.2L', icon: <DollarSign size={22}/>, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
-      'Total Value': { value: '₹9.4L', icon: <FileText size={22}/>, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
-    };
-    newStats[index] = { label: newLabel, ...mockData[newLabel] };
-    setInvoiceStats(newStats);
-  };
+  // Summary stats logic
+  const invoiceStats = [
+    { label: 'Total Invoices', value: invoices.length, icon: <FileText size={22} />, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
+    { label: 'Paid', value: invoices.filter(i => i.status === 'Paid').length, icon: <CheckCircle size={22} />, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
+    { label: 'Pending', value: billingSummary?.pendingCount || 0, icon: <Clock size={22} />, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
+    { label: 'Overdue', value: billingSummary?.overdueCount || 0, icon: <AlertTriangle size={22} />, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
+  ];
 
   if (activeTab === 'gst') return <GSTReconciliationTab onBack={() => setActiveTab('all')} />;
 
@@ -135,19 +122,18 @@ const InvoicesView = () => {
         </div>
       </div>
 
-      {/* Summary Cards */}
       <div style={{ display: 'flex', gap: 'var(--island-gap)' }}>
         {invoiceStats.map((s, idx) => (
           <EditableStatCard 
             key={idx}
             variant="lucide"
             label={s.label}
-            value={s.value}
+            value={loading ? '...' : s.value}
             icon={s.icon}
             color={s.color}
             bg={s.bg}
             options={STAT_OPTIONS_INVOICES}
-            onChangeLabel={(newLabel) => handleInvoiceStatChange(idx, newLabel)}
+            onChangeLabel={() => {}} // Disabled for now as it needs a more complex mapping
             activeStats={invoiceStats.map(stat => stat.label)}
           />
         ))}
@@ -265,7 +251,7 @@ const InvoicesView = () => {
         {/* Table Body */}
         <div style={{ flex: 1, overflowY: 'auto' }}>
           {paged.length > 0 ? paged.map(inv => {
-            const sm = STATUS_MAP[inv.status];
+            const sm = STATUS_MAP[inv.status] || { color: 'var(--text-muted)', bg: 'var(--bg-color)', icon: FileText };
             const StatusIcon = sm.icon;
             return (
               <div key={inv.id} className="hoverable-row" style={{
@@ -278,9 +264,9 @@ const InvoicesView = () => {
                   <span style={{ fontSize: 'var(--body-md)', fontWeight: '600', color: 'var(--text-main)' }}>{inv.party}</span>
                   <span style={{
                     fontSize: '10px', fontWeight: '600', marginLeft: '6px', padding: '2px 6px',
-                    borderRadius: '4px', backgroundColor: inv.partyType === 'Company' ? 'var(--semantic-info-bg)' : 'var(--semantic-success-bg)',
-                    color: inv.partyType === 'Company' ? 'var(--semantic-info-text)' : 'var(--semantic-success-text)',
-                  }}>{inv.partyType}</span>
+                    borderRadius: '4px', backgroundColor: inv.company_id ? 'var(--semantic-info-bg)' : 'var(--semantic-success-bg)',
+                    color: inv.company_id ? 'var(--semantic-info-text)' : 'var(--semantic-success-text)',
+                  }}>{inv.company_id ? 'Company' : 'Transporter'}</span>
                 </div>
                 <span style={{
                   fontSize: '11px', fontWeight: '600', padding: '3px 10px', borderRadius: '6px',
@@ -288,8 +274,8 @@ const InvoicesView = () => {
                   color: inv.type === 'Platform Fee' ? '#8b5cf6' : inv.type === 'Insurance' ? 'var(--semantic-warning-text)' : 'var(--text-main)',
                   display: 'inline-block', width: 'fit-content'
                 }}>{inv.type}</span>
-                <span style={{ fontSize: 'var(--body-md)', fontWeight: '600', color: 'var(--text-main)' }}>{inv.total}</span>
-                <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>{inv.gst}</span>
+                <span style={{ fontSize: 'var(--body-md)', fontWeight: '800', color: 'var(--text-main)' }}>{inv.displayAmount}</span>
+                <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>{inv.displayFee}</span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <StatusIcon size={14} color={sm.color} />
                   <span style={{ fontSize: '11px', fontWeight: '600', color: sm.color }}>{inv.status}</span>

@@ -4,6 +4,7 @@ import { ListingTableLayout, TopFilterBar, PaginationStrip, StandardTable, Stand
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 import AddTicketModal from '../components/AddTicketModal';
 import EditableStatCard from '../components/EditableStatCard';
+import { getTickets } from '../services/supportService';
 
 const TICKET_TYPES = [
   { prefix: 'CON', type: 'Company Onboarding', label: 'Offline Doc' },
@@ -35,67 +36,20 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const STAFF_NAMES = ['Larry R.', 'Priya S.', 'Anil K.', 'Sara M.', 'Raj D.'];
 const COMPANIES = ['Amazon India', 'Flipkart Logistics', 'Delhivery North', 'BlueDart Express', 'ABC Transport', 'Global Exports'];
 
-// Generate realistic mock ticket data
-const generateTickets = () => {
-  const names = ['Dinesh Kumar', 'Ramesh Patel', 'Suresh Gupta', 'Priya Sharma', 'Anil Verma', 'Kavita Singh', 'Rajesh Nair', 'Meena Das', 'Vikram Rao', 'Sunita Devi', 'Mohan Lal', 'Geeta Kumari', 'Prakash Jha', 'Neha Mishra', 'Sanjay Thakur', 'Deepika Yadav'];
-  const baseRoles = ['Company', 'Transporter', 'Driver', 'Others'];
-  const departments = ['Operations', 'Support', 'Finance', 'Compliance', 'Admin'];
-  const tickets = [];
-  for (let i = 0; i < 84; i++) {
-    const ticketType = TICKET_TYPES[i % TICKET_TYPES.length];
-    const status = STATUSES[i % STATUSES.length];
-    const role = baseRoles[i % baseRoles.length];
-    
-    let department = departments[i % departments.length];
-    let assignedTo = STAFF_NAMES[i % STAFF_NAMES.length];
-    let companyName = COMPANIES[i % COMPANIES.length];
-    let userName = names[i % names.length];
-
-    if (status === 'Open') {
-      department = 'Helpdesk';
-      assignedTo = 'Unassigned';
-    }
-
-    if (role === 'Others') {
-      companyName = null;
-      userName = 'Non-Registered User';
-    }
-
-    const id = `${ticketType.prefix}${String(100001 + i).padStart(7, '0')}`;
-    const day = ((i * 3 + 7) % 28) + 1;
-    const monthIdx = (i % 6); // Jan through Jun
-    const dateObj = new Date(2026, monthIdx, day);
-    const hours = 9 + (i % 12);
-    const mins = (i * 7) % 60;
-    const ampm = hours >= 12 ? 'pm' : 'am';
-    const h12 = hours > 12 ? hours - 12 : hours;
-    tickets.push({
-      id,
-      userName,
-      companyName,
-      type: ticketType.label,
-      typeKey: ticketType.type,
-      createdOn: `${h12}:${String(mins).padStart(2, '0')} ${ampm} | ${day}${daySuffix(day)} ${MONTHS[monthIdx]} 2026`,
-      createdDate: dateObj,
-      createdMonth: MONTHS[monthIdx],
-      status,
-      role,
-      assignedGroup: department,
-      assignedTo
-    });
+// Removed generateTickets mock
+const daySuffix = (day) => {
+  if (day > 3 && day < 21) return 'th';
+  switch (day % 10) {
+    case 1:  return "st";
+    case 2:  return "nd";
+    case 3:  return "rd";
+    default: return "th";
   }
-  return tickets;
 };
-
-const daySuffix = (d) => {
-  if (d > 3 && d < 21) return 'th';
-  switch (d % 10) { case 1: return 'st'; case 2: return 'nd'; case 3: return 'rd'; default: return 'th'; }
-};
-
-const allTickets = generateTickets();
 
 const TicketListingPage = ({ onOpenTicket, onStatDrillDown }) => {
-  const [ticketsList, setTicketsList] = useState(allTickets);
+  const [ticketsList, setTicketsList] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('All');
   const [currentPage, setCurrentPage] = useState(1);
@@ -107,12 +61,28 @@ const TicketListingPage = ({ onOpenTicket, onStatDrillDown }) => {
   const [toMonth, setToMonth] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
-  const [stats, setStats] = useState([
-    { label: 'Total Tickets', value: 84, icon: '📋' },
-    { label: 'Open Tickets', value: 12, icon: '📂' },
-    { label: 'Closed Tickets', value: 52, icon: '✅' },
-    { label: 'On Hold', value: 5, icon: '⏸️' },
-  ]);
+  
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const data = await getTickets();
+        setTicketsList(data);
+      } catch (err) {
+        console.error('Failed to fetch tickets:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  const stats = [
+    { label: 'Total Tickets', value: ticketsList.length, icon: '📋' },
+    { label: 'Open Tickets', value: ticketsList.filter(t => t.status === 'Open').length, icon: '📂' },
+    { label: 'Closed Tickets', value: ticketsList.filter(t => t.status === 'Approved' || t.status === 'Rejected').length, icon: '✅' },
+    { label: 'Pending Tickets', value: ticketsList.filter(t => t.status === 'Pending').length, icon: '⏳' },
+  ];
 
   const tabs = ['All', 'Company', 'Transporter', 'Driver', 'Others'];
   const perPage = 10;
@@ -329,7 +299,7 @@ const TicketListingPage = ({ onOpenTicket, onStatDrillDown }) => {
       {/* Analytics Charts */}
       <TicketCharts 
         activeTab={activeTab} 
-        tickets={allTickets} 
+        tickets={ticketsList} 
         onFilterStatus={(s) => { setStatusFilter(s); setCurrentPage(1); }} 
         onFilterType={(t) => { setTypeFilter(t); setCurrentPage(1); }} 
       />
@@ -346,7 +316,7 @@ const TicketListingPage = ({ onOpenTicket, onStatDrillDown }) => {
             <MonthPicker label="From" value={fromMonth} onChange={(v) => { setFromMonth(v); setCurrentPage(1); }} />
             <MonthPicker label="To" value={toMonth} onChange={(v) => { setToMonth(v); setCurrentPage(1); }} />
             <div style={{ width: '1px', height: '24px', backgroundColor: 'var(--border-medium)', margin: '0 4px' }} />
-            <FilterDropdown label="Ticket Type" options={Array.from(new Set(allTickets.map(t => t.type)))} value={typeFilter} onChange={(v) => { setTypeFilter(v); setCurrentPage(1); }} />
+            <FilterDropdown label="Ticket Type" options={Array.from(new Set(ticketsList.map(t => t.type)))} value={typeFilter} onChange={(v) => { setTypeFilter(v); setCurrentPage(1); }} />
             <FilterDropdown label="Department" options={['Operations', 'Support', 'Finance', 'Compliance', 'Admin', 'Helpdesk']} value={groupFilter} onChange={(v) => { setGroupFilter(v); setCurrentPage(1); }} />
             <FilterDropdown label="Status" options={STATUSES} value={statusFilter} onChange={(v) => { setStatusFilter(v); setCurrentPage(1); }} />
             <button 
@@ -434,12 +404,22 @@ const TicketListingPage = ({ onOpenTicket, onStatDrillDown }) => {
                       </span>
                     </td>
                     <td style={{ padding: '16px 12px' }}>
-                      <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        {ticket.companyName && (
-                          <span style={{ fontSize: '11px', color: 'var(--primary-blue)', fontWeight: '600' }}>{ticket.companyName}</span>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                        <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '600' }}>
+                          {ticket.callerName}
+                        </span>
+                        {ticket.callerPhone && (
+                          <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                            {ticket.callerPhone}
+                          </span>
                         )}
-                        <span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '500' }}>
-                          {ticket.userName}
+                        <span style={{
+                          fontSize: '10px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px',
+                          color: ticket.entityType === 'Transporter' ? '#7c3aed' : ticket.entityType === 'Company' ? 'var(--primary-blue)' : ticket.entityType === 'Driver' ? 'var(--semantic-success-text)' : 'var(--text-muted)',
+                          backgroundColor: ticket.entityType === 'Transporter' ? '#ede9fe' : ticket.entityType === 'Company' ? 'var(--primary-light)' : ticket.entityType === 'Driver' ? 'var(--semantic-success-bg)' : 'var(--bg-color)',
+                          padding: '2px 6px', borderRadius: '4px', alignSelf: 'flex-start', marginTop: '2px'
+                        }}>
+                          {ticket.entityType}
                         </span>
                       </div>
                     </td>

@@ -1,72 +1,45 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { 
-  Undo2, HandCoins, Search, CheckCircle, XCircle, ArrowRight, FileText, ArrowUpRight, 
+  Undo2, HandCoins, Search, CheckCircle, XCircle, ArrowRight, FileText, ArrowUpRight, ExternalLink, 
   Settings2, Activity, Wallet, ShieldAlert, CreditCard, ChevronDown, ListFilter, CornerRightDown, Download, CheckCircle2, History, AlertCircle, Plus, FileSpreadsheet,
   CornerDownRight, AlertTriangle, FileQuestion, X, Edit3, ClipboardCheck
 } from 'lucide-react';
+import { getRefunds, getRefundStats } from '../services/refundService';
 
-const MOCK_REFUNDS = [
-  { 
-    id: 'REF-1001', tripId: 'TRP-98842', txnId: 'TXN-90981',
-    entityName: 'FastFreight Corp', entityType: 'Transporter',
-    category: 'Trip Cancellation', status: 'Pending Review',
-    amountRequested: 15000, amountApproved: null,
-    requestDate: '26 Mar 2026, 09:30', processedDate: null, processedBy: null,
-    reason: 'Vehicle broke down en-route to pickup point. Requesting penalty waiver due to force majeure.',
-    policyRule: 'Late Cancellation - Tier 2', deductionType: 'Dry Run/Platform Penalty', deductionAmt: 2500,
-    refundMethod: 'To Original Payment Method', refundRef: null, isGst: true, creditNote: null,
-    financeNotes: null,
+// Map DB row → UI shape expected by the drawer
+function mapRefund(r) {
+  return {
+    id: r.id,
+    tripId: r.trip_id || null,
+    txnId: r.transaction_id || null,
+    entityName: r.entity_name,
+    entityType: r.entity_type === 'transporter' ? 'Transporter' : r.entity_type === 'company' ? 'Company' : r.entity_type === 'driver' ? 'Driver' : 'Platform Engine',
+    category: r.category,
+    status: r.status,
+    amountRequested: Number(r.amount_requested) || 0,
+    amountApproved: r.amount_approved !== null ? Number(r.amount_approved) : null,
+    requestDate: r.created_at ? new Date(r.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—',
+    processedDate: r.processed_at ? new Date(r.processed_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : null,
+    processedBy: r.processed_by || null,
+    reason: r.reason || '—',
+    policyRule: r.policy_rule || 'N/A',
+    deductionType: r.deduction_type || 'N/A',
+    deductionAmt: Number(r.deduction_amt) || 0,
+    refundMethod: r.refund_method || 'N/A',
+    refundRef: r.refund_ref || null,
+    isGst: r.is_gst || false,
+    creditNote: r.credit_note || null,
+    financeNotes: r.finance_notes || null,
     auditLog: [
-      { time: '26 Mar 2026, 09:30', action: 'Refund Request Generated', by: 'System Engine', reason: 'Trip State Changed to Cancelled', amountDiff: 'Initial Request: ₹15,000' }
-    ]
-  },
-  { 
-    id: 'REF-1002', tripId: 'TRP-98801', txnId: 'TXN-90211',
-    entityName: 'Ziptruck Support', entityType: 'Platform Engine',
-    category: 'Service Fee Refund', status: 'Approved',
-    amountRequested: 480, amountApproved: 480,
-    requestDate: '25 Mar 2026, 11:20', processedDate: '26 Mar 2026, 10:00', processedBy: 'Admin - Rajesh',
-    reason: 'Platform routing bug resulted in double charge on commission for multi-stop delivery.',
-    policyRule: 'N/A', deductionType: 'N/A', deductionAmt: 0,
-    refundMethod: 'To Wallet', refundRef: 'PENDING_GATEWAY', isGst: true, creditNote: 'CN-2026-0041',
-    financeNotes: 'Bug verified by engineering. Valid overcharge.',
-    auditLog: [
-      { time: '25 Mar 2026, 11:20', action: 'Support Raised Issue', by: 'Tier 1 Support', reason: 'Ticket #8812', amountDiff: 'Requested: ₹480' },
-      { time: '26 Mar 2026, 10:00', action: 'Approved', by: 'Admin - Rajesh', reason: 'Verified bug #991', amountDiff: 'Approved: ₹480' }
-    ]
-  },
-  { 
-    id: 'ADJ-1003', tripId: 'TRP-98711', txnId: null,
-    entityName: 'Singh Transport', entityType: 'Transporter',
-    category: 'Manual Adjustment', status: 'Completed',
-    amountRequested: -5000, amountApproved: -5000,
-    requestDate: '22 Mar 2026, 14:00', processedDate: '22 Mar 2026, 15:30', processedBy: 'Admin - Priya',
-    reason: 'Deduction for unauthorized route deviation resulting in toll bypass fines charged to platform.',
-    policyRule: 'TOC Violation - Sect 4.1', deductionType: 'Fine Passthrough', deductionAmt: 0,
-    refundMethod: 'Wallet Deduction', refundRef: 'W_DED_881', isGst: false, creditNote: null,
-    financeNotes: 'GPS logs confirm deviation. Fine invoice attached in trip details.',
-    auditLog: [
-      { time: '22 Mar 2026, 14:00', action: 'Manual Debit Formulated', by: 'Admin - Priya', reason: 'Toll Violations', amountDiff: 'Draft: -₹5,000' },
-      { time: '22 Mar 2026, 15:30', action: 'Debit Posted to Ledger', by: 'System Engine', reason: 'Admin Authorized', amountDiff: 'Final: -₹5,000' }
-    ]
-  },
-  { 
-    id: 'REF-1004', tripId: 'TRP-99120', txnId: 'TXN-94112',
-    entityName: 'Mohammed Ali', entityType: 'Driver',
-    category: 'Duplicate Payment', status: 'Rejected',
-    amountRequested: 2000, amountApproved: 0,
-    requestDate: '20 Mar 2026, 08:00', processedDate: '21 Mar 2026, 09:15', processedBy: 'Admin - System',
-    reason: 'Driver claimed cash wasn\'t received from consignee and paid via app instead.',
-    policyRule: 'Cash/Digital Conflict', deductionType: 'N/A', deductionAmt: 0,
-    refundMethod: 'N/A', refundRef: null, isGst: false, creditNote: null,
-    financeNotes: 'Consignee provided signed POD with cash receipt marker. Driver claim invalid.',
-    auditLog: [
-      { time: '20 Mar 2026, 08:00', action: 'Refund Request Opened', by: 'App Automation', reason: 'Driver App Flag', amountDiff: 'Request: ₹2,000' },
-      { time: '21 Mar 2026, 09:15', action: 'Rejected', by: 'Admin - System', reason: 'POD conflicts with claim', amountDiff: 'Approved: ₹0' }
-    ]
-  }
-];
+      { time: r.created_at ? new Date(r.created_at).toLocaleDateString('en-IN') : '—', action: 'Refund Request Created', by: r.initiated_by || 'System Engine', reason: r.category, amountDiff: `Initial Request: ₹${Math.abs(Number(r.amount_requested)).toLocaleString('en-IN')}` },
+      ...(r.processed_at ? [{ time: new Date(r.processed_at).toLocaleDateString('en-IN'), action: r.status, by: r.processed_by || 'Admin', reason: r.finance_notes || '—', amountDiff: r.amount_approved !== null ? `Settled: ₹${Math.abs(Number(r.amount_approved)).toLocaleString('en-IN')}` : 'No settlement' }] : []),
+    ],
+  };
+}
+
+
 
 const ActionDropdown = ({ actions }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -239,9 +212,29 @@ const RefundDetailDrawer = ({ item, onClose }) => {
 
 
 const FinanceRefundsView = () => {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRefund, setSelectedRefund] = useState(null);
+  const [refunds, setRefunds] = useState([]);
+  const [stats, setStats] = useState({ pending: 0, approved: 0, totalAmountRequested: 0, totalAmountApproved: 0 });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function load() {
+      setLoading(true);
+      try {
+        const [data, s] = await Promise.all([getRefunds(), getRefundStats()]);
+        setRefunds(data.map(mapRefund));
+        setStats(s);
+      } catch (err) {
+        console.error('Refunds fetch error:', err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
+  }, []);
 
   const tabs = [
     { id: 'All', label: 'All Requests' },
@@ -253,15 +246,19 @@ const FinanceRefundsView = () => {
     { id: 'Manual Adjustment', label: 'Manual Adjustments' }
   ];
 
-  const filteredRefunds = MOCK_REFUNDS.filter(r => {
-    if (activeTab !== 'All' && r.status !== activeTab && r.category !== activeTab) return false;
-    if (searchQuery) {
-       return r.id.toLowerCase().includes(searchQuery.toLowerCase()) || 
-              r.entityName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-              (r.tripId && r.tripId.toLowerCase().includes(searchQuery.toLowerCase()));
-    }
+  const filteredRefunds = refunds.filter(r => {
+    if (activeTab === 'All') return true;
+    if (['Pending Review', 'Approved', 'Completed', 'Rejected', 'Processing'].includes(activeTab)) return r.status === activeTab;
+    if (activeTab === 'Service Fee Refund' || activeTab === 'Manual Adjustment') return r.category === activeTab;
     return true;
+  }).filter(r => {
+    if (!searchQuery) return true;
+    return r.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+           r.entityName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+           (r.tripId && r.tripId.toLowerCase().includes(searchQuery.toLowerCase()));
   });
+
+  const fmt = (n) => new Intl.NumberFormat('en-IN').format(Math.round(n));
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 'var(--island-gap)' }}>
@@ -269,7 +266,7 @@ const FinanceRefundsView = () => {
       {/* Top Header Panel */}
       <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', padding: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0, flexWrap: 'wrap', gap: '16px' }}>
          <div>
-            <h1 style={{ fontSize: '26px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 6px 0', letterSpacing: '-0.5px' }}>Refunds & Ledger Adjustments</h1>
+            <h1 style={{ fontSize: 'var(--heading-xl)', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 6px 0', letterSpacing: '-0.5px' }}>Refunds & Ledger Adjustments</h1>
             <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: 0 }}>Review financial claim requests and execute platform-wide ledger corrections.</p>
          </div>
          <button style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 24px', borderRadius: '10px', backgroundColor: 'var(--primary-blue)', color: 'white', border: 'none', fontSize: '14px', fontWeight: '700', cursor: 'pointer', boxShadow: '0 4px 16px rgba(62, 99, 221, 0.3)' }}>
@@ -277,27 +274,27 @@ const FinanceRefundsView = () => {
          </button>
       </div>
 
-      {/* KPI Stats Row */}
+      {/* KPI Stats Row — live from DB */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'var(--island-gap)', flexShrink: 0 }}>
         <div style={{ backgroundColor: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 'var(--card-radius)', padding: '24px', position: 'relative', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', right: '20px', top: '24px', opacity: 0.1 }}><AlertCircle size={40} color="#ea580c" /></div>
           <p style={{ fontSize: '13px', fontWeight: '700', color: '#c2410c', margin: '0 0 8px 0', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Pending Request Backlog</p>
           <div style={{ fontSize: '28px', fontWeight: '800', color: '#9a3412', display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-            <span>₹15,000</span> <span style={{ fontSize: '14px', color: '#b45309', fontWeight: '600' }}>(1 Request)</span>
+            <span>₹{fmt(stats.totalAmountRequested)}</span> <span style={{ fontSize: '14px', color: '#b45309', fontWeight: '600' }}>({stats.pending} Request{stats.pending !== 1 ? 's' : ''})</span>
           </div>
         </div>
         <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', padding: '24px', position: 'relative', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', right: '20px', top: '24px', opacity: 0.1 }}><CheckCircle2 size={40} /></div>
-          <p style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)', margin: '0 0 8px 0', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Refunds Processed (Month)</p>
+          <p style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)', margin: '0 0 8px 0', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Refunds Processed (All Time)</p>
           <div style={{ fontSize: '28px', fontWeight: '800', color: 'var(--primary-blue)' }}>
-            ₹480
+            ₹{fmt(stats.totalAmountApproved)}
           </div>
         </div>
         <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', padding: '24px', position: 'relative', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', right: '20px', top: '24px', opacity: 0.1 }}><Settings2 size={40} /></div>
-          <p style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)', margin: '0 0 8px 0', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Manual Ledger Adjustments</p>
+          <p style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)', margin: '0 0 8px 0', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Refund Records</p>
           <div style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-main)' }}>
-            -₹5,000
+            {refunds.length}
           </div>
         </div>
       </div>
@@ -361,6 +358,14 @@ const FinanceRefundsView = () => {
                         <span style={{ fontSize: '10px', fontWeight: '700', padding: '2px 6px', borderRadius: '4px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{refund.category}</span>
                       </div>
                       <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>Trip Ref: <span style={{ color:'var(--primary-blue)' }}>{refund.tripId}</span></span>
+                        {refund.txnId && (
+                          <button
+                            onClick={(e) => { e.stopPropagation(); navigate('/admin/transactions'); }}
+                            style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 8px', borderRadius: '5px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)', color: 'var(--primary-blue)', fontSize: '10px', fontWeight: '700', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                          >
+                            <ExternalLink size={10} /> {refund.txnId}
+                          </button>
+                        )}
                     </div>
                   </td>
                   <td style={{ padding: '20px 24px' }}>

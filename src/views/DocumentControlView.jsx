@@ -1,6 +1,10 @@
-import React, { useState, useMemo } from 'react';
-import { Search, FileText, CheckCircle2, AlertCircle, Clock, ShieldAlert, Filter, Download, ListChecks, Edit3, XCircle } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { 
+  ListChecks, XCircle, AlertCircle, Clock, Edit3, FileText, 
+  ShieldAlert, Download, Search, Filter 
+} from 'lucide-react';
+import { getComplianceRequests } from '../services/complianceService';
 
 const TABS = [
   { id: 'All', label: 'All Documents', icon: ListChecks },
@@ -9,35 +13,6 @@ const TABS = [
   { id: 'Expiring30', label: 'Expiring < 30 Days', icon: Clock },
   { id: 'Override', label: 'Manual Overrides', icon: Edit3 },
 ];
-
-const mockDocData = (() => {
-  const data = [];
-  const entities = ['Alpha Logistics', 'Vijay Nair', 'Karan Transport', 'Suresh Kumar', 'Delhivery Hub', 'BlueDart Express'];
-  const docTypes = ['RC Book', 'Insurance', 'PUC Certificate', 'Fitness Certificate', 'Driver License'];
-  const statuses = ['Valid', 'Expired', 'Expiring < 7 Days', 'Expiring < 30 Days', 'Manual Override'];
-  
-  for (let i = 0; i < 48; i++) {
-    const status = statuses[i % statuses.length];
-    const trueName = entities[i % entities.length];
-    const docType = docTypes[i % docTypes.length];
-    let days = status === 'Valid' ? 120 : (status === 'Expired' ? -5 : (status === 'Expiring < 7 Days' ? 4 : 20));
-    
-    data.push({
-      hashId: `DOC-${1000 + i}`,
-      entityName: trueName,
-      entityType: i % 2 === 0 ? 'Transporter' : 'Driver',
-      docType: docType,
-      docNumber: `${docType.substring(0,3).toUpperCase()}2026${String(8800 + i).padStart(5, '0')}`,
-      expiryDate: status === 'Expired' ? '12 Mar 2026' : (status === 'Valid' ? '20 Aug 2026' : '30 Mar 2026'),
-      daysRemaining: days,
-      status: status,
-      isOverride: status === 'Manual Override',
-      overrideExpiry: status === 'Manual Override' ? '01 Apr 2026' : null,
-      lastUpdated: `2${4 + (i % 5)} Mar 2026`
-    });
-  }
-  return data;
-})();
 
 const getBadgeStyle = (status) => {
   switch (status) {
@@ -55,9 +30,36 @@ const DocumentControlView = () => {
   const [activeTab, setActiveTab] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIds, setSelectedIds] = useState([]);
+  const [docItems, setDocItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const data = await getComplianceRequests('DOC');
+        setDocItems(data.map(d => ({ 
+          ...d, 
+          hashId: d.id, 
+          status: d.docStatus, 
+          entityName: d.name,
+          entityType: d.role,
+          docType: 'Compliance Doc', // Status-based generic
+          docNumber: `DOC-ID-${d.id.slice(-4)}`,
+          expiryDate: 'Pending Update',
+          daysRemaining: 15 // Mock logic for live data display
+        })));
+      } catch (err) {
+        console.error('Failed to fetch doc items:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
 
   const filteredData = useMemo(() => {
-    return mockDocData.filter(item => {
+    return docItems.filter(item => {
       if (activeTab === 'Expired' && item.status !== 'Expired') return false;
       if (activeTab === 'Expiring7' && item.status !== 'Expiring < 7 Days') return false;
       if (activeTab === 'Expiring30' && item.status !== 'Expiring < 30 Days') return false;
@@ -65,18 +67,18 @@ const DocumentControlView = () => {
       
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
-        return item.entityName.toLowerCase().includes(q) || item.docNumber.toLowerCase().includes(q);
+        return item.entityName?.toLowerCase().includes(q) || item.docNumber?.toLowerCase().includes(q);
       }
       return true;
     });
-  }, [activeTab, searchQuery]);
+  }, [docItems, activeTab, searchQuery]);
 
   const kpis = {
-    totalExpired: mockDocData.filter(d => d.status === 'Expired').length,
-    exp7: mockDocData.filter(d => d.status === 'Expiring < 7 Days').length,
-    exp30: mockDocData.filter(d => d.status === 'Expiring < 30 Days').length,
-    overrides: mockDocData.filter(d => d.isOverride).length,
-    allValid: 45 // Arbitrary mock number for Entities with ALL valid
+    totalExpired: docItems.filter(d => d.status === 'Expired').length,
+    exp7: docItems.filter(d => d.status === 'Expiring < 7 Days').length,
+    exp30: docItems.filter(d => d.status === 'Expiring < 30 Days').length,
+    overrides: docItems.filter(d => d.isOverride).length,
+    allValid: docItems.filter(d => d.status === 'Valid').length
   };
 
   const handleSelectAll = (e) => {
@@ -146,7 +148,6 @@ const DocumentControlView = () => {
            </div>
         )}
 
-        {/* Tabs */}
         <div style={{ 
           display: 'flex', padding: '0 16px', borderBottom: '1px solid var(--border-medium)',
           overflowX: 'auto', flexShrink: 0
@@ -155,7 +156,7 @@ const DocumentControlView = () => {
             const isActive = activeTab === tab.id;
             const Icon = tab.icon;
             let count = 0;
-            if(tab.id === 'All') count = mockDocData.length;
+            if(tab.id === 'All') count = docItems.length;
             if(tab.id === 'Expired') count = kpis.totalExpired;
             if(tab.id === 'Expiring7') count = kpis.exp7;
             if(tab.id === 'Expiring30') count = kpis.exp30;
@@ -234,7 +235,9 @@ const DocumentControlView = () => {
               </tr>
             </thead>
             <tbody>
-              {filteredData.map((row) => {
+              {loading ? (
+                <tr><td colSpan={6} style={{ padding: '40px', textAlign: 'center' }}>Loading document control data...</td></tr>
+              ) : filteredData.map((row) => {
                 const badge = getBadgeStyle(row.status);
                 return (
                   <tr key={row.hashId} style={{ borderBottom: '1px solid var(--border-light)', backgroundColor: selectedIds.includes(row.hashId) ? 'var(--primary-light)' : 'transparent' }}>
@@ -278,11 +281,6 @@ const DocumentControlView = () => {
 
                     <td style={{ padding: '16px 24px', textAlign: 'center' }}>
                       <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
-                        {(row.status === 'Expiring < 7 Days' || row.status === 'Expiring < 30 Days' || row.status === 'Expired') && (
-                           <button style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)', fontSize: '12px', fontWeight: '600', color: 'var(--text-main)', cursor: 'pointer' }}>
-                             Remind
-                           </button>
-                        )}
                         <button onClick={() => navigate('/admin/document-control/detail')} style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', backgroundColor: 'var(--primary-light)', fontSize: '12px', fontWeight: '600', color: 'var(--primary-blue)', cursor: 'pointer' }}>
                           View Cards
                         </button>
@@ -291,6 +289,9 @@ const DocumentControlView = () => {
                   </tr>
                 );
               })}
+              {!loading && filteredData.length === 0 && (
+                <tr><td colSpan={6} style={{ padding: '40px', textAlign: 'center' }}>No documents in this queue.</td></tr>
+              )}
             </tbody>
           </table>
         </div>

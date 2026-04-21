@@ -1,34 +1,53 @@
-import React from 'react';
-import { Users, UserPlus, ShieldAlert, FileSignature, Star, Clock, DownloadCloud } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Users, UserPlus, ShieldAlert, FileSignature, Star, Clock, DownloadCloud, Building2, Truck } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Legend, PieChart, Pie, Cell } from 'recharts';
-
-const USER_DISTRIBUTION = [
-  { name: 'Transporters', value: 840, color: '#3b82f6' },
-  { name: 'Companies/Shippers', value: 420, color: '#8b5cf6' },
-  { name: 'Independent Drivers', value: 3100, color: '#10b981' }
-];
-
-const TICKET_CATEGORIES = [
-  { name: 'Payment Disputes', value: 45, color: '#ef4444' },
-  { name: 'Tech / App Bugs', value: 25, color: '#f59e0b' },
-  { name: 'KYC & Compliance', value: 20, color: '#3b82f6' },
-  { name: 'General Queries', value: 10, color: '#8b5cf6' }
-];
-
-const KYC_FUNNEL = [
-  { month: 'Jan', 'Signed Up': 400, 'KYC Submitted': 320, 'Approved': 280 },
-  { month: 'Feb', 'Signed Up': 550, 'KYC Submitted': 450, 'Approved': 390 },
-  { month: 'Mar', 'Signed Up': 480, 'KYC Submitted': 400, 'Approved': 350 }
-];
+import { getEntityMetrics } from '../../services/analyticsService';
 
 export const UserEntityAnalytics = ({ dateRange, compare }) => {
+  const [metrics, setMetrics] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const StatCard = ({ title, value, icon, subValue, alert = false }) => (
+  useEffect(() => {
+    const fetchMetrics = async () => {
+      try {
+        setLoading(true);
+        const data = await getEntityMetrics();
+        setMetrics(data);
+      } catch (err) {
+        console.error('Failed to fetch entity metrics:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchMetrics();
+  }, []);
+
+  const USER_DISTRIBUTION = [
+    { name: 'Transporters', value: metrics?.transporters?.total || 0, color: '#3b82f6' },
+    { name: 'Companies/Shippers', value: metrics?.companies?.total || 0, color: '#8b5cf6' },
+    { name: 'Drivers', value: metrics?.drivers?.total || 0, color: '#10b981' }
+  ];
+
+  const TICKET_CATEGORIES = [
+    { name: 'Payment Disputes', value: 45, color: '#ef4444' },
+    { name: 'Tech / App Bugs', value: 25, color: '#f59e0b' },
+    { name: 'KYC & Compliance', value: 20, color: '#3b82f6' },
+    { name: 'General Queries', value: 10, color: '#8b5cf6' }
+  ];
+
+  const KYC_FUNNEL = [
+    { month: 'Jan', 'Signed Up': 400, 'KYC Submitted': 320, 'Approved': 280 },
+    { month: 'Feb', 'Signed Up': 550, 'KYC Submitted': 450, 'Approved': 390 },
+    { month: 'Mar', 'Signed Up': 480, 'KYC Submitted': 400, 'Approved': 350 }
+  ];
+
+  const StatCard = ({ title, value, icon, subValue, alert = false, isLoading }) => (
     <div style={{
       backgroundColor: alert ? 'var(--semantic-error-bg)' : 'var(--card-bg)', 
       borderRadius: 'var(--card-radius)', padding: '24px',
       border: `1px solid ${alert ? 'var(--semantic-error-border)' : 'var(--border-medium)'}`, 
-      boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', gap: '12px'
+      boxShadow: 'var(--shadow-sm)', display: 'flex', flexDirection: 'column', gap: '12px',
+      minHeight: '140px'
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h3 style={{ fontSize: '13px', fontWeight: '600', color: alert ? 'var(--semantic-error-text)' : 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
@@ -38,10 +57,10 @@ export const UserEntityAnalytics = ({ dateRange, compare }) => {
       </div>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
         <span style={{ fontSize: '28px', fontWeight: '700', color: alert ? 'var(--semantic-error-text)' : 'var(--text-main)' }}>
-          {value}
+          {isLoading ? '...' : value}
         </span>
       </div>
-      {subValue && (
+      {subValue && !isLoading && (
         <span style={{ fontSize: '12px', fontWeight: '500', color: alert ? 'rgba(220, 38, 38, 0.7)' : 'var(--text-muted)' }}>
           {subValue}
         </span>
@@ -53,11 +72,10 @@ export const UserEntityAnalytics = ({ dateRange, compare }) => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)' }}>
       {/* KPI Cards Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 'var(--island-gap)' }}>
-        <StatCard title="Total Registered Entities" value="4,360" icon={<Users size={18} />} subValue="All time count" />
-        <StatCard title="New Registrations" value="240" icon={<UserPlus size={18} />} subValue={`In ${dateRange}`} />
-        <StatCard title="KYC Approval Rate" value="84%" icon={<FileSignature size={18} />} subValue="Approved / Total Submitted" />
-        <StatCard title="KYC Pending" value="142" icon={<Clock size={18} />} alert={true} subValue="Action Required" />
-        
+        <StatCard title="Total Registered Entities" value={(metrics?.companies?.total || 0) + (metrics?.transporters?.total || 0) + (metrics?.drivers?.total || 0)} icon={<Users size={18} />} subValue="All time count" isLoading={loading} />
+        <StatCard title="Companies Approved" value={metrics?.companies?.approved || 0} icon={<Building2 size={18} />} subValue={`${metrics?.companies?.pending || 0} Pending KYC`} isLoading={loading} />
+        <StatCard title="Transporters Approved" value={metrics?.transporters?.approved || 0} icon={<Truck size={18} />} subValue={`${metrics?.transporters?.pending || 0} Pending KYC`} isLoading={loading} />
+        <StatCard title="Action Required (KYC)" value={(metrics?.companies?.pending || 0) + (metrics?.transporters?.pending || 0)} icon={<Clock size={18} />} alert={true} subValue="Tickets on hold" isLoading={loading} />
         <StatCard title="Active Drivers" value="2,850" icon={<Users size={18} />} subValue="Active in last 30 days" />
         <StatCard title="Platform Avg Rating" value="4.6 / 5" icon={<Star size={18} />} subValue="Across all rated trips" />
       </div>

@@ -1,82 +1,46 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { 
   Landmark, RefreshCw, Send, CheckCircle2, History, AlertCircle, 
   Download, FileText, XCircle, ChevronDown, ListFilter, CreditCard,
   Building, User, ShieldAlert, CheckCircle, Search, ExternalLink, CornerRightUp, X, Activity, Server, Clock, HelpCircle, FileSpreadsheet, ArrowRight, CornerDownRight, Wallet, ArrowDownRight, ArrowUpRight
 } from 'lucide-react';
+import { supabase } from '../lib/supabaseClient';
 
-const MOCK_PAYOUTS = [
-  { 
-    id: 'PAY-8001', tripId: 'TRP-99022', entityName: 'Singh Transport', entityType: 'Transporter', 
-    account: '4422XXXXXX90', ifsc: 'HDFC0001234', bankName: 'HDFC Bank', 
-    gross: 12916, fee: 516, net: 12400, 
-    status: 'Pending', triggeredBy: 'System Auto', triggeredAt: '26 Mar 2026, 10:00',
-    completedAt: null, failureReason: null, retryCount: 0, nextRetry: null, maxRetriesReached: false,
+// Map a DB transaction row → payout shape expected by the UI
+function mapTxnToPayout(t) {
+  const wallet = t.wallets || {};
+  const gross = Number(t.amount) || 0;
+  const fee = Number(t.fee_deducted) || 0;
+  const net = gross - fee;
+  return {
+    id: t.id,
+    tripId: t.trip_id || '—',
+    entityName: wallet.entity_name || t.transporters?.name || t.drivers?.name || 'Unknown',
+    entityType: t.transporter_id ? 'Transporter' : t.driver_id ? 'Driver' : 'Platform',
+    account: wallet.bank_account || '—',
+    ifsc: wallet.bank_ifsc || '—',
+    bankName: wallet.bank_ifsc ? wallet.bank_ifsc.slice(0, 4) + ' Bank' : '—',
+    gross, fee, net,
+    status: t.status === 'Cleared' ? 'Completed' : t.status === 'Failed' ? 'Failed' : t.status === 'On-Hold' ? 'In Retry' : 'Pending',
+    triggeredBy: t.initiated_by || 'System Engine',
+    triggeredAt: t.created_at ? new Date(t.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : null,
+    completedAt: t.status === 'Cleared' ? (t.created_at ? new Date(t.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : null) : null,
+    failureReason: t.fail_reason || null,
+    retryCount: 0,
+    nextRetry: null,
+    maxRetriesReached: false,
     selected: false,
     auditTrail: [
-      { action: 'Payout calculation triggered upon Trip POD approval', by: 'System Engine', time: '26 Mar 2026, 09:59' },
-      { action: 'Bank verification check passed', by: 'Penny Drop Service', time: '26 Mar 2026, 10:00' }
+      { action: `Transaction created (${t.type})`, by: t.initiated_by || 'System Engine', time: t.created_at ? new Date(t.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '' },
+      ...(t.fail_reason ? [{ action: `Failed: ${t.fail_reason}`, by: 'Payment Gateway', time: '—' }] : []),
     ],
-    gatewayPayload: null
-  },
-  { 
-    id: 'PAY-8002', tripId: 'TRP-10444', entityName: 'Mohammed Ali', entityType: 'Driver', 
-    account: '0011XXXXXX83', ifsc: 'SBIN0000300', bankName: 'State Bank of India', 
-    gross: 2500, fee: 100, net: 2400, 
-    status: 'Pending', triggeredBy: 'Admin - Rajesh', triggeredAt: '26 Mar 2026, 11:30',
-    completedAt: null, failureReason: null, retryCount: 0, nextRetry: null, maxRetriesReached: false,
-    selected: false,
-    auditTrail: [
-      { action: 'Advance payment requested by driver', by: 'Mohammed Ali', time: '26 Mar 2026, 08:15' },
-      { action: 'Advance approved for processing', by: 'Admin - Rajesh', time: '26 Mar 2026, 11:30' }
-    ],
-    gatewayPayload: null
-  },
-  { 
-    id: 'PAY-8003', tripId: 'WKY-SETTLE-41', entityName: 'ABC Logistics', entityType: 'Transporter', 
-    account: '9999XXXXXX01', ifsc: 'ICIC0000001', bankName: 'ICICI Bank', 
-    gross: 1510416, fee: 60416, net: 1450000, 
-    status: 'Completed', triggeredBy: 'System Scheduler', triggeredAt: '24 Mar 2026, 02:00',
-    completedAt: '24 Mar 2026, 06:15', failureReason: null, retryCount: 0, nextRetry: null, maxRetriesReached: false,
-    selected: false,
-    auditTrail: [
-      { action: 'Weekly settlement job initiated', by: 'System Scheduler', time: '24 Mar 2026, 02:00' },
-      { action: 'Gateway batch submitted successfully', by: 'System Engine', time: '24 Mar 2026, 02:05' },
-      { action: 'Webhook received: Successful settlement', by: 'Payment Gateway', time: '24 Mar 2026, 06:15' }
-    ],
-    gatewayPayload: `{ "transaction_id": "tx_req_9921xx", "status": "processed", "utr": "UTRX91283741" }`
-  },
-  { 
-    id: 'PAY-8004', tripId: 'TRP-10111', entityName: 'SK Transport', entityType: 'Transporter', 
-    account: '1234XXXXXX55', ifsc: 'BARB0VJNXXX', bankName: 'Bank of Baroda', 
-    gross: 15625, fee: 625, net: 15000, 
-    status: 'Failed', triggeredBy: 'Admin - Priya', triggeredAt: '22 Mar 2026, 14:00',
-    completedAt: null, failureReason: 'Invalid Account Mapping or Dormant Account', retryCount: 2, nextRetry: '27 Mar 2026, 10:00', maxRetriesReached: false,
-    selected: false,
-    auditTrail: [
-      { action: 'Balance withdrawal initiated manually', by: 'Admin - Priya', time: '22 Mar 2026, 14:00' },
-      { action: 'Gateway dispatch', by: 'System Engine', time: '22 Mar 2026, 14:05' },
-      { action: 'Webhook received: Failed transaction', by: 'Payment Gateway', time: '22 Mar 2026, 14:06' },
-      { action: 'Automated retry #1 initiated', by: 'System Scheduler', time: '23 Mar 2026, 10:00' },
-      { action: 'Webhook received: Failed transaction', by: 'Payment Gateway', time: '23 Mar 2026, 10:01' }
-    ],
-    gatewayPayload: `{ "transaction_id": "tx_req_881xx", "status": "failed", "error_code": "E012", "error_msg": "Account dormant or restricted" }`
-  },
-  { 
-    id: 'PAY-8005', tripId: 'TRP-98881', entityName: 'Vinod Tiwari', entityType: 'Driver', 
-    account: '8888XXXXXX11', ifsc: 'PUNB0000222', bankName: 'Punjab National Bank', 
-    gross: 4000, fee: 160, net: 3840, 
-    status: 'In Retry', triggeredBy: 'System Auto', triggeredAt: '20 Mar 2026, 09:00',
-    completedAt: null, failureReason: 'Network error at destination bank', retryCount: 3, nextRetry: null, maxRetriesReached: true,
-    selected: false,
-    auditTrail: [
-      { action: 'Payout triggered on delivery', by: 'System Auto', time: '20 Mar 2026, 09:00' },
-      { action: 'System exhausted maximum retries. Flagged for manual intervention.', by: 'System Scheduler', time: '23 Mar 2026, 14:00' }
-    ],
-    gatewayPayload: `{ "error": "timeout_destination_bank" }`
-  }
-];
+    gatewayPayload: t.payload ? JSON.stringify(t.payload, null, 2) : null,
+  };
+}
+
+
 
 // Helper Drawer component
 const PayoutDetailDrawer = ({ payout, onClose }) => {
@@ -267,16 +231,39 @@ const PayoutDetailDrawer = ({ payout, onClose }) => {
 
 
 const FinancePayoutsView = () => {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('All');
-  const [payouts, setPayouts] = useState(MOCK_PAYOUTS);
+  const [payouts, setPayouts] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [selectedPayout, setSelectedPayout] = useState(null);
+
+  useEffect(() => {
+    async function fetchPayouts() {
+      setLoading(true);
+      try {
+        const { data, error } = await supabase
+          .from('transactions')
+          .select('*, transporters(name), drivers(name), wallets!transactions_transporter_id_fkey(entity_name, bank_account, bank_ifsc)')
+          .in('type', ['Advance Releases', 'Final Settlements'])
+          .order('created_at', { ascending: false });
+        if (error) throw error;
+        setPayouts((data || []).map(t => ({ ...mapTxnToPayout(t), _raw: t })));
+      } catch (err) {
+        console.error('Payouts fetch error:', err);
+        setPayouts([]);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchPayouts();
+  }, []);
 
   const tabs = [
     { id: 'All', label: 'All Payouts', icon: <Server size={16} /> },
     { id: 'Pending', label: 'Pending Queue', icon: <Clock size={16} /> },
     { id: 'Completed', label: 'Completed Transfers', icon: <History size={16} /> },
     { id: 'Failed', label: 'Failed Transfers', icon: <AlertCircle size={16} /> },
-    { id: 'In Retry', label: 'Retry Queue', count: 1, icon: <RefreshCw size={16} /> }
+    { id: 'In Retry', label: 'Retry Queue', count: payouts.filter(p => p.status === 'In Retry').length, icon: <RefreshCw size={16} /> }
   ];
 
   const filteredPayouts = payouts.filter(p => {
@@ -301,6 +288,15 @@ const FinancePayoutsView = () => {
   const selectedCount = filteredPayouts.filter(p => p.selected).length;
   const totalSelectedAmount = filteredPayouts.filter(p => p.selected).reduce((sum, p) => sum + p.net, 0);
 
+  // Computed KPIs from live data
+  const pendingTotal = payouts.filter(p => p.status === 'Pending').reduce((s, p) => s + p.net, 0);
+  const pendingCount = payouts.filter(p => p.status === 'Pending').length;
+  const completedTotal = payouts.filter(p => p.status === 'Completed').reduce((s, p) => s + p.net, 0);
+  const failedTotal = payouts.filter(p => p.status === 'Failed').reduce((s, p) => s + p.net, 0);
+  const failedCount = payouts.filter(p => p.status === 'Failed').length;
+  const retryCount = payouts.filter(p => p.status === 'In Retry').length;
+  const fmt = (n) => new Intl.NumberFormat('en-IN').format(Math.round(n));
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 'var(--island-gap)' }}>
       {/* Header */}
@@ -313,7 +309,7 @@ const FinancePayoutsView = () => {
         <div style={{ position: 'absolute', top: -100, right: -50, width: '300px', height: '300px', backgroundColor: 'var(--primary-blue)', filter: 'blur(150px)', opacity: 0.05, borderRadius: '50%', pointerEvents: 'none' }} />
 
         <div>
-          <h1 style={{ fontSize: '26px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 6px 0', letterSpacing: '-0.5px' }}>Payouts Engine</h1>
+          <h1 style={{ fontSize: 'var(--heading-xl)', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 6px 0', letterSpacing: '-0.5px' }}>Payouts Engine</h1>
           <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: 0 }}>Automated bank transfers, periodic settlements, and failed transfer retry resolution.</p>
         </div>
         <div style={{ display: 'flex', gap: '12px' }}>
@@ -327,34 +323,34 @@ const FinancePayoutsView = () => {
         </div>
       </div>
 
-      {/* KPI Stats Row */}
+      {/* KPI Stats Row — live from DB */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 'var(--island-gap)', flexShrink: 0 }}>
         <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '24px', border: '1px solid var(--border-medium)', position: 'relative', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', right: '20px', top: '24px', opacity: 0.1 }}><Clock size={40} /></div>
           <p style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)', margin: '0 0 8px 0', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Pending Clearance</p>
           <div style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-main)', display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-            <span>₹14.8K</span> <span style={{ fontSize: '14px', color: 'var(--text-muted)', fontWeight: '500' }}>(2 Payouts)</span>
+            <span>₹{fmt(pendingTotal)}</span> <span style={{ fontSize: '14px', color: 'var(--text-muted)', fontWeight: '500' }}>({pendingCount} Payouts)</span>
           </div>
         </div>
         <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '24px', border: '1px solid var(--border-medium)', position: 'relative', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', right: '20px', top: '24px', opacity: 0.1 }}><CheckCircle2 size={40} /></div>
-          <p style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)', margin: '0 0 8px 0', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Processed (This Month)</p>
+          <p style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)', margin: '0 0 8px 0', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Processed (All Time)</p>
           <div style={{ fontSize: '28px', fontWeight: '800', color: 'var(--primary-blue)' }}>
-            ₹14.5L
+            ₹{fmt(completedTotal)}
           </div>
         </div>
         <div style={{ backgroundColor: 'var(--semantic-error-bg)', borderRadius: 'var(--card-radius)', padding: '24px', border: '1px solid var(--semantic-error-bg)', position: 'relative', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', right: '20px', top: '24px', opacity: 0.1 }}><AlertCircle size={40} /></div>
           <p style={{ fontSize: '13px', fontWeight: '700', color: 'var(--semantic-error-text)', margin: '0 0 8px 0', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Failed Transfers</p>
           <div style={{ fontSize: '28px', fontWeight: '800', color: 'var(--semantic-error-text)', display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-            <span>₹15.0K</span> <span style={{ fontSize: '14px', color: '#b91c1c', fontWeight: '600' }}>(1 Alert)</span>
+            <span>₹{fmt(failedTotal)}</span> <span style={{ fontSize: '14px', color: '#b91c1c', fontWeight: '600' }}>({failedCount} Alert{failedCount !== 1 ? 's' : ''})</span>
           </div>
         </div>
         <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '24px', border: '1px solid var(--border-medium)', position: 'relative', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', right: '20px', top: '24px', opacity: 0.1 }}><RefreshCw size={40} /></div>
           <p style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)', margin: '0 0 8px 0', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Retry Queue Backlog</p>
           <div style={{ fontSize: '28px', fontWeight: '800', color: '#d97706' }}>
-            1 <span style={{ fontSize: '14px', color: 'var(--text-muted)', fontWeight: '500' }}>In Queue</span>
+            {retryCount} <span style={{ fontSize: '14px', color: 'var(--text-muted)', fontWeight: '500' }}>In Queue</span>
           </div>
         </div>
       </div>
@@ -363,7 +359,7 @@ const FinancePayoutsView = () => {
       <div style={{ display: 'flex', gap: 'var(--island-gap)', flex: 1, minHeight: 0, flexWrap: 'wrap' }}>
         
         {/* Sidebar Nav */}
-        <div style={{ width: '260px', backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: '4px', flexShrink: 0, flexGrow: 1 }}>
+        <div style={{ width: '220px', backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: '4px', flexShrink: 0 }}>
           <h3 style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '16px', paddingLeft: '12px' }}>Operational Queues</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flexWrap: 'wrap', width: '100%' }}>
             {tabs.map(tab => {
@@ -500,6 +496,19 @@ const FinancePayoutsView = () => {
                              {payout.completedAt && <span style={{ fontSize: '11px', color: 'var(--semantic-success-text)', fontWeight: '500' }}>Cleared: {payout.completedAt}</span>}
                           </div>
                         )}
+                    </td>
+                    <td style={{ padding: '16px 16px', textAlign: 'right', width: '130px' }}>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); navigate('/admin/transactions'); }}
+                        style={{
+                          display: 'inline-flex', alignItems: 'center', gap: '5px',
+                          padding: '5px 10px', borderRadius: '6px', border: '1px solid var(--border-medium)',
+                          backgroundColor: 'var(--bg-color)', color: 'var(--primary-blue)',
+                          fontSize: '11px', fontWeight: '700', cursor: 'pointer', whiteSpace: 'nowrap'
+                        }}
+                      >
+                        <ExternalLink size={11} /> Transactions
+                      </button>
                     </td>
                   </tr>
                 ))}

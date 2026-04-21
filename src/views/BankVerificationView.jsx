@@ -1,6 +1,11 @@
-import React, { useState, useMemo } from 'react';
-import { Search, Building, CheckCircle2, AlertCircle, XCircle, RotateCcw, AlertTriangle, IndianRupee, ShieldAlert, ListChecks, Filter, Download, PlusCircle, Clock } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { 
+  ListChecks, CheckCircle2, Clock, XCircle, ShieldAlert, 
+  AlertTriangle, AlertCircle, IndianRupee, Building, 
+  RotateCcw, Download, Search, Filter 
+} from 'lucide-react';
+import { getComplianceRequests } from '../services/complianceService';
 
 const TABS = [
   { id: 'All', label: 'All', icon: ListChecks },
@@ -12,30 +17,6 @@ const TABS = [
   { id: 'Not Operating', label: 'Not Operating', icon: AlertCircle },
   { id: 'Manual Validation', label: 'Manual Validation', icon: IndianRupee },
 ];
-
-const mockBankData = (() => {
-  const data = [];
-  const entities = ['Alpha Logistics', 'Vijay Nair', 'Karan Transport', 'Suresh Kumar', 'Delhivery Hub', 'Amit Singh', 'BlueDart Express', 'Ramesh Patel'];
-  const statuses = ['Verified', 'Mismatch Cases', 'Pending', 'Failed', 'Manual Validation', 'Verification Blocked', 'Not Operating'];
-  const bankNames = ['HDFC Bank', 'State Bank of India', 'ICICI Bank', 'Axis Bank', 'Punjab National Bank'];
-  
-  for (let i = 0; i < 48; i++) {
-    const status = statuses[i % statuses.length];
-    const trueName = entities[i % entities.length];
-    data.push({
-      id: `BNK-${1000 + i}`,
-      entityName: trueName,
-      mobile: `+91 98765${String(43210 + i).slice(-5)}`,
-      bankReturnedName: ['Mismatch Cases', 'Failed'].includes(status) ? `${trueName.split(' ')[0]} X.` : trueName,
-      bankName: bankNames[i % bankNames.length],
-      status: status,
-      lastAttempt: `2${4 + (i % 5)} Mar 2026, 10:${String(10 + (i % 45)).padStart(2, '0')} AM`,
-      retryCount: status === 'Verification Blocked' ? 5 : (i % 4),
-      account: `XXXX${8800 + i}`,
-    });
-  }
-  return data;
-})();
 
 const getBadgeStyle = (status) => {
   switch (status) {
@@ -52,25 +33,42 @@ const BankVerificationView = () => {
   const [activeTab, setActiveTab] = useState('Pending');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIds, setSelectedIds] = useState([]);
+  const [bankItems, setBankItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const data = await getComplianceRequests('BANK');
+        setBankItems(data.map(d => ({ ...d, status: d.bankStatus, entityName: d.name })));
+      } catch (err) {
+        console.error('Failed to fetch bank items:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
 
   const filteredData = useMemo(() => {
-    return mockBankData.filter(item => {
+    return bankItems.filter(item => {
       if (activeTab !== 'All' && item.status !== activeTab) return false;
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
-        return item.entityName.toLowerCase().includes(q) || item.account.includes(q) || item.mobile.includes(q);
+        return item.entityName?.toLowerCase().includes(q) || item.mobile?.includes(q);
       }
       return true;
     });
-  }, [activeTab, searchQuery]);
+  }, [bankItems, activeTab, searchQuery]);
 
   const kpis = {
-    verified: mockBankData.filter(d => d.status === 'Verified').length,
-    pending: mockBankData.filter(d => d.status === 'Pending').length,
-    failed: mockBankData.filter(d => d.status === 'Failed' || d.status === 'Not Operating').length,
-    blocked: mockBankData.filter(d => d.status === 'Verification Blocked').length,
-    notLinked: 12, // Arbitrary mock number for Entities with No Bank Details
-    mismatch: mockBankData.filter(d => d.status === 'Mismatch Cases').length,
+    verified: bankItems.filter(d => d.status === 'Verified').length,
+    pending: bankItems.filter(d => d.status === 'Pending' || d.status === 'Pending Review').length,
+    failed: bankItems.filter(d => d.status === 'Failed' || d.status === 'Not Operating').length,
+    blocked: bankItems.filter(d => d.status === 'Verification Blocked').length,
+    notLinked: 0,
+    mismatch: bankItems.filter(d => d.status === 'Mismatch Cases').length,
   };
 
   const handleSelectAll = (e) => {
@@ -139,7 +137,6 @@ const BankVerificationView = () => {
            </div>
         </div>
 
-        {/* Tabs */}
         <div style={{ 
           display: 'flex', padding: '0 16px', borderBottom: '1px solid var(--border-medium)',
           overflowX: 'auto', flexShrink: 0
@@ -147,7 +144,7 @@ const BankVerificationView = () => {
           {TABS.map(tab => {
             const isActive = activeTab === tab.id;
             const Icon = tab.icon;
-            const count = tab.id === 'All' ? mockBankData.length : mockBankData.filter(d => d.status === tab.id).length;
+            const count = tab.id === 'All' ? bankItems.length : bankItems.filter(d => d.status === tab.id).length;
             
             return (
               <button
@@ -228,7 +225,9 @@ const BankVerificationView = () => {
               </tr>
             </thead>
             <tbody>
-              {filteredData.map((row, index) => {
+              {loading ? (
+                <tr><td colSpan={7} style={{ padding: '40px', textAlign: 'center' }}>Loading bank items...</td></tr>
+              ) : filteredData.map((row, index) => {
                 const badge = getBadgeStyle(row.status);
                 return (
                   <tr key={row.id} style={{ borderBottom: '1px solid var(--border-light)', backgroundColor: selectedIds.includes(row.id) ? 'var(--primary-light)' : 'transparent' }}>
@@ -247,9 +246,9 @@ const BankVerificationView = () => {
                     <td style={{ padding: '16px 24px' }}>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                         <span style={{ fontSize: '14px', fontWeight: '600', color: row.status === 'Mismatch Cases' ? 'var(--semantic-error-text)' : 'var(--text-main)' }}>
-                          {row.bankReturnedName}
+                          {row.bankReturnedName || 'Automatic Validation'}
                         </span>
-                        <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{row.bankName}</span>
+                        <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{row.bankName || 'Wait for penny drop'}</span>
                       </div>
                     </td>
 
@@ -263,21 +262,11 @@ const BankVerificationView = () => {
                     </td>
 
                     <td style={{ padding: '16px 24px', fontSize: '13px', color: 'var(--text-main)' }}>
-                      {row.lastAttempt}
+                      {row.dateApplied}
                     </td>
 
                     <td style={{ padding: '16px 24px', textAlign: 'center' }}>
                       <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
-                        {row.status !== 'Verified' && row.status !== 'Verification Blocked' && (
-                           <button style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)', fontSize: '12px', fontWeight: '600', color: 'var(--text-main)', cursor: 'pointer' }}>
-                             Retry Drop
-                           </button>
-                        )}
-                        {['Mismatch Cases', 'Verification Blocked', 'Manual Validation'].includes(row.status) && (
-                           <button style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', backgroundColor: 'var(--primary-light)', fontSize: '12px', fontWeight: '600', color: 'var(--primary-blue)', cursor: 'pointer' }}>
-                             Mark Valid
-                           </button>
-                        )}
                         <button onClick={() => navigate('/admin/bank-verification/detail')} style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)', fontSize: '12px', fontWeight: '600', color: 'var(--text-main)', cursor: 'pointer' }}>
                           View
                         </button>
@@ -286,7 +275,7 @@ const BankVerificationView = () => {
                   </tr>
                 );
               })}
-              {filteredData.length === 0 && (
+              {!loading && filteredData.length === 0 && (
                 <tr>
                   <td colSpan={7} style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
                     No bank verification items in this queue.

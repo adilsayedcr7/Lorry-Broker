@@ -2,6 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { Star, Download, Plus, Edit3, Eye, EyeOff, Flag, FileText, AlertTriangle, Trash2, ChevronLeft, ChevronRight, Search, Calendar, ArrowUpDown, Clock, Shield, CheckCircle, XCircle, Loader2 } from 'lucide-react';
 import * as tripService from '../services/tripService';
 import * as transactionService from '../services/transactionService';
+import * as personnelService from '../services/personnelService';
+import * as addressService from '../services/addressService';
+import * as supportService from '../services/supportService';
+import * as reviewService from '../services/reviewService';
+import * as rewardService from '../services/rewardService';
 
 import UserPanel from '../components/UserPanel';
 import ConfirmationModal from '../components/ConfirmationModal';
@@ -164,35 +169,65 @@ const companyUsers = [
   {name:'Arjun Das',email:'arjun@fasttrack.com',phone:'+91 88776 65544',role:'Viewer',status:'Active',lastLogin:'5 hrs ago'},
 ];
 const AccountUsersTab = ({d,roles}) => {
-  const [users, setUsers] = useState(companyUsers);
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [page,setPage]=useState(1);
   const [search,setSearch]=useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [userToEdit, setUserToEdit] = useState(null);
-  const [confirmRemoval, setConfirmRemoval] = useState({ isOpen: false, userEmail: null });
+  const [confirmRemoval, setConfirmRemoval] = useState({ isOpen: false, userId: null, userEmail: null });
+
+  useEffect(() => {
+    const fetchUsers = async () => {
+      setLoading(true);
+      try {
+        const data = await personnelService.getPersonnelByEntity('company', d.id);
+        setUsers(data);
+      } catch (err) {
+        console.error('Error fetching company personnel:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (d.id) fetchUsers();
+  }, [d.id]);
 
   const filtered = users.filter(u=>!search||u.name.toLowerCase().includes(search.toLowerCase())||u.email.toLowerCase().includes(search.toLowerCase()));
   const tp=Math.max(1,Math.ceil(filtered.length/PER_PAGE));
   const pg=filtered.slice((page-1)*PER_PAGE,page*PER_PAGE);
 
-  const handleSaveUser = (userData) => {
-    if (userToEdit) {
-      setUsers(users.map(u => u.email === userToEdit.email ? userData : u));
-    } else {
-      setUsers([...users, { ...userData, lastLogin: 'Just now' }]);
+  const handleSaveUser = async (userData) => {
+    try {
+      if (userToEdit) {
+        await personnelService.updatePersonnel(userToEdit.id, userData);
+        setUsers(users.map(u => u.id === userToEdit.id ? { ...u, ...userData } : u));
+      } else {
+        const newUser = await personnelService.addPersonnel({ ...userData, entityId: d.id, entityType: 'company' });
+        setUsers([...users, { ...userData, id: newUser.id, lastLogin: 'Just now' }]);
+      }
+      setIsModalOpen(false);
+      setUserToEdit(null);
+    } catch (err) {
+      console.error('Error saving company personnel:', err);
+      alert('Failed to save user.');
     }
-    setIsModalOpen(false);
-    setUserToEdit(null);
   };
 
-  const handleRemoveUser = (email) => {
-    setConfirmRemoval({ isOpen: true, userEmail: email });
+  const handleRemoveUser = (user) => {
+    setConfirmRemoval({ isOpen: true, userId: user.id, userEmail: user.email });
   };
 
-  const confirmDelete = () => {
-    setUsers(users.filter(u => u.email !== confirmRemoval.userEmail));
-    setConfirmRemoval({ isOpen: false, userEmail: null });
+  const confirmDelete = async () => {
+    try {
+      await personnelService.removePersonnel(confirmRemoval.userId);
+      setUsers(users.filter(u => u.id !== confirmRemoval.userId));
+      setConfirmRemoval({ isOpen: false, userId: null, userEmail: null });
+    } catch (err) {
+      console.error('Error removing personnel:', err);
+    }
   };
+
+  if (loading) return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '60px', color: 'var(--text-muted)', gap: '10px' }}><Loader2 className="animate-spin" size={20} /> Loading staff accounts...</div>;
 
   return (<>
     <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 28px',borderBottom:'1px solid var(--border-light)',flexWrap:'wrap',gap:'12px'}}>
@@ -518,59 +553,105 @@ const InvoicesTab = ({ d, roles }) => {
 
 /* ===== TAB: DISPUTES ===== */
 const DisputesTab = ({ d, roles }) => {
+  const [disputes, setDisputes] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
-  const totalPages = Math.max(1, Math.ceil(mockDisputes.length / PER_PAGE));
-  const paginated = mockDisputes.slice((page-1)*PER_PAGE, page*PER_PAGE);
+
+  useEffect(() => {
+    const fetchDisputes = async () => {
+      setLoading(true);
+      try {
+        const data = await supportService.getDisputesByEntity('company', d.id);
+        setDisputes(data);
+      } catch (err) {
+        console.error('Error fetching company disputes:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (d.id) fetchDisputes();
+  }, [d.id]);
+
+  const totalPages = Math.max(1, Math.ceil(disputes.length / PER_PAGE));
+  const paginated = disputes.slice((page-1)*PER_PAGE, page*PER_PAGE);
+
+  if (loading) return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '60px', color: 'var(--text-muted)', gap: '10px' }}><Loader2 className="animate-spin" size={20} /> Loading dispute history...</div>;
+
   return (
     <>
       <div style={{ display:'flex', gap:'12px', padding:'20px 28px', flexWrap:'wrap' }}>
-        <StatCard icon="⚠️" label="Total Disputes" value={mockDisputes.length}/>
-        <StatCard icon="🔴" label="Open" value={mockDisputes.filter(d=>d.status==='Open').length} accent="#DC2626"/>
-        <StatCard icon="🟡" label="Investigating" value={mockDisputes.filter(d=>d.status==='Under Investigation').length} accent="#D97706"/>
-        <StatCard icon="🟢" label="Resolved" value={mockDisputes.filter(d=>d.status==='Resolved').length} accent="#16A34A"/>
+        <StatCard icon="⚠️" label="Total Disputes" value={disputes.length}/>
+        <StatCard icon="🔴" label="Open" value={disputes.filter(d=>d.status==='Open').length} accent="#DC2626"/>
+        <StatCard icon="🟡" label="Investigating" value={disputes.filter(d=>d.status==='Under Investigation').length} accent="#D97706"/>
+        <StatCard icon="🟢" label="Resolved" value={disputes.filter(d=>d.status==='Resolved').length} accent="#16A34A"/>
       </div>
       <div style={{ overflowX:'auto', WebkitOverflowScrolling: 'touch' }}>
         <table style={{ width:'100%', borderCollapse:'collapse', minWidth: '1100px' }}>
-          <thead><tr><Th>Dispute ID</Th><Th>Trip ID</Th><Th>Category</Th><Th>Description</Th><Th>Raised On</Th><Th>Status</Th><Th>Resolver</Th><Th>Resolution</Th><Th>Evidence</Th></tr></thead>
-          <tbody>{paginated.map(dp => (
-            <tr key={dp.id} style={{ transition:'background 0.1s' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>
-              <Td style={{fontWeight:'600'}}>{dp.id}</Td><Td><TripLink id={dp.tripId}/></Td><Td><Badge status={dp.category==='Payment'?'Pending':dp.category==='Damage'?'Escalated':'Active'}/> {dp.category}</Td>
-              <Td style={{maxWidth:'200px',overflow:'hidden',textOverflow:'ellipsis',color:'var(--text-muted)'}}>{dp.description}</Td>
-              <Td>{dp.raisedOn}</Td><Td><Badge status={dp.status}/></Td><Td>{dp.resolver}</Td>
-              <Td style={{maxWidth:'160px',overflow:'hidden',textOverflow:'ellipsis',color:'var(--text-muted)'}}>{dp.outcome}</Td>
-              <Td>{dp.hasEvidence?<SmallBtn icon={<Eye size={12}/>} label="View" primary/>:<span style={{color:'var(--text-lighter)'}}>—</span>}</Td>
-            </tr>
-          ))}</tbody>
+          <thead><tr><Th>Dispute ID</Th><Th>Trip ID</Th><Th>Category</Th><Th>Description</Th><Th>Raised On</Th><Th>Status</Th><Th>Resolution</Th><Th>Evidence</Th></tr></thead>
+          <tbody>
+            {disputes.length === 0 ? (
+              <tr><td colSpan="8" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>No live disputes on record.</td></tr>
+            ) : paginated.map(dp => (
+              <tr key={dp.id} style={{ transition:'background 0.1s' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>
+                <Td style={{fontWeight:'600'}}>{dp.id}</Td><Td><TripLink id={dp.tripId}/></Td><Td><Badge status={dp.category==='Payment'?'Pending':dp.category==='Damage'?'Escalated':'Active'}/> {dp.category}</Td>
+                <Td style={{maxWidth:'200px',overflow:'hidden',textOverflow:'ellipsis',color:'var(--text-muted)'}}>{dp.description}</Td>
+                <Td>{dp.raisedOn}</Td><Td><Badge status={dp.status}/></Td>
+                <Td style={{maxWidth:'160px',overflow:'hidden',textOverflow:'ellipsis',color:'var(--text-muted)'}}>{dp.resolution}</Td>
+                <Td>{dp.hasEvidence?<SmallBtn icon={<Eye size={12}/>} label="View" primary/>:<span style={{color:'var(--text-lighter)'}}>—</span>}</Td>
+              </tr>
+            ))}
+          </tbody>
         </table>
       </div>
-      <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} totalItems={mockDisputes.length}/>
+      <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} totalItems={disputes.length}/>
     </>
   );
 };
 
 /* ===== TAB: REVIEWS ===== */
 const ReviewsTab = ({ d, roles }) => {
+  const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
-  const totalPages = Math.max(1, Math.ceil(mockReviews.length / PER_PAGE));
-  const paginated = mockReviews.slice((page-1)*PER_PAGE, page*PER_PAGE);
-  const avgRating = d.avgRating || 3.8;
+
+  useEffect(() => {
+    const fetchReviews = async () => {
+      setLoading(true);
+      try {
+        const data = await reviewService.getReviewsByEntity(d.id);
+        setReviews(data);
+      } catch (err) {
+        console.error('Error fetching company reviews:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (d.id) fetchReviews();
+  }, [d.id]);
+
+  const totalPages = Math.max(1, Math.ceil(reviews.length / PER_PAGE));
+  const paginated = reviews.slice((page-1)*PER_PAGE, page*PER_PAGE);
+  const avgRating = reviews.length > 0 ? (reviews.reduce((s,r)=>s+r.rating,0)/reviews.length).toFixed(1) : '0.0';
+
+  if (loading) return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '60px', color: 'var(--text-muted)', gap: '10px' }}><Loader2 className="animate-spin" size={20} /> Analyzing feedback...</div>;
+
   return (
     <>
       <div style={{ display:'flex', gap:'14px', padding:'20px 28px', flexWrap:'wrap', alignItems:'stretch' }}>
         <div style={{ flex:'1 1 160px', minWidth:'160px', padding:'20px', borderRadius:'12px', border:'1px solid var(--border-light)', textAlign:'center', display:'flex', flexDirection:'column', justifyContent:'center' }}>
           <div style={{ fontSize:'36px', fontWeight:'800', color:'var(--primary-blue)', letterSpacing:'-1px' }}>{avgRating}</div>
-          <div style={{ display:'flex', justifyContent:'center', gap:'2px', margin:'6px 0' }}>{[1,2,3,4,5].map(s=><Star key={s} size={16} color="#F59E0B" fill={s<=Math.round(avgRating)?'#F59E0B':'none'}/>)}</div>
+          <div style={{ display:'flex', justifyContent:'center', gap:'2px', margin:'6px 0' }}>{[1,2,3,4,5].map(s=><Star key={s} size={16} color="#F59E0B" fill={s<=Math.round(parseFloat(avgRating))?'#F59E0B':'none'}/>)}</div>
           <div style={{ fontSize:'11px', color:'var(--text-lighter)', textTransform:'uppercase', letterSpacing:'0.3px' }}>Average Rating</div>
         </div>
         <div style={{ flex:'1 1 120px', minWidth:'120px', padding:'20px', borderRadius:'12px', border:'1px solid var(--border-light)', textAlign:'center', display:'flex', flexDirection:'column', justifyContent:'center' }}>
-          <div style={{ fontSize:'36px', fontWeight:'800', color:'var(--primary-blue)', letterSpacing:'-1px' }}>{mockReviews.length}</div>
+          <div style={{ fontSize:'36px', fontWeight:'800', color:'var(--primary-blue)', letterSpacing:'-1px' }}>{reviews.length}</div>
           <div style={{ fontSize:'11px', color:'var(--text-lighter)', textTransform:'uppercase', letterSpacing:'0.3px', marginTop:'6px' }}>Total Reviews</div>
         </div>
         <div style={{ flex:'1 1 280px', padding:'18px 22px', borderRadius:'12px', border:'1px solid var(--border-light)' }}>
           <div style={{ fontSize:'11px', color:'var(--text-lighter)', marginBottom:'12px', textTransform:'uppercase', letterSpacing:'0.4px', fontWeight:'600' }}>Rating Breakdown</div>
           {[5,4,3,2,1].map(star => {
-            const count = mockReviews.filter(r => r.rating === star).length;
-            const pct = mockReviews.length ? (count/mockReviews.length*100) : 0;
+            const count = reviews.filter(r => r.rating === star).length;
+            const pct = reviews.length ? (count/reviews.length*100) : 0;
             return (<div key={star} style={{ display:'flex', alignItems:'center', gap:'10px', marginBottom:'6px' }}>
               <span style={{ fontSize:'12px', color:'var(--text-muted)', width:'20px', textAlign:'right', fontWeight:'500' }}>{star}★</span>
               <div style={{ flex:1, height:'10px', backgroundColor:'var(--bg-color)', borderRadius:'5px', overflow:'hidden', border:'1px solid var(--border-light)' }}>
@@ -583,19 +664,23 @@ const ReviewsTab = ({ d, roles }) => {
       </div>
       <div style={{ overflowX:'auto', WebkitOverflowScrolling: 'touch' }}>
         <table style={{ width:'100%', borderCollapse:'collapse', minWidth: '1000px' }}>
-          <thead><tr><Th>Trip ID</Th><Th>Reviewed Party</Th><Th>Rating</Th><Th>Feedback</Th><Th>Date</Th><Th>Status</Th>{roles.isManagerOrAbove && <Th>Actions</Th>}</tr></thead>
-          <tbody>{paginated.map((r,i) => (
-            <tr key={i} style={{ transition:'background 0.1s' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>
-              <Td><TripLink id={r.tripId}/></Td><Td style={{fontWeight:'500'}}>{r.party}</Td>
-              <Td><div style={{display:'flex',gap:'1px'}}>{[1,2,3,4,5].map(s=><Star key={s} size={13} color="#F59E0B" fill={s<=r.rating?'#F59E0B':'none'}/>)}</div></Td>
-              <Td style={{maxWidth:'220px',overflow:'hidden',textOverflow:'ellipsis',color:'var(--text-muted)'}}>{r.comment}</Td>
-              <Td>{r.date}</Td><Td><Badge status={r.status}/></Td>
-              {roles.isManagerOrAbove && <Td><div style={{display:'flex',gap:'6px'}}><SmallBtn icon={<Flag size={12}/>} label="Flag"/><SmallBtn icon={<EyeOff size={12}/>} label="Hide"/></div></Td>}
-            </tr>
-          ))}</tbody>
+          <thead><tr><Th>Trip ID</Th><Th>Rating</Th><Th>Feedback Content</Th><Th>Date</Th><Th>Status</Th>{roles.isManagerOrAbove && <Th>Actions</Th>}</tr></thead>
+          <tbody>
+            {reviews.length === 0 ? (
+              <tr><td colSpan="6" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>No feedback found for this entity.</td></tr>
+            ) : paginated.map((r,i) => (
+              <tr key={i} style={{ transition:'background 0.1s' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>
+                <Td><TripLink id={r.tripId}/></Td>
+                <Td><div style={{display:'flex',gap:'1px'}}>{[1,2,3,4,5].map(s=><Star key={s} size={13} color="#F59E0B" fill={s<=r.rating?'#F59E0B':'none'}/>)}</div></Td>
+                <Td style={{maxWidth:'220px',overflow:'hidden',textOverflow:'ellipsis',color:'var(--text-muted)'}}>{r.comment}</Td>
+                <Td>{r.date}</Td><Td><Badge status={r.status}/></Td>
+                {roles.isManagerOrAbove && <Td><div style={{display:'flex',gap:'6px'}}><SmallBtn icon={r.status==='Hidden'?<Eye size={12}/>:<EyeOff size={12}/>} label={r.status==='Hidden'?'Show':'Hide'}/></div></Td>}
+              </tr>
+            ))}
+          </tbody>
         </table>
       </div>
-      <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} totalItems={mockReviews.length}/>
+      <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} totalItems={reviews.length}/>
     </>
   );
 };
@@ -641,28 +726,52 @@ const NotesTab = ({ d, roles }) => {
 
 /* ===== TAB: TICKETS ===== */
 const TicketsTab = ({ d, roles }) => {
+  const [tickets, setTickets] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
-  const filtered = mockTickets.filter(t => !search || t.id.toLowerCase().includes(search.toLowerCase()) || t.subject.toLowerCase().includes(search.toLowerCase()));
+
+  useEffect(() => {
+    const fetchTickets = async () => {
+      setLoading(true);
+      try {
+        const data = await supportService.getTicketsByEntity('company', d.id);
+        setTickets(data);
+      } catch (err) {
+        console.error('Error fetching company tickets:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (d.id) fetchTickets();
+  }, [d.id]);
+
+  const filtered = tickets.filter(t => !search || t.id.toLowerCase().includes(search.toLowerCase()) || t.subject.toLowerCase().includes(search.toLowerCase()));
   const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const paginated = filtered.slice((page-1)*PER_PAGE, page*PER_PAGE);
+
+  if (loading) return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '60px', color: 'var(--text-muted)', gap: '10px' }}><Loader2 className="animate-spin" size={20} /> Accessing helpdesk records...</div>;
+
   return (
     <>
       <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'14px 28px', borderBottom:'1px solid var(--border-light)', flexWrap:'wrap', gap:'12px' }}>
-        <span style={{ fontSize:'13px', color:'var(--text-muted)' }}>{filtered.length} ticket{filtered.length!==1?'s':''}</span>
+        <span style={{ fontSize:'13px', color:'var(--text-muted)' }}>{filtered.length} ticket{filtered.length!==1?'s':''} found</span>
         <SearchBar value={search} onChange={q=>{setSearch(q);setPage(1);}} placeholder="Search tickets..."/>
       </div>
       <div style={{ overflowX:'auto', WebkitOverflowScrolling: 'touch' }}>
         <table style={{ width:'100%', borderCollapse:'collapse', minWidth:'1100px' }}>
-          <thead><tr><Th>Ticket ID</Th><Th>Type</Th><Th>Subject</Th><Th>Status</Th><Th>Priority</Th><Th>Created</Th><Th>Updated</Th>{roles.isFinanceVisible && <><Th>Trip ID</Th><Th>Amount</Th></>}</tr></thead>
-          <tbody>{paginated.map(t => (
-            <tr key={t.id} style={{ transition:'background 0.1s' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>
-              <Td style={{fontWeight:'600',color:'var(--primary-blue)'}}>{t.id}</Td><Td><Badge status={t.type==='Dispute'?'Flagged':t.type==='Refund'?'Reversed':'Active'}/> {t.type}</Td>
-              <Td style={{maxWidth:'200px',overflow:'hidden',textOverflow:'ellipsis'}}>{t.subject}</Td>
-              <Td><Badge status={t.status}/></Td><Td><Badge status={t.priority}/></Td><Td style={{fontSize:'12px'}}>{t.created}</Td><Td style={{fontSize:'12px'}}>{t.updated}</Td>
-              {roles.isFinanceVisible && <><Td>{t.tripId?<TripLink id={t.tripId}/>:<span style={{color:'var(--text-lighter)'}}>—</span>}</Td><Td style={{fontWeight:t.amount?'600':'400',color:t.amount?'var(--text-main)':'var(--text-lighter)'}}>{t.amount||'—'}</Td></>}
-            </tr>
-          ))}</tbody>
+          <thead><tr><Th>Ticket ID</Th><Th>Type</Th><Th>Subject</Th><Th>Status</Th><Th>Priority</Th><Th>Created</Th>{roles.isFinanceVisible && <><Th>Trip ID</Th><Th>Amount</Th></>}</tr></thead>
+          <tbody>
+            {filtered.length === 0 ? (
+              <tr><td colSpan="8" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>No live tickets found for this company.</td></tr>
+            ) : paginated.map(t => (
+              <tr key={t.id} style={{ transition:'background 0.1s' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>
+                <Td style={{fontWeight:'600',color:'var(--primary-blue)'}}>{t.id}</Td><Td>{t.type}</Td><Td style={{maxWidth:'200px',overflow:'hidden',textOverflow:'ellipsis'}}>{t.subject}</Td>
+                <Td><Badge status={t.status}/></Td><Td><Badge status={t.priority}/></Td><Td style={{fontSize:'12px'}}>{t.created}</Td>
+                {roles.isFinanceVisible && <><Td>{t.tripId?<TripLink id={t.tripId}/>:<span style={{color:'var(--text-lighter)'}}>—</span>}</Td><Td style={{fontWeight:t.amount?'600':'400',color:t.amount?'var(--text-main)':'var(--text-lighter)'}}>{t.amount||'—'}</Td></>}
+              </tr>
+            ))}
+          </tbody>
         </table>
       </div>
       <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} totalItems={filtered.length}/>

@@ -214,7 +214,8 @@ const LoadDetailDrawer = ({ load, onClose }) => {
 
 
 const LoadMonitoringView = () => {
-  const [loadsList, setLoadsList] = useState(allLoads);
+  const [loadsList, setLoadsList] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('All Loads');
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');

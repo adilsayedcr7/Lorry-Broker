@@ -1,6 +1,11 @@
-import React, { useState } from 'react';
-import { Search, ShieldAlert, Users, Truck, AlertTriangle, UserX, UserMinus, Shield, FileX, ShieldBan, ShieldCheck, Download, Filter, DownloadCloud, AlertCircle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { 
+  UserX, Truck, Users, FileX, ShieldBan, AlertTriangle, 
+  ShieldAlert, UserMinus, ShieldCheck, DownloadCloud, 
+  Search, Filter, AlertCircle 
+} from 'lucide-react';
+import { getRiskSummary, getHighRiskEntities, getActiveExceptions } from '../services/riskService';
 
 const KPI_CARDS = [
   { label: 'High Cancellation Users', count: 14, badge: 'var(--semantic-error-text)', icon: UserX },
@@ -40,40 +45,34 @@ const renderRiskBadge = (level) => {
 const RiskMonitoringView = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('cancellations');
+  const [riskData, setRiskData] = useState({
+    summary: {},
+    highRisk: [],
+    exceptions: [],
+    loading: true
+  });
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [summary, highRisk, exceptions] = await Promise.all([
+          getRiskSummary(),
+          getHighRiskEntities(),
+          getActiveExceptions()
+        ]);
+        setRiskData({ summary, highRisk, exceptions, loading: false });
+      } catch (err) {
+        console.error('Failed to fetch risk data:', err);
+        setRiskData(prev => ({ ...prev, loading: false }));
+      }
+    };
+    fetchData();
+  }, []);
 
   const goToDetail = (type, id) => {
     navigate(`/admin/risk-monitoring/detail?type=${type}&id=${id}`);
   };
 
-  // -------------------------
-  // MOCK DATA GENERATORS
-  // -------------------------
-  const cancellations = [
-    { id: 'RC-101', name: 'Alpha Logistics', type: 'Company', mobile: '+91 9876543210', trips: 145, cancelled: 45, rate: '31%', trend: 'Increasing', monthCount: 12, lastCancel: '10 Mar 2026', stage: 'In Transit', risk: 'Critical', status: 'Active' },
-    { id: 'RC-102', name: 'Vijay Nair', type: 'Driver', mobile: '+91 9123456780', trips: 50, cancelled: 18, rate: '36%', trend: 'Stable', monthCount: 5, lastCancel: '12 Mar 2026', stage: 'Before Loading', risk: 'High', status: 'Suspended' },
-  ];
-
-  const transporters = [
-    { id: 'TR-201', name: 'Safe Express', mobile: '+91 9988776655', rating: 2.1, trend: 'Declining', reviews: 24, badReviews: 18, fleet: 12, drivers: 8, trips: 45, disputes: 3, status: 'Active' },
-  ];
-
-  const drivers = [
-    { id: 'RD-301', name: 'Ramesh Patel', mobile: '+91 9876512345', rating: 1.8, trend: 'Stable', reviews: 12, badReviews: 9, onTime: '45%', podRej: 4, trips: 22, transp: 'Safe Express', status: 'Active' }
-  ];
-
-  const pod = [
-    { id: 'PD-401', name: 'Suresh Kumar', mobile: '+91 8877665544', pods: 40, rejections: 6, rate: '15%', reason: 'Photo Quality', lastRef: '14 Mar 2026', delayCount: 4, transp: 'Independent', status: 'Active' }
-  ];
-
-  const fraud = [
-    { id: 'FF-501', name: 'Karan Transport', type: 'Transporter', cat: 'Fake Documents', subType: 'OCR Anomaly Detected', source: 'System Auto-detected', sev: 'Critical', status: 'Under Investigation', date: '15 Mar 2026', activeDays: 2, investigator: 'Admin Priya', relatedCount: 3, accStatus: 'Suspended' },
-    { id: 'FF-502', name: 'Amit Singh', type: 'Driver', cat: 'GPS Spoofing', subType: 'Impossible Speed Jump', source: 'AI Engine', sev: 'High', status: 'Active', date: '16 Mar 2026', activeDays: 1, investigator: 'Unassigned', relatedCount: 0, accStatus: 'Active' }
-  ];
-
-  // -------------------------
-  // SUB-SECTION RENDERERS
-  // -------------------------
-  
   const renderCancellations = () => (
     <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '1200px' }}>
       <thead style={{ backgroundColor: 'var(--card-bg)', borderBottom: '1px solid var(--border-medium)' }}>
@@ -82,7 +81,11 @@ const RiskMonitoringView = () => {
         </tr>
       </thead>
       <tbody>
-        {cancellations.map((r, i) => (
+        {riskData.loading ? (
+           <tr><td colSpan={6} style={{ padding: '40px', textAlign: 'center' }}>Loading high risk entities...</td></tr>
+        ) : riskData.highRisk.length === 0 ? (
+           <tr><td colSpan={6} style={{ padding: '40px', textAlign: 'center' }}>No high risk entities identified.</td></tr>
+        ) : riskData.highRisk.map((r, i) => (
           <tr key={i} style={{ borderBottom: '1px solid var(--border-light)' }}>
             <td style={{ padding: '16px' }}>
                <span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--primary-blue)', cursor: 'pointer', display: 'block' }} onClick={() => goToDetail('cancellation', r.id)}>{r.name}</span>
@@ -91,12 +94,12 @@ const RiskMonitoringView = () => {
             <td style={{ padding: '16px', fontSize: '13px', color: 'var(--text-main)' }}>Total: {r.trips} | Cancels: <strong style={{ color: 'var(--semantic-error-text)'}}>{r.cancelled}</strong></td>
             <td style={{ padding: '16px' }}>
                <span style={{ fontSize: '18px', fontWeight: '700', color: 'var(--semantic-error-text)', display: 'block' }}>{r.rate}</span>
-               <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{r.trend} ({r.monthCount} this month)</span>
+               <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{r.trend}</span>
             </td>
-            <td style={{ padding: '16px', fontSize: '12px', color: 'var(--text-muted)' }}>{r.lastCancel}<br/>Stage: <strong style={{ color: 'var(--text-main)'}}>{r.stage}</strong></td>
+            <td style={{ padding: '16px', fontSize: '12px', color: 'var(--text-muted)' }}>{r.lastCancel}<br/>Score: <strong style={{ color: 'var(--text-main)'}}>{r.score}</strong></td>
             <td style={{ padding: '16px' }}>{renderRiskBadge(r.risk)}</td>
             <td style={{ padding: '16px' }}>
-               <button onClick={() => goToDetail('cancellation', r.id)} style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)', fontSize: '12px', fontWeight: '600', color: 'var(--text-main)', cursor: 'pointer' }}>Flag / View</button>
+               <button onClick={() => goToDetail('cancellation', r.id)} style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)', fontSize: '12px', fontWeight: '600', color: 'var(--text-main)', cursor: 'pointer' }}>Flag / View</button>
             </td>
           </tr>
         ))}
@@ -112,7 +115,7 @@ const RiskMonitoringView = () => {
         </tr>
       </thead>
       <tbody>
-        {transporters.map((r, i) => (
+        {riskData.highRisk.filter(r => r.type === 'Transporter').map((r, i) => (
           <tr key={i} style={{ borderBottom: '1px solid var(--border-light)' }}>
             <td style={{ padding: '16px' }}>
                <span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--primary-blue)', cursor: 'pointer', display: 'block' }} onClick={() => goToDetail('transporter', r.id)}>{r.name}</span>
@@ -142,7 +145,11 @@ const RiskMonitoringView = () => {
         </tr>
       </thead>
       <tbody>
-        {fraud.map((r, i) => (
+        {riskData.loading ? (
+             <tr><td colSpan={6} style={{ padding: '40px', textAlign: 'center' }}>Loading exceptions...</td></tr>
+        ) : riskData.exceptions.length === 0 ? (
+             <tr><td colSpan={6} style={{ padding: '40px', textAlign: 'center' }}>No active fraud/exceptions.</td></tr>
+        ) : riskData.exceptions.map((r, i) => (
           <tr key={i} style={{ borderBottom: '1px solid var(--border-light)' }}>
             <td style={{ padding: '16px', fontSize: '13px', fontWeight: '600', color: 'var(--text-main)' }}>{r.id}</td>
             <td style={{ padding: '16px' }}>
@@ -151,15 +158,23 @@ const RiskMonitoringView = () => {
             </td>
             <td style={{ padding: '16px' }}>
                <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', display: 'block' }}>{r.cat}</span>
-               <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{r.subType} | {r.source}</span>
+               <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{r.subType}</span>
             </td>
             <td style={{ padding: '16px' }}>
                {renderRiskBadge(r.sev)}
-               <span style={{ fontSize: '11px', color: r.status === 'Active' ? 'var(--semantic-error-text)' : 'var(--text-muted)', display: 'block', marginTop: '4px' }}>{r.status}</span>
+               <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginTop: '4px' }}>{r.status}</span>
             </td>
-            <td style={{ padding: '16px', fontSize: '12px', color: 'var(--text-muted)' }}>Date: {r.date} ({r.activeDays} Days Active)<br/>Investigator: <strong style={{ color: r.investigator === 'Unassigned' ? 'var(--semantic-error-text)' : 'var(--text-main)'}}>{r.investigator}</strong></td>
+            <td style={{ padding: '16px', fontSize: '12px', color: 'var(--text-muted)' }}>{r.details}</td>
             <td style={{ padding: '16px' }}>
-               <button onClick={() => goToDetail('fraud', r.id)} style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--semantic-error-border)', backgroundColor: 'var(--semantic-error-bg)', fontSize: '12px', fontWeight: '600', color: 'var(--semantic-error-text)', cursor: 'pointer' }}>Investigate</button>
+               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <button onClick={() => goToDetail('fraud', r.id)} style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--semantic-error-border)', backgroundColor: 'var(--semantic-error-bg)', fontSize: '12px', fontWeight: '600', color: 'var(--semantic-error-text)', cursor: 'pointer' }}>Investigate</button>
+                {(r.cat === 'SOS' || r.type === 'SOS') && (
+                  <button onClick={() => navigate('/admin/exceptions')} style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--semantic-error-border)', backgroundColor: 'transparent', fontSize: '11px', fontWeight: '600', color: 'var(--semantic-error-text)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap' }}>
+                    <svg width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2'><path d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/><polyline points='15 3 21 3 21 9'/><line x1='10' y1='14' x2='21' y2='3'/></svg>
+                    View in Exceptions
+                  </button>
+                )}
+              </div>
             </td>
           </tr>
         ))}
