@@ -135,7 +135,12 @@ const AdminUsersRolesView = ({ userRole = 'Super Admin' }) => {
     <div style={{ display: 'flex', flexDirection: 'column', flex: 1, gap: 'var(--island-gap)', minHeight: 0 }}>
       {isAddUserOpen && <AddAdminUserPanel 
         onClose={() => setIsAddUserOpen(false)} 
-        availableRoles={roles.filter(r => r.role !== 'Super Admin')} 
+        availableRoles={roles.filter(r => {
+          const lowerUserRole = userRole?.toLowerCase();
+          if (lowerUserRole === 'super admin') return r.role !== 'Super Admin';
+          if (lowerUserRole === 'admin') return ['Help Desk', 'Finance'].includes(r.role);
+          return false;
+        })} 
         onSubmit={(data) => {
           const roleName = roles.find(r => r.id === data.roleId)?.role || 'Custom';
           const newUser = { 
@@ -163,6 +168,7 @@ const AdminUsersRolesView = ({ userRole = 'Super Admin' }) => {
       {activeDetailUser && <AdminUserDetailPanel 
         user={activeDetailUser} 
         roles={roles} 
+        currentUserRole={userRole}
         onClose={() => setActiveDetailUser(null)} 
       />}
       

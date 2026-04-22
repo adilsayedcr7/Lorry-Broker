@@ -6,9 +6,17 @@ import {
   Plus, ArrowRight, Trash2
 } from 'lucide-react';
 
-export default function AdminUserDetailPanel({ user, roles, onClose }) {
+export default function AdminUserDetailPanel({ user, roles, currentUserRole, onClose }) {
   const [activeTab, setActiveTab] = useState('profile');
   const [profileData, setProfileData] = useState({ ...user, sessionTimeout: '60' });
+
+  const curRole = currentUserRole?.toLowerCase();
+  const targetRole = user?.role;
+
+  const isSuperAdmin = curRole === 'super admin';
+  const isAdmin = curRole === 'admin';
+  const targetIsLower = isAdmin && ['Finance', 'Help Desk'].includes(targetRole);
+  const canEdit = isSuperAdmin || targetIsLower;
   
   // Password Data
   const [pwdData, setPwdData] = useState({ newPwd: '', confirmPwd: '', forceNext: true, notify: true, reason: '' });
@@ -85,9 +93,16 @@ export default function AdminUserDetailPanel({ user, roles, onClose }) {
          </label>
       </div>
 
+      {!canEdit && (
+        <div style={{ margin: '0 24px', padding: '10px 14px', backgroundColor: 'var(--semantic-warning-bg)', border: '1px solid var(--semantic-warning-border)', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <ShieldAlert size={16} color="var(--semantic-warning-text)" />
+          <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--semantic-warning-text)' }}>Read-Only Pattern: You do not have permission to modify higher or equal tier accounts.</span>
+        </div>
+      )}
+
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '16px' }}>
-         <button style={{ padding: '10px 16px', borderRadius: '6px', border: '1px solid var(--border-medium)', background: 'transparent', color: 'var(--text-main)' }}>Discard</button>
-         <button style={{ padding: '10px 24px', borderRadius: '6px', border: 'none', background: 'var(--primary-blue)', color: 'white', display: 'flex', alignItems: 'center', gap: '8px', fontWeight: '600' }}><Save size={16}/> Save Changes</button>
+         <button onClick={onClose} style={{ padding: '10px 16px', borderRadius: '6px', border: '1px solid var(--border-medium)', background: 'transparent', color: 'var(--text-main)', cursor: 'pointer' }}>{canEdit ? 'Discard' : 'Close'}</button>
+         {canEdit && <button style={{ padding: '10px 24px', borderRadius: '6px', border: 'none', background: 'var(--primary-blue)', color: 'white', display: 'flex', alignItems: 'center', gap: '8px', fontWeight: '600', cursor: 'pointer' }}><Save size={16}/> Save Changes</button>}
       </div>
     </div>
   );
@@ -139,7 +154,7 @@ export default function AdminUserDetailPanel({ user, roles, onClose }) {
             </label>
          </div>
          <div style={{ display: 'flex', mt: 2, gap: '12px' }}>
-            <button style={{ padding: '10px 16px', borderRadius: '6px', border: 'none', background: 'var(--primary-blue)', color: 'white', fontWeight: '600', opacity: (!pwMatch || !pwMeetsLength) ? 0.5 : 1 }}>Set New Password</button>
+            <button disabled={!canEdit || !pwMatch || !pwMeetsLength} style={{ padding: '10px 16px', borderRadius: '6px', border: 'none', background: 'var(--primary-blue)', color: 'white', fontWeight: '600', opacity: (!canEdit || !pwMatch || !pwMeetsLength) ? 0.5 : 1, cursor: (!canEdit || !pwMatch || !pwMeetsLength) ? 'not-allowed' : 'pointer' }}>{canEdit ? 'Set New Password' : 'Action Restricted'}</button>
          </div>
       </div>
 
@@ -218,8 +233,8 @@ export default function AdminUserDetailPanel({ user, roles, onClose }) {
   );
 
   const portalContent = (
-    <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, zIndex: 9999, display: 'flex', justifyContent: 'flex-end' }}>
-      <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0, 0, 0, 0.4)', backdropFilter: 'blur(4px)', animation: 'fadeIn 0.2s ease-out' }} onClick={onClose} />
+    <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, zIndex: 10000, display: 'flex', justifyContent: 'flex-end' }}>
+      <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(15, 23, 42, 0.65)', backdropFilter: 'blur(12px)', animation: 'modalFadeIn 0.2s ease-out' }} onClick={onClose} />
       
       <div style={{ width: '850px', backgroundColor: 'var(--bg-color)', height: '100%', position: 'relative', display: 'flex', flexDirection: 'column', boxShadow: '-8px 0 24px rgba(0,0,0,0.15)', animation: 'slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1)' }}>
         
@@ -296,16 +311,16 @@ export default function AdminUserDetailPanel({ user, roles, onClose }) {
         {/* Admin Footer Actions */}
         <div style={{ padding: '24px', backgroundColor: 'var(--card-bg)', borderTop: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
            <div style={{ display: 'flex', gap: '12px' }}>
-              <button style={{ padding: '10px 16px', borderRadius: '8px', backgroundColor: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)', border: 'none', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}><Trash2 size={16}/> Delete Profile</button>
-              <button style={{ padding: '10px 16px', borderRadius: '8px', backgroundColor: 'var(--bg-color)', color: 'var(--semantic-error-text)', border: '1px solid var(--border-medium)', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>{user.status === 'Locked' ? <><Unlock size={16}/> Unlock Account</> : <><Lock size={16}/> Lock Account</>}</button>
+              <button disabled={!canEdit} style={{ padding: '10px 16px', borderRadius: '8px', backgroundColor: canEdit ? 'var(--semantic-error-bg)' : 'var(--bg-color)', color: canEdit ? 'var(--semantic-error-text)' : 'var(--text-lighter)', border: canEdit ? 'none' : '1px solid var(--border-medium)', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '8px', cursor: canEdit ? 'pointer' : 'not-allowed' }}><Trash2 size={16}/> Delete Profile</button>
+              <button disabled={!canEdit} style={{ padding: '10px 16px', borderRadius: '8px', backgroundColor: 'var(--bg-color)', color: canEdit ? 'var(--semantic-error-text)' : 'var(--text-lighter)', border: '1px solid var(--border-medium)', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '8px', cursor: canEdit ? 'pointer' : 'not-allowed' }}>{user.status === 'Locked' ? <><Unlock size={16}/> Unlock Account</> : <><Lock size={16}/> Lock Account</>}</button>
            </div>
-           <button style={{ padding: '10px 16px', borderRadius: '8px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', color: 'var(--text-main)', fontSize: '14px', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}><LogOut size={16}/> Revoke All Sessions</button>
+           <button disabled={!canEdit} style={{ padding: '10px 16px', borderRadius: '8px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', color: canEdit ? 'var(--text-main)' : 'var(--text-lighter)', fontSize: '14px', fontWeight: '600', cursor: canEdit ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', gap: '8px' }}><LogOut size={16}/> Revoke All Sessions</button>
         </div>
 
       </div>
 
       <style>{`
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
       `}</style>
     </div>

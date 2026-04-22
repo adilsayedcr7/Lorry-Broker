@@ -49,16 +49,6 @@ const CATEGORY_CONFIG = {
   'System & Config': { bg: 'rgba(107, 114, 128, 0.1)', text: '#6b7280', icon: <Settings size={13} /> },
 };
 
-const CATEGORIES = [
-  { id: 'all', label: 'All Actions', count: MOCK_LOGS.length },
-  { id: 'Profile Change', label: 'Profile Changes', count: 1 },
-  { id: 'Trip Override', label: 'Trip Overrides', count: 1 },
-  { id: 'Financial', label: 'Financial Actions', count: 1 },
-  { id: 'Login', label: 'Login History', count: 2 },
-  { id: 'Admin User', label: 'Admin User Actions', count: 1 },
-  { id: 'KYC & Compliance', label: 'KYC & Compliance', count: 1 },
-  { id: 'System & Config', label: 'System & Config Changes', count: 1 },
-];
 
 const severityBadge = (severity) => {
   const map = {
@@ -91,8 +81,8 @@ const AuditDetailPanel = ({ log, onClose }) => {
   const catConfig = CATEGORY_CONFIG[log.category] || { bg: 'var(--bg-color)', text: 'var(--text-muted)', icon: null };
 
   const portalContent = (
-    <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, zIndex: 9999, display: 'flex', justifyContent: 'flex-end' }}>
-      <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0, 0, 0, 0.4)', backdropFilter: 'blur(4px)', animation: 'fadeIn 0.2s ease-out' }} onClick={onClose} />
+    <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, zIndex: 10000, display: 'flex', justifyContent: 'flex-end' }}>
+      <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(15, 23, 42, 0.65)', backdropFilter: 'blur(12px)', animation: 'modalFadeIn 0.2s ease-out' }} onClick={onClose} />
       
       <div style={{ width: '720px', backgroundColor: 'var(--bg-color)', height: '100%', position: 'relative', display: 'flex', flexDirection: 'column', boxShadow: '-8px 0 24px rgba(0,0,0,0.15)', animation: 'slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1)' }}>
         
@@ -201,7 +191,7 @@ const AuditDetailPanel = ({ log, onClose }) => {
       </div>
 
       <style>{`
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
       `}</style>
     </div>

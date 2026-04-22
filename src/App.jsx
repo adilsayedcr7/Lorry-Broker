@@ -44,6 +44,7 @@ const EntityRatingProfileView = React.lazy(() => import('./views/EntityRatingPro
 const ModerationView = React.lazy(() => import('./views/ModerationView'));
 const ModerationDetailView = React.lazy(() => import('./views/ModerationDetailView'));
 const InvoicesView = React.lazy(() => import('./views/InvoicesView'));
+const GSTReconciliationView = React.lazy(() => import('./views/GSTReconciliationView'));
 const RiskMonitoringView = React.lazy(() => import('./views/RiskMonitoringView'));
 const RiskDetailView = React.lazy(() => import('./views/RiskDetailView'));
 const AnalyticsDashboardView = React.lazy(() => import('./views/AnalyticsDashboardView'));
@@ -181,40 +182,62 @@ function App() {
   // Determine active item for sidebar highlight
   const getSidebarActive = () => {
     const path = location.pathname;
+
+    // --- Detail Page Mappings ---
+    if (path.includes('/admin/entities/detail')) {
+      if (selectedEntity?.type === 'Logistics Partner') return 'transporters';
+      if (selectedEntity?.type === 'Heavy Vehicle Driver') return 'drivers';
+      return 'companies'; // Default for logistics company/shipper
+    }
+    if (path.includes('/admin/trips/detail')) return 'trips';
+    if (path.includes('/admin/tickets/detail')) return 'tickets';
+    if (path.includes('/admin/kyc-verification/detail')) return 'kyc-verification';
+    if (path.includes('/admin/document-control/detail')) return 'document-control';
+    if (path.includes('/admin/bank-verification/detail')) return 'bank-verification';
+    if (path.includes('/admin/ratings-management/detail') || path.includes('/admin/ratings-management/entity')) return 'ratings-management';
+    if (path.includes('/admin/moderation/detail')) return 'moderation';
+    if (path.includes('/admin/risk-monitoring/detail')) return 'risk-monitoring';
+    if (path.includes('/admin/dashboard-details')) return 'dashboard';
+    
+    // --- Standard Path Highlights (matching Sidebar.jsx IDs) ---
     if (path.includes('/admin/dashboard')) return 'dashboard';
     if (path.includes('/admin/trips')) return 'trips';
-    if (path.includes('/admin/live-tracking')) return 'liveTracking';
-    if (path.includes('/admin/load-monitoring')) return 'loadMonitoring';
+    if (path.includes('/admin/live-tracking')) return 'live-tracking';
+    if (path.includes('/admin/load-monitoring')) return 'load-monitoring';
     if (path.includes('/admin/exceptions')) return 'exceptions';
-    if (path.includes('/admin/kyc-verification')) return 'kycVerification';
-    if (path.includes('/admin/document-control')) return 'documentControl';
-    if (path.includes('/admin/bank-verification')) return 'bankVerification';
-    if (path.includes('/admin/ratings-management')) return 'ratingsManagement';
+    if (path.includes('/admin/kyc-verification')) return 'kyc-verification';
+    if (path.includes('/admin/document-control')) return 'document-control';
+    if (path.includes('/admin/bank-verification')) return 'bank-verification';
+    if (path.includes('/admin/ratings-management')) return 'ratings-management';
     if (path.includes('/admin/moderation')) return 'moderation';
     if (path.includes('/admin/tickets')) return 'tickets';
     if (path.includes('/admin/companies')) return 'companies';
     if (path.includes('/admin/transporters')) return 'transporters';
     if (path.includes('/admin/drivers')) return 'drivers';
     if (path.includes('/admin/settings')) return 'settings';
-    if (path.includes('/admin/invoices')) return 'invoices';
-    if (path.includes('/admin/risk-monitoring')) return 'riskMonitoring';
-    if (path.includes('/admin/analytics')) return 'analyticsDashboard';
-    if (path.includes('/admin/reports')) return 'reportsList';
-    if (path.includes('/admin/exports')) return 'dataExports';
-    if (path.includes('/admin/roles')) return 'adminUsersRoles';
-    if (path.includes('/admin/audit')) return 'adminAuditLogs';
-    if (path.includes('/admin/policies')) return 'adminPolicies';
-    if (path.includes('/admin/wallets')) return 'financeWallets';
-    if (path.includes('/admin/transactions')) return 'financeTransactions';
-    if (path.includes('/admin/refunds')) return 'financeRefunds';
-    if (path.includes('/admin/payouts')) return 'financePayouts';
-    if (path.includes('/admin/integrations')) return 'systemIntegrations';
-    if (path.includes('/admin/system-notifications')) return 'systemNotifications';
-    if (path.includes('/admin/system-data')) return 'systemData';
+    if (path.includes('/admin/invoices-list')) return 'invoices-list';
+    if (path.includes('/admin/gst-reconciliation')) return 'gst-reconciliation';
+    if (path.includes('/admin/risk-monitoring')) return 'risk-monitoring';
+    if (path.includes('/admin/analytics')) return 'analytics';
+    if (path.includes('/admin/reports')) return 'reports';
+    if (path.includes('/admin/exports')) return 'exports';
+    if (path.includes('/admin/roles')) return 'roles';
+    if (path.includes('/admin/audit')) return 'audit';
+    if (path.includes('/admin/policies')) return 'policies';
+    if (path.includes('/admin/wallets')) return 'wallets';
+    if (path.includes('/admin/transactions')) return 'transactions';
+    if (path.includes('/admin/refunds')) return 'refunds';
+    if (path.includes('/admin/payouts')) return 'payouts';
+    if (path.includes('/admin/integrations')) return 'integrations';
+    if (path.includes('/admin/system-notifications')) return 'system-notifications';
+    if (path.includes('/admin/system-data')) return 'system-data';
+    
+    // User Portal
     if (path.includes('/user/dashboard')) return 'dashboard';
     if (path.includes('/user/tickets')) return 'userTickets';
     if (path.includes('/user/users-roles')) return 'userRoles';
     if (path.includes('/user/settings')) return 'settings';
+    
     return 'dashboard';
   };
 
@@ -319,7 +342,8 @@ function App() {
                   )
                 } />
                 <Route path="settings" element={<SettingsView userRole={userRole} />} />
-                <Route path="invoices" element={<InvoicesView />} />
+                <Route path="invoices-list" element={<InvoicesView />} />
+                <Route path="gst-reconciliation" element={<GSTReconciliationView />} />
                 <Route path="risk-monitoring" element={<RiskMonitoringView />} />
                 <Route path="risk-monitoring/detail" element={<RiskDetailView onBack={() => navigate('/admin/risk-monitoring')} />} />
                 <Route path="analytics" element={<AnalyticsDashboardView userRole={userRole} />} />

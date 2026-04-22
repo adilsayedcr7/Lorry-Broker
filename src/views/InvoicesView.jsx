@@ -3,26 +3,28 @@ import {
   CheckCircle, Clock, AlertTriangle, XCircle, Download, 
   Plus, FileText, Filter, ChevronDown, ArrowUp, ArrowDown, 
   Eye, RefreshCcw, Printer, Mail, ChevronLeft, ChevronRight, 
-  DollarSign, Search
+  Search, DollarSign
 } from 'lucide-react';
 import { getInvoices, getBillingSummary } from '../services/invoiceService';
 import EditableStatCard from '../components/EditableStatCard';
+import DownloadRegenerateTab from '../components/invoices/DownloadRegenerateTab';
+import InvoiceDetailPanel from '../components/invoices/InvoiceDetailPanel';
 
-const STAT_OPTIONS_INVOICES = ['Total Invoices', 'Paid', 'Pending', 'Overdue', 'Avg Invoice Value', 'Total Value'];
-const STAT_OPTIONS_GST = ['Total GST Collected', 'Filed (GSTR-1)', 'Mismatches', 'Not Filed', 'Total ITC', 'Pending Filing'];
+const STAT_OPTIONS_INVOICES = ['Total Invoices', 'Total Value', 'Paid (Amount)', 'Pending (Amount)', 'Overdue', 'Avg Invoice Value', 'Total GST'];
 
 const STATUS_MAP = {
   Paid: { color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)', icon: CheckCircle },
   Pending: { color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)', icon: Clock },
   Overdue: { color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)', icon: AlertTriangle },
   Cancelled: { color: 'var(--text-muted)', bg: 'var(--bg-color)', icon: XCircle },
+  Disputed: { color: '#f59e0b', bg: 'rgba(245,158,11,0.1)', icon: AlertTriangle }
 };
 
 const TYPE_FILTER = {
   all: 'All Invoices',
   platformFee: 'Platform Fee Invoices',
   insurance: 'Insurance Invoices',
-  gst: 'GST Reconciliation',
+  bulk: 'Download / Regenerate',
 };
 
 const InvoicesView = () => {
@@ -35,24 +37,37 @@ const InvoicesView = () => {
   const [page, setPage] = useState(1);
   const [invoices, setInvoices] = useState([]);
   const [billingSummary, setBillingSummary] = useState(null);
+  const [displayedStats, setDisplayedStats] = useState([
+    'Total Invoices', 'Total Value', 'Pending', 'Overdue'
+  ]);
   const [loading, setLoading] = useState(true);
+  const [selectedInvoice, setSelectedInvoice] = useState(null);
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+  
   const perPage = 8;
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const [invData, summary] = await Promise.all([getInvoices(), getBillingSummary()]);
-        setInvoices(invData);
-        setBillingSummary(summary);
-      } catch (err) {
-        console.error('Failed to fetch invoices:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchData();
   }, []);
+
+  const fetchData = async () => {
+    try {
+      setLoading(true);
+      const [invData, summary] = await Promise.all([getInvoices(), getBillingSummary()]);
+      setInvoices(invData);
+      setBillingSummary(summary);
+    } catch (err) {
+      console.error('Failed to fetch invoices:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleStatChange = (index, newLabel) => {
+    const newDisplayed = [...displayedStats];
+    newDisplayed[index] = newLabel;
+    setDisplayedStats(newDisplayed);
+  };
 
   const toggleSort = (field) => {
     if (sortField === field) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
@@ -64,12 +79,15 @@ const InvoicesView = () => {
     // Tab filter
     if (activeTab === 'platformFee') data = data.filter(i => i.type === 'Platform Fee');
     else if (activeTab === 'insurance') data = data.filter(i => i.type === 'Insurance');
+    else if (activeTab === 'bulk') return [];
+    
     // Status filter
     if (statusFilter !== 'All') data = data.filter(i => i.status === statusFilter);
     // Search
     if (search) data = data.filter(i =>
       String(i.id).toLowerCase().includes(search.toLowerCase()) ||
-      String(i.party || '').toLowerCase().includes(search.toLowerCase())
+      String(i.party || '').toLowerCase().includes(search.toLowerCase()) ||
+      String(i.trip_id || '').toLowerCase().includes(search.toLowerCase())
     );
     return data;
   };
@@ -79,158 +97,76 @@ const InvoicesView = () => {
   const paged = filtered.slice((page - 1) * perPage, page * perPage);
 
   // Summary stats logic
-  const invoiceStats = [
-    { label: 'Total Invoices', value: invoices.length, icon: <FileText size={22} />, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
-    { label: 'Paid', value: invoices.filter(i => i.status === 'Paid').length, icon: <CheckCircle size={22} />, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
-    { label: 'Pending', value: billingSummary?.pendingCount || 0, icon: <Clock size={22} />, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
-    { label: 'Overdue', value: billingSummary?.overdueCount || 0, icon: <AlertTriangle size={22} />, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
-  ];
+  const statConfig = {
+    'Total Invoices': { value: billingSummary?.totalCount || 0, icon: <FileText size={22} />, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
+    'Total Value': { value: `₹${(billingSummary?.totalValue || 0).toLocaleString('en-IN')}`, icon: <DollarSign size={22} />, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
+    'Pending': { value: billingSummary?.pendingCount || 0, icon: <Clock size={22} />, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
+    'Overdue': { value: billingSummary?.overdueCount || 0, icon: <AlertTriangle size={22} />, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
+    'Total GST': { value: `₹${(billingSummary?.totalGst || 0).toLocaleString('en-IN')}`, icon: <RefreshCcw size={22} />, color: '#7c3aed', bg: '#f5f3ff' },
+    'Avg Invoice Value': { value: `₹${(billingSummary ? (billingSummary.totalValue / billingSummary.totalCount || 0) : 0).toLocaleString('en-IN')}`, icon: <ArrowUp size={22} />, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
+    'Mismatch Count': { value: billingSummary?.mismatchCount || 0, icon: <AlertTriangle size={22} />, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
+  };
 
-  if (activeTab === 'gst') return <GSTReconciliationTab onBack={() => setActiveTab('all')} />;
+  const invoiceStats = displayedStats.map(label => ({
+    label,
+    ...statConfig[label]
+  }));
 
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', height: '100%', minHeight: 0 }}>
+  const handleRowClick = (inv) => {
+    setSelectedInvoice(inv);
+    setIsPanelOpen(true);
+  };
 
-      {/* Header */}
-      <div style={{
-        backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
-        padding: '24px 28px', boxShadow: 'var(--shadow-sm)',
-        border: '1px solid var(--border-medium)',
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center'
-      }}>
-        <div>
-          <h1 style={{ fontSize: 'var(--heading-xl)', fontWeight: '700', color: 'var(--text-main)' }}>Invoices & Tax</h1>
-          <p style={{ fontSize: 'var(--body-md)', color: 'var(--text-muted)', marginTop: '4px' }}>Manage invoices, download documents, and reconcile GST filings.</p>
-        </div>
-        <div style={{ display: 'flex', gap: '10px' }}>
-          <button style={{
-            display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 18px',
-            backgroundColor: 'var(--card-bg)', color: 'var(--text-main)',
-            border: '1px solid var(--border-medium)', borderRadius: '10px',
-            fontWeight: '600', fontSize: 'var(--body-md)', cursor: 'pointer'
-          }}>
-            <Download size={16} /> Export All
-          </button>
-          <button style={{
-            display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 18px',
-            backgroundColor: 'var(--primary-blue)', color: 'white', borderRadius: '10px',
-            fontWeight: '600', fontSize: 'var(--body-md)', boxShadow: '0 2px 8px rgba(37,99,235,0.25)',
-            border: 'none', cursor: 'pointer'
-          }}>
-            <Plus size={16} /> Generate Invoice
-          </button>
-        </div>
-      </div>
+  const renderContent = () => {
+    if (activeTab === 'bulk') return <DownloadRegenerateTab />;
 
-      <div style={{ display: 'flex', gap: 'var(--island-gap)' }}>
-        {invoiceStats.map((s, idx) => (
-          <EditableStatCard 
-            key={idx}
-            variant="lucide"
-            label={s.label}
-            value={loading ? '...' : s.value}
-            icon={s.icon}
-            color={s.color}
-            bg={s.bg}
-            options={STAT_OPTIONS_INVOICES}
-            onChangeLabel={() => {}} // Disabled for now as it needs a more complex mapping
-            activeStats={invoiceStats.map(stat => stat.label)}
-          />
-        ))}
-      </div>
+    // Column logic based on tab
+    let columns = [];
+    if (activeTab === 'all') {
+      columns = [
+        { label: 'Invoice #', field: 'id', grid: '1.2fr' },
+        { label: 'Date', field: 'date', grid: '1fr' },
+        { label: 'Party', field: 'party', grid: '2fr' },
+        { label: 'Type', field: 'type', grid: '1.2fr' },
+        { label: 'Amount', field: 'amount', grid: '1.2fr' },
+        { label: 'GST', field: 'total_tax_amount', grid: '1fr' },
+        { label: 'Status', field: 'status', grid: '1fr' },
+        { label: 'Actions', field: null, grid: '1fr' },
+      ];
+    } else if (activeTab === 'platformFee') {
+      columns = [
+        { label: 'Invoice #', field: 'id', grid: '1.2fr' },
+        { label: 'Date', field: 'date', grid: '1fr' },
+        { label: 'Transporter', field: 'party', grid: '2fr' },
+        { label: 'Trip ID', field: 'trip_id', grid: '1fr' },
+        { label: 'Fee Amount', field: 'amount', grid: '1.2fr' },
+        { label: 'Comm. Rate', field: 'commission_rate', grid: '1fr' },
+        { label: 'Status', field: 'status', grid: '1fr' },
+        { label: 'Actions', field: null, grid: '1fr' },
+      ];
+    } else if (activeTab === 'insurance') {
+      columns = [
+        { label: 'Invoice #', field: 'id', grid: '1.2fr' },
+        { label: 'Date', field: 'date', grid: '1fr' },
+        { label: 'Entity', field: 'party', grid: '1.8fr' },
+        { label: 'Policy #', field: 'insurance_policy_number', grid: '1.5fr' },
+        { label: 'Premium', field: 'amount', grid: '1.2fr' },
+        { label: 'Claim', field: 'claim_status', grid: '1fr' },
+        { label: 'Status', field: 'status', grid: '1fr' },
+        { label: 'Actions', field: null, grid: '1fr' },
+      ];
+    }
 
-      {/* Table Card */}
-      <div style={{
-        flex: 1, backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
-        boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
-        display: 'flex', flexDirection: 'column', minHeight: 0
-      }}>
-        {/* Tabs + Search */}
-        <div style={{
-          padding: '16px 24px', borderBottom: '1px solid var(--border-light)',
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center'
-        }}>
-          <div style={{ display: 'flex', gap: '4px', backgroundColor: 'var(--bg-color)', borderRadius: '10px', padding: '3px' }}>
-            {Object.entries(TYPE_FILTER).map(([key, label]) => (
-              <button
-                key={key}
-                onClick={() => { setActiveTab(key); setPage(1); }}
-                style={{
-                  padding: '8px 16px', borderRadius: '8px', border: 'none',
-                  fontSize: 'var(--body-sm)', fontWeight: '600', cursor: 'pointer',
-                  backgroundColor: activeTab === key ? 'var(--card-bg)' : 'transparent',
-                  color: activeTab === key ? 'var(--text-main)' : 'var(--text-lighter)',
-                  boxShadow: activeTab === key ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'var(--bg-color)', borderRadius: '8px', padding: '8px 12px', border: '1px solid var(--border-medium)', width: '240px' }}>
-              <Search size={14} color="var(--text-lighter)" />
-              <input
-                placeholder="Search invoice or party..."
-                value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-                style={{ border: 'none', background: 'none', outline: 'none', fontSize: 'var(--body-sm)', color: 'var(--text-main)', width: '100%' }}
-              />
-            </div>
-            <div style={{ position: 'relative' }}>
-              <button
-                onClick={() => setShowStatusFilter(!showStatusFilter)}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 14px',
-                  backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)',
-                  borderRadius: '8px', fontSize: 'var(--body-sm)', fontWeight: '500',
-                  color: 'var(--text-main)', cursor: 'pointer'
-                }}
-              >
-                <Filter size={14} /> {statusFilter} <ChevronDown size={12} />
-              </button>
-              {showStatusFilter && (
-                <div style={{
-                  position: 'absolute', top: '100%', right: 0, zIndex: 20, marginTop: '4px', minWidth: '140px',
-                  backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)',
-                  borderRadius: '8px', boxShadow: 'var(--shadow-lg)', overflow: 'hidden'
-                }}>
-                  {['All', 'Paid', 'Pending', 'Overdue', 'Cancelled'].map(s => (
-                    <div
-                      key={s}
-                      onClick={() => { setStatusFilter(s); setShowStatusFilter(false); setPage(1); }}
-                      style={{
-                        padding: '10px 14px', fontSize: 'var(--body-sm)', cursor: 'pointer',
-                        fontWeight: s === statusFilter ? '600' : '400',
-                        color: s === statusFilter ? 'var(--primary-blue)' : 'var(--text-main)',
-                        backgroundColor: s === statusFilter ? 'var(--primary-light)' : 'transparent',
-                      }}
-                      onMouseOver={(e) => { if (s !== statusFilter) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
-                      onMouseOut={(e) => { if (s !== statusFilter) e.currentTarget.style.backgroundColor = 'transparent'; }}
-                    >
-                      {s}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+    const gridTemplate = columns.map(c => c.grid).join(' ');
 
+    return (
+      <>
         {/* Table Header */}
         <div style={{
-          display: 'grid', gridTemplateColumns: '1.4fr 1fr 2fr 1.2fr 1fr 1fr 1fr 1.2fr',
+          display: 'grid', gridTemplateColumns: gridTemplate,
           padding: '12px 24px', borderBottom: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)'
         }}>
-          {[
-            { label: 'Invoice #', field: 'id' },
-            { label: 'Date', field: 'date' },
-            { label: 'Party', field: 'party' },
-            { label: 'Type', field: 'type' },
-            { label: 'Amount', field: 'amount' },
-            { label: 'GST', field: 'gst' },
-            { label: 'Status', field: 'status' },
-            { label: 'Actions', field: null },
-          ].map(col => (
+          {columns.map(col => (
             <div
               key={col.label}
               onClick={() => col.field && toggleSort(col.field)}
@@ -254,38 +190,59 @@ const InvoicesView = () => {
             const sm = STATUS_MAP[inv.status] || { color: 'var(--text-muted)', bg: 'var(--bg-color)', icon: FileText };
             const StatusIcon = sm.icon;
             return (
-              <div key={inv.id} className="hoverable-row" style={{
-                display: 'grid', gridTemplateColumns: '1.4fr 1fr 2fr 1.2fr 1fr 1fr 1fr 1.2fr',
-                padding: '14px 24px', borderBottom: '1px solid var(--border-light)', alignItems: 'center'
-              }}>
-                <span style={{ fontSize: 'var(--body-md)', fontWeight: '600', color: 'var(--primary-blue)', cursor: 'pointer' }}>{inv.id}</span>
+              <div 
+                key={inv.id} 
+                className="hoverable-row" 
+                onClick={() => handleRowClick(inv)}
+                style={{
+                  display: 'grid', gridTemplateColumns: gridTemplate,
+                  padding: '14px 24px', borderBottom: '1px solid var(--border-light)', alignItems: 'center',
+                  cursor: 'pointer'
+                }}
+              >
+                <span style={{ fontSize: 'var(--body-md)', fontWeight: '600', color: 'var(--primary-blue)' }}>{inv.id}</span>
                 <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>{inv.date}</span>
-                <div>
-                  <span style={{ fontSize: 'var(--body-md)', fontWeight: '600', color: 'var(--text-main)' }}>{inv.party}</span>
-                  <span style={{
-                    fontSize: '10px', fontWeight: '600', marginLeft: '6px', padding: '2px 6px',
-                    borderRadius: '4px', backgroundColor: inv.company_id ? 'var(--semantic-info-bg)' : 'var(--semantic-success-bg)',
-                    color: inv.company_id ? 'var(--semantic-info-text)' : 'var(--semantic-success-text)',
-                  }}>{inv.company_id ? 'Company' : 'Transporter'}</span>
+                
+                {/* Variant Column Party/Entity */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ fontSize: 'var(--body-md)', fontWeight: '600', color: 'var(--text-main)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{inv.party}</span>
+                  {activeTab === 'all' && (
+                    <span style={{
+                      fontSize: '9px', fontWeight: '800', padding: '2px 6px', textTransform: 'uppercase',
+                      borderRadius: '4px', backgroundColor: inv.isCompany ? 'var(--semantic-info-bg)' : 'var(--semantic-success-bg)',
+                      color: inv.isCompany ? 'var(--semantic-info-text)' : 'var(--semantic-success-text)',
+                    }}>{inv.isCompany ? 'Co' : 'Tr'}</span>
+                  )}
                 </div>
-                <span style={{
-                  fontSize: '11px', fontWeight: '600', padding: '3px 10px', borderRadius: '6px',
-                  backgroundColor: inv.type === 'Platform Fee' ? 'rgba(139,92,246,0.12)' : inv.type === 'Insurance' ? 'var(--semantic-warning-bg)' : 'var(--bg-color)',
-                  color: inv.type === 'Platform Fee' ? '#8b5cf6' : inv.type === 'Insurance' ? 'var(--semantic-warning-text)' : 'var(--text-main)',
-                  display: 'inline-block', width: 'fit-content'
-                }}>{inv.type}</span>
+
+                {/* Tab specific dynamic columns */}
+                {activeTab === 'all' && <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)' }}>{inv.type}</span>}
+                {activeTab === 'platformFee' && <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '500' }}>{inv.trip_id || '—'}</span>}
+                {activeTab === 'insurance' && <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '500' }}>{inv.insurance_policy_number || '—'}</span>}
+
                 <span style={{ fontSize: 'var(--body-md)', fontWeight: '800', color: 'var(--text-main)' }}>{inv.displayAmount}</span>
-                <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>{inv.displayFee}</span>
+                
+                {activeTab === 'all' && <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>{inv.displayTax}</span>}
+                {activeTab === 'platformFee' && <span style={{ fontSize: '12px', color: 'var(--text-main)', fontWeight: '600' }}>{inv.commission_rate}%</span>}
+                {activeTab === 'insurance' && (
+                  <div style={{
+                    fontSize: '10px', fontWeight: '700', padding: '2px 8px', borderRadius: '4px',
+                    backgroundColor: inv.claim_raised ? 'var(--semantic-error-bg)' : 'var(--bg-color)',
+                    color: inv.claim_raised ? 'var(--semantic-error-text)' : 'var(--text-lighter)',
+                    width: 'fit-content', border: inv.claim_raised ? 'none' : '1px solid var(--border-medium)'
+                  }}>
+                    {inv.claim_raised ? 'CLAIMED' : 'NONE'}
+                  </div>
+                )}
+
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <StatusIcon size={14} color={sm.color} />
                   <span style={{ fontSize: '11px', fontWeight: '600', color: sm.color }}>{inv.status}</span>
                 </div>
+
                 <div className="row-actions" style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
                   <button title="View" style={actionBtnStyle}><Eye size={14} /></button>
-                  <button title="Download PDF" style={actionBtnStyle}><Download size={14} /></button>
-                  <button title="Regenerate" style={actionBtnStyle}><RefreshCcw size={14} /></button>
-                  <button title="Print" style={actionBtnStyle}><Printer size={14} /></button>
-                  <button title="Email" style={actionBtnStyle}><Mail size={14} /></button>
+                  <button title="Download" style={actionBtnStyle}><Download size={14} /></button>
                 </div>
               </div>
             );
@@ -330,6 +287,147 @@ const InvoicesView = () => {
             </div>
           </div>
         )}
+      </>
+    );
+  };
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', height: '100%', minHeight: 0 }}>
+
+      <InvoiceDetailPanel 
+        isOpen={isPanelOpen} 
+        onClose={() => setIsPanelOpen(false)} 
+        invoice={selectedInvoice} 
+      />
+
+      {/* Header */}
+      <div style={{
+        backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
+        padding: '24px 28px', boxShadow: 'var(--shadow-sm)',
+        border: '1px solid var(--border-medium)',
+        display: 'flex', justifyContent: 'space-between', alignItems: 'center'
+      }}>
+        <div>
+          <h1 style={{ fontSize: 'var(--heading-xl)', fontWeight: '700', color: 'var(--text-main)' }}>Invoices & Tax</h1>
+          <p style={{ fontSize: 'var(--body-md)', color: 'var(--text-muted)', marginTop: '4px' }}>Manage invoices, download documents, and reconcile GST filings.</p>
+        </div>
+        <div style={{ display: 'flex', gap: '10px' }}>
+          <button style={{
+            display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 18px',
+            backgroundColor: 'var(--card-bg)', color: 'var(--text-main)',
+            border: '1px solid var(--border-medium)', borderRadius: '10px',
+            fontWeight: '600', fontSize: 'var(--body-md)', cursor: 'pointer'
+          }}>
+            <Download size={16} /> Export All
+          </button>
+          <button style={{
+            display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 18px',
+            backgroundColor: 'var(--primary-blue)', color: 'white', borderRadius: '10px',
+            fontWeight: '600', fontSize: 'var(--body-md)', boxShadow: '0 2px 8px rgba(37,99,235,0.25)',
+            border: 'none', cursor: 'pointer'
+          }}>
+            <Plus size={16} /> Generate Invoice
+          </button>
+        </div>
+      </div>
+
+      <div style={{ display: 'flex', gap: 'var(--island-gap)' }}>
+        {invoiceStats.map((s, idx) => (
+          <EditableStatCard 
+            key={idx}
+            variant="lucide"
+            label={s.label}
+            value={loading ? '...' : s.value}
+            icon={s.icon}
+            color={s.color}
+            bg={s.bg}
+            options={STAT_OPTIONS_INVOICES}
+            onChangeLabel={(newLabel) => handleStatChange(idx, newLabel)} 
+            activeStats={invoiceStats.map(stat => stat.label)}
+          />
+        ))}
+      </div>
+
+      {/* Table Card */}
+      <div style={{
+        flex: 1, backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
+        boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
+        display: 'flex', flexDirection: 'column', minHeight: 0
+      }}>
+        {/* Tabs + Search */}
+        <div style={{
+          padding: '16px 24px', borderBottom: '1px solid var(--border-light)',
+          display: 'flex', justifyContent: 'space-between', alignItems: 'center'
+        }}>
+          <div style={{ display: 'flex', gap: '4px', backgroundColor: 'var(--bg-color)', borderRadius: '10px', padding: '3px' }}>
+            {Object.entries(TYPE_FILTER).map(([key, label]) => (
+              <button
+                key={key}
+                onClick={() => { setActiveTab(key); setPage(1); }}
+                style={{
+                  padding: '8px 16px', borderRadius: '8px', border: 'none',
+                  fontSize: 'var(--body-sm)', fontWeight: '600', cursor: 'pointer',
+                  backgroundColor: activeTab === key ? 'var(--card-bg)' : 'transparent',
+                  color: activeTab === key ? 'var(--text-main)' : 'var(--text-lighter)',
+                  boxShadow: activeTab === key ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {activeTab !== 'bulk' && (
+            <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'var(--bg-color)', borderRadius: '8px', padding: '8px 12px', border: '1px solid var(--border-medium)', width: '240px' }}>
+                <Search size={14} color="var(--text-lighter)" />
+                <input
+                  placeholder="Search invoice, trip or party..."
+                  value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+                  style={{ border: 'none', background: 'none', outline: 'none', fontSize: 'var(--body-sm)', color: 'var(--text-main)', width: '100%' }}
+                />
+              </div>
+              <div style={{ position: 'relative' }}>
+                <button
+                  onClick={() => setShowStatusFilter(!showStatusFilter)}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 14px',
+                    backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)',
+                    borderRadius: '8px', fontSize: 'var(--body-sm)', fontWeight: '500',
+                    color: 'var(--text-main)', cursor: 'pointer'
+                  }}
+                >
+                  <Filter size={14} /> {statusFilter} <ChevronDown size={12} />
+                </button>
+                {showStatusFilter && (
+                  <div style={{
+                    position: 'absolute', top: '100%', right: 0, zIndex: 20, marginTop: '4px', minWidth: '140px',
+                    backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)',
+                    borderRadius: '8px', boxShadow: 'var(--shadow-lg)', overflow: 'hidden'
+                  }}>
+                    {['All', 'Paid', 'Pending', 'Overdue', 'Cancelled'].map(s => (
+                      <div
+                        key={s}
+                        onClick={() => { setStatusFilter(s); setShowStatusFilter(false); setPage(1); }}
+                        style={{
+                          padding: '10px 14px', fontSize: 'var(--body-sm)', cursor: 'pointer',
+                          fontWeight: s === statusFilter ? '600' : '400',
+                          color: s === statusFilter ? 'var(--primary-blue)' : 'var(--text-main)',
+                          backgroundColor: s === statusFilter ? 'var(--primary-light)' : 'transparent',
+                        }}
+                        onMouseOver={(e) => { if (s !== statusFilter) e.currentTarget.style.backgroundColor = 'var(--bg-color)'; }}
+                        onMouseOut={(e) => { if (s !== statusFilter) e.currentTarget.style.backgroundColor = 'transparent'; }}
+                      >
+                        {s}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {renderContent()}
       </div>
     </div>
   );
@@ -347,166 +445,5 @@ const paginationBtnStyle = {
   display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: '32px',
 };
 
-// --- GST Reconciliation Tab ---
-const GST_MISMATCHES = [
-  { id: 'INV-2026-002', party: 'Ramesh Fleet Services', invoiceGST: '₹16,020', filedGST: '₹15,800', diff: '₹220', status: 'Mismatch' },
-  { id: 'INV-2026-004', party: 'SK Transport Corp.', invoiceGST: '₹1,530', filedGST: '—', diff: '₹1,530', status: 'Not Filed' },
-  { id: 'INV-2026-007', party: 'Kumar Logistics Pvt. Ltd.', invoiceGST: '₹3,960', filedGST: '₹3,960', diff: '₹0', status: 'Matched' },
-  { id: 'INV-2026-010', party: 'Apex Carriers Ltd.', invoiceGST: '₹12,096', filedGST: '₹11,500', diff: '₹596', status: 'Mismatch' },
-];
-
-const GSTReconciliationTab = ({ onBack }) => {
-  const [gstStats, setGstStats] = useState([
-    { label: 'Total GST Collected', value: '₹1,33,936', subtitle: 'This quarter', icon: <DollarSign size={22}/>, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
-    { label: 'Filed (GSTR-1)', value: '₹1,31,060', subtitle: 'Submitted', icon: <CheckCircle size={22}/>, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
-    { label: 'Mismatches', value: '2', subtitle: 'Need review', icon: <AlertTriangle size={22}/>, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
-    { label: 'Not Filed', value: '1', subtitle: 'Pending filing', icon: <XCircle size={22}/>, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
-  ]);
-
-  const handleGstStatChange = (index, newLabel) => {
-    const newStats = [...gstStats];
-    const mockData = {
-      'Total GST Collected': { value: '₹1,33,936', subtitle: 'This quarter', icon: <DollarSign size={22}/>, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
-      'Filed (GSTR-1)': { value: '₹1,31,060', subtitle: 'Submitted', icon: <CheckCircle size={22}/>, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
-      'Mismatches': { value: '2', subtitle: 'Need review', icon: <AlertTriangle size={22}/>, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
-      'Not Filed': { value: '1', subtitle: 'Pending filing', icon: <XCircle size={22}/>, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
-      'Total ITC': { value: '₹45,200', subtitle: 'Input Tax Credit', icon: <RefreshCcw size={22}/>, color: 'var(--semantic-info-text)', bg: 'var(--semantic-info-bg)' },
-      'Pending Filing': { value: '₹2,876', subtitle: 'Draft state', icon: <FileText size={22}/>, color: 'var(--text-main)', bg: 'var(--border-medium)' },
-    };
-    newStats[index] = { label: newLabel, ...mockData[newLabel] };
-    setGstStats(newStats);
-  };
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', height: '100%', minHeight: 0 }}>
-
-      {/* Header */}
-      <div style={{
-        backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
-        padding: '24px 28px', boxShadow: 'var(--shadow-sm)',
-        border: '1px solid var(--border-medium)',
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <button
-            onClick={onBack}
-            style={{
-              padding: '8px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)',
-              borderRadius: '8px', cursor: 'pointer', color: 'var(--text-main)', display: 'flex'
-            }}
-          >
-            <ChevronLeft size={18} />
-          </button>
-          <div>
-            <h1 style={{ fontSize: 'var(--heading-xl)', fontWeight: '700', color: 'var(--text-main)' }}>GST Reconciliation</h1>
-            <p style={{ fontSize: 'var(--body-md)', color: 'var(--text-muted)', marginTop: '4px' }}>Compare platform invoices against GST filings to identify mismatches.</p>
-          </div>
-        </div>
-        <div style={{ display: 'flex', gap: '10px' }}>
-          <button style={{
-            display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 18px',
-            backgroundColor: 'var(--card-bg)', color: 'var(--text-main)',
-            border: '1px solid var(--border-medium)', borderRadius: '10px',
-            fontWeight: '600', fontSize: 'var(--body-md)', cursor: 'pointer'
-          }}>
-            <Download size={16} /> Export Report
-          </button>
-          <button style={{
-            display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 18px',
-            backgroundColor: 'var(--primary-blue)', color: 'white', borderRadius: '10px',
-            fontWeight: '600', fontSize: 'var(--body-md)', boxShadow: '0 2px 8px rgba(37,99,235,0.25)',
-            border: 'none', cursor: 'pointer'
-          }}>
-            <RefreshCcw size={16} /> Run Reconciliation
-          </button>
-        </div>
-      </div>
-
-      {/* Summary Cards */}
-      <div style={{ display: 'flex', gap: 'var(--island-gap)' }}>
-        {gstStats.map((s, idx) => (
-          <EditableStatCard 
-            key={idx}
-            variant="lucide"
-            label={s.label}
-            value={s.value}
-            subtitle={s.subtitle}
-            icon={s.icon}
-            color={s.color}
-            bg={s.bg}
-            options={STAT_OPTIONS_GST}
-            onChangeLabel={(newLabel) => handleGstStatChange(idx, newLabel)}
-            activeStats={gstStats.map(stat => stat.label)}
-          />
-        ))}
-      </div>
-
-      {/* Reconciliation Table */}
-      <div style={{
-        flex: 1, backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
-        boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
-        display: 'flex', flexDirection: 'column', minHeight: 0
-      }}>
-        <div style={{
-          padding: '16px 24px', borderBottom: '1px solid var(--border-medium)',
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center'
-        }}>
-          <h3 style={{ fontSize: 'var(--heading-md)', fontWeight: '600', color: 'var(--text-main)' }}>
-            Reconciliation Details · <span style={{ color: 'var(--text-lighter)', fontWeight: '400', fontSize: 'var(--body-md)' }}>Q1 FY 2026-27</span>
-          </h3>
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <button style={{
-              padding: '6px 14px', borderRadius: '8px', fontSize: 'var(--body-sm)', fontWeight: '600',
-              backgroundColor: 'var(--semantic-warning-bg)', color: 'var(--semantic-warning-text)',
-              border: '1px solid var(--semantic-warning-border)', cursor: 'pointer',
-            }}>
-              Show Mismatches Only
-            </button>
-          </div>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 2fr 1.2fr 1.2fr 1fr 1fr 0.8fr', padding: '12px 24px', borderBottom: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)' }}>
-          {['Invoice #', 'Party', 'Invoice GST', 'Filed GST', 'Difference', 'Status', ''].map(h => (
-            <span key={h} style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{h}</span>
-          ))}
-        </div>
-
-        <div style={{ flex: 1, overflowY: 'auto' }}>
-          {GST_MISMATCHES.map(row => {
-            const isMatch = row.status === 'Matched';
-            const isMismatch = row.status === 'Mismatch';
-            const statusColor = isMatch ? 'var(--semantic-success-text)' : isMismatch ? 'var(--semantic-warning-text)' : 'var(--semantic-error-text)';
-            const statusBg = isMatch ? 'var(--semantic-success-bg)' : isMismatch ? 'var(--semantic-warning-bg)' : 'var(--semantic-error-bg)';
-            return (
-              <div key={row.id} className="hoverable-row" style={{
-                display: 'grid', gridTemplateColumns: '1.5fr 2fr 1.2fr 1.2fr 1fr 1fr 0.8fr',
-                padding: '16px 24px', borderBottom: '1px solid var(--border-light)', alignItems: 'center'
-              }}>
-                <span style={{ fontSize: 'var(--body-md)', fontWeight: '600', color: 'var(--primary-blue)' }}>{row.id}</span>
-                <span style={{ fontSize: 'var(--body-md)', fontWeight: '500', color: 'var(--text-main)' }}>{row.party}</span>
-                <span style={{ fontSize: 'var(--body-md)', fontWeight: '600', color: 'var(--text-main)' }}>{row.invoiceGST}</span>
-                <span style={{ fontSize: 'var(--body-md)', fontWeight: '600', color: row.filedGST === '—' ? 'var(--text-lighter)' : 'var(--text-main)' }}>{row.filedGST}</span>
-                <span style={{ fontSize: 'var(--body-md)', fontWeight: '700', color: row.diff === '₹0' ? 'var(--semantic-success-text)' : 'var(--semantic-error-text)' }}>{row.diff}</span>
-                <span style={{
-                  fontSize: '11px', fontWeight: '600', padding: '3px 10px', borderRadius: '6px',
-                  backgroundColor: statusBg, color: statusColor, display: 'inline-block', width: 'fit-content'
-                }}>{row.status}</span>
-                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                  {!isMatch && (
-                    <button style={{
-                      padding: '5px 12px', borderRadius: '6px', fontSize: '11px', fontWeight: '600',
-                      backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)',
-                      color: 'var(--text-main)', cursor: 'pointer'
-                    }}>Resolve</button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
-};
 
 export default InvoicesView;

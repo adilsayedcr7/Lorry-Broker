@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Building2, X, Mail, Clock, Eye, EyeOff } from 'lucide-react';
 
 const CompanyProfileModal = ({ company, onClose }) => {
@@ -20,22 +21,33 @@ const CompanyProfileModal = ({ company, onClose }) => {
     lastUpdated: '14 Mar 2026, 10:22 AM',
   };
 
-  return (
+  const modalContent = (
     <div style={{
-      position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
-      backgroundColor: 'rgba(15, 23, 42, 0.5)', zIndex: 50,
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      padding: '32px', backdropFilter: 'blur(4px)',
-    }}
-    onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-    >
+      position: 'fixed',
+      top: 0, left: 0, right: 0, bottom: 0,
+      backgroundColor: 'rgba(15, 23, 42, 0.65)',
+      zIndex: 10000,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: '24px',
+      backdropFilter: 'blur(12px)',
+      animation: 'modalFadeIn 0.2s ease-out'
+    }}>
+      <style>{`
+        @keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes modalScaleUp { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+      `}</style>
       <div style={{
         width: '100%', maxWidth: '700px', maxHeight: '85vh',
         backgroundColor: 'var(--card-bg)', borderRadius: '20px',
         boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)',
         display: 'flex', flexDirection: 'column', overflow: 'hidden',
         border: '1px solid var(--border-medium)',
-      }}>
+        animation: 'modalScaleUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
+      }}
+      onClick={(e) => e.stopPropagation()}
+      >
         
         {/* Header */}
         <div style={{
@@ -196,6 +208,8 @@ const CompanyProfileModal = ({ company, onClose }) => {
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 };
 
 const SectionLabel = ({ icon, label }) => (

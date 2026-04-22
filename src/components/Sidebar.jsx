@@ -9,7 +9,7 @@ import {
 
 import logoIcon from '../assets/logo-icon.png';
 
-const Sidebar = ({ userRole = 'admin' }) => {
+const Sidebar = ({ userRole = 'admin', activePage }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [isExpanded, setIsExpanded] = useState(window.innerWidth >= 1024);
@@ -29,7 +29,7 @@ const Sidebar = ({ userRole = 'admin' }) => {
     return () => window.removeEventListener('resize', handleResize);
   }, [isExpanded]);
 
-  // Open parent menu based on current path
+  // Open parent menu based on current path or activePage
   React.useEffect(() => {
     const path = location.pathname;
     const parentMap = {
@@ -40,15 +40,21 @@ const Sidebar = ({ userRole = 'admin' }) => {
       reviews: ['ratings-management', 'moderation'],
       analytics: ['analytics', 'reports', 'exports'],
       admin: ['roles', 'audit', 'policies'],
+      invoices: ['invoices-list', 'gst-reconciliation'],
       system: ['integrations', 'system-notifications', 'system-data']
     };
     for (const [parent, children] of Object.entries(parentMap)) {
-      if (children.some(child => path.includes(`${root}/${child}`)) || path.includes(`${root}/${parent}`)) {
+      if (
+        children.includes(activePage) || 
+        children.some(child => path.includes(`${root}/${child}`)) || 
+        path.includes(`${root}/${parent}`) ||
+        activePage === parent
+      ) {
         setOpenMenu(parent);
         break;
       }
     }
-  }, [location.pathname, root]);
+  }, [location.pathname, activePage, root]);
 
   const iconProps = { size: 20 };
   
@@ -99,7 +105,13 @@ const Sidebar = ({ userRole = 'admin' }) => {
         { id: 'exports', path: '/admin/exports', label: 'Exports' }
       ]
     },
-    { icon: <DollarSign {...iconProps} />, id: 'invoices', path: '/admin/invoices', label: 'Invoices & Tax' },
+    { icon: <DollarSign {...iconProps} />, id: 'invoices', label: 'Invoices & Tax', hasChild: true,
+      children: [
+        { id: 'invoices-list', path: '/admin/invoices-list', label: 'All Invoices' },
+        { id: 'gst-reconciliation', path: '/admin/gst-reconciliation', label: 'GST Reconciliation' },
+      ]
+    },
+    { icon: <Ticket {...iconProps} />, id: 'tickets', path: '/admin/tickets', label: 'Ticket Management' },
     { icon: <UserCircle {...iconProps} />, id: 'admin', label: 'Administration', hasChild: true,
       children: [
         { id: 'roles', path: '/admin/roles', label: 'Users & Roles' },
@@ -115,17 +127,18 @@ const Sidebar = ({ userRole = 'admin' }) => {
       ]
     },
     { icon: <Settings {...iconProps} />, id: 'settings', path: '/admin/settings', label: 'Settings' },
-    { icon: <Ticket {...iconProps} />, id: 'tickets', path: '/admin/tickets', label: 'Ticket Management' },
   ];
 
   let adminNavItems = ALL_ADMIN_ITEMS;
-  if (userRole === 'admin') {
+  const lowerRole = userRole?.toLowerCase().replace(/\s/g, '');
+
+  if (lowerRole === 'admin') {
     adminNavItems = ALL_ADMIN_ITEMS.filter(i => !['wallets', 'invoices', 'system'].includes(i.id));
-  } else if (userRole === 'manager') {
+  } else if (lowerRole === 'manager') {
     adminNavItems = ALL_ADMIN_ITEMS.filter(i => !['wallets', 'security', 'risk-monitoring', 'invoices', 'admin', 'system'].includes(i.id));
-  } else if (userRole === 'finance') {
+  } else if (lowerRole === 'finance') {
     adminNavItems = ALL_ADMIN_ITEMS.filter(i => !['entity', 'operations', 'security', 'risk-monitoring', 'reviews', 'admin', 'system'].includes(i.id));
-  } else if (userRole === 'helpdesk') {
+  } else if (lowerRole === 'helpdesk') {
     adminNavItems = ALL_ADMIN_ITEMS.filter(i => !['wallets', 'risk-monitoring', 'analytics', 'invoices', 'admin', 'system'].includes(i.id));
   }
 
@@ -229,9 +242,7 @@ const Sidebar = ({ userRole = 'admin' }) => {
         flex: 1
       }}>
         {navItems.map(item => {
-          const path = location.pathname;
-          // Check if item or any of its children are active
-          const isItemActive = item.path ? path === item.path : (item.children && item.children.some(c => path === c.path));
+          const isItemActive = activePage ? (item.id === activePage || (item.children && item.children.some(c => c.id === activePage))) : (item.path ? path === item.path : (item.children && item.children.some(c => path === c.path)));
           const isOpen = openMenu === item.id;
 
           return (
@@ -324,7 +335,7 @@ const Sidebar = ({ userRole = 'admin' }) => {
                 marginBottom: (item.hasChild && isOpen && isExpanded) ? '4px' : '0px',
               }}>
                 {item.hasChild && item.children.map(child => {
-                  const childActive = location.pathname === child.path;
+                  const childActive = activePage ? child.id === activePage : location.pathname === child.path;
                   return (
                     <button
                       key={child.id}

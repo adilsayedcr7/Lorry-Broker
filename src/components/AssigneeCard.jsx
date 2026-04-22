@@ -57,8 +57,9 @@ const Overlay = ({ children, onClose }) => (
     onClick={onClose}
     style={{
       position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-      backgroundColor: 'rgba(15, 23, 42, 0.5)', backdropFilter: 'blur(4px)',
-      zIndex: 9998, display: 'flex', alignItems: 'center', justifyContent: 'center',
+      backgroundColor: 'rgba(15, 23, 42, 0.65)', backdropFilter: 'blur(12px)',
+      zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'center',
+      animation: 'modalFadeIn 0.2s ease-out'
     }}
   >
     <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: '480px', margin: '0 24px' }}>

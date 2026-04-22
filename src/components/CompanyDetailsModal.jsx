@@ -1,20 +1,25 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { X, Building2, Phone, Mail, FileText, CheckCircle2, MapPin, Truck, AlertCircle } from 'lucide-react';
 
 const CompanyDetailsModal = ({ onClose }) => {
-  return (
+  const modalContent = (
     <div style={{
       position: 'fixed',
-      top: 0, left: 0,
-      width: '100vw', height: '100vh',
-      backgroundColor: 'var(--overlay-bg)',
-      zIndex: 50,
+      top: 0, left: 0, right: 0, bottom: 0,
+      backgroundColor: 'rgba(15, 23, 42, 0.65)',
+      zIndex: 10000,
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      padding: '40px',
-      backdropFilter: 'blur(4px)'
+      padding: '24px',
+      backdropFilter: 'blur(12px)',
+      animation: 'modalFadeIn 0.2s ease-out'
     }}>
+      <style>{`
+        @keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes modalScaleUp { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+      `}</style>
       <div style={{
         width: '100%',
         maxWidth: '700px',
@@ -26,7 +31,7 @@ const CompanyDetailsModal = ({ onClose }) => {
         flexDirection: 'column',
         overflow: 'hidden',
         border: '1px solid var(--border-medium)',
-        animation: 'modalSlideUp 0.3s ease-out'
+        animation: 'modalScaleUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
       }}>
         
         {/* Header */}
@@ -141,6 +146,8 @@ const CompanyDetailsModal = ({ onClose }) => {
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 };
 
 const InfoItem = ({ label, value, isMonospace, link }) => (

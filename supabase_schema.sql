@@ -1,10 +1,10 @@
 -- =============================================================
--- ZIPTRUCK — COMPLETE DATABASE SCHEMA (v3)
--- All 18 tables. Run this ONCE to create the structure.
--- For production migration use pg_dump instead.
+-- ZIPTRUCK — COMPLETE DATABASE SCHEMA (v4)
+-- All 19 tables. Run this ONCE to create the structure.
 -- =============================================================
 
 -- Drop all tables in reverse dependency order
+DROP TABLE IF EXISTS kyc_documents CASCADE;
 DROP TABLE IF EXISTS exceptions CASCADE;
 DROP TABLE IF EXISTS audit_logs CASCADE;
 DROP TABLE IF EXISTS admin_users CASCADE;
@@ -43,7 +43,10 @@ CREATE TABLE companies (
   bank_verification_status TEXT DEFAULT 'Pending Review',
   document_status TEXT DEFAULT 'Pending',
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  last_active_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+  last_active_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  gstin TEXT,
+  portal_email TEXT UNIQUE,
+  portal_password TEXT
 );
 
 -- =============================================================
@@ -63,7 +66,10 @@ CREATE TABLE transporters (
   bank_verification_status TEXT DEFAULT 'Pending Review',
   document_status TEXT DEFAULT 'Pending',
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  last_active_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+  last_active_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  gstin TEXT,
+  portal_email TEXT UNIQUE,
+  portal_password TEXT
 );
 
 -- =============================================================
@@ -85,7 +91,9 @@ CREATE TABLE drivers (
   bank_verification_status TEXT DEFAULT 'Pending Review',
   document_status TEXT DEFAULT 'Pending',
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  last_active_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+  last_active_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  portal_email TEXT UNIQUE,
+  portal_password TEXT
 );
 
 -- =============================================================
@@ -133,6 +141,8 @@ CREATE TABLE trips (
   current_speed TEXT DEFAULT '0 km/h',
   eta TEXT DEFAULT 'N/A',
   last_gps_update TEXT DEFAULT 'Unknown',
+  origin TEXT,
+  destination TEXT,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
@@ -167,13 +177,93 @@ CREATE TABLE transactions (
 -- =============================================================
 CREATE TABLE invoices (
   id TEXT PRIMARY KEY,
+  type TEXT DEFAULT 'Trip Service' CHECK (type IN ('Trip Service','Platform Fee','Insurance','Credit Note','Proforma')),
   trip_id TEXT REFERENCES trips(id) ON DELETE SET NULL,
   transporter_id UUID REFERENCES transporters(id) ON DELETE SET NULL,
   company_id UUID REFERENCES companies(id) ON DELETE SET NULL,
-  amount DECIMAL(15,2) NOT NULL DEFAULT 0,
+  driver_id UUID REFERENCES drivers(id) ON DELETE SET NULL,
+  
+  -- Core Amounts & Taxes
+  taxable_amount DECIMAL(15,2) DEFAULT 0,
+  cgst_rate DECIMAL(5,2) DEFAULT 0,
+  cgst_amount DECIMAL(15,2) DEFAULT 0,
+  sgst_rate DECIMAL(5,2) DEFAULT 0,
+  sgst_amount DECIMAL(15,2) DEFAULT 0,
+  igst_rate DECIMAL(5,2) DEFAULT 0,
+  igst_amount DECIMAL(15,2) DEFAULT 0,
+  total_tax_amount DECIMAL(15,2) DEFAULT 0,
+  discount_amount DECIMAL(15,2) DEFAULT 0,
+  amount DECIMAL(15,2) NOT NULL DEFAULT 0, -- Total Amount
   platform_fee DECIMAL(15,2) DEFAULT 0,
-  status TEXT DEFAULT 'Pending' CHECK (status IN ('Paid','Pending','Overdue','Disputed','Draft')),
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+  
+  -- Dates & Status
+  invoice_date TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  due_date TIMESTAMP WITH TIME ZONE,
+  invoice_period_start TIMESTAMP WITH TIME ZONE,
+  invoice_period_end TIMESTAMP WITH TIME ZONE,
+  status TEXT DEFAULT 'Pending' CHECK (status IN ('Paid','Pending','Overdue','Disputed','Draft','Cancelled')),
+  
+  -- Item Details
+  service_description TEXT,
+  sac_code TEXT,
+  hsn_code TEXT,
+  place_of_supply TEXT,
+  
+  -- Payment Info
+  payment_date TIMESTAMP WITH TIME ZONE,
+  payment_method TEXT,
+  payment_gateway_ref TEXT,
+  linked_transaction_id TEXT,
+  
+  -- History & Relations
+  linked_credit_note_id TEXT,
+  original_invoice_id TEXT,
+  eway_bill_number TEXT,
+  revision_number INTEGER DEFAULT 0,
+  download_count INTEGER DEFAULT 0,
+  last_downloaded_by TEXT,
+  last_downloaded_at TIMESTAMP WITH TIME ZONE,
+  email_delivery_status TEXT,
+
+  -- Platform Fee Specific
+  commission_rate DECIMAL(5,2) DEFAULT 0,
+  trip_gross_amount DECIMAL(15,2) DEFAULT 0,
+  net_amount_released DECIMAL(15,2) DEFAULT 0,
+  deduction_timestamp TIMESTAMP WITH TIME ZONE,
+  wallet_deduction_ref TEXT,
+  policy_version_id TEXT,
+  policy_override_applied BOOLEAN DEFAULT FALSE,
+  override_reason TEXT,
+  override_authorised_by TEXT,
+
+  -- Insurance Specific
+  insurance_policy_number TEXT,
+  insurance_provider_name TEXT,
+  coverage_type TEXT,
+  coverage_amount DECIMAL(15,2) DEFAULT 0,
+  cargo_category TEXT,
+  cargo_declared_value DECIMAL(15,2) DEFAULT 0,
+  premium_rate DECIMAL(5,2) DEFAULT 0,
+  policy_start_date TIMESTAMP WITH TIME ZONE,
+  policy_end_date TIMESTAMP WITH TIME ZONE,
+  pickup_location TEXT,
+  delivery_location TEXT,
+  claim_raised BOOLEAN DEFAULT FALSE,
+  claim_id TEXT,
+  claim_date_raised TIMESTAMP WITH TIME ZONE,
+  claim_amount_requested DECIMAL(15,2) DEFAULT 0,
+  claim_status TEXT,
+  claim_settlement_amount DECIMAL(15,2) DEFAULT 0,
+  claim_settlement_date TIMESTAMP WITH TIME ZONE,
+  damage_photos JSONB,
+  fir_number TEXT,
+
+  -- GST Reconciliation Specific
+  reconciliation_status TEXT DEFAULT 'Pending' CHECK (reconciliation_status IN ('Matched','Mismatch','Missing','Pending')),
+  mismatch_reason TEXT,
+
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
 -- =============================================================
@@ -361,6 +451,7 @@ CREATE TABLE admin_users (
   last_name TEXT NOT NULL,
   username TEXT UNIQUE NOT NULL,
   email TEXT UNIQUE NOT NULL,
+  password TEXT,
   role TEXT NOT NULL CHECK (role IN ('Super Admin','Admin','Manager','Finance','Help Desk')),
   status TEXT DEFAULT 'Active' CHECK (status IN ('Active','Inactive','Locked')),
   pw_reset_status TEXT DEFAULT 'Normal' CHECK (pw_reset_status IN ('Normal','Forced Pending')),
@@ -417,3 +508,89 @@ CREATE TABLE exceptions (
   sla_breach BOOLEAN DEFAULT FALSE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
+
+-- =============================================================
+-- 19. KYC DOCUMENTS
+-- =============================================================
+CREATE TABLE kyc_documents (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  entity_id UUID NOT NULL,
+  entity_type TEXT NOT NULL CHECK (entity_type IN ('company', 'transporter', 'driver')),
+  doc_type TEXT NOT NULL,
+  id_number TEXT,
+  expiry_date DATE,
+  status TEXT NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending', 'Approved', 'Rejected')),
+  file_url TEXT,
+  verified_at TIMESTAMP WITH TIME ZONE,
+  verified_by TEXT,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- =============================================================
+-- SECURITY & ACCESS CONTROL (Hardened RLS)
+-- =============================================================
+
+-- Enable RLS on all tables
+ALTER TABLE companies ENABLE ROW LEVEL SECURITY;
+ALTER TABLE transporters ENABLE ROW LEVEL SECURITY;
+ALTER TABLE drivers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE loads ENABLE ROW LEVEL SECURITY;
+ALTER TABLE trips ENABLE ROW LEVEL SECURITY;
+ALTER TABLE transactions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE invoices ENABLE ROW LEVEL SECURITY;
+ALTER TABLE disputes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE tickets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE reviews ENABLE ROW LEVEL SECURITY;
+ALTER TABLE rewards ENABLE ROW LEVEL SECURITY;
+ALTER TABLE personnel ENABLE ROW LEVEL SECURITY;
+ALTER TABLE vehicles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE refunds ENABLE ROW LEVEL SECURITY;
+ALTER TABLE wallets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE audit_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE admin_users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE exceptions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE kyc_documents ENABLE ROW LEVEL SECURITY;
+
+-- 1. DATA VISIBILITY POLICY (FIX FOR EMPTY LISTINGS)
+-- Allow anyone (anon or authenticated) to VIEW data for the prototype/demo
+CREATE POLICY "Allow public select" ON companies FOR SELECT USING (true);
+CREATE POLICY "Allow public select" ON transporters FOR SELECT USING (true);
+CREATE POLICY "Allow public select" ON drivers FOR SELECT USING (true);
+CREATE POLICY "Allow public select" ON loads FOR SELECT USING (true);
+CREATE POLICY "Allow public select" ON trips FOR SELECT USING (true);
+CREATE POLICY "Allow public select" ON transactions FOR SELECT USING (true);
+CREATE POLICY "Allow public select" ON invoices FOR SELECT USING (true);
+CREATE POLICY "Allow public select" ON disputes FOR SELECT USING (true);
+CREATE POLICY "Allow public select" ON tickets FOR SELECT USING (true);
+CREATE POLICY "Allow public select" ON reviews FOR SELECT USING (true);
+CREATE POLICY "Allow public select" ON rewards FOR SELECT USING (true);
+CREATE POLICY "Allow public select" ON personnel FOR SELECT USING (true);
+CREATE POLICY "Allow public select" ON vehicles FOR SELECT USING (true);
+CREATE POLICY "Allow public select" ON refunds FOR SELECT USING (true);
+CREATE POLICY "Allow public select" ON wallets FOR SELECT USING (true);
+CREATE POLICY "Allow public select" ON audit_logs FOR SELECT USING (true);
+CREATE POLICY "Allow public select" ON admin_users FOR SELECT USING (true);
+CREATE POLICY "Allow public select" ON exceptions FOR SELECT USING (true);
+CREATE POLICY "Allow public select" ON kyc_documents FOR SELECT USING (true);
+
+-- 2. HARDENED WRITE POLICY (ADMIN ONLY)
+-- Only users present in the admin_users table (identified by UUID) can perform write operations
+CREATE POLICY "Admin write access" ON companies FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text)) WITH CHECK (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text));
+CREATE POLICY "Admin write access" ON transporters FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text)) WITH CHECK (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text));
+CREATE POLICY "Admin write access" ON drivers FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text)) WITH CHECK (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text));
+CREATE POLICY "Admin write access" ON loads FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text)) WITH CHECK (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text));
+CREATE POLICY "Admin write access" ON trips FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text)) WITH CHECK (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text));
+CREATE POLICY "Admin write access" ON transactions FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text)) WITH CHECK (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text));
+CREATE POLICY "Admin write access" ON invoices FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text)) WITH CHECK (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text));
+CREATE POLICY "Admin write access" ON disputes FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text)) WITH CHECK (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text));
+CREATE POLICY "Admin write access" ON tickets FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text)) WITH CHECK (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text));
+CREATE POLICY "Admin write access" ON reviews FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text)) WITH CHECK (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text));
+CREATE POLICY "Admin write access" ON rewards FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text)) WITH CHECK (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text));
+CREATE POLICY "Admin write access" ON personnel FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text)) WITH CHECK (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text));
+CREATE POLICY "Admin write access" ON vehicles FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text)) WITH CHECK (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text));
+CREATE POLICY "Admin write access" ON refunds FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text)) WITH CHECK (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text));
+CREATE POLICY "Admin write access" ON wallets FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text)) WITH CHECK (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text));
+CREATE POLICY "Admin write access" ON audit_logs FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text)) WITH CHECK (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text));
+CREATE POLICY "Admin write access" ON admin_users FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text)) WITH CHECK (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text));
+CREATE POLICY "Admin write access" ON exceptions FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text)) WITH CHECK (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text));
+CREATE POLICY "Admin write access" ON kyc_documents FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text)) WITH CHECK (EXISTS (SELECT 1 FROM admin_users WHERE id = auth.uid()::text));

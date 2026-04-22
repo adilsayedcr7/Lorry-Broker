@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Ban, Trash2, Download, RefreshCw, ArrowLeft } from 'lucide-react';
+import { CheckCircle2, Ban, Trash2, Download, RefreshCw, ArrowLeft, Lock, Mail, Eye, EyeOff } from 'lucide-react';
 import { renderTabContent } from './EntityDetailTabs';
 
 const EntityDetailView = ({ entityData, onBack, userRole = 'superadmin', onOpenTicket, onDeleteEntity }) => {
   const [activeTab, setActiveTab] = useState('Trip History');
+  const [showPortalPass, setShowPortalPass] = useState(false);
   const d = entityData || {};
 
   const isSuperAdmin = userRole === 'superadmin';
@@ -103,32 +104,47 @@ const EntityDetailView = ({ entityData, onBack, userRole = 'superadmin', onOpenT
         </div>
       </div>
 
-      {/* ===== COMPANY + CONTACT DETAILS ===== */}
-      <div style={{
-        backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '24px 28px',
-        boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
-        display: 'grid', gridTemplateColumns: '1fr 1px 1fr', gap: '0', marginTop: 'var(--island-gap)',
-      }}>
-        <div style={{ paddingRight: '28px' }}>
-          <h3 style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', margin: '0 0 14px 0', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Company details</h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            <DetailRow label="GSTIN" value={d.gstin || 'ANOSG6782F'} />
-            <DetailRow label="PAN" value={d.pan || 'ANOSG6782F'} />
-            <DetailRow label="CIN" value={d.cin || 'ANOSG6782F'} />
-            <DetailRow label="TIN" value={d.tin || 'ANOSG6782F'} />
+      {/* ===== PORTAL ACCESS & SECURITY (NEW) ===== */}
+      {isAdminOrAbove && (
+        <div style={{
+          backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '24px 28px',
+          boxShadow: '0 4px 20px rgba(0,0,0,0.04)', border: '1px solid var(--border-medium)',
+          marginTop: 'var(--island-gap)', display: 'flex', flexDirection: 'column', gap: '16px'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div style={{ width: '32px', height: '32px', borderRadius: '8px', backgroundColor: 'var(--primary-light)', color: 'var(--primary-blue)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Lock size={16} />
+            </div>
+            <div>
+              <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>Portal Access & Security</h3>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>Manage unique login credentials for this company's partner portal</p>
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', backgroundColor: 'var(--bg-color)', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Portal Login Email</span>
+              <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Mail size={14} color="var(--primary-blue)" /> {d.portalEmail || d.contactEmail || '—'}
+              </div>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Portal Password</span>
+              <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)', letterSpacing: showPortalPass ? 'normal' : '3px' }}>
+                  {showPortalPass ? (d.portalPassword || 'Ziptruck@2026') : '••••••••'}
+                </div>
+                <button 
+                  onClick={() => setShowPortalPass(!showPortalPass)}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--primary-blue)', display: 'flex', padding: 0 }}
+                >
+                  {showPortalPass ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
-        <div style={{ backgroundColor: 'var(--border-light)' }} />
-        <div style={{ paddingLeft: '28px' }}>
-          <h3 style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', margin: '0 0 14px 0', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Contact Details</h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            <DetailRow label="Contact Person Name" value={d.contactPerson || d.contact || 'John Doe'} />
-            <DetailRow label="Phone Number" value={d.contactPhone || d.phone || '+91 1234567890'} />
-            <DetailRow label="Email Address" value={d.contactEmail || 'johndoe@gmail.com'} />
-            <DetailRow label="Registered Address" value={d.businessAddress || 'Pottekuzhi, Kaloor, Ernakulam, Kerala, 682026'} />
-          </div>
-        </div>
-      </div>
+      )}
 
       {/* ===== TAB BAR + TAB CONTENT ===== */}
       <div style={{

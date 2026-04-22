@@ -2,7 +2,7 @@ import React from 'react';
 import Sidebar from './Sidebar';
 import TopNavbar from './TopNavbar';
 
-const Layout = ({ children, onLogout, userRole = 'admin', isDarkMode, toggleTheme }) => {
+const Layout = ({ children, onLogout, userRole = 'admin', isDarkMode, toggleTheme, activePage }) => {
   return (
     <div style={{ 
       display: 'flex', 
@@ -12,7 +12,7 @@ const Layout = ({ children, onLogout, userRole = 'admin', isDarkMode, toggleThem
       gap: 'var(--island-gap)',
       boxSizing: 'border-box'
     }}>
-      <Sidebar userRole={userRole} />
+      <Sidebar userRole={userRole} activePage={activePage} />
       <div style={{ 
         flex: 1, 
         display: 'flex', 

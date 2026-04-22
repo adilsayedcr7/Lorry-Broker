@@ -34,9 +34,9 @@ const AddStaffPanel = ({ isOpen, onClose, availableRoles, onSubmit }) => {
       <div 
         style={{
           position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-          backgroundColor: 'rgba(15, 23, 42, 0.35)', zIndex: 99999,
-          backdropFilter: 'blur(6px)', 
-          animation: 'fadeIn 0.25s ease-out',
+          backgroundColor: 'rgba(15, 23, 42, 0.65)', zIndex: 10000,
+          backdropFilter: 'blur(12px)', 
+          animation: 'modalFadeIn 0.25s ease-out',
           display: 'flex',
           justifyContent: 'flex-end'
         }}

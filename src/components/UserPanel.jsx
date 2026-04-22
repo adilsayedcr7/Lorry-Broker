@@ -38,13 +38,14 @@ const UserPanel = ({ isOpen, onClose, onSave, userToEdit = null, title = 'User' 
       position: 'fixed',
       top: 0,
       left: 0,
-      width: '100vw',
-      height: '100vh',
-      backgroundColor: 'rgba(15, 23, 42, 0.45)',
-      backdropFilter: 'blur(10px)',
+      right: 0,
+      bottom: 0,
+      backgroundColor: 'rgba(15, 23, 42, 0.65)',
+      backdropFilter: 'blur(12px)',
       display: 'flex',
       justifyContent: 'flex-end',
-      zIndex: 9999,
+      zIndex: 10000,
+      animation: 'modalFadeIn 0.25s ease-out'
     }}>
       {/* Background click to close */}
       <div 
@@ -296,12 +297,7 @@ const UserPanel = ({ isOpen, onClose, onSave, userToEdit = null, title = 'User' 
           </button>
         </div>
 
-        <style>{`
-          @keyframes slideInRight {
-            from { transform: translateX(100%); }
-            to { transform: translateX(0); }
-          }
-        `}</style>
+
       </div>
     </div>
   );

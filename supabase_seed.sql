@@ -1,53 +1,71 @@
 -- =============================================================
--- ZIPTRUCK — COMPREHENSIVE SEED DATA (v4 — Kerala Edition)
+-- ZIPTRUCK — COMPREHENSIVE SEED DATA (v5 — Hardened Security & Edge Cases)
 -- DEV/TEST USE ONLY. Never run on a production database.
 -- Run AFTER supabase_schema.sql
 -- All geographic data scoped to Kerala, India.
 -- =============================================================
 
--- ============================================================
--- 1. TRANSPORTERS
--- ============================================================
-INSERT INTO transporters (id, name, phone, contact_person, fleet_size, avg_rating, kyc_status, account_status, total_trips, has_expired_docs, created_at, last_active_at)
-VALUES
-  ('11111111-1111-1111-1111-111111111111', 'RoadKing Logistics', '+91 98450 12345', 'Rajesh Mehta', 45, 4.8, 'Approved', 'Active', 320, FALSE, NOW() - INTERVAL '200 days', NOW() - INTERVAL '2 hours'),
-  ('22222222-2222-2222-2222-222222222222', 'Sunrise Carriers', '+91 87654 09876', 'Suresh Babu', 8, 3.2, 'Pending', 'Active', 14, FALSE, NOW() - INTERVAL '10 days', NOW() - INTERVAL '1 day'),
-  ('33333333-3333-3333-3333-333333333333', 'Kerala Freight Lines', '+91 91234 56789', 'Anil Nair', 62, 4.1, 'Resubmitted', 'Active', 180, FALSE, NOW() - INTERVAL '90 days', NOW() - INTERVAL '3 days'),
-  ('44444444-4444-4444-4444-444444444444', 'Malabar Express Movers', '+91 88776 65544', 'Rahul Verma', 5, 2.5, 'Pending', 'Suspended', 22, FALSE, NOW() - INTERVAL '60 days', NOW() - INTERVAL '30 days'),
-  ('55555555-5555-5555-5555-555555555555', 'Western Ghats Haul Co.', '+91 77665 54433', 'Karan Pillai', 18, 3.8, 'Rejected', 'Inactive', 55, TRUE, NOW() - INTERVAL '150 days', NOW() - INTERVAL '60 days'),
-  ('66666666-6666-6666-6666-666666666666', 'Phantom Freight', '+91 99988 77766', 'Unknown Person', 1, 1.1, 'Rejected', 'Blocked', 3, TRUE, NOW() - INTERVAL '300 days', NOW() - INTERVAL '180 days'),
-  ('77777777-7777-7777-7777-777777777777', 'NextGen Transport', '+91 90909 08080', 'Deepa Krishnan', 15, 0.0, 'Pending', 'Pending', 0, FALSE, NOW() - INTERVAL '1 day', NOW() - INTERVAL '1 day'),
-  ('88888888-8888-8888-8888-888888888888', 'VRL Logistics Ltd.', '+91 80008 00800', 'Vikram Anand', 200, 4.6, 'Approved', 'Active', 1450, FALSE, NOW() - INTERVAL '500 days', NOW() - INTERVAL '30 minutes');
+-- Clear existing data to avoid unique constraint violations on re-runs
+TRUNCATE TABLE 
+  kyc_documents, exceptions, audit_logs, wallets, refunds, vehicles, personnel, 
+  rewards, reviews, tickets, disputes, invoices, transactions, trips, loads, 
+  drivers, transporters, companies, admin_users 
+RESTART IDENTITY CASCADE;
 
 -- ============================================================
--- 2. COMPANIES
+-- 1. ADMIN USERS (Platform Logins with Passwords)
 -- ============================================================
-INSERT INTO companies (id, name, phone, contact_person, contact_email, business_type, address, kyc_status, account_status, avg_rating, total_trips, has_expired_docs, created_at, last_active_at)
+INSERT INTO admin_users (id, first_name, last_name, username, email, password, role, status, pw_reset_status, mfa_enabled, permissions_count, last_login_at, days_dormant, created_by, created_at)
 VALUES
-  ('10000000-1000-1000-1000-100000000001', 'Reliance Retail Ltd.', '+91 92343 62838', 'Dinesh Kumar', 'dinesh@relianceretail.com', 'Retail', 'MG Road, Kochi, KL', 'Approved', 'Active', 4.6, 320, FALSE, NOW() - INTERVAL '400 days', NOW() - INTERVAL '1 hour'),
-  ('20000000-2000-2000-2000-200000000002', 'Tata AutoComp', '+91 98765 43210', 'Ramesh Patel', 'ramesh@tataac.com', 'Manufacturing', 'KINFRA Film & Video Park, Thiruvananthapuram, KL', 'Pending', 'Active', 4.0, 45, FALSE, NOW() - INTERVAL '30 days', NOW() - INTERVAL '2 days'),
-  ('30000000-3000-3000-3000-300000000003', 'Hindustan Lever FMCG', '+91 99887 76655', 'Sita Ram', 'sita@hlfmcg.com', 'CPG', 'Kalamassery Industrial Area, Ernakulam, KL', 'Resubmitted', 'Active', 0.0, 0, FALSE, NOW() - INTERVAL '15 days', NOW() - INTERVAL '5 days'),
-  ('40000000-4000-4000-4000-400000000004', 'MedCore Pharma', '+91 88990 01122', 'Amit Shah', 'amit@medcore.com', 'Healthcare', 'Medical College Road, Kozhikode, KL', 'Approved', 'Suspended', 3.8, 112, TRUE, NOW() - INTERVAL '200 days', NOW() - INTERVAL '45 days'),
-  ('50000000-5000-5000-5000-500000000005', 'Agro Foods India', '+91 77889 90011', 'Sunil Shetty', 'sunil@agrofoods.in', 'Agriculture', 'Palakkad Market Road, Palakkad, KL', 'Pending', 'Inactive', 0.0, 7, FALSE, NOW() - INTERVAL '120 days', NOW() - INTERVAL '90 days'),
-  ('60000000-6000-6000-6000-600000000006', 'ShellCon Infrastructure', '+91 66778 89900', 'Vijay Mishra', 'vijay@shellcon.com', 'Infrastructure', 'Thrissur Round, Thrissur, KL', 'Rejected', 'Blocked', 2.1, 4, FALSE, NOW() - INTERVAL '250 days', NOW() - INTERVAL '200 days'),
-  ('70000000-7000-7000-7000-700000000007', 'ColdChain Express', '+91 81810 10101', 'Neha Kapoor', 'neha@coldchain.in', 'Cold Storage', 'Kollam Port Road, Kollam, KL', 'Approved', 'Active', 4.9, 88, FALSE, NOW() - INTERVAL '180 days', NOW() - INTERVAL '3 hours');
+  ('SA-01', 'Adil', 'Sayed', 'adil_sayed', 'adil@ziptruck.com', 'Admin@123', 'Super Admin', 'Active', 'Normal', TRUE, 13, NOW() - INTERVAL '5 minutes', 0, 'System', NOW() - INTERVAL '300 days'),
+  ('A-001', 'Sarah', 'Khan', 'sarah.admin', 'sarah.k@ziptruck.com', 'Admin@123', 'Admin', 'Active', 'Normal', TRUE, 12, NOW() - INTERVAL '2 hours', 0, 'adil_sayed', NOW() - INTERVAL '250 days'),
+  ('M-01', 'Vikram', 'Singh', 'vsingh_mgr', 'vikram.s@ziptruck.com', 'Manager@123', 'Manager', 'Active', 'Forced Pending', FALSE, 8, NOW() - INTERVAL '14 days', 14, 'sarah.admin', NOW() - INTERVAL '200 days'),
+  ('F-001', 'Manoj', 'Tiwari', 'manoj_fin', 'manoj.t@ziptruck.com', 'Finance@123', 'Finance', 'Inactive', 'Normal', TRUE, 4, NOW() - INTERVAL '45 days', 45, 'sarah.admin', NOW() - INTERVAL '180 days'),
+  ('H-001', 'Priya', 'Patel', 'priya_help', 'priya.p@ziptruck.com', 'HelpDesk@123', 'Help Desk', 'Locked', 'Normal', TRUE, 2, NOW() - INTERVAL '3 days', 3, 'sarah.admin', NOW() - INTERVAL '160 days');
 
 -- ============================================================
--- 3. DRIVERS
+-- 2. TRANSPORTERS (with Portal Credentials)
 -- ============================================================
-INSERT INTO drivers (id, name, phone, transporter_id, vehicle_number, kyc_status, account_status, rating, total_trips, dl_expiry_status, type, has_expired_docs, created_at, last_active_at)
+INSERT INTO transporters (id, name, phone, contact_person, fleet_size, avg_rating, kyc_status, account_status, total_trips, has_expired_docs, portal_email, portal_password, created_at, last_active_at)
 VALUES
-  ('d1000000-0000-0000-0000-000000000001', 'Amit Singh', '+91 91234 50987', '11111111-1111-1111-1111-111111111111', 'KL-07-AB-1234', 'Approved', 'Active', 4.8, 210, 'Valid', 'Heavy Vehicle Driver', FALSE, NOW() - INTERVAL '300 days', NOW() - INTERVAL '4 hours'),
-  ('d2000000-0000-0000-0000-000000000002', 'Vikram Rathore', '+91 99887 76655', NULL, 'KL-14-GA-5566', 'Pending', 'Active', 2.2, 18, 'Valid', 'Heavy Vehicle Driver', FALSE, NOW() - INTERVAL '25 days', NOW() - INTERVAL '1 day'),
-  ('d3000000-0000-0000-0000-000000000003', 'Rajesh Kumar', '+91 91234 56780', '11111111-1111-1111-1111-111111111111', 'KL-04-RR-9999', 'Approved', 'Active', 3.9, 95, 'Expired', 'Heavy Vehicle Driver', TRUE, NOW() - INTERVAL '200 days', NOW() - INTERVAL '2 days'),
-  ('d4000000-0000-0000-0000-000000000004', 'Mohammed Irfan', '+91 99887 00000', '44444444-4444-4444-4444-444444444444', 'KL-11-BT-1122', 'Rejected', 'Suspended', 2.8, 31, 'Valid', 'Heavy Vehicle Driver', FALSE, NOW() - INTERVAL '150 days', NOW() - INTERVAL '60 days'),
-  ('d5000000-0000-0000-0000-000000000005', 'Sunil Gavaskar', '+91 88776 60000', NULL, 'KL-02-CD-7788', 'Approved', 'Active', 5.0, 12, 'Valid', 'Light Vehicle Driver', FALSE, NOW() - INTERVAL '50 days', NOW() - INTERVAL '6 hours'),
-  ('d6000000-0000-0000-0000-000000000006', 'Prakash Nair', '+91 77665 11223', '33333333-3333-3333-3333-333333333333', 'KL-01-ZZ-4433', 'Resubmitted', 'Active', 4.1, 56, 'Near Expiry', 'Heavy Vehicle Driver', FALSE, NOW() - INTERVAL '100 days', NOW() - INTERVAL '1 day'),
-  ('d7000000-0000-0000-0000-000000000007', 'Ram Babu Yadav', '+91 66554 33221', '55555555-5555-5555-5555-555555555555', 'KL-08-XP-0011', 'Rejected', 'Blocked', 1.2, 8, 'Expired', 'Heavy Vehicle Driver', TRUE, NOW() - INTERVAL '400 days', NOW() - INTERVAL '300 days'),
-  ('d8000000-0000-0000-0000-000000000008', 'Sanjay Dutt', '+91 90901 23456', NULL, 'KL-16-PQ-7782', 'Pending', 'Pending', 0.0, 0, 'Valid', 'Heavy Vehicle Driver', FALSE, NOW() - INTERVAL '2 days', NOW() - INTERVAL '2 days');
+  ('11111111-1111-1111-1111-111111111111', 'RoadKing Logistics', '+91 98450 12345', 'Rajesh Mehta', 45, 4.8, 'Approved', 'Active', 320, FALSE, 'portal@roadking.com', 'RoadKing@2026', NOW() - INTERVAL '200 days', NOW() - INTERVAL '2 hours'),
+  ('22222222-2222-2222-2222-222222222222', 'Sunrise Carriers', '+91 87654 09876', 'Suresh Babu', 8, 3.2, 'Pending', 'Active', 14, FALSE, 'portal@sunrise.com', 'Sunrise@2026', NOW() - INTERVAL '10 days', NOW() - INTERVAL '1 day'),
+  ('33333333-3333-3333-3333-333333333333', 'Kerala Freight Lines', '+91 91234 56789', 'Anil Nair', 62, 4.1, 'Resubmitted', 'Active', 180, FALSE, 'portal@kfreight.com', 'KFreight@2026', NOW() - INTERVAL '90 days', NOW() - INTERVAL '3 days'),
+  ('44444444-4444-4444-4444-444444444444', 'Malabar Express Movers', '+91 88776 65544', 'Rahul Verma', 5, 2.5, 'Pending', 'Suspended', 22, FALSE, 'portal@malabar.com', 'Malabar@2026', NOW() - INTERVAL '60 days', NOW() - INTERVAL '30 days'),
+  ('55555555-5555-5555-5555-555555555555', 'Western Ghats Haul Co.', '+91 77665 54433', 'Karan Pillai', 18, 3.8, 'Rejected', 'Inactive', 55, TRUE, 'portal@westernghats.com', 'Western@2026', NOW() - INTERVAL '150 days', NOW() - INTERVAL '60 days'),
+  ('66666666-6666-6666-6666-666666666666', 'Phantom Freight', '+91 99988 77766', 'Unknown Person', 1, 1.1, 'Rejected', 'Blocked', 3, TRUE, 'portal@phantom.com', 'Phantom@2026', NOW() - INTERVAL '300 days', NOW() - INTERVAL '180 days'),
+  ('77777777-7777-7777-7777-777777777777', 'NextGen Transport', '+91 90909 08080', 'Deepa Krishnan', 15, 0.0, 'Pending', 'Pending', 0, FALSE, 'portal@nextgen.com', 'NextGen@2026', NOW() - INTERVAL '1 day', NOW() - INTERVAL '1 day'),
+  ('88888888-8888-8888-8888-888888888888', 'VRL Logistics Ltd.', '+91 80008 00800', 'Vikram Anand', 200, 4.6, 'Approved', 'Active', 1450, FALSE, 'portal@vrl.com', 'VRL@2026', NOW() - INTERVAL '500 days', NOW() - INTERVAL '30 minutes');
 
 -- ============================================================
--- 4. LOADS
+-- 3. COMPANIES (with Portal Credentials)
+-- ============================================================
+INSERT INTO companies (id, name, phone, contact_person, contact_email, business_type, address, kyc_status, account_status, avg_rating, total_trips, has_expired_docs, portal_email, portal_password, created_at, last_active_at)
+VALUES
+  ('10000000-1000-1000-1000-100000000001', 'Reliance Retail Ltd.', '+91 92343 62838', 'Dinesh Kumar', 'dinesh@relianceretail.com', 'Retail', 'MG Road, Kochi, KL', 'Approved', 'Active', 4.6, 320, FALSE, 'portal@reliance.com', 'Reliance@2026', NOW() - INTERVAL '400 days', NOW() - INTERVAL '1 hour'),
+  ('20000000-2000-2000-2000-200000000002', 'Tata AutoComp', '+91 98765 43210', 'Ramesh Patel', 'ramesh@tataac.com', 'Manufacturing', 'KINFRA Film & Video Park, Thiruvananthapuram, KL', 'Pending', 'Active', 4.0, 45, FALSE, 'portal@tataac.com', 'Tata@2026', NOW() - INTERVAL '30 days', NOW() - INTERVAL '2 days'),
+  ('30000000-3000-3000-3000-300000000003', 'Hindustan Lever FMCG', '+91 99887 76655', 'Sita Ram', 'sita@hlfmcg.com', 'CPG', 'Kalamassery Industrial Area, Ernakulam, KL', 'Resubmitted', 'Active', 0.0, 0, FALSE, 'portal@hlfmcg.com', 'HLFMCG@2026', NOW() - INTERVAL '15 days', NOW() - INTERVAL '5 days'),
+  ('40000000-4000-4000-4000-400000000004', 'MedCore Pharma', '+91 88990 01122', 'Amit Shah', 'amit@medcore.com', 'Healthcare', 'Medical College Road, Kozhikode, KL', 'Approved', 'Suspended', 3.8, 112, TRUE, 'portal@medcore.com', 'MedCore@2026', NOW() - INTERVAL '200 days', NOW() - INTERVAL '45 days'),
+  ('50000000-5000-5000-5000-500000000005', 'Agro Foods India', '+91 77889 90011', 'Sunil Shetty', 'sunil@agrofoods.in', 'Agriculture', 'Palakkad Market Road, Palakkad, KL', 'Pending', 'Inactive', 0.0, 7, FALSE, 'portal@agrofoods.com', 'AgroFoods@2026', NOW() - INTERVAL '120 days', NOW() - INTERVAL '90 days'),
+  ('60000000-6000-6000-6000-600000000006', 'ShellCon Infrastructure', '+91 66778 89900', 'Vijay Mishra', 'vijay@shellcon.com', 'Infrastructure', 'Thrissur Round, Thrissur, KL', 'Rejected', 'Blocked', 2.1, 4, FALSE, 'portal@shellcon.com', 'ShellCon@2026', NOW() - INTERVAL '250 days', NOW() - INTERVAL '200 days'),
+  ('70000000-7000-7000-7000-700000000007', 'ColdChain Express', '+91 81810 10101', 'Neha Kapoor', 'neha@coldchain.in', 'Cold Storage', 'Kollam Port Road, Kollam, KL', 'Approved', 'Active', 4.9, 88, FALSE, 'portal@coldchain.com', 'ColdChain@2026', NOW() - INTERVAL '180 days', NOW() - INTERVAL '3 hours');
+
+-- ============================================================
+-- 4. DRIVERS
+-- ============================================================
+INSERT INTO drivers (id, name, phone, transporter_id, vehicle_number, kyc_status, account_status, rating, total_trips, dl_expiry_status, type, has_expired_docs, portal_email, portal_password, created_at, last_active_at)
+VALUES
+  ('d1000000-0000-0000-0000-000000000001', 'Amit Singh', '+91 91234 50987', '11111111-1111-1111-1111-111111111111', 'KL-07-AB-1234', 'Approved', 'Active', 4.8, 210, 'Valid', 'Heavy Vehicle Driver', FALSE, 'driver.amit@ziptruck.com', 'Driver@123', NOW() - INTERVAL '300 days', NOW() - INTERVAL '4 hours'),
+  ('d2000000-0000-0000-0000-000000000002', 'Vikram Rathore', '+91 99887 76655', NULL, 'KL-14-GA-5566', 'Pending', 'Active', 2.2, 18, 'Valid', 'Heavy Vehicle Driver', FALSE, 'driver.vikram@ziptruck.com', 'Driver@123', NOW() - INTERVAL '25 days', NOW() - INTERVAL '1 day'),
+  ('d3000000-0000-0000-0000-000000000003', 'Rajesh Kumar', '+91 91234 56780', '11111111-1111-1111-1111-111111111111', 'KL-04-RR-9999', 'Approved', 'Active', 3.9, 95, 'Expired', 'Heavy Vehicle Driver', TRUE, 'driver.rajesh@ziptruck.com', 'Driver@123', NOW() - INTERVAL '200 days', NOW() - INTERVAL '2 days'),
+  ('d4000000-0000-0000-0000-000000000004', 'Mohammed Irfan', '+91 99887 00000', '44444444-4444-4444-4444-444444444444', 'KL-11-BT-1122', 'Rejected', 'Suspended', 2.8, 31, 'Valid', 'Heavy Vehicle Driver', FALSE, 'driver.mohammed@ziptruck.com', 'Driver@123', NOW() - INTERVAL '150 days', NOW() - INTERVAL '60 days'),
+  ('d5000000-0000-0000-0000-000000000005', 'Sunil Gavaskar', '+91 88776 60000', NULL, 'KL-02-CD-7788', 'Approved', 'Active', 5.0, 12, 'Valid', 'Light Vehicle Driver', FALSE, 'driver.sunil@ziptruck.com', 'Driver@123', NOW() - INTERVAL '50 days', NOW() - INTERVAL '6 hours'),
+  ('d6000000-0000-0000-0000-000000000006', 'Prakash Nair', '+91 77665 11223', '33333333-3333-3333-3333-333333333333', 'KL-01-ZZ-4433', 'Resubmitted', 'Active', 4.1, 56, 'Near Expiry', 'Heavy Vehicle Driver', FALSE, 'driver.prakash@ziptruck.com', 'Driver@123', NOW() - INTERVAL '100 days', NOW() - INTERVAL '1 day'),
+  ('d7000000-0000-0000-0000-000000000007', 'Ram Babu Yadav', '+91 66554 33221', '55555555-5555-5555-5555-555555555555', 'KL-08-XP-0011', 'Rejected', 'Blocked', 1.2, 8, 'Expired', 'Heavy Vehicle Driver', TRUE, 'driver.rambabu@ziptruck.com', 'Driver@123', NOW() - INTERVAL '400 days', NOW() - INTERVAL '300 days'),
+  ('d8000000-0000-0000-0000-000000000008', 'Sanjay Dutt', '+91 90901 23456', NULL, 'KL-16-PQ-7782', 'Pending', 'Pending', 0.0, 0, 'Valid', 'Heavy Vehicle Driver', FALSE, 'driver.sanjay@ziptruck.com', 'Driver@123', NOW() - INTERVAL '2 days', NOW() - INTERVAL '2 days');
+
+-- ============================================================
+-- 5. LOADS
 -- ============================================================
 INSERT INTO loads (id, company_id, source, destination, cargo_type, weight_tons, vehicle_req, status, budget, is_high_value, is_fragile, is_insurance_required, expiration_date, created_at)
 VALUES
@@ -63,39 +81,25 @@ VALUES
   ('LOD-800010', '10000000-1000-1000-1000-100000000001', 'Malappuram', 'Thrissur', 'Agri Produce', 25.0, 'Open Body Truck', 'Untouched', 38000, FALSE, FALSE, FALSE, NOW() + INTERVAL '2 days', NOW() - INTERVAL '5 hours');
 
 -- ============================================================
--- 5. TRIPS (with GPS coordinates for live tracking)
--- All active/stuck trips have real Kerala GPS coordinates.
--- Kerala lat range: ~8.2°N – 12.8°N, lng range: ~74.8°E – 77.4°E
+-- 6. TRIPS (with GPS coordinates for live tracking)
 -- ============================================================
 INSERT INTO trips (id, load_id, driver_id, transporter_id, company_id, status, amount, payment_status, start_date, end_date, is_blacklisted, is_modified, has_sos, is_overdue, lat, lng, current_speed, eta, last_gps_update)
 VALUES
-  -- Active, en-route, NH-66 near Thrissur (Kozhikode → Kochi)
   ('TRP-500001', 'LOD-800002', 'd1000000-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', '20000000-2000-2000-2000-200000000002', 'Active', 138000, 'Pending', NOW() - INTERVAL '1 day', NULL, FALSE, FALSE, FALSE, FALSE, 10.5276, 76.2144, '68 km/h', '3 hrs 20 mins', '5 mins ago'),
-  -- Unassigned (no driver) — no GPS
   ('TRP-500002', 'LOD-800001', NULL, NULL, '10000000-1000-1000-1000-100000000001', 'Unassigned', 80000, 'Pending', NULL, NULL, FALSE, FALSE, FALSE, FALSE, NULL, NULL, '0 km/h', 'N/A', 'N/A'),
-  -- Stuck/Delayed, overdue — NH-66 near Kozhikode
   ('TRP-500003', 'LOD-800003', 'd3000000-0000-0000-0000-000000000003', '11111111-1111-1111-1111-111111111111', '40000000-4000-4000-4000-400000000004', 'Stuck / Delayed', 114000, 'In Escrow', NOW() - INTERVAL '5 days', NULL, FALSE, FALSE, FALSE, TRUE, 11.2588, 75.7804, '0 km/h', 'Unknown', '45 mins ago'),
-  -- Completed, paid — no GPS needed
   ('TRP-500004', 'LOD-800001', 'd1000000-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', '10000000-1000-1000-1000-100000000001', 'Completed', 80000, 'Paid', NOW() - INTERVAL '15 days', NOW() - INTERVAL '12 days', FALSE, FALSE, FALSE, FALSE, NULL, NULL, '0 km/h', 'Delivered', 'N/A'),
-  -- Cancelled — no GPS
   ('TRP-500005', 'LOD-800008', 'd2000000-0000-0000-0000-000000000002', '22222222-2222-2222-2222-222222222222', '10000000-1000-1000-1000-100000000001', 'Cancelled', 0, 'Failed', NOW() - INTERVAL '7 days', NULL, FALSE, FALSE, FALSE, FALSE, NULL, NULL, '0 km/h', 'N/A', 'N/A'),
-  -- Active with SOS! — NH-66 near Kannur
   ('TRP-500006', 'LOD-800009', 'd8000000-0000-0000-0000-000000000008', '88888888-8888-8888-8888-888888888888', '20000000-2000-2000-2000-200000000002', 'Active', 265000, 'In Escrow', NOW() - INTERVAL '6 hours', NULL, FALSE, FALSE, TRUE, FALSE, 11.8745, 75.3704, '0 km/h', 'N/A', '18 mins ago'),
-  -- Payment Pending
   ('TRP-500007', 'LOD-800007', 'd5000000-0000-0000-0000-000000000005', NULL, '70000000-7000-7000-7000-700000000007', 'Payment Pending', 45000, 'Pending', NOW() - INTERVAL '3 days', NOW() - INTERVAL '1 day', FALSE, FALSE, FALSE, FALSE, NULL, NULL, '0 km/h', 'Delivered', 'N/A'),
-  -- Completed, blacklisted — no GPS
   ('TRP-500008', 'LOD-800006', 'd4000000-0000-0000-0000-000000000004', '44444444-4444-4444-4444-444444444444', '30000000-3000-3000-3000-300000000003', 'Completed', 27000, 'Paid', NOW() - INTERVAL '30 days', NOW() - INTERVAL '28 days', TRUE, FALSE, FALSE, FALSE, NULL, NULL, '0 km/h', 'Delivered', 'N/A'),
-  -- Active, route modified — NH-544 near Malappuram
   ('TRP-500009', 'LOD-800010', 'd6000000-0000-0000-0000-000000000006', '33333333-3333-3333-3333-333333333333', '10000000-1000-1000-1000-100000000001', 'Active', 36000, 'In Escrow', NOW() - INTERVAL '2 days', NULL, FALSE, TRUE, FALSE, FALSE, 11.0510, 76.0711, '52 km/h', '2 hrs 10 mins', '2 mins ago'),
-  -- Completed
   ('TRP-500010', 'LOD-800005', 'd1000000-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', '10000000-1000-1000-1000-100000000001', 'Completed', 52000, 'Paid', NOW() - INTERVAL '25 days', NOW() - INTERVAL '22 days', FALSE, FALSE, FALSE, FALSE, NULL, NULL, '0 km/h', 'Delivered', 'N/A'),
-  -- Stuck + SOS worst case — NH-66 near Kottayam
   ('TRP-500011', 'LOD-800003', 'd7000000-0000-0000-0000-000000000007', '55555555-5555-5555-5555-555555555555', '40000000-4000-4000-4000-400000000004', 'Stuck / Delayed', 80000, 'In Escrow', NOW() - INTERVAL '8 days', NULL, FALSE, FALSE, TRUE, TRUE, 9.5916, 76.5222, '0 km/h', 'Unknown', '2 hrs ago'),
-  -- Completed
   ('TRP-500012', 'LOD-800002', 'd1000000-0000-0000-0000-000000000001', '88888888-8888-8888-8888-888888888888', '20000000-2000-2000-2000-200000000002', 'Completed', 140000, 'Paid', NOW() - INTERVAL '40 days', NOW() - INTERVAL '37 days', FALSE, FALSE, FALSE, FALSE, NULL, NULL, '0 km/h', 'Delivered', 'N/A');
 
 -- ============================================================
--- 6. TRANSACTIONS
+-- 7. TRANSACTIONS
 -- ============================================================
 INSERT INTO transactions (id, trip_id, transporter_id, driver_id, type, amount, fee_deducted, status, method, bank_ref, initiated_by, on_hold_reason, fail_reason, error_code, payload, created_at)
 VALUES
@@ -113,7 +117,7 @@ VALUES
   ('TXN-900012', 'TRP-500008', '44444444-4444-4444-4444-444444444444', NULL, 'Failed / Reversed', 5000, 0, 'Failed', 'NEFT', 'ERR-NEFT-007', 'Admin - System', NULL, 'Reversed due to blacklist flag on trip', 'E099', '{"error":"blacklist_trip"}', NOW() - INTERVAL '28 days');
 
 -- ============================================================
--- 7. INVOICES
+-- 8. INVOICES
 -- ============================================================
 INSERT INTO invoices (id, trip_id, transporter_id, company_id, amount, platform_fee, status, created_at)
 VALUES
@@ -127,7 +131,7 @@ VALUES
   ('INV-1008', 'TRP-500006', '88888888-8888-8888-8888-888888888888', '20000000-2000-2000-2000-200000000002', 265000, 13250, 'Pending', NOW() - INTERVAL '6 hours');
 
 -- ============================================================
--- 8. DISPUTES
+-- 9. DISPUTES
 -- ============================================================
 INSERT INTO disputes (id, trip_id, raised_by_id, category, description, status, has_evidence, outcome, created_at)
 VALUES
@@ -140,35 +144,24 @@ VALUES
   ('DIS-107', 'TRP-500010', '10000000-1000-1000-1000-100000000001', 'Payment', 'Company claimed refund for driver tip given directly outside platform.', 'Rejected', FALSE, 'Dispute rejected. Off-platform transactions not covered by platform policy.', NOW() - INTERVAL '23 days');
 
 -- ============================================================
--- 9. TICKETS
+-- 10. TICKETS
 -- ============================================================
 INSERT INTO tickets (id, entity_id, entity_type, type, subject, status, priority, trip_id, amount, assigned_group, assigned_to, created_at, updated_at)
 VALUES
-  -- 1. Company onboarding
   ('CON00000001', '10000000-1000-1000-1000-100000000001', 'company', 'Company Onboarding', 'Company onboarding approval request', 'Pending', 'High', NULL, NULL, 'Compliance', 'Priya Patel', NOW() - INTERVAL '12 days', NOW() - INTERVAL '8 days'),
-  -- 2. Transporter onboarding
   ('TON00000001', '22222222-2222-2222-2222-222222222222', 'transporter', 'Transporter Onboarding', 'Transporter onboarding approval request', 'Hold', 'High', NULL, NULL, 'Compliance', 'Priya Patel', NOW() - INTERVAL '10 days', NOW() - INTERVAL '8 days'),
-  -- 3. Driver onboarding
   ('DON00000001', 'd2000000-0000-0000-0000-000000000002', 'driver', 'Driver Onboarding', 'Driver onboarding approval request', 'Pending', 'High', NULL, NULL, 'Compliance', 'Unassigned', NOW() - INTERVAL '3 days', NOW() - INTERVAL '1 day'),
-  -- 4. Driver offline document upload
   ('DON00000002', 'd1000000-0000-0000-0000-000000000001', 'driver', 'Offline Document', 'Driver offline document upload - RC Book', 'Open', 'Medium', NULL, NULL, 'Compliance', 'Priya Patel', NOW() - INTERVAL '2 days', NOW() - INTERVAL '2 days'),
-  -- 5. Company offline document upload
   ('CON00000002', '20000000-2000-2000-2000-200000000002', 'company', 'Offline Document', 'Company offline document upload - GST Certificate', 'Resolved', 'Low', NULL, NULL, 'Compliance', 'Priya Patel', NOW() - INTERVAL '15 days', NOW() - INTERVAL '14 days'),
-  -- 6. Transporter offline document upload
   ('TON00000002', '77777777-7777-7777-7777-777777777777', 'transporter', 'Offline Document', 'Transporter offline document upload - Fleet Insurance', 'Pending', 'Medium', NULL, NULL, 'Compliance', 'Priya Patel', NOW() - INTERVAL '2 days', NOW() - INTERVAL '1 day'),
-  -- 7. User resubmission of KYC
   ('TON00000003', '33333333-3333-3333-3333-333333333333', 'transporter', 'KYC Resubmission', 'User resubmission of KYC - Address Proof', 'Pending', 'High', NULL, NULL, 'Compliance', 'Priya Patel', NOW() - INTERVAL '1 day', NOW()),
-  -- 8. Disputes raised
   ('DIS00000001', 'd3000000-0000-0000-0000-000000000003', 'driver', 'Dispute', 'Dispute regarding trip penalty at Kozhikode', 'Open', 'High', 'TRP-500003', NULL, 'Operations', 'Ops Team Lead', NOW() - INTERVAL '4 days', NOW() - INTERVAL '3 days'),
-  -- 9. Refund request
   ('REF00000001', '10000000-1000-1000-1000-100000000001', 'company', 'Refund Request', 'Refund request for overcharged multi-stop delivery at Kochi', 'Pending', 'Medium', 'TRP-500004', 480, 'Finance', 'Arjun Nair', NOW() - INTERVAL '12 days', NOW() - INTERVAL '11 days'),
-  -- 10. Customer, Transporter & Driver support raise
   ('INC00000001', '88888888-8888-8888-8888-888888888888', 'transporter', 'Support', 'SOS activated on TRP-500006 near Kannur', 'Open', 'Critical', 'TRP-500006', 265000, 'Operations', 'Ops Team Lead', NOW() - INTERVAL '5 hours', NOW() - INTERVAL '4 hours'),
-  -- 11. Fund Release
   ('REL00000001', '11111111-1111-1111-1111-111111111111', 'transporter', 'Fund Release', 'Urgent: Release advance for stuck trip TRP-500003 (Thrissur→Kozhikode)', 'Pending', 'Critical', 'TRP-500003', 41400, 'Finance', 'Ravi Menon', NOW() - INTERVAL '4 days', NOW() - INTERVAL '2 hours');
 
 -- ============================================================
--- 10. REVIEWS
+-- 11. REVIEWS & 12. REWARDS
 -- ============================================================
 INSERT INTO reviews (trip_id, reviewer_id, reviewee_id, rating, comment, status, created_at)
 VALUES
@@ -180,9 +173,6 @@ VALUES
   ('TRP-500004', '11111111-1111-1111-1111-111111111111', '10000000-1000-1000-1000-100000000001', 5, 'Loading dock at Kochi was ready on time. Payment was released within SLA. Great company to partner with.', 'Active', NOW() - INTERVAL '12 days'),
   ('TRP-500010', '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 1, 'Bad transporter never on time.', 'Removed', NOW() - INTERVAL '21 days');
 
--- ============================================================
--- 11. REWARDS
--- ============================================================
 INSERT INTO rewards (entity_id, entity_type, event, points, type, created_at)
 VALUES
   ('11111111-1111-1111-1111-111111111111', 'transporter', '100th Trip Milestone Bonus', 500, 'Credit', NOW() - INTERVAL '60 days'),
@@ -192,7 +182,7 @@ VALUES
   ('d4000000-0000-0000-0000-000000000004', 'driver', 'Conduct Violation Penalty', 100, 'Debit', NOW() - INTERVAL '25 days');
 
 -- ============================================================
--- 12. PERSONNEL
+-- 13. PERSONNEL
 -- ============================================================
 INSERT INTO personnel (entity_id, entity_type, name, email, role, status, created_at)
 VALUES
@@ -205,7 +195,7 @@ VALUES
   ('40000000-4000-4000-4000-400000000004', 'company', 'Amit Shah', 'amit@medcore.com', 'Company Admin', 'Suspended', NOW() - INTERVAL '200 days');
 
 -- ============================================================
--- 13. VEHICLES (all KL-registered)
+-- 14. VEHICLES
 -- ============================================================
 INSERT INTO vehicles (transporter_id, reg_no, make, model, type, status, rc_expiry, insurance_expiry, created_at)
 VALUES
@@ -219,7 +209,7 @@ VALUES
   ('88888888-8888-8888-8888-888888888888', 'KL-39-VR-0022', 'Volvo', 'FM', 'Refrigerated', 'Idle', NOW() + INTERVAL '2 years', NOW() + INTERVAL '9 months', NOW() - INTERVAL '90 days');
 
 -- ============================================================
--- 14. REFUNDS
+-- 15. REFUNDS
 -- ============================================================
 INSERT INTO refunds (id, transaction_id, trip_id, entity_id, entity_type, entity_name, category, status, amount_requested, amount_approved, policy_rule, deduction_type, deduction_amt, reason, refund_method, refund_ref, is_gst, credit_note, finance_notes, initiated_by, processed_by, processed_at, created_at)
 VALUES
@@ -230,7 +220,7 @@ VALUES
   ('REF-1005', NULL, NULL, 'd1000000-0000-0000-0000-000000000001', 'driver', 'Amit Singh', 'Damage Claim', 'Rejected', 8000, 0, 'Cargo Damage Policy 3.2', 'N/A', 0, 'Driver claiming damage compensation for accident on NH-66 near Kochi. No supporting evidence uploaded.', 'To Wallet', NULL, FALSE, NULL, 'Rejected — no GPS log anomaly, no police report, no photographic evidence submitted.', 'Driver App', 'Admin - Priya', NOW() - INTERVAL '8 days', NOW() - INTERVAL '10 days');
 
 -- ============================================================
--- 15. WALLETS (one per entity)
+-- 16. WALLETS
 -- ============================================================
 INSERT INTO wallets (entity_id, entity_type, entity_name, balance, escrow, pending_payout, total_credits, total_debits, total_refunds, total_fees, bank_account, bank_ifsc, bank_upi, bank_status, kyc_status, account_status, last_txn_at, created_at)
 VALUES
@@ -250,7 +240,7 @@ VALUES
   ('d5000000-0000-0000-0000-000000000005', 'driver', 'Sunil Gavaskar', 3200, 0, 13500, 28000, 24800, 0, 850, '6677XXXXXX88', 'IOBA0000001', 'sunil@upi', 'Verified', 'Approved', 'Active', NOW() - INTERVAL '6 hours', NOW() - INTERVAL '50 days');
 
 -- ============================================================
--- 16. AUDIT LOGS
+-- 17. AUDIT LOGS
 -- ============================================================
 INSERT INTO audit_logs (id, actor, actor_name, actor_role, category, action, action_full, target, target_id, target_type, severity, prev_value, new_value, status, ip, device, location, module, session_id, request_id, reason, created_at)
 VALUES
@@ -266,29 +256,142 @@ VALUES
   ('AL-10033', 'sarah.k', 'Sarah Khan', 'Admin', 'Profile Change', 'Account Status Change', 'Account suspended due to payment violation', 'MedCore Pharma', '40000000-4000-4000-4000-400000000004', 'Company', 'High Risk', 'Active', 'Suspended', 'Success', '192.168.1.45', 'Mac Chrome 122', 'Kozhikode, KL', 'Company Management', 'se_k8f2a2', 'req_acc_susp_01', 'Multiple overdue invoices beyond 45-day grace period', NOW() - INTERVAL '45 days');
 
 -- ============================================================
--- 17. ADMIN USERS
--- ============================================================
-INSERT INTO admin_users (id, first_name, last_name, username, email, role, status, pw_reset_status, mfa_enabled, permissions_count, last_login_at, days_dormant, created_by, created_at)
-VALUES
-  ('SA-01', 'Adil', 'Sayed', 'adil_sayed', 'adil@ziptruck.com', 'Super Admin', 'Active', 'Normal', TRUE, 13, NOW() - INTERVAL '5 minutes', 0, 'System', NOW() - INTERVAL '300 days'),
-  ('A-001', 'Sarah', 'Khan', 'sarah.admin', 'sarah.k@ziptruck.com', 'Admin', 'Active', 'Normal', TRUE, 12, NOW() - INTERVAL '2 hours', 0, 'adil_sayed', NOW() - INTERVAL '250 days'),
-  ('M-01', 'Vikram', 'Singh', 'vsingh_mgr', 'vikram.s@ziptruck.com', 'Manager', 'Active', 'Forced Pending', FALSE, 8, NOW() - INTERVAL '14 days', 14, 'sarah.admin', NOW() - INTERVAL '200 days'),
-  ('F-001', 'Manoj', 'Tiwari', 'manoj_fin', 'manoj.t@ziptruck.com', 'Finance', 'Inactive', 'Normal', TRUE, 4, NOW() - INTERVAL '45 days', 45, 'sarah.admin', NOW() - INTERVAL '180 days'),
-  ('H-001', 'Priya', 'Patel', 'priya_help', 'priya.p@ziptruck.com', 'Help Desk', 'Locked', 'Normal', TRUE, 2, NOW() - INTERVAL '3 days', 3, 'sarah.admin', NOW() - INTERVAL '160 days');
-
--- ============================================================
 -- 18. EXCEPTIONS (cancellation overrides, vehicle swaps, SOS)
 -- ============================================================
 INSERT INTO exceptions (id, type, trip_id, status, severity, initiated_by, reason_category, reason_detail, original_state, new_state, policy_applied, refund_amount, refund_status, admin_override, override_reason, override_by, dry_run_charge, dry_run_amount, original_vehicle, new_vehicle, original_driver, new_driver, status_at_swap, eta_impact_hrs, driver_name, driver_mobile, vehicle_number, location, issue, response_time_mins, assigned_responder, resolution_notes, resolved_by, resolved_at, is_escalated, escalation_reason, sla_breach, created_at)
 VALUES
-  -- Cancellation Overrides
   ('OVR-9428', 'Cancellation Override', 'TRP-500005', 'Resolved', NULL, 'Admin - Rajesh', 'Consignor Request', 'Consignor request due to missing documents at Thrissur pickup', 'Active', 'Cancelled', 'Standard Cancellation (Pre-Pickup)', 7500, 'Completed', FALSE, NULL, NULL, FALSE, 0, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, FALSE, NULL, FALSE, NOW() - INTERVAL '7 days'),
   ('OVR-9311', 'Cancellation Override', 'TRP-500002', 'Pending Review', NULL, 'System Auto', 'No Driver Assigned', 'No driver assignment after 48 hours for Kochi–Thiruvananthapuram route', 'Unassigned', 'Cancelled', 'Auto-Timeout Protocol', 0, 'Not Applicable', FALSE, NULL, NULL, FALSE, 0, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, FALSE, NULL, FALSE, NOW() - INTERVAL '3 days'),
   ('OVR-9102', 'Cancellation Override', 'TRP-500003', 'Resolved', NULL, 'Admin - Priya', 'Vehicle Breakdown', 'Vehicle breakdown near Kozhikode, replacement refused', 'Active', 'Cancelled', 'Transit Failure', 42000, 'Initiated', TRUE, 'Full refund to retain VIP client', 'Super Admin - Adil', TRUE, 2500, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, FALSE, NULL, FALSE, NOW() - INTERVAL '5 days'),
-  -- Vehicle / Driver Swaps
   ('SWP-112', 'Vehicle Swap', 'TRP-500009', 'Resolved', NULL, 'Transporter - RoadKing', NULL, 'Tyre puncture before dispatch from Malappuram', 'Active', 'Active', NULL, 0, NULL, FALSE, NULL, 'Admin - Priya', FALSE, 0, 'KL-04-RR-9999', 'KL-07-XY-5678', 'Rajesh Kumar', 'Rajesh Kumar', 'At Loading', 0, NULL, NULL, NULL, NULL, NULL, NULL, 'Admin - Priya', NULL, NULL, NULL, FALSE, NULL, FALSE, NOW() - INTERVAL '2 days'),
   ('SWP-098', 'Driver Swap', 'TRP-500001', 'Resolved', NULL, 'Admin - Rajesh', NULL, 'Driver reported sick at Thrissur depot', 'Active', 'Active', NULL, 0, NULL, FALSE, NULL, 'Admin - Rajesh', FALSE, 0, 'KL-07-AB-1234', 'KL-07-AB-1234', 'Amit Singh', 'Prakash Nair', 'In Transit', 4.5, NULL, NULL, NULL, NULL, NULL, NULL, 'Admin - Rajesh', NULL, NULL, NULL, FALSE, NULL, FALSE, NOW() - INTERVAL '1 day'),
-  -- SOS Cases
   ('SOS-991', 'SOS', 'TRP-500006', 'Active', 'Critical', 'Driver', NULL, NULL, NULL, NULL, NULL, 0, NULL, FALSE, NULL, NULL, FALSE, 0, NULL, NULL, NULL, NULL, NULL, 0, 'Sanjay Dutt', '+91 90901 23456', 'KL-16-PQ-7782', 'NH-66, near Kannur', 'Driver pressed SOS — vehicle surrounded, goods at risk', 12, 'Admin - Rajesh', NULL, NULL, NULL, TRUE, 'Medical response may be required', FALSE, NOW() - INTERVAL '6 hours'),
   ('SOS-882', 'SOS', 'TRP-500008', 'Resolved', 'High', 'Company', NULL, NULL, NULL, NULL, NULL, 0, NULL, FALSE, NULL, NULL, FALSE, 0, NULL, NULL, NULL, NULL, NULL, 0, 'Mohammed Irfan', '+91 99887 00000', 'KL-11-BT-1122', 'Alappuzha Warehouse Gate 4', 'Suspicious activity near cargo at Alappuzha', 4, 'Admin - Priya', 'Local authorities notified, cargo secured.', 'Admin - Priya', NOW() - INTERVAL '28 days', FALSE, NULL, FALSE, NOW() - INTERVAL '29 days'),
   ('SOS-773', 'SOS', 'TRP-500011', 'Resolved', 'Medium', 'Driver', NULL, NULL, NULL, NULL, NULL, 0, NULL, FALSE, NULL, NULL, FALSE, 0, NULL, NULL, NULL, NULL, NULL, 0, 'Ram Babu Yadav', '+91 66554 33221', 'KL-08-XP-0011', 'Rest Stop, Kottayam–Kochi Hwy', 'Engine overheating near Kottayam', 25, 'Admin - Rajesh', 'Mechanic arranged. Vehicle swap initiated.', 'Admin - Rajesh', NOW() - INTERVAL '7 days', FALSE, NULL, TRUE, NOW() - INTERVAL '8 days');
+
+-- ============================================================
+-- 19. PL/pgSQL AUTO-FILLER FOR RELATIONAL INTEGRITY
+-- Dynamically generates missing trips, loads, vehicles and reviews to strictly
+-- align physical database rows with the hardcoded aggregate numbers (e.g. 320 total_trips)
+-- ============================================================
+DO $$
+DECLARE
+    -- Cursors
+    c RECORD;
+    t RECORD;
+    d RECORD;
+    -- Counters
+    missing_trips INT;
+    missing_vehicles INT;
+    i INT;
+    -- Generated IDs
+    new_load_id TEXT;
+    new_trip_id TEXT;
+BEGIN
+    -- 1. COMPANIES (Loads & Trips Auto-Filler)
+    FOR c IN SELECT id, total_trips FROM companies WHERE total_trips > 0 LOOP
+        SELECT COUNT(*) INTO missing_trips FROM trips WHERE company_id = c.id;
+        IF c.total_trips > missing_trips THEN
+            missing_trips := c.total_trips - missing_trips;
+            FOR i IN 1..missing_trips LOOP
+                new_load_id := 'LOD-C' || substr(replace(c.id::text, '-', ''), 1, 4) || '-' || i;
+                new_trip_id := 'TRP-C' || substr(replace(c.id::text, '-', ''), 1, 4) || '-' || i;
+                
+                INSERT INTO loads (id, company_id, source, destination, cargo_type, weight_tons, vehicle_req, status, budget, created_at)
+                VALUES (new_load_id, c.id, 'Auto Kochi', 'Auto Trivandrum', 'Generated Goods', 15.0, 'Auto-Truck', 'Untouched', 25000, NOW() - (i || ' days')::INTERVAL)
+                ON CONFLICT (id) DO NOTHING;
+                
+                INSERT INTO trips (id, load_id, company_id, status, amount, payment_status, start_date, end_date)
+                VALUES (new_trip_id, new_load_id, c.id, 'Completed', 25000, 'Paid', NOW() - (i || ' days')::INTERVAL, NOW() - ((i-1) || ' days')::INTERVAL)
+                ON CONFLICT (id) DO NOTHING;
+            END LOOP;
+        END IF;
+    END LOOP;
+
+    -- 2. TRANSPORTERS (Trips Filler)
+    FOR t IN SELECT id, total_trips FROM transporters WHERE total_trips > 0 LOOP
+        SELECT COUNT(*) INTO missing_trips FROM trips WHERE transporter_id = t.id;
+        IF t.total_trips > missing_trips THEN
+            missing_trips := t.total_trips - missing_trips;
+            FOR i IN 1..missing_trips LOOP
+                new_load_id := 'LOD-T' || substr(replace(t.id::text, '-', ''), 1, 4) || '-' || i;
+                new_trip_id := 'TRP-T' || substr(replace(t.id::text, '-', ''), 1, 4) || '-' || i;
+                
+                INSERT INTO loads (id, company_id, source, destination, cargo_type, weight_tons, vehicle_req, status, budget, created_at)
+                VALUES (new_load_id, '10000000-1000-1000-1000-100000000001', 'Auto Kozhikode', 'Auto Kannur', 'Transporter Goods', 10.0, 'Auto-Truck', 'Untouched', 30000, NOW() - (i || ' days')::INTERVAL)
+                ON CONFLICT (id) DO NOTHING;
+                
+                INSERT INTO trips (id, load_id, transporter_id, company_id, status, amount, payment_status, start_date, end_date)
+                VALUES (new_trip_id, new_load_id, t.id, '10000000-1000-1000-1000-100000000001', 'Completed', 30000, 'Paid', NOW() - (i || ' days')::INTERVAL, NOW() - ((i-1) || ' days')::INTERVAL)
+                ON CONFLICT (id) DO NOTHING;
+            END LOOP;
+        END IF;
+    END LOOP;
+
+    -- 3. DRIVERS (Trips Filler)
+    FOR d IN SELECT id, total_trips FROM drivers WHERE total_trips > 0 LOOP
+        SELECT COUNT(*) INTO missing_trips FROM trips WHERE driver_id = d.id;
+        IF d.total_trips > missing_trips THEN
+            missing_trips := d.total_trips - missing_trips;
+            FOR i IN 1..missing_trips LOOP
+                new_load_id := 'LOD-D' || substr(replace(d.id::text, '-', ''), 1, 4) || '-' || i;
+                new_trip_id := 'TRP-D' || substr(replace(d.id::text, '-', ''), 1, 4) || '-' || i;
+                
+                INSERT INTO loads (id, company_id, source, destination, cargo_type, weight_tons, vehicle_req, status, budget, created_at)
+                VALUES (new_load_id, '10000000-1000-1000-1000-100000000001', 'Auto Palakkad', 'Auto Thrissur', 'Driver Goods', 5.0, 'Auto-Truck', 'Untouched', 12000, NOW() - (i || ' days')::INTERVAL)
+                ON CONFLICT (id) DO NOTHING;
+                
+                INSERT INTO trips (id, load_id, driver_id, company_id, status, amount, payment_status, start_date, end_date)
+                VALUES (new_trip_id, new_load_id, d.id, '10000000-1000-1000-1000-100000000001', 'Completed', 12000, 'Paid', NOW() - (i || ' days')::INTERVAL, NOW() - ((i-1) || ' days')::INTERVAL)
+                ON CONFLICT (id) DO NOTHING;
+            END LOOP;
+        END IF;
+    END LOOP;
+
+    -- 4. VEHICLE FLEET SIZES
+    FOR t IN SELECT id, fleet_size FROM transporters WHERE fleet_size > 0 LOOP
+        SELECT COUNT(*) INTO missing_vehicles FROM vehicles WHERE transporter_id = t.id;
+        IF t.fleet_size > missing_vehicles THEN
+            missing_vehicles := t.fleet_size - missing_vehicles;
+            FOR i IN 1..missing_vehicles LOOP
+                INSERT INTO vehicles (transporter_id, reg_no, make, model, type, status, rc_expiry, insurance_expiry)
+                VALUES (t.id, 'KL-99-A' || substr(replace(t.id::text, '-', ''), 1, 2) || '-' || LPAD(i::text, 4, '0'), 'Auto-Gen', 'Truck', 'Container', 'Idle', NOW() + INTERVAL '1 year', NOW() + INTERVAL '1 year')
+                ON CONFLICT DO NOTHING;
+            END LOOP;
+        END IF;
+    END LOOP;
+
+    -- 5. WALLET ENSURANCE (Required for Payouts Join)
+    FOR t IN SELECT id, name FROM transporters LOOP
+        INSERT INTO wallets (entity_id, entity_type, entity_name, balance, bank_account, bank_ifsc, bank_status, kyc_status, account_status)
+        VALUES (t.id::text, 'transporter', t.name, 50000, '9988XXXXXX' || substr(replace(t.id::text, '-', ''), 1, 2), 'ICIC0000123', 'Verified', 'Approved', 'Active')
+        ON CONFLICT (entity_id) DO NOTHING;
+    END LOOP;
+
+    FOR d IN SELECT id, name FROM drivers LOOP
+        INSERT INTO wallets (entity_id, entity_type, entity_name, balance, bank_account, bank_ifsc, bank_status, kyc_status, account_status)
+        VALUES (d.id::text, 'driver', d.name, 15000, '1122XXXXXX' || substr(replace(d.id::text, '-', ''), 1, 2), 'HDFC0001234', 'Verified', 'Approved', 'Active')
+        ON CONFLICT (entity_id) DO NOTHING;
+    END LOOP;
+
+    -- 6. PAYOUT TRANSACTIONS GENERATION
+    -- Populates the Finance Payouts page with diverse statuses and types
+    FOR t IN SELECT id, transporter_id, driver_id, amount, created_at FROM trips WHERE status = 'Completed' LIMIT 100 LOOP
+        IF t.transporter_id IS NOT NULL THEN
+            -- Generate a Final Settlement for Transporter
+            INSERT INTO transactions (id, trip_id, transporter_id, type, amount, fee_deducted, status, method, bank_ref, initiated_by, created_at)
+            VALUES ('TXN-FIN-' || t.id, t.id, t.transporter_id, 'Final Settlements', t.amount, t.amount * 0.05, 'Cleared', 'NEFT', 'BANK-REF-' || t.id, 'System Engine', t.created_at + INTERVAL '2 days')
+            ON CONFLICT (id) DO NOTHING;
+        END IF;
+        
+        IF t.driver_id IS NOT NULL THEN
+            -- Generate an Advance Release for Driver
+            INSERT INTO transactions (id, trip_id, driver_id, type, amount, fee_deducted, status, method, bank_ref, initiated_by, created_at)
+            VALUES ('TXN-ADV-' || t.id, t.id, t.driver_id, 'Advance Releases', t.amount * 0.4, t.amount * 0.02, 
+                    CASE WHEN random() > 0.3 THEN 'Pending' ELSE 'Failed' END, 
+                    'UPI', NULL, 'Admin - Rajesh', t.created_at + INTERVAL '1 hour')
+            ON CONFLICT (id) DO NOTHING;
+        END IF;
+    END LOOP;
+
+END $$;

@@ -238,17 +238,17 @@ const UserKycFlowView = () => {
             {renderLayout()}
 
             {/* Digilocker Gateway Modal Overlay */}
-            {showDigilockerModal && (
+            {showDigilockerModal && createPortal(
                 <div style={{
-                    position: 'fixed', inset: 0, zIndex: 9999,
-                    backgroundColor: 'rgba(0, 0, 0, 0.4)', backdropFilter: 'blur(4px)',
+                    position: 'fixed', inset: 0, zIndex: 10000,
+                    backgroundColor: 'rgba(15, 23, 42, 0.65)', backdropFilter: 'blur(12px)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    padding: '20px'
+                    padding: '20px', animation: 'modalFadeIn 0.2s ease-out'
                 }}>
                     <div style={{
                         backgroundColor: '#ffffff', borderRadius: '12px', width: '100%', maxWidth: '700px',
                         height: '600px', display: 'flex', flexDirection: 'column', overflow: 'hidden',
-                        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)', animation: 'scaleIn 0.2s ease-out'
+                        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)', animation: 'modalScaleUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
                     }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px', borderBottom: '1px solid #f3f4f6' }}>
                             <span style={{ fontSize: '14px', fontWeight: '600', color: '#111827' }}>Digilocker Gateway</span>
@@ -270,7 +270,7 @@ const UserKycFlowView = () => {
                             )}
                         </div>
                     </div>
-                </div>
+                </div>, document.body
             )}
 
             {/* Layout Style Switcher (Floating Admin Control) */}
