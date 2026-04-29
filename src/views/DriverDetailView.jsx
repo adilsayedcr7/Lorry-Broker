@@ -51,12 +51,16 @@ const DriverDetailView = ({ entityData, onBack, userRole = 'superadmin', onOpenT
           <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginLeft: '24px', padding: '8px 20px', borderRadius: '10px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-light)' }}>
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontSize: '10px', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '2px' }}>Associated Transporter</div>
-              <button 
-                onClick={() => onOpenTransporter && onOpenTransporter({ id: d.transporterId || 1, name: d.transporter, type: 'Logistics Partner' })}
-                style={{ background: 'none', border: 'none', padding: 0, color: 'var(--primary-blue)', fontWeight: '700', cursor: 'pointer', fontSize: '15px', textDecoration: 'underline' }}
-              >
-                {d.transporter || 'Independent'}
-              </button>
+              {d.transporter ? (
+                <button 
+                  onClick={() => onOpenTransporter && onOpenTransporter({ id: d.transporter_id || 1, name: d.transporter, type: 'Logistics Partner' })}
+                  style={{ background: 'none', border: 'none', padding: 0, color: 'var(--primary-blue)', fontWeight: '700', cursor: 'pointer', fontSize: '15px', textDecoration: 'underline' }}
+                >
+                  {d.transporter}
+                </button>
+              ) : (
+                <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)', minHeight: '20px' }}>—</div>
+              )}
             </div>
             <div style={{ width: '1px', height: '28px', backgroundColor: 'var(--border-medium)' }} />
             <div style={{ textAlign: 'center' }}>
@@ -102,7 +106,7 @@ const DriverDetailView = ({ entityData, onBack, userRole = 'superadmin', onOpenT
         <div style={{ paddingLeft: '28px' }}>
           <h3 style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)', margin: '0 0 14px 0', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Assignment Details</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            <DetailRow label="Transporter" value={d.transporter || 'Independent'} />
+            <DetailRow label="Transporter" value={d.transporter || '—'} />
             <DetailRow label="Vehicle Number" value="KA-01-AB-1234" />
             <DetailRow label="Vehicle Type" value="Open Body — 16T" />
             <DetailRow label="Rating" value={`${d.rating || '4.2'} ⭐`} />

@@ -21,8 +21,9 @@ export const getCompanies = async () => {
     avgRating: parseFloat(c.avg_rating || 0),
     kycStatus: c.kyc_status,
     accountStatus: c.account_status,
-    createdDate: new Date(c.created_at),
-    lastActiveOn: new Date(c.last_active_at)
+    createdDate: c.created_at ? new Date(c.created_at) : new Date(),
+    lastActiveOn: c.last_active_at ? new Date(c.last_active_at) : new Date(),
+    type: 'Logistics Company'
   }));
 };
 

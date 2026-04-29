@@ -57,7 +57,6 @@ const FinanceWalletsView = React.lazy(() => import('./views/FinanceWalletsView')
 const FinanceTransactionsView = React.lazy(() => import('./views/FinanceTransactionsView'));
 const FinanceRefundsView = React.lazy(() => import('./views/FinanceRefundsView'));
 const FinancePayoutsView = React.lazy(() => import('./views/FinancePayoutsView'));
-const SystemIntegrationsView = React.lazy(() => import('./views/SystemIntegrationsView'));
 const SystemNotificationsView = React.lazy(() => import('./views/SystemNotificationsView'));
 const SystemDataManagementView = React.lazy(() => import('./views/SystemDataManagementView'));
 const TemplateListingPage = React.lazy(() => import('./views/TemplateListingPage'));
@@ -228,7 +227,6 @@ function App() {
     if (path.includes('/admin/transactions')) return 'transactions';
     if (path.includes('/admin/refunds')) return 'refunds';
     if (path.includes('/admin/payouts')) return 'payouts';
-    if (path.includes('/admin/integrations')) return 'integrations';
     if (path.includes('/admin/system-notifications')) return 'system-notifications';
     if (path.includes('/admin/system-data')) return 'system-data';
     
@@ -356,7 +354,6 @@ function App() {
                 <Route path="transactions" element={<FinanceTransactionsView userRole={userRole} />} />
                 <Route path="refunds" element={<FinanceRefundsView userRole={userRole} />} />
                 <Route path="payouts" element={<FinancePayoutsView userRole={userRole} />} />
-                <Route path="integrations" element={<SystemIntegrationsView userRole={userRole} />} />
                 <Route path="system-notifications" element={<SystemNotificationsView userRole={userRole} />} />
                 <Route path="system-data" element={<SystemDataManagementView userRole={userRole} />} />
               </Routes>

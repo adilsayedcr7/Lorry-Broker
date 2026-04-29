@@ -55,9 +55,7 @@ const PLATFORM_CONFIGS = [
 ];
 
 const FEATURE_TOGGLES = [
-  { id: 'FT-001', name: 'DigiLocker Integration', category: 'Integration', description: 'Enable DigiLocker-based document verification', status: 'Enabled', environment: 'All Environments', affectedRoles: 'Company + Driver', lastChangedBy: 'adil_sayed', lastChangedDate: 'Mar 15, 2025' },
   { id: 'FT-002', name: 'Insurance Module', category: 'Module', description: 'Show insurance options during booking', status: 'Enabled', environment: 'Prod Only', affectedRoles: 'Company + Driver', lastChangedBy: 'adil_sayed', lastChangedDate: 'Feb 20, 2025' },
-  { id: 'FT-003', name: 'WhatsApp OTP Chatbot', category: 'Integration', description: 'Send OTPs via WhatsApp instead of SMS', status: 'Disabled', environment: 'Staging Only', affectedRoles: 'All', lastChangedBy: 'adil_sayed', lastChangedDate: 'Mar 10, 2025' },
   { id: 'FT-004', name: 'Dark Mode UI', category: 'UI', description: 'Enable dark theme toggle for admin panel', status: 'Enabled', environment: 'All Environments', affectedRoles: 'Admin', lastChangedBy: 'adil_sayed', lastChangedDate: 'Mar 01, 2025' },
   { id: 'FT-005', name: 'AI Load Matching', category: 'Experimental', description: 'ML-based load-to-vehicle matching suggestions', status: 'Disabled', environment: 'Staging Only', affectedRoles: 'Company', lastChangedBy: 'adil_sayed', lastChangedDate: 'Mar 20, 2025' },
 ];
@@ -66,7 +64,6 @@ const AUDIT_LOG = [
   { id: 'LOG-001', policyChanged: 'Commission Rate updated', tab: 'Commission', prevValue: '3.5%', newValue: '4%', changedBy: 'adil_sayed (Super Admin)', date: 'Mar 24, 2025 14:30', reason: 'Quarterly rate revision', changeStatus: 'Applied' },
   { id: 'LOG-002', policyChanged: 'Dry Run fixed charge updated', tab: 'Dry Run Charges', prevValue: '₹1,000', newValue: '₹1,500', changedBy: 'sarah.admin (Admin)', date: 'Mar 20, 2025 11:15', reason: 'Cost adjustment', changeStatus: 'Applied' },
   { id: 'LOG-003', policyChanged: 'Session Timeout changed', tab: 'Platform Config', prevValue: '60 min', newValue: '30 min', changedBy: 'adil_sayed (Super Admin)', date: 'Mar 18, 2025 09:00', reason: 'Security hardening', changeStatus: 'Applied' },
-  { id: 'LOG-004', policyChanged: 'DigiLocker Integration toggled', tab: 'Feature Toggles', prevValue: 'Disabled', newValue: 'Enabled', changedBy: 'adil_sayed (Super Admin)', date: 'Mar 15, 2025 16:45', reason: '', changeStatus: 'Applied' },
 ];
 
 // ── HELPERS ─────────────────────────────────────────────────────
@@ -79,7 +76,7 @@ const statusBadge = (status) => {
 };
 
 const categoryBadge = (cat) => {
-  const colors = { Operational: '#3b82f6', Financial: '#eab308', Notifications: '#8b5cf6', Security: '#ef4444', SLA: '#10b981', Integration: '#3b82f6', Module: '#10b981', UI: '#8b5cf6', Experimental: '#f97316' };
+  const colors = { Operational: '#3b82f6', Financial: '#eab308', Notifications: '#8b5cf6', Security: '#ef4444', SLA: '#10b981', Module: '#10b981', UI: '#8b5cf6', Experimental: '#f97316' };
   const c = colors[cat] || '#6b7280';
   return <span style={{ fontSize: '10px', fontWeight: '600', padding: '2px 6px', borderRadius: '4px', backgroundColor: `${c}15`, color: c, border: `1px solid ${c}30` }}>{cat}</span>;
 };
@@ -485,7 +482,7 @@ const AdminPoliciesView = ({ userRole = 'Super Admin' }) => {
               <tr key={l.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
                 <td style={tdMuted}>{l.id}</td>
                 <td style={{ ...tdStyle, fontWeight: '500' }}>{l.policyChanged}</td>
-                <td style={tdStyle}>{categoryBadge(l.tab === 'Commission' ? 'Financial' : l.tab === 'Platform Config' ? 'Security' : l.tab === 'Feature Toggles' ? 'Integration' : 'Operational')}<span style={{ marginLeft: '6px', fontSize: '12px' }}>{l.tab}</span></td>
+                <td style={tdStyle}>{categoryBadge(l.tab === 'Commission' ? 'Financial' : l.tab === 'Platform Config' ? 'Security' : l.tab === 'Feature Toggles' ? 'Operational' : 'Operational')}<span style={{ marginLeft: '6px', fontSize: '12px' }}>{l.tab}</span></td>
                 <td style={tdStyle}><span style={{ backgroundColor: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)', padding: '2px 6px', borderRadius: '4px', fontSize: '11px' }}>{l.prevValue}</span></td>
                 <td style={tdStyle}><span style={{ backgroundColor: 'var(--semantic-success-bg)', color: 'var(--semantic-success-text)', padding: '2px 6px', borderRadius: '4px', fontSize: '11px' }}>{l.newValue}</span></td>
                 <td style={tdMuted}>{l.changedBy}</td>

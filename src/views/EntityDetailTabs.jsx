@@ -10,6 +10,7 @@ import * as rewardService from '../services/rewardService';
 
 import UserPanel from '../components/UserPanel';
 import ConfirmationModal from '../components/ConfirmationModal';
+import TripTemplatePanel from '../components/TripTemplatePanel';
 
 /* ===== STATUS BADGE ===== */
 const STATUS_STYLES = {
@@ -494,27 +495,64 @@ const FinanceTab = ({ d, roles }) => {
 
 /* ===== TAB: TRIP TEMPLATES ===== */
 const TripTemplatesTab = ({ d, roles }) => {
+  const [templates, setTemplates] = useState(mockTemplates);
   const [page, setPage] = useState(1);
-  const totalPages = Math.max(1, Math.ceil(mockTemplates.length / PER_PAGE));
-  const paginated = mockTemplates.slice((page-1)*PER_PAGE, page*PER_PAGE);
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const [templateToEdit, setTemplateToEdit] = useState(null);
+
+  const totalPages = Math.max(1, Math.ceil(templates.length / PER_PAGE));
+  const paginated = templates.slice((page-1)*PER_PAGE, page*PER_PAGE);
+
+  const handleSaveTemplate = (templateData) => {
+    if (templateToEdit) {
+      setTemplates(templates.map(t => t.id === templateToEdit.id ? { ...t, ...templateData } : t));
+    } else {
+      const newTemplate = { ...templateData, id: Date.now() };
+      setTemplates([newTemplate, ...templates]);
+    }
+  };
+
   return (
     <>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'16px 28px', borderBottom:'1px solid var(--border-light)', flexWrap:'wrap', gap:'12px' }}>
-        <span style={{ fontSize:'13px', color:'var(--text-muted)' }}>{mockTemplates.length} template{mockTemplates.length!==1?'s':''} saved</span>
-        {roles.isAdminOrAbove && <button style={{ display:'flex', alignItems:'center', gap:'6px', padding:'8px 18px', borderRadius:'8px', backgroundColor:'var(--primary-blue)', color:'white', fontSize:'12px', fontWeight:'600', border:'none', cursor:'pointer', transition:'all 0.15s' }}><Plus size={14}/> Add Template</button>}
+        <span style={{ fontSize:'13px', color:'var(--text-muted)' }}>{templates.length} template{templates.length!==1?'s':''} saved</span>
+        {roles.isAdminOrAbove && (
+          <button 
+            onClick={() => { setTemplateToEdit(null); setIsPanelOpen(true); }}
+            style={{ display:'flex', alignItems:'center', gap:'6px', padding:'8px 18px', borderRadius:'8px', backgroundColor:'var(--primary-blue)', color:'white', fontSize:'12px', fontWeight:'600', border:'none', cursor:'pointer', transition:'all 0.15s' }}
+          >
+            <Plus size={14}/> Add Template
+          </button>
+        )}
       </div>
       <div style={{ overflowX:'auto', WebkitOverflowScrolling: 'touch' }}>
         <table style={{ width:'100%', borderCollapse:'collapse', minWidth:'900px' }}>
           <thead><tr><Th>Template Name</Th><Th>Route</Th><Th>Vehicle Type</Th><Th>Cargo Type</Th><Th>Est. Cost</Th><Th>Created</Th><Th>Actions</Th></tr></thead>
-          <tbody>{paginated.map(t => (
-            <tr key={t.id} style={{ transition:'background 0.1s' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>
-              <Td style={{fontWeight:'600',color:'var(--primary-blue)'}}>{t.name}</Td><Td>{t.route}</Td><Td>{t.vehicleType}</Td><Td>{t.cargoType}</Td><Td style={{fontWeight:'600'}}>{t.estimatedCost}</Td><Td>{t.createdDate}</Td>
-              <Td><div style={{display:'flex',gap:'6px'}}><SmallBtn icon={<Edit3 size={12}/>} label="Edit"/><SmallBtn icon={<Trash2 size={12}/>} label="Delete" danger/></div></Td>
-            </tr>
-          ))}</tbody>
+          <tbody>
+            {templates.length === 0 ? (
+              <tr><td colSpan="7" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>No trip templates configured.</td></tr>
+            ) : paginated.map(t => (
+              <tr key={t.id} style={{ transition:'background 0.1s' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>
+                <Td style={{fontWeight:'600',color:'var(--primary-blue)'}}>{t.name}</Td><Td>{t.route}</Td><Td>{t.vehicleType}</Td><Td>{t.cargoType}</Td><Td style={{fontWeight:'600'}}>{t.estimatedCost}</Td><Td>{t.createdDate}</Td>
+                <Td>
+                  <div style={{display:'flex',gap:'6px'}}>
+                    <SmallBtn icon={<Edit3 size={12}/>} label="Edit" onClick={() => { setTemplateToEdit(t); setIsPanelOpen(true); }}/>
+                    <SmallBtn icon={<Trash2 size={12}/>} label="Delete" danger onClick={() => setTemplates(templates.filter(item => item.id !== t.id))}/>
+                  </div>
+                </Td>
+              </tr>
+            ))}
+          </tbody>
         </table>
       </div>
-      <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} totalItems={mockTemplates.length}/>
+      <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} totalItems={templates.length}/>
+      
+      <TripTemplatePanel 
+        isOpen={isPanelOpen}
+        onClose={() => setIsPanelOpen(false)}
+        onSave={handleSaveTemplate}
+        templateToEdit={templateToEdit}
+      />
     </>
   );
 };

@@ -84,7 +84,6 @@ const EXPORT_MODULES = {
       { value: 'exception_audit', label: 'Trip Override / Exception Audit Log' },
       { value: 'profile_audit', label: 'Profile / Data Change Audit Log' },
       { value: 'notification_audit', label: 'Notification Delivery Log' },
-      { value: 'api_audit', label: 'API Integration Log' },
       { value: 'config_audit', label: 'Feature Flag / Config Change Log' }
     ] 
   }
@@ -158,7 +157,7 @@ const ExportsView = ({ userRole }) => {
           backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', color: 'var(--text-main)',
           fontSize: '13px', fontWeight: '600', cursor: 'pointer'
         }}>
-          <Settings2 size={16} /> API Integration settings
+          <Settings2 size={16} /> API System settings
         </button>
       </div>
 

@@ -18,7 +18,8 @@ export const getTransporters = async () => {
     totalTrips: t.total_trips || 0,
     fleetSize: t.fleet_size || 0,
     kycStatus: t.kyc_status || 'Pending',
-    createdDate: new Date(t.created_at),
-    lastActiveOn: new Date(t.last_active_at)
+    createdDate: t.created_at ? new Date(t.created_at) : new Date(),
+    lastActiveOn: t.last_active_at ? new Date(t.last_active_at) : new Date(),
+    type: 'Logistics Partner'
   }));
 };

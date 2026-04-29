@@ -261,7 +261,7 @@ const CompanyListingPage = ({ onOpenCompany, userRole = 'superadmin' }) => {
             resultCount={filteredCompanies.length}
             searchQuery={searchQuery}
             onSearchChange={(q) => { setSearchQuery(q); setCurrentPage(1); }}
-            searchPlaceholder="Search by name, contact, or phone…"
+            searchPlaceholder="Search by name, contact number, or contact person…"
           >
             {/* Date Range Picker */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -317,7 +317,7 @@ const CompanyListingPage = ({ onOpenCompany, userRole = 'superadmin' }) => {
           <StandardThead>
             <tr>
               <SortableHeader label="Business Name" field="businessName" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
-              <StandardTh>Contact Phone</StandardTh>
+              <StandardTh>Contact Number</StandardTh>
               <StandardTh>Contact Person</StandardTh>
               <SortableHeader label="Total Trips" field="trips" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
               <SortableHeader label="Avg Rating" field="rating" sortField={sortField} sortDir={sortDir} onSort={handleSort} />

@@ -1,3 +1,4 @@
+import React, { useState } from 'react';
 import { CheckCircle2, Ban, Trash2, Download, Bell, XCircle, ArrowLeft, Lock, Mail, Eye, EyeOff } from 'lucide-react';
 import { renderTransporterTabContent } from './TransporterDetailTabs';
 

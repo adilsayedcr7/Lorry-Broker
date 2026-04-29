@@ -184,7 +184,7 @@ const DriverListingPage = ({ onOpenDriver, onOpenTransporter }) => {
       </div>
 
       <ListingTableLayout
-        filters={<TopFilterBar resultCount={filteredDrivers.length} searchQuery={searchQuery} onSearchChange={q => { setSearchQuery(q); setCurrentPage(1); }} searchPlaceholder="Search by name or mobile...">
+        filters={<TopFilterBar resultCount={filteredDrivers.length} searchQuery={searchQuery} onSearchChange={q => { setSearchQuery(q); setCurrentPage(1); }} searchPlaceholder="Search by name, contact number, or associated transporter...">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <DatePicker value={dateFrom} onChange={v => { setDateFrom(v); setCurrentPage(1); }} placeholder="Start Date" />
             <span style={{ fontSize: '14px', color: 'var(--text-muted)', fontWeight: '500', padding: '0 4px' }}>to</span>
@@ -208,7 +208,7 @@ const DriverListingPage = ({ onOpenDriver, onOpenTransporter }) => {
         ) : (
           <StandardTable><StandardThead><tr>
           <SortableHeader label="Driver Name" field="name" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
-          <StandardTh>Registered Number</StandardTh>
+          <StandardTh>Contact Number</StandardTh>
           <StandardTh>Associated Transporter</StandardTh>
           <SortableHeader label="Total Trips" field="trips" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
           <SortableHeader label="Avg Rating" field="rating" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
@@ -225,19 +225,21 @@ const DriverListingPage = ({ onOpenDriver, onOpenTransporter }) => {
                 <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '600' }}>{d.name}</span></StandardTd>
                 <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)' }}>{d.phone}</span></StandardTd>
                 <StandardTd>
-                  <button 
-                    onClick={(e) => { 
-                      e.stopPropagation(); 
-                      onOpenTransporter && onOpenTransporter({ id: d.transporterId, name: d.transporter, type: 'Logistics Partner' }); 
-                    }}
-                    style={{ 
-                      background: 'none', border: 'none', padding: 0, 
-                      color: 'var(--primary-blue)', fontWeight: '600', cursor: 'pointer',
-                      fontSize: 'var(--body-md)', textDecoration: 'underline'
-                    }}
-                  >
-                    {d.transporter}
-                  </button>
+                  {d.transporter && (
+                    <button 
+                      onClick={(e) => { 
+                        e.stopPropagation(); 
+                        onOpenTransporter && onOpenTransporter({ id: d.transporter_id, name: d.transporter, type: 'Logistics Partner' }); 
+                      }}
+                      style={{ 
+                        background: 'none', border: 'none', padding: 0, 
+                        color: 'var(--primary-blue)', fontWeight: '600', cursor: 'pointer',
+                        fontSize: 'var(--body-md)', textDecoration: 'underline'
+                      }}
+                    >
+                      {d.transporter}
+                    </button>
+                  )}
                 </StandardTd>
                 <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '600' }}>{d.totalTrips}</span></StandardTd>
                 <StandardTd><div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><Star size={13} color="#F59E0B" fill="#F59E0B" /><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '500' }}>{d.rating}</span></div></StandardTd>

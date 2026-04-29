@@ -88,11 +88,10 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
       return true;
     });
     if (sortField === 'name') result = [...result].sort((a, b) => sortDir === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name));
-    else if (sortField === 'status') {
-      const order = { Active: 0, Pending: 1, Inactive: 2, Suspended: 3, Blocked: 4 };
-      result = [...result].sort((a, b) => sortDir === 'asc' ? order[a.status] - order[b.status] : order[b.status] - order[a.status]);
-    } else if (sortField === 'trips') result = [...result].sort((a, b) => sortDir === 'asc' ? a.totalTrips - b.totalTrips : b.totalTrips - a.totalTrips);
+    else if (sortField === 'trips') result = [...result].sort((a, b) => sortDir === 'asc' ? a.totalTrips - b.totalTrips : b.totalTrips - a.totalTrips);
     else if (sortField === 'fleet') result = [...result].sort((a, b) => sortDir === 'asc' ? a.fleetSize - b.fleetSize : b.fleetSize - a.fleetSize);
+    else if (sortField === 'date') result = [...result].sort((a, b) => sortDir === 'asc' ? a.createdDate - b.createdDate : b.createdDate - a.createdDate);
+    else if (sortField === 'lastActive') result = [...result].sort((a, b) => sortDir === 'asc' ? a.lastActiveOn - b.lastActiveOn : b.lastActiveOn - a.lastActiveOn);
     return result;
   }, [transporters, searchQuery, dateFrom, dateTo, kycFilter, statusFilter, fleetFilter, quickTab, sortField, sortDir]);
 
@@ -223,7 +222,7 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
       {/* Main Content */}
       <ListingTableLayout
         filters={
-          <TopFilterBar resultCount={filteredTransporters.length} searchQuery={searchQuery} onSearchChange={q => { setSearchQuery(q); setCurrentPage(1); }} searchPlaceholder="Search by name, phone, or contact person...">
+          <TopFilterBar resultCount={filteredTransporters.length} searchQuery={searchQuery} onSearchChange={q => { setSearchQuery(q); setCurrentPage(1); }} searchPlaceholder="Search by name, contact number, or contact person...">
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <DatePicker value={dateFrom} onChange={v => { setDateFrom(v); setCurrentPage(1); }} placeholder="Start Date" />
               <span style={{ fontSize: '14px', color: 'var(--text-muted)', fontWeight: '500', padding: '0 4px' }}>to</span>
@@ -255,22 +254,22 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
           <StandardThead>
             <tr>
               <SortableHeader label="Business Name" field="name" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
-              <StandardTh>Phone Number</StandardTh>
+              <StandardTh>Contact Number</StandardTh>
               <StandardTh>Contact Person</StandardTh>
               <SortableHeader label="Total Trips" field="trips" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
               <SortableHeader label="Fleet Size" field="fleet" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
               <StandardTh>Avg Rating</StandardTh>
               <StandardTh>KYC Status</StandardTh>
-              <SortableHeader label="Status" field="status" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
+              <SortableHeader label="Created Date" field="date" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
+              <SortableHeader label="Last Active" field="lastActive" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
               <StandardTh><span /></StandardTh>
             </tr>
           </StandardThead>
           <tbody>
             {paginatedTransporters.length === 0 ? (
-              <tr><td colSpan={9} style={{ padding: '60px 24px', textAlign: 'center' }}><p style={{ fontSize: 'var(--heading-md)', color: 'var(--text-lighter)', fontWeight: '500' }}>No transporters found</p></td></tr>
+              <tr><td colSpan={10} style={{ padding: '60px 24px', textAlign: 'center' }}><p style={{ fontSize: 'var(--heading-md)', color: 'var(--text-lighter)', fontWeight: '500' }}>No transporters found</p></td></tr>
             ) : (
               paginatedTransporters.map(t => {
-                const kyc = KYC_BADGE_STYLES[t.kycStatus];
                 return (
                   <StandardTr key={t.id} onClick={() => onOpenTransporter(t)}>
                     <StandardTd><span style={{ fontSize: 'var(--body-md)', color: 'var(--text-main)', fontWeight: '500' }}>{t.name}</span></StandardTd>
@@ -294,10 +293,14 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
                       </span>
                     </StandardTd>
                     <StandardTd>
-                      <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        <span style={{ fontSize: '12px', color: 'var(--text-main)', fontWeight: '500' }}>{t.status}</span>
-                        <span style={{ fontSize: '10px', color: 'var(--text-lighter)' }}>Active: {t.lastActiveOn.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}</span>
-                      </div>
+                      <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>
+                        {t.createdDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                      </span>
+                    </StandardTd>
+                    <StandardTd>
+                      <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>
+                        {t.lastActiveOn.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                      </span>
                     </StandardTd>
                     <StandardTd>
                       <div className="row-actions" style={{ display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'flex-end' }}>

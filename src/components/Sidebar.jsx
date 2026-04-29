@@ -41,7 +41,7 @@ const Sidebar = ({ userRole = 'admin', activePage }) => {
       analytics: ['analytics', 'reports', 'exports'],
       admin: ['roles', 'audit', 'policies'],
       invoices: ['invoices-list', 'gst-reconciliation'],
-      system: ['integrations', 'system-notifications', 'system-data']
+      system: ['system-notifications', 'system-data']
     };
     for (const [parent, children] of Object.entries(parentMap)) {
       if (
@@ -119,9 +119,8 @@ const Sidebar = ({ userRole = 'admin', activePage }) => {
         { id: 'policies', path: '/admin/policies', label: 'Policy Management' }
       ]
     },
-    { icon: <Monitor {...iconProps} />, id: 'system', label: 'System & Integrations', hasChild: true,
+    { icon: <Monitor {...iconProps} />, id: 'system', label: 'System Management', hasChild: true,
       children: [
-        { id: 'integrations', path: '/admin/integrations', label: 'Integrations' },
         { id: 'system-notifications', path: '/admin/system-notifications', label: 'Notifications' },
         { id: 'system-data', path: '/admin/system-data', label: 'Data Management' }
       ]
