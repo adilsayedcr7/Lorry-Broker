@@ -144,6 +144,7 @@ const Sidebar = ({ userRole = 'admin', activePage }) => {
   // User nav items (company / transporter)
   const userNavItems = [
     { icon: <LayoutGrid {...iconProps} />, id: 'dashboard', path: '/user/dashboard', label: 'Dashboard' },
+    { icon: <Truck {...iconProps} />, id: 'userLoads', path: '/user/loads', label: userRole === 'company' ? 'My Posted Loads' : 'Find Loads' },
     { icon: <Ticket {...iconProps} />, id: 'userTickets', path: '/user/tickets', label: 'My Tickets' },
     { icon: <PlusCircle {...iconProps} />, id: 'raiseTicket', path: '/user/raise-ticket', label: 'Raise a Request' },
     { icon: <Users {...iconProps} />, id: 'userRoles', path: '/user/users-roles', label: 'Users & Roles' },

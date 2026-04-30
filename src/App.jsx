@@ -64,6 +64,7 @@ const DashboardListingPage = React.lazy(() => import('./views/DashboardListingPa
 const TermsOfServicePage = React.lazy(() => import('./views/TermsOfServicePage'));
 const PrivacyPolicyPage = React.lazy(() => import('./views/PrivacyPolicyPage'));
 const UserUsersRolesView = React.lazy(() => import('./views/UserUsersRolesView'));
+const UserLoadManagement = React.lazy(() => import('./views/UserLoadManagement'));
 
 // --- HELPERS ---
 const ProtectedRoute = ({ isAllowed, redirectPath = '/admin/login', children }) => {
@@ -232,6 +233,7 @@ function App() {
     
     // User Portal
     if (path.includes('/user/dashboard')) return 'dashboard';
+    if (path.includes('/user/loads')) return 'userLoads';
     if (path.includes('/user/tickets')) return 'userTickets';
     if (path.includes('/user/users-roles')) return 'userRoles';
     if (path.includes('/user/settings')) return 'settings';
@@ -370,6 +372,7 @@ function App() {
                 <Route path="tickets" element={<UserTicketListingPage onOpenTicket={handleOpenUserTicket} />} />
                 <Route path="tickets/detail" element={<UserTicketDetailView onBack={() => navigate('/user/tickets')} />} />
                 <Route path="raise-ticket" element={<RaiseTicketForm onBack={() => navigate('/user/tickets')} />} />
+                <Route path="loads" element={<UserLoadManagement userRole={userRole} />} />
                 <Route path="kyc" element={<UserKycFlowView onComplete={() => navigate('/user/dashboard')} />} />
                 <Route path="users-roles" element={<UserUsersRolesView />} />
                 <Route path="settings" element={<SettingsView userRole={userRole} />} />
