@@ -10,10 +10,9 @@ const MOCK_CATEGORIES = [
   { id: 'rbac', label: 'Role Permissions (RBAC)', icon: <Lock size={16} /> },
 ];
 
-const INITIAL_USERS = [
-  { id: 'USR-201', name: 'Kabir Singh', email: 'kabir@alphalogistics.com', internalRole: 'Dispatcher', status: 'Active', lastLogin: '2h ago' },
-  { id: 'USR-202', name: 'Anita Patel', email: 'anita@alphalogistics.com', internalRole: 'Accountant', status: 'Active', lastLogin: '1d ago' },
-];
+// Staff data — populated from backend. Empty for fresh accounts.
+const INITIAL_USERS = [];
+
 
 const PREDEFINED_TEMPLATES = [
   { templateId: 't1', role: 'Dispatcher', description: 'Can view trips, assign drivers, and monitor locations.', permissions: ['Manage Trips', 'Assign Drivers', 'View Telematics', 'View Support Tickets'] },
@@ -82,6 +81,15 @@ const UserUsersRolesView = ({ userRole }) => {
                 </td>
               </tr>
             ))}
+            {usersList.length === 0 && (
+              <tr>
+                <td colSpan={5} style={{ padding: '60px 20px', textAlign: 'center' }}>
+                  <Users size={40} color="var(--border-dark)" style={{ marginBottom: '12px' }} />
+                  <p style={{ fontSize: '15px', fontWeight: '600', color: 'var(--text-lighter)', marginBottom: '4px' }}>No team members yet</p>
+                  <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Invite users to your workspace to get started</p>
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>

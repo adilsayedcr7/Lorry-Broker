@@ -3,18 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { ListingTableLayout, StandardTable, StandardThead, StandardTh, StandardTr, StandardTd } from '../components/StandardTableLayout';
 import { Ticket, Search, Filter, PlusCircle, Clock, CheckCircle, XCircle, AlertCircle, ChevronRight, Calendar } from 'lucide-react';
 
-// Mock tickets raised by the user
-const MOCK_USER_TICKETS = [
-  { id: 'KYC-ONB-001', type: 'Account', subject: 'Company KYC Onboarding', status: 'in_progress', priority: 'High', date: 'Mar 15, 2026', lastUpdate: '1 hour ago' },
-  { id: 'INC0000045', type: 'Support', subject: 'Unable to upload vehicle documents', status: 'pending', priority: 'High', date: 'Mar 24, 2026', lastUpdate: '2 hours ago' },
-  { id: 'DIS0000012', type: 'Dispute', subject: 'Payment discrepancy for trip #TR-4521', status: 'in_progress', priority: 'High', date: 'Mar 22, 2026', lastUpdate: '1 day ago' },
-  { id: 'REF0000008', type: 'Refund', subject: 'Overcharged for platform fee', status: 'completed', priority: 'Medium', date: 'Mar 18, 2026', lastUpdate: '5 days ago' },
-  { id: 'INC0000031', type: 'Support', subject: 'GPS tracking not working on trip', status: 'pending', priority: 'Medium', date: 'Mar 20, 2026', lastUpdate: '3 days ago' },
-  { id: 'INC0000022', type: 'Support', subject: 'Need to update company GSTIN details', status: 'completed', priority: 'Low', date: 'Mar 10, 2026', lastUpdate: '2 weeks ago' },
-  { id: 'DIS0000005', type: 'Dispute', subject: 'Goods damaged during transit – claim filed', status: 'rejected', priority: 'High', date: 'Mar 5, 2026', lastUpdate: '3 weeks ago' },
-  { id: 'REF0000003', type: 'Refund', subject: 'Duplicate payment for trip #TR-3812', status: 'completed', priority: 'Medium', date: 'Feb 28, 2026', lastUpdate: '3 weeks ago' },
-  { id: 'INC0000015', type: 'Support', subject: 'Driver app crashing on Android', status: 'in_progress', priority: 'High', date: 'Mar 23, 2026', lastUpdate: '12 hours ago' },
-];
+// Tickets data — populated from backend. Empty for fresh accounts.
+const MOCK_USER_TICKETS = [];
+
 
 const STATUS_CONFIG = {
   pending: { label: 'Pending', color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)', icon: Clock },

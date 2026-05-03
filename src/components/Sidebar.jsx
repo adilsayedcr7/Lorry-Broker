@@ -9,7 +9,7 @@ import {
 
 import logoIcon from '../assets/logo-icon.png';
 
-const Sidebar = ({ userRole = 'admin', activePage }) => {
+const Sidebar = ({ userRole = 'admin', activePage, isKycPending }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [isExpanded, setIsExpanded] = useState(window.innerWidth >= 1024);
@@ -57,8 +57,24 @@ const Sidebar = ({ userRole = 'admin', activePage }) => {
   }, [location.pathname, activePage, root]);
 
   const iconProps = { size: 20 };
-  
-  // Admin nav items mapping
+
+  // User nav items (company / transporter)
+  const ALL_USER_ITEMS = [
+    { icon: <LayoutGrid {...iconProps} />, id: 'dashboard', path: '/user/dashboard', label: 'Dashboard' },
+    { icon: <Truck {...iconProps} />, id: 'userLoads', path: '/user/loads', label: userRole === 'company' ? 'My Posted Loads' : 'Find Loads' },
+    { icon: <Ticket {...iconProps} />, id: 'userTickets', path: '/user/tickets', label: 'My Tickets' },
+    { icon: <PlusCircle {...iconProps} />, id: 'raiseTicket', path: '/user/raise-ticket', label: 'Raise a Request' },
+    { icon: <Users {...iconProps} />, id: 'userRoles', path: '/user/users-roles', label: 'Users & Roles' },
+    { icon: <Settings {...iconProps} />, id: 'settings', path: '/user/settings', label: 'Settings' },
+  ];
+
+  // When KYC is pending, only show Dashboard and Settings
+  const userNavItems = isKycPending
+    ? ALL_USER_ITEMS.filter(item => item.id === 'dashboard' || item.id === 'settings')
+    : ALL_USER_ITEMS;
+
+  const navItems = isAdminRole ? adminNavItems : userNavItems;
+
   const ALL_ADMIN_ITEMS = [
     { icon: <LayoutGrid {...iconProps} />, id: 'dashboard', path: '/admin/dashboard', label: 'Dashboard' },
     { icon: <Building2 {...iconProps} />, id: 'entity', label: 'Entity Management', hasChild: true,
@@ -141,17 +157,6 @@ const Sidebar = ({ userRole = 'admin', activePage }) => {
     adminNavItems = ALL_ADMIN_ITEMS.filter(i => !['wallets', 'risk-monitoring', 'analytics', 'invoices', 'admin', 'system'].includes(i.id));
   }
 
-  // User nav items (company / transporter)
-  const userNavItems = [
-    { icon: <LayoutGrid {...iconProps} />, id: 'dashboard', path: '/user/dashboard', label: 'Dashboard' },
-    { icon: <Truck {...iconProps} />, id: 'userLoads', path: '/user/loads', label: userRole === 'company' ? 'My Posted Loads' : 'Find Loads' },
-    { icon: <Ticket {...iconProps} />, id: 'userTickets', path: '/user/tickets', label: 'My Tickets' },
-    { icon: <PlusCircle {...iconProps} />, id: 'raiseTicket', path: '/user/raise-ticket', label: 'Raise a Request' },
-    { icon: <Users {...iconProps} />, id: 'userRoles', path: '/user/users-roles', label: 'Users & Roles' },
-    { icon: <Settings {...iconProps} />, id: 'settings', path: '/user/settings', label: 'Settings' },
-  ];
-
-  const navItems = isAdminRole ? adminNavItems : userNavItems;
 
   const handleItemClick = (item) => {
     if (item.hasChild) {

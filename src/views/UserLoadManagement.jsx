@@ -3,13 +3,9 @@ import { Package, Truck, Navigation, Search, Filter, Plus, Edit3, Copy, Trash2, 
 import PostLoadPanel from '../components/PostLoadPanel';
 import AssignDriverModal from '../components/AssignDriverModal';
 
-// Mock Data
-const INITIAL_LOADS = [
-  { id: 'LOD-10442', origin: 'Mumbai', destination: 'Delhi', weight: '4', containerType: 'Open', containerSize: '20', pricingStrategy: 'best_price', status: 'Active', price: 35000, date: '12 Apr 2026' },
-  { id: 'LOD-10445', origin: 'Pune', destination: 'Bangalore', weight: '12', containerType: 'Closed', containerSize: '40', pricingStrategy: 'quick', status: 'Active', price: 58000, date: '14 Apr 2026' },
-  { id: 'LOD-10488', origin: 'Chennai', destination: 'Kochi', weight: '2', containerType: 'Open', containerSize: '20', pricingStrategy: 'best_price', status: 'Draft', price: 18000, date: '15 Apr 2026' },
-  { id: 'LOD-10491', origin: 'Delhi', destination: 'Mumbai', weight: '8', containerType: 'Trailer', containerSize: '40', pricingStrategy: 'quick', status: 'Completed', price: 72000, date: '01 Apr 2026' }
-];
+// Load data — populated from backend. Empty for fresh accounts.
+const INITIAL_LOADS = [];
+
 
 // Define transporter capability for mock filtering
 const TRANSPORTER_CAPABILITY = {

@@ -133,7 +133,7 @@ function App() {
     localStorage.setItem('isAuthenticated', 'true');
     localStorage.setItem('userRole', role);
     localStorage.setItem('isKycPending', 'true');
-    navigate(`/user/kyc?role=${role}`);
+    navigate('/user/dashboard');
   };
 
   const handleLogout = () => {
@@ -363,17 +363,23 @@ function App() {
           </ProtectedRoute>
         } />
 
+        {/* User Portal — KYC (full-screen, NO sidebar/navbar) */}
+        <Route path="/user/kyc" element={
+          <ProtectedRoute isAllowed={isAuthenticated && !isAdminRole}>
+            <UserKycFlowView onComplete={() => { setIsKycPending(false); localStorage.removeItem('isKycPending'); navigate('/user/dashboard'); }} />
+          </ProtectedRoute>
+        } />
+
         {/* User Portal */}
         <Route path="/user/*" element={
           <ProtectedRoute isAllowed={isAuthenticated && !isAdminRole}>
-            <Layout activePage={getSidebarActive()} onNavigate={(p) => navigate(`/user/${p}`)} onLogout={handleLogout} userRole={userRole} isDarkMode={isDarkMode} toggleTheme={toggleTheme}>
+            <Layout activePage={getSidebarActive()} onNavigate={(p) => navigate(`/user/${p}`)} onLogout={handleLogout} userRole={userRole} isDarkMode={isDarkMode} toggleTheme={toggleTheme} isKycPending={isKycPending}>
               <Routes>
-                <Route path="dashboard" element={<UserDashboard />} />
+                <Route path="dashboard" element={<UserDashboard userRole={userRole} isKycPending={isKycPending} />} />
                 <Route path="tickets" element={<UserTicketListingPage onOpenTicket={handleOpenUserTicket} />} />
                 <Route path="tickets/detail" element={<UserTicketDetailView onBack={() => navigate('/user/tickets')} />} />
                 <Route path="raise-ticket" element={<RaiseTicketForm onBack={() => navigate('/user/tickets')} />} />
                 <Route path="loads" element={<UserLoadManagement userRole={userRole} />} />
-                <Route path="kyc" element={<UserKycFlowView onComplete={() => navigate('/user/dashboard')} />} />
                 <Route path="users-roles" element={<UserUsersRolesView />} />
                 <Route path="settings" element={<SettingsView userRole={userRole} />} />
                 <Route path="*" element={<Navigate to="/user/dashboard" replace />} />
