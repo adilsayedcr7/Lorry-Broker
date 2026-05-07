@@ -73,8 +73,6 @@ const Sidebar = ({ userRole = 'admin', activePage, isKycPending }) => {
     ? ALL_USER_ITEMS.filter(item => item.id === 'dashboard' || item.id === 'settings')
     : ALL_USER_ITEMS;
 
-  const navItems = isAdminRole ? adminNavItems : userNavItems;
-
   const ALL_ADMIN_ITEMS = [
     { icon: <LayoutGrid {...iconProps} />, id: 'dashboard', path: '/admin/dashboard', label: 'Dashboard' },
     { icon: <Building2 {...iconProps} />, id: 'entity', label: 'Entity Management', hasChild: true,
@@ -157,6 +155,7 @@ const Sidebar = ({ userRole = 'admin', activePage, isKycPending }) => {
     adminNavItems = ALL_ADMIN_ITEMS.filter(i => !['wallets', 'risk-monitoring', 'analytics', 'invoices', 'admin', 'system'].includes(i.id));
   }
 
+  const navItems = isAdminRole ? adminNavItems : userNavItems;
 
   const handleItemClick = (item) => {
     if (item.hasChild) {
