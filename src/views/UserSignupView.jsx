@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Loader2, XCircle, Shield, Clock, Eye, EyeOff, Smartphone, ShieldCheck, CheckCircle2, ChevronLeft, Building2, Truck, Car, QrCode, ArrowRight, ArrowLeft, Upload, ImageIcon, Check, Layers } from 'lucide-react';
-import { LayoutStyle1, LayoutStyle3, LayoutStyle4, LayoutStyle5 } from '../components/ProfileLayoutStyles';
+import { LayoutStyle1 } from '../components/ProfileLayoutStyles';
 import logoIcon from '../assets/logo-icon.png';
 import loginHero1 from '../assets/login-hero-1.png';
 import indiaMap3d from '../assets/india-map.png';
@@ -14,7 +14,7 @@ const UserSignupView = ({ onSignup, onSwitchToLogin }) => {
   const [mobile, setMobile] = useState('');
   const [viewState, setViewState] = useState('default');
   const [hoveredCard, setHoveredCard] = useState(null);
-  const [layoutStyle, setLayoutStyle] = useState(1);
+
   
   // Carousel State
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -572,12 +572,6 @@ const UserSignupView = ({ onSignup, onSwitchToLogin }) => {
             slides, currentSlide, logoPreview, onLogoChange: handleLogoChange
           };
 
-          // Layouts 3, 4, 5 are full-viewport overlays — they render their own backgrounds
-          if (layoutStyle === 3) return <LayoutStyle3 {...layoutProps} />;
-          if (layoutStyle === 4) return <LayoutStyle4 {...layoutProps} />;
-          if (layoutStyle === 5) return <LayoutStyle5 {...layoutProps} />;
-          
-          // Layouts 1 renders inside the existing right panel
           return <LayoutStyle1 {...layoutProps} />;
         }
 
@@ -586,54 +580,7 @@ const UserSignupView = ({ onSignup, onSwitchToLogin }) => {
     }
   };
 
-  // For overlay layout styles (3, 4, 5) on step 5, render directly without the split-panel wrapper
-  if (step === 5 && layoutStyle >= 3) {
-    const layoutProps = {
-      profile, setProfile, showPassword, setShowPassword,
-      showConfirmPassword, setShowConfirmPassword,
-      viewState, role, handleSubmitProfile, setStep,
-      slides, currentSlide, logoPreview, onLogoChange: handleLogoChange
-    };
 
-    return (
-      <>
-        {layoutStyle === 3 && <LayoutStyle3 {...layoutProps} />}
-        {layoutStyle === 4 && <LayoutStyle4 {...layoutProps} />}
-        {layoutStyle === 5 && <LayoutStyle5 {...layoutProps} />}
-        
-        {/* Layout Switcher — glass pill for dark backgrounds */}
-        <button
-          onClick={() => setLayoutStyle(prev => {
-            const next = (prev % 5) + 1;
-            return next === 2 ? 3 : next;
-          })}
-          style={{
-            position: 'fixed', top: '24px', right: '24px', zIndex: 200,
-            display: 'flex', alignItems: 'center', gap: '8px',
-            padding: '10px 18px', borderRadius: '30px',
-            backgroundColor: 'rgba(255,255,255,0.12)', backdropFilter: 'blur(12px)',
-            border: '1px solid rgba(255,255,255,0.2)',
-            color: '#ffffff', fontSize: '12px', fontWeight: '600',
-            cursor: 'pointer', transition: 'all 0.2s',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
-          }}
-          onMouseOver={e => { e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.2)'; }}
-          onMouseOut={e => { e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.12)'; }}
-        >
-          <Layers size={14} />
-          Layout {layoutStyle} / 5
-        </button>
-
-        <style>
-          {`
-            @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-            .animate-spin { animation: spin 1s linear infinite; }
-            @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-          `}
-        </style>
-      </>
-    );
-  }
 
   return (
     <div style={{
@@ -647,30 +594,7 @@ const UserSignupView = ({ onSignup, onSwitchToLogin }) => {
       fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
     }}>
       
-      {/* Layout Switcher — solid pill for light backgrounds (only on step 5) */}
-      {step === 5 && (
-        <button
-          onClick={() => setLayoutStyle(prev => {
-            const next = (prev % 5) + 1;
-            return next === 2 ? 3 : next;
-          })}
-          style={{
-            position: 'fixed', top: '24px', right: '24px', zIndex: 200,
-            display: 'flex', alignItems: 'center', gap: '8px',
-            padding: '10px 18px', borderRadius: '30px',
-            backgroundColor: '#ffffff',
-            border: '1px solid #e5e7eb',
-            color: '#374151', fontSize: '12px', fontWeight: '600',
-            cursor: 'pointer', transition: 'all 0.2s',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.06)'
-          }}
-          onMouseOver={e => { e.currentTarget.style.borderColor = '#3b82f6'; e.currentTarget.style.boxShadow = '0 4px 12px rgba(59,130,246,0.15)'; }}
-          onMouseOut={e => { e.currentTarget.style.borderColor = '#e5e7eb'; e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.06)'; }}
-        >
-          <Layers size={14} />
-          Layout {layoutStyle} / 5
-        </button>
-      )}
+
 
       {/* Left Panel: Carousel (Shared across steps) */}
       <div className="login-left-panel" style={{

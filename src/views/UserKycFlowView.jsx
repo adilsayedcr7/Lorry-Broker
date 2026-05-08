@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { LayoutStyle1, LayoutStyle3, LayoutStyle4, LayoutStyle5 } from '../components/KycLayoutStyles';
+import { createPortal } from 'react-dom';
+import { LayoutStyle5 } from '../components/KycLayoutStyles';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 const UserKycFlowView = () => {
@@ -18,7 +19,7 @@ const UserKycFlowView = () => {
     const [step, setStep] = useState(0);
     
     // Layout switcher (for demo)
-    const [layoutStyle, setLayoutStyle] = useState(3);
+
     
     // Form data
     const [kycData, setKycData] = useState({
@@ -224,13 +225,7 @@ const UserKycFlowView = () => {
             reviewStep, completionStep
         };
 
-        switch (layoutStyle) {
-            case 1: return <LayoutStyle1 {...props} />;
-            case 3: return <LayoutStyle3 {...props} />;
-            case 4: return <LayoutStyle4 {...props} />;
-            case 5: return <LayoutStyle5 {...props} />;
-            default: return <LayoutStyle3 {...props} />;
-        }
+        return <LayoutStyle5 {...props} />;
     };
 
     return (
@@ -273,29 +268,7 @@ const UserKycFlowView = () => {
                 </div>, document.body
             )}
 
-            {/* Layout Style Switcher (Floating Admin Control) */}
-            <div style={{
-                position: 'fixed', bottom: '24px', left: '50%', transform: 'translateX(-50%)',
-                backgroundColor: 'rgba(17, 24, 39, 0.9)', backdropFilter: 'blur(8px)',
-                borderRadius: '50px', padding: '8px 16px', display: 'flex', gap: '8px', zIndex: 1000,
-                boxShadow: '0 10px 25px rgba(0,0,0,0.2)'
-            }}>
-                {[1, 3, 4, 5].map((num) => (
-                    <button
-                        key={num}
-                        onClick={() => setLayoutStyle(num)}
-                        style={{
-                            width: '40px', height: '40px', borderRadius: '50%', border: 'none',
-                            backgroundColor: layoutStyle === num ? '#3b82f6' : 'transparent',
-                            color: layoutStyle === num ? 'white' : '#9ca3af',
-                            fontWeight: '600', fontSize: '14px', cursor: 'pointer',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s',
-                        }}
-                    >
-                        {num}
-                    </button>
-                ))}
-            </div>
+
         </div>
     );
 };
