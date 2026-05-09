@@ -81,7 +81,7 @@ const CustomDropdown = ({ value, options, onChange, type }) => {
   );
 };
 
-const DatePicker = ({ value, onChange, placeholder = "dd/mm/yyyy", style = {} }) => {
+const DatePicker = ({ value, onChange, placeholder = "dd/mm/yyyy", style = {}, triggerStyle = {} }) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
 
@@ -265,7 +265,8 @@ const DatePicker = ({ value, onChange, placeholder = "dd/mm/yyyy", style = {} })
           padding: '8px 14px', borderRadius: '10px',
           border: isOpen ? '1px solid var(--primary-blue)' : '1px solid var(--border-medium)',
           backgroundColor: 'var(--card-bg)',
-          cursor: 'pointer', transition: 'all 0.2s', minWidth: '150px'
+          cursor: 'pointer', transition: 'all 0.2s', minWidth: '150px',
+          ...triggerStyle
         }}
         onMouseOver={(e) => { if (!isOpen) e.currentTarget.style.borderColor = 'var(--text-lighter)'; }}
         onMouseOut={(e) => { if (!isOpen) e.currentTarget.style.borderColor = 'var(--border-medium)'; }}

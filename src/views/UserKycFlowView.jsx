@@ -121,8 +121,8 @@ const UserKycFlowView = () => {
             setShowDigilockerModal(false);
             setVerificationMethod('digilocker');
             if (isTransporter) {
-                // DigiLocker → go to Vehicle Profile (step 6)
-                setStep(6);
+                // DigiLocker → go to Vehicle Pictures (step 9)
+                setStep(9);
             } else {
                 handleNext();
             }
