@@ -58,8 +58,9 @@ const EmptyWidget = ({ icon: Icon, message, submessage }) => (
 );
 
 
-const UserDashboard = ({ userRole, isKycPending }) => {
+const UserDashboard = ({ userRole, isKycPending, isVehiclePending }) => {
   const isCompany = userRole === 'company';
+  const isTransporter = userRole === 'transporter';
   const navigate = useNavigate();
 
   // --- COMPANY: Zero-state KPIs ---
@@ -154,94 +155,96 @@ const UserDashboard = ({ userRole, isKycPending }) => {
     </>
   );
 
-  // --- ONBOARDING (KYC Pending) ---
-  const ONBOARDING_STEPS = isCompany ? [
-    { label: 'Complete KYC', desc: 'Verify your identity and business documents', icon: ShieldCheck, active: true },
-    { label: 'Post Your First Load', desc: 'Create a shipment request with route and cargo details', icon: Package, active: false },
-    { label: 'Track Shipments', desc: 'Monitor your loads in real-time on the map', icon: Navigation, active: false },
-    { label: 'Manage Invoices', desc: 'View billing, download statements, and reconcile', icon: IndianRupee, active: false },
-  ] : [
-    { label: 'Complete KYC', desc: 'Verify your identity and fleet documents', icon: ShieldCheck, active: true },
-    { label: 'Add Your Fleet', desc: 'Register vehicles and assign drivers', icon: Truck, active: false },
-    { label: 'Find Loads', desc: 'Browse available loads matching your capability', icon: MapPin, active: false },
-    { label: 'Start Earning', desc: 'Accept loads, complete trips, and get paid', icon: TrendingUp, active: false },
-  ];
+  const isOnboardingPending = isKycPending || (isTransporter && isVehiclePending);
 
-  if (isKycPending) {
+  if (isOnboardingPending) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', height: '100%' }}>
-        {/* KYC Banner */}
-        <div style={{
-          backgroundColor: '#fffbeb', border: '1px solid #fef3c7', padding: '24px 32px',
-          borderRadius: '16px', display: 'flex', alignItems: 'center', gap: '20px',
-          boxShadow: '0 10px 15px -3px rgba(251, 191, 36, 0.1), 0 4px 6px -2px rgba(251, 191, 36, 0.05)',
-          animation: 'fadeIn 0.5s ease-out'
-        }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: '#fef3c7', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <AlertCircle size={24} color="#d97706" />
-          </div>
-          <div style={{ flex: 1 }}>
-            <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#92400e', margin: '0 0 6px', letterSpacing: '-0.3px' }}>Action Required: Complete KYC Verification</h3>
-            <p style={{ fontSize: '14px', color: '#b45309', margin: 0, lineHeight: '1.5', opacity: 0.9 }}>
-              To unlock full platform features including load booking and payouts, please complete your mandatory identity verification.
-            </p>
-          </div>
-          <button onClick={() => navigate(`/user/kyc?role=${isCompany ? 'company' : 'transporter'}`)} style={{ padding: '12px 24px', backgroundColor: '#d97706', color: 'white', border: 'none', borderRadius: '10px', fontSize: '14px', fontWeight: '700', cursor: 'pointer', boxShadow: '0 4px 12px rgba(217, 119, 6, 0.25)', transition: 'transform 0.2s', whiteSpace: 'nowrap' }} onMouseOver={e=>e.currentTarget.style.transform='translateY(-1px)'} onMouseOut={e=>e.currentTarget.style.transform='translateY(0)'}>
-            Verify Account
-          </button>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: '40px', height: '100%' }}>
+        <div style={{ textAlign: 'center', marginBottom: '32px' }}>
+          <h1 style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 8px', letterSpacing: '-0.5px' }}>
+            Login Successful
+          </h1>
+          <p style={{ fontSize: '15px', color: 'var(--text-muted)', margin: 0 }}>
+            {isCompany ? "Ready to find new transporters?" : "Ready to find new loads?"}
+          </p>
         </div>
 
-        {/* Welcome + Setup Steps */}
-        <div style={{
-          backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
-          border: '1px solid var(--border-medium)', boxShadow: 'var(--shadow-sm)',
-          padding: '40px', display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1
-        }}>
-          <div style={{ textAlign: 'center', maxWidth: '480px', marginBottom: '40px' }}>
-            <div style={{ width: '64px', height: '64px', borderRadius: '20px', backgroundColor: 'var(--primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
-              {isCompany ? <Package size={32} color="var(--primary-blue)" /> : <Truck size={32} color="var(--primary-blue)" />}
-            </div>
-            <h2 style={{ fontSize: '24px', fontWeight: '800', color: 'var(--text-main)', margin: '0 0 8px', letterSpacing: '-0.5px' }}>
-              Welcome to Ziptruck
-            </h2>
-            <p style={{ fontSize: '15px', color: 'var(--text-muted)', margin: 0, lineHeight: '1.6' }}>
-              {isCompany
-                ? "You're almost ready to start shipping. Complete these steps to unlock your dashboard."
-                : "You're almost ready to start earning. Complete these steps to unlock your dashboard."}
-            </p>
-          </div>
+        <div style={{ width: '100%', maxWidth: '480px' }}>
+          <div style={{ marginBottom: '24px' }}>
+             <h3 style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '16px' }}>
+                What's Next
+             </h3>
+             <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid var(--border-medium)', overflow: 'hidden', boxShadow: 'var(--shadow-sm)' }}>
+                
+                {/* Profile Created - Always Done */}
+                <div style={{ padding: '20px', display: 'flex', alignItems: 'center', gap: '16px', borderBottom: '1px solid var(--border-light)' }}>
+                   <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: 'var(--primary-blue)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                   </div>
+                   <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: '15px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '2px' }}>Profile Created</div>
+                      <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Account setup complete</div>
+                   </div>
+                   <div style={{ padding: '4px 10px', backgroundColor: '#dcfce7', color: '#166534', borderRadius: '20px', fontSize: '12px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                      Done
+                   </div>
+                </div>
 
-          <div style={{ width: '100%', maxWidth: '520px', display: 'flex', flexDirection: 'column', gap: '0' }}>
-            {ONBOARDING_STEPS.map((s, idx) => (
-              <div key={idx} style={{ display: 'flex', gap: '16px', position: 'relative' }}>
-                {idx < ONBOARDING_STEPS.length - 1 && (
-                  <div style={{ position: 'absolute', left: '19px', top: '40px', bottom: '-8px', width: '2px', backgroundColor: 'var(--border-light)' }} />
+                {/* Upload Documents (KYC) */}
+                <div style={{ padding: '20px', display: 'flex', alignItems: 'center', gap: '16px', borderBottom: isTransporter ? '1px solid var(--border-light)' : 'none' }}>
+                   <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: 'var(--primary-blue)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <FileText size={20} color="white" />
+                   </div>
+                   <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: '15px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '2px' }}>Upload Documents</div>
+                      <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{isCompany ? "Business Registration, PAN" : "Licence, RC, insurance"}</div>
+                   </div>
+                   {!isKycPending ? (
+                       <div style={{ padding: '4px 10px', backgroundColor: '#dcfce7', color: '#166534', borderRadius: '20px', fontSize: '12px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                          Done
+                       </div>
+                   ) : (
+                       <div style={{ padding: '4px 10px', backgroundColor: '#fef3c7', color: '#b45309', borderRadius: '20px', fontSize: '12px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          <Clock size={12} strokeWidth={2.5} />
+                          Pending
+                       </div>
+                   )}
+                </div>
+
+                {/* Add Vehicle (Transporter Only) */}
+                {isTransporter && (
+                    <div style={{ padding: '20px', display: 'flex', alignItems: 'center', gap: '16px' }}>
+                       <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: 'var(--primary-blue)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                          <Truck size={20} color="white" />
+                       </div>
+                       <div style={{ flex: 1 }}>
+                          <div style={{ fontSize: '15px', fontWeight: '600', color: 'var(--text-main)', marginBottom: '2px' }}>Add Vehicle</div>
+                          <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Register your lorry / truck</div>
+                       </div>
+                       {!isVehiclePending ? (
+                           <div style={{ padding: '4px 10px', backgroundColor: '#dcfce7', color: '#166534', borderRadius: '20px', fontSize: '12px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                              Done
+                           </div>
+                       ) : (
+                           <div style={{ padding: '4px 10px', backgroundColor: '#fef3c7', color: '#b45309', borderRadius: '20px', fontSize: '12px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                              <Clock size={12} strokeWidth={2.5} />
+                              Pending
+                           </div>
+                       )}
+                    </div>
                 )}
-                <div style={{
-                  width: '40px', height: '40px', borderRadius: '12px', flexShrink: 0,
-                  backgroundColor: s.active ? 'var(--primary-blue)' : 'var(--bg-color)',
-                  border: s.active ? 'none' : '1px solid var(--border-medium)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1
-                }}>
-                  <s.icon size={18} color={s.active ? 'white' : 'var(--text-lighter)'} />
-                </div>
-                <div style={{ flex: 1, paddingBottom: idx < ONBOARDING_STEPS.length - 1 ? '24px' : '0' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
-                    <span style={{ fontSize: '14px', fontWeight: '700', color: s.active ? 'var(--text-main)' : 'var(--text-lighter)' }}>{s.label}</span>
-                    {s.active && <span style={{ fontSize: '10px', fontWeight: '700', color: 'var(--primary-blue)', backgroundColor: 'var(--primary-light)', padding: '2px 8px', borderRadius: '20px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Next</span>}
-                  </div>
-                  <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{s.desc}</span>
-                </div>
-              </div>
-            ))}
+             </div>
           </div>
-
-          <button onClick={() => navigate(`/user/kyc?role=${isCompany ? 'company' : 'transporter'}`)} style={{
-            marginTop: '36px', padding: '14px 40px', backgroundColor: 'var(--primary-blue)', color: 'white',
-            border: 'none', borderRadius: '12px', fontSize: '15px', fontWeight: '700', cursor: 'pointer',
-            boxShadow: '0 4px 16px rgba(62, 99, 221, 0.3)', transition: 'transform 0.2s'
-          }} onMouseOver={e=>e.currentTarget.style.transform='translateY(-2px)'} onMouseOut={e=>e.currentTarget.style.transform='none'}>
-            Get Started — Verify Account
+          
+          <button 
+             onClick={() => navigate(isKycPending ? `/user/kyc?role=${userRole}` : '/user/add-vehicle')}
+             style={{ width: '100%', padding: '16px', backgroundColor: 'var(--primary-blue)', color: 'white', borderRadius: '30px', fontSize: '16px', fontWeight: '600', border: 'none', cursor: 'pointer', transition: 'opacity 0.2s', boxShadow: '0 4px 14px rgba(59, 130, 246, 0.4)' }}
+             onMouseOver={e=>e.currentTarget.style.opacity=0.9} onMouseOut={e=>e.currentTarget.style.opacity=1}
+          >
+             Continue
           </button>
         </div>
       </div>

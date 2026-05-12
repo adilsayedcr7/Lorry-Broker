@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Upload, ChevronDown, CheckCircle2, CloudUpload, ArrowLeft, ImageIcon, Shield, Clock, Loader2, Eye, FileText, X, Trash2 } from 'lucide-react';
 import infinityLogo from '../assets/logo-icon.png';
 import DatePicker from './DatePicker';
@@ -345,8 +346,10 @@ export const KycReviewSubmitStep = ({ onFinalSubmit }) => {
 );
 };
 
-export const KycCompletionStep = ({ method }) => {
-    const isPending = method === 'upload';
+export const KycCompletionStep = ({ method, message, onComplete }) => {
+    const navigate = useNavigate();
+    const isPending = method !== 'digilocker' && !message;
+    
     return (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', minHeight: '400px', textAlign: 'center', animation: 'fadeIn 0.4s ease-out' }}>
             <div style={{ position: 'relative', marginBottom: '32px' }}>
@@ -363,7 +366,11 @@ export const KycCompletionStep = ({ method }) => {
                    </div>
                 )}
             </div>
-            {isPending ? (
+            {message ? (
+                <p style={{ fontSize: '18px', color: '#4b5563', maxWidth: '400px', margin: '0 0 32px', lineHeight: '1.5' }}>
+                    {message}
+                </p>
+            ) : isPending ? (
                 <p style={{ fontSize: '18px', color: '#4b5563', maxWidth: '400px', margin: '0 0 32px', lineHeight: '1.5' }}>
                     Your account status is <strong style={{ color: '#111827' }}>Pending</strong> until Admin verifies your documents.
                 </p>
@@ -372,7 +379,7 @@ export const KycCompletionStep = ({ method }) => {
                     Your account has been securely <strong style={{ color: '#111827' }}>Verified</strong> through Digilocker.
                 </p>
             )}
-            <PrimaryButton onClick={() => window.location.href = '/'}>Go to Login</PrimaryButton>
+            <PrimaryButton onClick={() => onComplete ? onComplete() : navigate('/user/dashboard')}>Go to Dashboard</PrimaryButton>
         </div>
     );
 };
@@ -766,13 +773,10 @@ export const VehiclePictureUploadStep = ({ vehicleImages, handleVehicleImageUplo
 // --- LAYOUT STYLE 5 — Glassmorphism with Sidebar Nav ---
 
 // --- LAYOUT STYLE 5 — Glassmorphism with Sidebar Nav ---
-export const LayoutStyle5 = ({ 
+export const OnboardingLayout = ({ 
   step, setStep, handleNext, kycData, setKycData, 
   mfaCode, setMfaCode, handleMfaChange, handleMfaKeyDown, mfaInputsRef, countdown, setCountdown, viewState, startDigilockerVerification, uploadMode, setUploadMode, verificationMethod, handleUploadSubmit, onFinalSubmit,
-  role, vehicleData, setVehicleData, vehicleDocs, handleVehicleDocUpload, handleVehicleDocDelete,
-  vehicleDetails, setVehicleDetails, vehicleDocFiles, handleVehicleFileUpload, handleVehicleFileDelete,
-  vehicleImages, handleVehicleImageUpload, handleVehicleImageDelete,
-  reviewStep, completionStep
+  role, reviewStep, completionStep, onComplete
 }) => {
   const isTransporter = role === 'transporter';
   return (
@@ -812,24 +816,14 @@ export const LayoutStyle5 = ({
                            {step === 3 && 'Business Address'}
                            {step === 4 && 'Legal & Compliance'}
                            {step === 5 && (uploadMode ? 'Upload Documents' : 'Document Verification')}
-                           {step === 6 && isTransporter && 'Add Vehicle Profile'}
-                           {step === 7 && isTransporter && 'Enter Vehicle Details'}
-                           {step === 8 && isTransporter && 'Upload Vehicle Documents'}
-                           {step === 9 && isTransporter && 'Upload Vehicle Picture'}
-                           {step === (reviewStep || 6) && !isTransporter && 'Review & Submit'}
-                           {step === (reviewStep || 10) && isTransporter && 'Review & Submit'}
+                           {step === 6 && 'Review & Submit'}
                         </h2>
                         <p style={{ fontSize: '13px', color: '#6b7280', margin: 0 }}>
                            {step === 2 && 'Enter your Basic company information'}
                            {step === 3 && 'Enter your registered office address'}
                            {step === 4 && 'Enter your Business Legal Details'}
                            {step === 5 && (uploadMode ? 'Manually upload your business certificates.' : 'Choose a method to verify your business documents.')}
-                           {step === 6 && isTransporter && 'Enter the your Vehicle Details'}
-                           {step === 7 && isTransporter && 'Enter the your Vehicle Details'}
-                           {step === 8 && isTransporter && 'Upload documents of your Vehicle Details'}
-                           {step === 9 && isTransporter && 'Upload images of your Vehicle'}
-                           {step === (reviewStep || 6) && !isTransporter && 'Please review your application details before final submission.'}
-                           {step === (reviewStep || 10) && isTransporter && 'Please review your application details before final submission.'}
+                           {step === 6 && 'Please review your application details before final submission.'}
                         </p>
                      </div>
                   </div>
@@ -932,28 +926,8 @@ export const LayoutStyle5 = ({
               {step === 5 && uploadMode && (
                  <KycDocumentUploadStep handleNext={handleUploadSubmit} handleCancel={() => setUploadMode(false)} />
               )}
-              {/* Transporter Vehicle Steps */}
-              {step === 6 && isTransporter && (
-                <VehicleProfileStep
-                  vehicleData={vehicleData} setVehicleData={setVehicleData}
-                  vehicleDocs={vehicleDocs} handleVehicleDocUpload={handleVehicleDocUpload} handleVehicleDocDelete={handleVehicleDocDelete}
-                  onCreateProfile={handleNext} onBack={() => setStep(5)}
-                />
-              )}
-              {step === 7 && isTransporter && (
-                <VehicleDetailsStep vehicleDetails={vehicleDetails} setVehicleDetails={setVehicleDetails} onNext={handleNext} onBack={() => setStep(6)} />
-              )}
-              {step === 8 && isTransporter && (
-                <VehicleDocUploadStep vehicleDocFiles={vehicleDocFiles} handleVehicleFileUpload={handleVehicleFileUpload} handleVehicleFileDelete={handleVehicleFileDelete} onNext={handleNext} onBack={() => setStep(7)} />
-              )}
-              {step === 9 && isTransporter && (
-                <VehiclePictureUploadStep vehicleImages={vehicleImages} handleVehicleImageUpload={handleVehicleImageUpload} handleVehicleImageDelete={handleVehicleImageDelete} onNext={handleNext} onBack={() => setStep(verificationMethod === 'digilocker' ? 5 : 8)} />
-              )}
-
-              {step === (reviewStep || 6) && !isTransporter && <KycReviewSubmitStep onFinalSubmit={onFinalSubmit} />}
-              {step === (reviewStep || 10) && isTransporter && <KycReviewSubmitStep onFinalSubmit={onFinalSubmit} />}
-              {step === (completionStep || 7) && !isTransporter && <KycCompletionStep method={verificationMethod} />}
-              {step === (completionStep || 11) && isTransporter && <KycCompletionStep method={verificationMethod} />}
+              {step === 6 && <KycReviewSubmitStep onFinalSubmit={onFinalSubmit} />}
+              {step === 7 && <KycCompletionStep method={verificationMethod} onComplete={onComplete} />}
                </div>
              </div>
           </div>

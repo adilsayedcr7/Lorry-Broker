@@ -31,8 +31,11 @@ const UserLoadManagement = ({ userRole }) => {
       return loads.filter(l => l.status === activeTab);
     } else {
       if (activeTab === 'Available') {
-        // Filter out loads that exceed transporter capability
-        return loads.filter(l => l.status === 'Active' && parseInt(l.weight) <= TRANSPORTER_CAPABILITY.maxWeightTons);
+        // Filter out loads that exceed transporter capability and hide own loads
+        return loads.filter(l => l.status === 'Active' && !l.isMine && parseInt(l.weight) <= TRANSPORTER_CAPABILITY.maxWeightTons);
+      }
+      if (['Active', 'Draft', 'Cancelled'].includes(activeTab)) {
+        return loads.filter(l => l.status === activeTab && l.isMine);
       }
       return loads.filter(l => l.status === activeTab);
     }
@@ -40,20 +43,21 @@ const UserLoadManagement = ({ userRole }) => {
 
   const filteredLoads = getFilteredLoads();
 
-  // --- Company Actions ---
+  // --- Actions ---
   const handleSaveLoad = (loadData) => {
-    const existingIdx = loads.findIndex(l => l.id === loadData.id);
+    const finalData = { ...loadData, isMine: true };
+    const existingIdx = loads.findIndex(l => l.id === finalData.id);
     if (existingIdx >= 0) {
       const newLoads = [...loads];
-      newLoads[existingIdx] = loadData;
+      newLoads[existingIdx] = finalData;
       setLoads(newLoads);
     } else {
-      setLoads([loadData, ...loads]);
+      setLoads([finalData, ...loads]);
     }
   };
 
   const handleDuplicateLoad = (load) => {
-    const duplicate = { ...load, id: `LOD-${Math.floor(Math.random() * 90000) + 10000}`, status: 'Draft', date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) };
+    const duplicate = { ...load, id: `LOD-${Math.floor(Math.random() * 90000) + 10000}`, status: 'Draft', date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }), isMine: true };
     setLoads([duplicate, ...loads]);
     setActiveTab('Draft');
   };
@@ -91,24 +95,22 @@ const UserLoadManagement = ({ userRole }) => {
       <div style={{ padding: '24px 32px', backgroundColor: 'var(--card-bg)', borderBottom: '1px solid var(--border-light)', borderTopLeftRadius: 'var(--card-radius)', borderTopRightRadius: 'var(--card-radius)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
           <h1 style={{ fontSize: '24px', fontWeight: '700', color: 'var(--text-main)', margin: '0 0 8px 0' }}>
-            {isCompany ? 'My Posted Loads' : 'Load Marketplace'}
+            {isCompany ? 'My Posted Loads' : 'Load Marketplace & Postings'}
           </h1>
           <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: 0 }}>
-            {isCompany ? 'Manage your load postings, drafts, and tracking.' : 'Find and accept available loads matching your fleet capability.'}
+            {isCompany ? 'Manage your load postings, drafts, and tracking.' : 'Find available loads or post your own requirements.'}
           </p>
         </div>
         
-        {isCompany && (
-          <button onClick={() => { setLoadToEdit(null); setIsPostPanelOpen(true); }} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 20px', backgroundColor: 'var(--primary-blue)', color: 'white', borderRadius: '10px', border: 'none', fontSize: '14px', fontWeight: '600', cursor: 'pointer', transition: 'transform 0.2s', boxShadow: '0 4px 12px rgba(62,99,221,0.2)' }} onMouseOver={e=>e.currentTarget.style.transform='translateY(-1px)'} onMouseOut={e=>e.currentTarget.style.transform='none'}>
-            <Plus size={18} /> Post New Load
-          </button>
-        )}
+        <button onClick={() => { setLoadToEdit(null); setIsPostPanelOpen(true); }} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 20px', backgroundColor: 'var(--primary-blue)', color: 'white', borderRadius: '10px', border: 'none', fontSize: '14px', fontWeight: '600', cursor: 'pointer', transition: 'transform 0.2s', boxShadow: '0 4px 12px rgba(62,99,221,0.2)' }} onMouseOver={e=>e.currentTarget.style.transform='translateY(-1px)'} onMouseOut={e=>e.currentTarget.style.transform='none'}>
+          <Plus size={18} /> Post New Load
+        </button>
       </div>
 
       {/* Tabs & Filters */}
       <div style={{ padding: '16px 32px', backgroundColor: 'var(--card-bg)', borderBottom: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', gap: '24px' }}>
-          {(isCompany ? ['Active', 'Draft', 'Completed', 'Cancelled'] : ['Available', 'Assigned', 'Completed']).map(tab => (
+          {(isCompany ? ['Active', 'Draft', 'Completed', 'Cancelled'] : ['Available', 'Active', 'Draft', 'Assigned', 'Completed', 'Cancelled']).map(tab => (
             <button 
               key={tab} 
               onClick={() => setActiveTab(tab)}
@@ -158,8 +160,8 @@ const UserLoadManagement = ({ userRole }) => {
                   </div>
                 </div>
 
-                {isCompany ? (
-                  // Company Actions
+                {isCompany || load.isMine ? (
+                  // Company / Creator Actions
                   <div style={{ display: 'flex', gap: '8px', borderTop: '1px solid var(--border-light)', paddingTop: '16px' }}>
                     {(load.status === 'Draft' || load.status === 'Active') && (
                       <button onClick={() => { setLoadToEdit(load); setIsPostPanelOpen(true); }} style={actionBtnStyle}><Edit3 size={14}/> Edit</button>
@@ -170,7 +172,7 @@ const UserLoadManagement = ({ userRole }) => {
                     )}
                   </div>
                 ) : (
-                  // Transporter Actions
+                  // Transporter Accept Actions
                   <div style={{ display: 'flex', gap: '8px', borderTop: '1px solid var(--border-light)', paddingTop: '16px' }}>
                     {load.status === 'Active' && activeTab === 'Available' ? (
                       <button onClick={() => handleAcceptLoad(load)} style={{ flex: 1, padding: '10px', borderRadius: '8px', border: 'none', backgroundColor: 'var(--primary-blue)', color: 'white', fontSize: '13px', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>

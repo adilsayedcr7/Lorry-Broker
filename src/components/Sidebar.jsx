@@ -62,7 +62,12 @@ const Sidebar = ({ userRole = 'admin', activePage, isKycPending }) => {
   const ALL_USER_ITEMS = [
     { icon: <LayoutGrid {...iconProps} />, id: 'dashboard', path: '/user/dashboard', label: 'Dashboard' },
     { icon: <Truck {...iconProps} />, id: 'userLoads', path: '/user/loads', label: userRole === 'company' ? 'My Posted Loads' : 'Find Loads' },
+    { icon: <Building2 {...iconProps} />, id: 'userTrips', path: '/user/trips', label: 'My Trips' },
+    { icon: <Wallet {...iconProps} />, id: 'userPayments', path: '/user/payments', label: userRole === 'company' ? 'Escrow & Payments' : 'Payments' },
+    { icon: <MessageSquare {...iconProps} />, id: 'userRatings', path: '/user/ratings', label: 'Ratings & Reviews' },
+    { icon: <LayoutGrid {...iconProps} />, id: 'userAddressBook', path: '/user/address-book', label: 'Address Book' },
     { icon: <Ticket {...iconProps} />, id: 'userTickets', path: '/user/tickets', label: 'My Tickets' },
+    { icon: <AlertTriangle {...iconProps} />, id: 'userNotifications', path: '/user/notifications', label: 'Notifications' },
     { icon: <PlusCircle {...iconProps} />, id: 'raiseTicket', path: '/user/raise-ticket', label: 'Raise a Request' },
     { icon: <Users {...iconProps} />, id: 'userRoles', path: '/user/users-roles', label: 'Users & Roles' },
     { icon: <Settings {...iconProps} />, id: 'settings', path: '/user/settings', label: 'Settings' },

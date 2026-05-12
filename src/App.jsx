@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-
 import Layout from './components/Layout';
 import TicketLayout from './components/TicketLayout';
 import ConfirmationModal from './components/ConfirmationModal';
+import ErrorBoundary from './components/ErrorBoundary';
 
 // Lazy-load all views for code-splitting
 const KYCView = React.lazy(() => import('./views/KYCView'));
@@ -24,6 +25,7 @@ const UserSignupView = React.lazy(() => import('./views/UserSignupView'));
 const UserTicketListingPage = React.lazy(() => import('./views/UserTicketListingPage'));
 const RaiseTicketForm = React.lazy(() => import('./views/RaiseTicketForm'));
 const UserKycFlowView = React.lazy(() => import('./views/UserKycFlowView'));
+const UserAddVehicleView = React.lazy(() => import('./views/UserAddVehicleView'));
 const UserTicketDetailView = React.lazy(() => import('./views/UserTicketDetailView'));
 const SuperAdminDashboard = React.lazy(() => import('./views/SuperAdminDashboard'));
 const UserDashboard = React.lazy(() => import('./views/UserDashboard'));
@@ -65,6 +67,11 @@ const TermsOfServicePage = React.lazy(() => import('./views/TermsOfServicePage')
 const PrivacyPolicyPage = React.lazy(() => import('./views/PrivacyPolicyPage'));
 const UserUsersRolesView = React.lazy(() => import('./views/UserUsersRolesView'));
 const UserLoadManagement = React.lazy(() => import('./views/UserLoadManagement'));
+const UserTripsManagement = React.lazy(() => import('./views/UserTripsManagement'));
+const UserPayments = React.lazy(() => import('./views/UserPayments'));
+const UserAddressBook = React.lazy(() => import('./views/UserAddressBook'));
+const UserRatings = React.lazy(() => import('./views/UserRatings'));
+const UserNotificationView = React.lazy(() => import('./views/UserNotificationView'));
 
 // --- HELPERS ---
 const ProtectedRoute = ({ isAllowed, redirectPath = '/admin/login', children }) => {
@@ -87,6 +94,7 @@ function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => localStorage.getItem('isAuthenticated') === 'true');
   const [userRole, setUserRole] = useState(() => localStorage.getItem('userRole') || 'admin');
   const [isKycPending, setIsKycPending] = useState(() => localStorage.getItem('isKycPending') === 'true');
+  const [isVehiclePending, setIsVehiclePending] = useState(() => localStorage.getItem('isVehiclePending') === 'true');
   const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem('theme') === 'dark');
 
   const [activeTicketType, setActiveTicketType] = useState('kyc');
@@ -117,7 +125,9 @@ function App() {
     setIsAuthenticated(true);
     setUserRole(role);
     setIsKycPending(false); // standard logins bypass the KYC overlay
+    setIsVehiclePending(false);
     localStorage.removeItem('isKycPending');
+    localStorage.removeItem('isVehiclePending');
     const isAdmin = ['superadmin', 'admin', 'manager', 'finance', 'helpdesk'].includes(role);
     if (keepLogged) {
       localStorage.setItem('isAuthenticated', 'true');
@@ -133,18 +143,29 @@ function App() {
     localStorage.setItem('isAuthenticated', 'true');
     localStorage.setItem('userRole', role);
     localStorage.setItem('isKycPending', 'true');
+    
+    if (role === 'transporter') {
+        setIsVehiclePending(true);
+        localStorage.setItem('isVehiclePending', 'true');
+    }
+    
     navigate('/user/dashboard');
   };
 
   const handleLogout = () => {
-    const wasAdmin = ['superadmin', 'admin', 'manager', 'finance', 'helpdesk'].includes(userRole);
+    // Determine portal context from the current URL
+    const isUserPortal = window.location.pathname.includes('/user');
+    
     setIsAuthenticated(false);
     setUserRole('admin');
     setIsKycPending(false);
+    setIsVehiclePending(false);
     localStorage.removeItem('isAuthenticated');
     localStorage.removeItem('userRole');
     localStorage.removeItem('isKycPending');
-    navigate(wasAdmin ? '/admin/login' : '/user/login');
+    localStorage.removeItem('isVehiclePending');
+    
+    navigate(isUserPortal ? '/user/login' : '/admin/login');
   };
 
   // --- ADMIN handlers ---
@@ -235,7 +256,13 @@ function App() {
     if (path.includes('/user/dashboard')) return 'dashboard';
     if (path.includes('/user/loads')) return 'userLoads';
     if (path.includes('/user/tickets')) return 'userTickets';
+    if (path.includes('/user/trips')) return 'userTrips';
+    if (path.includes('/user/payments')) return 'userPayments';
+    if (path.includes('/user/address-book')) return 'userAddressBook';
+    if (path.includes('/user/ratings')) return 'userRatings';
+    if (path.includes('/user/notifications')) return 'userNotifications';
     if (path.includes('/user/users-roles')) return 'userRoles';
+    if (path.includes('/user/raise-ticket')) return 'raiseTicket';
     if (path.includes('/user/settings')) return 'settings';
     
     return 'dashboard';
@@ -263,7 +290,8 @@ function App() {
   };
 
   return (
-    <Suspense fallback={<LoadingFallback />}>
+    <ErrorBoundary>
+      <Suspense fallback={<LoadingFallback />}>
       <Routes>
         {/* Auth Routes */}
         <Route path="/admin/login" element={<LoginView onLogin={handleLogin} onSwitchToUser={() => navigate('/user/login')} isDarkMode={isDarkMode} toggleTheme={toggleTheme} />} />
@@ -370,16 +398,28 @@ function App() {
           </ProtectedRoute>
         } />
 
+        {/* User Portal — Add Vehicle (full-screen, NO sidebar/navbar) */}
+        <Route path="/user/add-vehicle" element={
+          <ProtectedRoute isAllowed={isAuthenticated && !isAdminRole}>
+            <UserAddVehicleView onComplete={() => { setIsVehiclePending(false); localStorage.removeItem('isVehiclePending'); navigate('/user/dashboard'); }} />
+          </ProtectedRoute>
+        } />
+
         {/* User Portal */}
         <Route path="/user/*" element={
-          <ProtectedRoute isAllowed={isAuthenticated && !isAdminRole}>
-            <Layout activePage={getSidebarActive()} onNavigate={(p) => navigate(`/user/${p}`)} onLogout={handleLogout} userRole={userRole} isDarkMode={isDarkMode} toggleTheme={toggleTheme} isKycPending={isKycPending}>
+          <ProtectedRoute isAllowed={isAuthenticated && !isAdminRole} redirectPath="/user/login">
+            <Layout activePage={getSidebarActive()} onNavigate={(path) => navigate(`/user/${path}`)} onLogout={handleLogout} userRole={userRole} isDarkMode={isDarkMode} toggleTheme={toggleTheme} isKycPending={isKycPending} isVehiclePending={isVehiclePending}>
               <Routes>
-                <Route path="dashboard" element={<UserDashboard userRole={userRole} isKycPending={isKycPending} />} />
+                <Route path="dashboard" element={<UserDashboard userRole={userRole} isKycPending={isKycPending} isVehiclePending={isVehiclePending} />} />
                 <Route path="tickets" element={<UserTicketListingPage onOpenTicket={handleOpenUserTicket} />} />
                 <Route path="tickets/detail" element={<UserTicketDetailView onBack={() => navigate('/user/tickets')} />} />
                 <Route path="raise-ticket" element={<RaiseTicketForm onBack={() => navigate('/user/tickets')} />} />
                 <Route path="loads" element={<UserLoadManagement userRole={userRole} />} />
+                <Route path="trips" element={<UserTripsManagement userRole={userRole} />} />
+                <Route path="payments" element={<UserPayments userRole={userRole} />} />
+                <Route path="address-book" element={<UserAddressBook userRole={userRole} />} />
+                <Route path="ratings" element={<UserRatings userRole={userRole} />} />
+                <Route path="notifications" element={<UserNotificationView userRole={userRole} />} />
                 <Route path="users-roles" element={<UserUsersRolesView />} />
                 <Route path="settings" element={<SettingsView userRole={userRole} />} />
                 <Route path="*" element={<Navigate to="/user/dashboard" replace />} />
@@ -399,7 +439,8 @@ function App() {
         message={confirmModal.message}
         type={confirmModal.type}
       />
-    </Suspense>
+      </Suspense>
+    </ErrorBoundary>
   );
 }
 

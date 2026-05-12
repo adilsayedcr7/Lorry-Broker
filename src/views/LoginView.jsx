@@ -253,11 +253,7 @@ const LoginView = ({ onLogin, isDarkMode, toggleTheme }) => {
                       <input 
                         type="checkbox" id="keepLogged" checked={keepLogged}
                         onChange={(e) => setKeepLogged(e.target.checked)}
-                        style={{ 
-                          width: '16px', height: '16px', borderRadius: '4px', 
-                          border: `1px solid ${colors.border}`, cursor: 'pointer',
-                          backgroundColor: colors.inputBg, accentColor: colors.accent
-                        }}
+                        className="custom-checkbox"
                       />
                       <label htmlFor="keepLogged" style={{ fontSize: '12px', color: colors.textSecondary, cursor: 'pointer', userSelect: 'none' }}>
                         Keep me logged in
@@ -468,6 +464,37 @@ const LoginView = ({ onLogin, isDarkMode, toggleTheme }) => {
             -webkit-box-shadow: 0 0 0 30px ${colors.inputBg} inset !important;
             -webkit-text-fill-color: ${colors.text} !important;
             transition: background-color 5000s ease-in-out 0s;
+          }
+
+          /* Custom Checkbox Styling */
+          .custom-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 1px solid ${colors.border};
+            border-radius: 4px;
+            background-color: ${colors.inputBg};
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            outline: none;
+          }
+          .custom-checkbox:checked {
+            background-color: ${colors.accent};
+            border-color: ${colors.accent};
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: center;
+          }
+          .custom-checkbox:hover {
+            border-color: ${colors.accent};
+          }
+          .custom-checkbox::before, .custom-checkbox::after {
+            content: none !important;
           }
 
           @media (max-width: 1024px) {

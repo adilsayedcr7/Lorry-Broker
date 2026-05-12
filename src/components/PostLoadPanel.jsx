@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X, MapPin, Truck, Weight, Navigation, Banknote, Clock, ShieldCheck, Copy, Trash2, Edit3 } from 'lucide-react';
+import { X, MapPin, Truck, Weight, Navigation, Banknote, Clock, ShieldCheck, Copy, Trash2, Edit3, Package } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, useMap, Polyline } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';

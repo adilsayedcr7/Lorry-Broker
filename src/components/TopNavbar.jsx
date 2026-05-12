@@ -33,7 +33,15 @@ const TopNavbar = ({ onLogout, userRole = 'admin', isDarkMode, toggleTheme }) =>
   const isHelpdesk = userRole === 'helpdesk';
   const isAdminRole = ['superadmin', 'admin', 'manager', 'finance', 'helpdesk'].includes(userRole);
 
-  const roleLabels = { superadmin: 'Super Admin', admin: 'Platform Admin', manager: 'Operations Manager', finance: 'Finance Officer', helpdesk: 'Help Desk' };
+  const roleLabels = { 
+    superadmin: 'Super Admin', 
+    admin: 'Platform Admin', 
+    manager: 'Operations Manager', 
+    finance: 'Finance Officer', 
+    helpdesk: 'Help Desk',
+    company: 'Company Admin',
+    transporter: 'Transporter Admin'
+  };
   
   const MOCK_NOTIFICATIONS = RAW_NOTIFICATIONS.filter(n => {
     if (n.type === 'kyc') return !isFinance;
@@ -290,7 +298,9 @@ const TopNavbar = ({ onLogout, userRole = 'admin', isDarkMode, toggleTheme }) =>
               Z
             </div>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontSize: 'var(--body-md)', fontWeight: '600', color: 'var(--text-main)', lineHeight: '1.2' }}>ZipAdmin</span>
+              <span style={{ fontSize: 'var(--body-md)', fontWeight: '600', color: 'var(--text-main)', lineHeight: '1.2' }}>
+                {isAdminRole ? 'ZipAdmin' : (userRole === 'company' ? 'Company User' : 'Transporter User')}
+              </span>
               <span style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>{roleLabels[userRole] || 'Admin'}</span>
             </div>
             <ChevronDown size={16} color="var(--text-muted)" style={{ marginLeft: '8px', transition: 'transform 0.2s', transform: isProfileOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
