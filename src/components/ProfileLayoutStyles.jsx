@@ -213,18 +213,18 @@ export const LayoutStyle1 = ({ profile, setProfile, showPassword, setShowPasswor
   return (
     <div style={{ width: '100%', maxWidth: '640px', animation: 'fadeIn 0.3s ease-out', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '36px' }}>
+      <div className="profile-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <h2 style={{ fontSize: '26px', fontWeight: '600', color: '#111827', margin: 0, letterSpacing: '-0.5px' }}>Create your Profile</h2>
-          <p style={{ fontSize: '13px', color: '#9ca3af', margin: '6px 0 0', fontWeight: '400' }}>Set up your business identity on Ziptruck</p>
+          <h2 className="profile-title" style={{ fontWeight: '600', color: '#111827', margin: 0, letterSpacing: '-0.5px' }}>Create your Profile</h2>
+          <p className="profile-subtitle" style={{ color: '#9ca3af', fontWeight: '400' }}>Set up your business identity on Ziptruck</p>
         </div>
         <ProfileBadge role={role} />
       </div>
 
-      <form onSubmit={handleSubmitProfile} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+      <form onSubmit={handleSubmitProfile} className="profile-gap" style={{ display: 'flex', flexDirection: 'column' }}>
         {/* Section 1: Business Identity — grouped card */}
-        <div style={{
-          backgroundColor: '#f8fafc', borderRadius: '14px', padding: '24px',
+        <div className="profile-card" style={{
+          backgroundColor: '#f8fafc', borderRadius: '14px',
           border: '1px solid #f1f5f9'
         }}>
           <div style={{ fontSize: '11px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '18px' }}>
@@ -235,9 +235,10 @@ export const LayoutStyle1 = ({ profile, setProfile, showPassword, setShowPasswor
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flexShrink: 0 }}>
               <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} style={{ display: 'none' }} />
               <div
+                className="profile-logo"
                 onClick={handleFileClick}
                 style={{
-                  width: '140px', height: '130px', borderRadius: '14px',
+                  borderRadius: '14px',
                   border: logoPreview ? '2px solid #3b82f6' : '2px dashed #d1d5db',
                   backgroundColor: logoPreview ? '#f0f7ff' : '#ffffff',
                   display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
@@ -275,8 +276,8 @@ export const LayoutStyle1 = ({ profile, setProfile, showPassword, setShowPasswor
         </div>
 
         {/* Section 2: Security — grouped card */}
-        <div style={{
-          backgroundColor: '#f8fafc', borderRadius: '14px', padding: '24px',
+        <div className="profile-card" style={{
+          backgroundColor: '#f8fafc', borderRadius: '14px',
           border: '1px solid #f1f5f9'
         }}>
           <div style={{ fontSize: '11px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '18px' }}>

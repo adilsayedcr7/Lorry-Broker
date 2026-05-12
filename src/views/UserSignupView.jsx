@@ -149,9 +149,9 @@ const UserSignupView = ({ onSignup, onSwitchToLogin }) => {
       case 0: // Splash Screen
         return (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', animation: 'fadeIn 0.6s ease-out' }}>
-            <img src={indiaMap3d} alt="India Map Logistics" style={{ width: '320px', height: 'auto', marginBottom: '40px', filter: 'drop-shadow(0 25px 40px rgba(0,0,0,0.12))' }} />
-            <h2 style={{ fontSize: '28px', fontWeight: '600', color: '#111827', marginBottom: '12px', letterSpacing: '-0.8px' }}>Join India's Logistics Network</h2>
-            <p style={{ fontSize: '15px', color: '#6b7280', textAlign: 'center', maxWidth: '340px', lineHeight: '1.6', fontWeight: '400' }}>
+            <img src={indiaMap3d} alt="India Map Logistics" className="splash-img" style={{ height: 'auto', filter: 'drop-shadow(0 25px 40px rgba(0,0,0,0.12))' }} />
+            <h2 className="header-title" style={{ fontWeight: '600', color: '#111827', letterSpacing: '-0.8px' }}>Join India's Logistics Network</h2>
+            <p className="header-subtitle" style={{ color: '#6b7280', textAlign: 'center', maxWidth: '340px', lineHeight: '1.6', fontWeight: '400' }}>
               The smartest way to connect reliable loads with verified lorries across the state.
             </p>
           </div>
@@ -159,17 +159,17 @@ const UserSignupView = ({ onSignup, onSwitchToLogin }) => {
 
       case 1: // Role Selection
         return (
-          <div style={{ width: '100%', maxWidth: '720px', animation: 'fadeIn 0.5s ease-out', padding: '20px 0' }}>
-            <div style={{ textAlign: 'center', marginBottom: '56px' }}>
-              <h2 style={{ fontSize: '36px', fontWeight: '600', color: '#111827', marginBottom: '16px', letterSpacing: '-1.5px' }}>
+          <div style={{ width: '100%', maxWidth: '720px', animation: 'fadeIn 0.5s ease-out', padding: '10px 0' }}>
+            <div className="header-container" style={{ textAlign: 'center' }}>
+              <h2 className="header-title" style={{ fontWeight: '600', color: '#111827', letterSpacing: '-1.5px' }}>
                 Select your Account Type
               </h2>
-              <p style={{ fontSize: '18px', color: '#6b7280', fontWeight: '400' }}>
+              <p className="header-subtitle" style={{ color: '#6b7280', fontWeight: '400' }}>
                 Choose the role that best describes your needs.
               </p>
             </div>
             
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+            <div className="card-gap" style={{ display: 'flex', flexDirection: 'column' }}>
               {[
                 { id: 'company', title: 'Company', desc: 'Post loads and book verified trucks instantly.', img: companyImg },
                 { id: 'transporter', title: 'Transporter', desc: 'Find reliable loads and assign trips to your fleet.', img: transporterImg },
@@ -179,13 +179,14 @@ const UserSignupView = ({ onSignup, onSwitchToLogin }) => {
                 return (
                   <div 
                     key={item.id}
+                    className="role-card"
                     onClick={() => handleRoleSelect(item.id)}
                     style={{
                       position: 'relative',
-                      display: 'flex', alignItems: 'center', padding: '0 40px', 
+                      display: 'flex', alignItems: 'center', 
                       backgroundColor: '#ffffff', borderRadius: '16px', border: `1px solid ${isHovered ? '#3b82f6' : '#e5e7eb'}`,
                       cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)', boxShadow: isHovered ? '0 12px 24px rgba(59,130,246,0.1)' : '0 2px 8px rgba(0,0,0,0.04)',
-                      height: '200px', overflow: 'hidden'
+                      overflow: 'hidden'
                     }}
                     onMouseEnter={() => setHoveredCard(item.id)}
                     onMouseLeave={() => setHoveredCard(null)}
@@ -193,27 +194,25 @@ const UserSignupView = ({ onSignup, onSwitchToLogin }) => {
                     <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', zIndex: 2, maxWidth: '60%', height: '100%' }}>
                       
                       {/* Vertical Hover Arrow Indicator - Always occupies space to prevent text shifting */}
-                      <div style={{ 
+                      <div className="role-arrow" style={{ 
                         opacity: isHovered ? 1 : 0, 
                         transition: 'opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1)', 
                         display: 'flex', 
-                        alignItems: 'center',
-                        marginBottom: '16px',
-                        height: '48px'
+                        alignItems: 'center'
                       }}>
-                        <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', flexShrink: 0 }}>
+                        <div className="role-arrow-icon" style={{ borderRadius: '50%', backgroundColor: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', flexShrink: 0 }}>
                            <ArrowRight size={24} />
                         </div>
                       </div>
                       
                       <div style={{ transition: 'none' }}>
-                        <h3 style={{ fontSize: '26px', fontWeight: '600', color: '#111827', marginBottom: '10px', letterSpacing: '-0.8px' }}>{item.title}</h3>
-                        <p style={{ fontSize: '16px', color: '#6b7280', margin: 0, lineHeight: '1.5' }}>{item.desc}</p>
+                        <h3 className="role-title" style={{ fontWeight: '600', color: '#111827', letterSpacing: '-0.8px' }}>{item.title}</h3>
+                        <p className="role-desc" style={{ color: '#6b7280', margin: 0, lineHeight: '1.5' }}>{item.desc}</p>
                       </div>
                     </div>
                     
                     {/* Large 3D Right Image - Absolute bounds to break padding */}
-                    <div style={{ position: 'absolute', right: '-20px', top: '50%', transform: 'translateY(-50%)', width: '260px', height: '220px', display: 'flex', justifyContent: 'flex-end', pointerEvents: 'none', zIndex: 1 }}>
+                    <div className="role-img-container" style={{ position: 'absolute', top: '50%', transform: 'translateY(-50%)', display: 'flex', justifyContent: 'flex-end', pointerEvents: 'none', zIndex: 1 }}>
                        <img src={item.img} alt={item.title} style={{ height: '100%', width: '100%', objectFit: 'contain', objectPosition: 'right center' }} />
                     </div>
                   </div>
@@ -245,12 +244,12 @@ const UserSignupView = ({ onSignup, onSwitchToLogin }) => {
                 </button>
              </div>
 
-             <div style={{ marginBottom: '48px' }}>
-              <div style={{ width: '72px', height: '72px', borderRadius: '20px', backgroundColor: '#eff6ff', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#3b82f6', margin: '0 auto 28px', boxShadow: '0 8px 16px rgba(59,130,246,0.1)' }}>
-                <Car size={36} />
+             <div className="header-container">
+              <div className="driver-promo-icon" style={{ backgroundColor: '#eff6ff', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#3b82f6', margin: '0 auto', boxShadow: '0 8px 16px rgba(59,130,246,0.1)' }}>
+                <Car size={32} />
               </div>
-              <h2 style={{ fontSize: '28px', fontWeight: '600', color: '#111827', marginBottom: '14px', letterSpacing: '-0.8px' }}>Download the Driver App</h2>
-              <p style={{ fontSize: '15px', color: '#6b7280', lineHeight: '1.6' }}>
+              <h2 className="header-title" style={{ fontWeight: '600', color: '#111827', letterSpacing: '-0.8px' }}>Download the Driver App</h2>
+              <p className="header-subtitle" style={{ color: '#6b7280', lineHeight: '1.6' }}>
                 To register as a driver and start accepting trips, please download our dedicated Driver Companion App.
               </p>
              </div>
@@ -342,11 +341,11 @@ const UserSignupView = ({ onSignup, onSwitchToLogin }) => {
               </button>
             </div>
 
-            <div style={{ marginBottom: '48px' }}>
-              <h2 style={{ fontSize: '32px', fontWeight: '600', color: '#111827', marginBottom: '16px', letterSpacing: '-1.2px' }}>
+            <div className="header-container">
+              <h2 className="header-title" style={{ fontWeight: '600', color: '#111827', letterSpacing: '-1.2px' }}>
                 Register as a {role === 'company' ? 'Company' : 'Transporter'}
               </h2>
-              <p style={{ fontSize: '16px', color: '#6b7280', fontWeight: '400' }}>
+              <p className="header-subtitle" style={{ color: '#6b7280', fontWeight: '400' }}>
                 {role === 'company' ? 'Sign up to post loads and book trucks instantly.' : 'Sign up to find reliable loads and grow your fleet.'}
               </p>
             </div>
@@ -458,17 +457,17 @@ const UserSignupView = ({ onSignup, onSwitchToLogin }) => {
               </button>
             </div>
 
-            <div style={{ marginBottom: '40px' }}>
-              <h1 style={{ fontSize: '30px', fontWeight: '600', color: '#111827', marginBottom: '12px', letterSpacing: '-1px' }}>
+            <div className="header-container">
+              <h1 className="header-title" style={{ fontWeight: '600', color: '#111827', letterSpacing: '-1px' }}>
                 Two-Factor Authentication
               </h1>
-              <p style={{ fontSize: '15px', color: '#6b7280', fontWeight: '400' }}>
+              <p className="header-subtitle" style={{ color: '#6b7280', fontWeight: '400' }}>
                 Enter the 6-digit sent to your Mobile Number
               </p>
             </div>
             
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '20px', marginBottom: '60px', position: 'relative' }}>
+              <div className="mfa-input-group" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
                 
                 {/* Group 1: Digits 0-2 */}
                 <div style={{ display: 'flex', border: '1px solid #e5e7eb', borderRadius: '16px', overflow: 'hidden', backgroundColor: '#ffffff', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
@@ -479,8 +478,9 @@ const UserSignupView = ({ onSignup, onSwitchToLogin }) => {
                       type="text" maxLength={1} value={mfaCode[i]}
                       onChange={(e) => handleMfaChange(i, e.target.value)} 
                       onKeyDown={(e) => handleMfaKeyDown(i, e)}
+                      className="mfa-input"
                       style={{
-                        width: '56px', height: '64px', textAlign: 'center', fontSize: '24px', fontWeight: '600', color: '#111827',
+                        textAlign: 'center', fontWeight: '600', color: '#111827',
                         border: 'none', borderRight: i < 2 ? '1px solid #f3f4f6' : 'none', outline: 'none', transition: 'all 0.2s',
                         backgroundColor: 'transparent'
                       }}
@@ -502,8 +502,9 @@ const UserSignupView = ({ onSignup, onSwitchToLogin }) => {
                       type="text" maxLength={1} value={mfaCode[i]}
                       onChange={(e) => handleMfaChange(i, e.target.value)} 
                       onKeyDown={(e) => handleMfaKeyDown(i, e)}
+                      className="mfa-input"
                       style={{
-                        width: '56px', height: '64px', textAlign: 'center', fontSize: '24px', fontWeight: '600', color: '#111827',
+                        textAlign: 'center', fontWeight: '600', color: '#111827',
                         border: 'none', borderRight: i < 5 ? '1px solid #f3f4f6' : 'none', outline: 'none', transition: 'all 0.2s',
                         backgroundColor: 'transparent'
                       }}
@@ -636,10 +637,10 @@ const UserSignupView = ({ onSignup, onSwitchToLogin }) => {
               ))}
             </div>
 
-            <h1 style={{ fontSize: '36px', fontWeight: '600', marginBottom: '16px', letterSpacing: '-1.2px', lineHeight: '1.2' }}>
+            <h1 className="carousel-title" style={{ fontWeight: '600', letterSpacing: '-1.2px', lineHeight: '1.2' }}>
               {slides[currentSlide].title}
             </h1>
-            <p style={{ fontSize: '16px', fontWeight: '400', color: 'rgba(255,255,255,0.85)', maxWidth: '480px', margin: '0 auto', lineHeight: '1.6' }}>
+            <p className="carousel-desc" style={{ fontWeight: '400', color: 'rgba(255,255,255,0.85)', maxWidth: '480px', margin: '0 auto', lineHeight: '1.6' }}>
               {slides[currentSlide].desc}
             </p>
           </div>
@@ -653,7 +654,6 @@ const UserSignupView = ({ onSignup, onSwitchToLogin }) => {
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'center',
-        padding: '40px 24px',
         position: 'relative',
         backgroundColor: '#ffffff',
         borderRadius: '24px',
@@ -682,9 +682,99 @@ const UserSignupView = ({ onSignup, onSwitchToLogin }) => {
           .animate-spin { animation: spin 1s linear infinite; }
           @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
+          /* Default Large Screen Styles */
+          .login-right-panel { padding: 40px 24px; }
+          .header-container { margin-bottom: 56px; }
+          .header-title { font-size: 36px; margin-bottom: 16px; }
+          .header-subtitle { font-size: 18px; }
+          .card-gap { gap: 24px; }
+          .role-card { height: 200px; padding: 0 40px; }
+          .role-title { font-size: 26px; margin-bottom: 10px; }
+          .role-desc { font-size: 16px; }
+          .role-arrow { margin-bottom: 16px; height: 48px; }
+          .role-arrow-icon { width: 48px; height: 48px; }
+          .role-img-container { width: 260px; height: 220px; right: -20px; }
+          .carousel-title { font-size: 36px; margin-bottom: 16px; }
+          .carousel-desc { font-size: 16px; }
+          .splash-img { width: 320px; margin-bottom: 40px; }
+          .driver-promo-icon { width: 72px; height: 72px; border-radius: 20px; margin-bottom: 28px; }
+          .mfa-input-group { gap: 20px; margin-bottom: 60px; }
+          .mfa-input { width: 56px; height: 64px; font-size: 24px; }
+
+          /* Profile Defaults */
+          .profile-header { margin-bottom: 36px; }
+          .profile-title { font-size: 26px; }
+          .profile-subtitle { font-size: 13px; margin-top: 6px; }
+          .profile-gap { gap: 24px; }
+          .profile-card { padding: 24px; }
+          .profile-logo { width: 140px; height: 130px; }
+
+          /* Medium Screens (1440px / smaller laptops / ~900px height) */
+          @media (max-height: 900px), (max-width: 1440px) {
+            .login-right-panel { padding: 24px 16px; }
+            .header-container { margin-bottom: 32px; }
+            .header-title { font-size: 28px; margin-bottom: 8px; }
+            .header-subtitle { font-size: 15px; }
+            .card-gap { gap: 16px; }
+            .role-card { height: 140px; padding: 0 24px; border-radius: 12px; }
+            .role-title { font-size: 20px; margin-bottom: 6px; }
+            .role-desc { font-size: 13px; }
+            .role-arrow { margin-bottom: 8px; height: 36px; }
+            .role-arrow-icon { width: 36px; height: 36px; }
+            .role-arrow-icon svg { width: 20px; height: 20px; }
+            .role-img-container { width: 180px; height: 160px; right: -10px; }
+            .carousel-title { font-size: 28px; margin-bottom: 12px; }
+            .carousel-desc { font-size: 14px; }
+            .splash-img { width: 240px; margin-bottom: 24px; }
+            .driver-promo-icon { width: 56px; height: 56px; margin-bottom: 16px; border-radius: 16px; }
+            .driver-promo-icon svg { width: 28px; height: 28px; }
+            .mfa-input-group { gap: 16px; margin-bottom: 40px; }
+            .mfa-input { width: 48px; height: 56px; font-size: 20px; }
+
+            /* Profile Adjustments */
+            .profile-header { margin-bottom: 24px; }
+            .profile-title { font-size: 22px; }
+            .profile-subtitle { font-size: 12px; margin-top: 4px; }
+            .profile-gap { gap: 16px; }
+            .profile-card { padding: 16px; }
+            .profile-logo { width: 110px; height: 100px; }
+          }
+          
+          /* Small Screens (tablets / up to 1280px / ~750px height) */
+          @media (max-height: 750px), (max-width: 1280px) {
+            .login-right-panel { padding: 16px; }
+            .header-container { margin-bottom: 24px; }
+            .header-title { font-size: 24px; margin-bottom: 6px; }
+            .header-subtitle { font-size: 14px; }
+            .card-gap { gap: 12px; }
+            .role-card { height: 120px; padding: 0 20px; }
+            .role-title { font-size: 18px; margin-bottom: 4px; }
+            .role-desc { font-size: 12px; }
+            .role-arrow { display: none !important; }
+            .role-img-container { width: 150px; height: 130px; right: -5px; }
+            .carousel-title { font-size: 24px; margin-bottom: 10px; }
+            .carousel-desc { font-size: 13px; }
+            .splash-img { width: 200px; margin-bottom: 20px; }
+            .driver-promo-icon { width: 48px; height: 48px; border-radius: 14px; }
+            .driver-promo-icon svg { width: 24px; height: 24px; }
+            .mfa-input-group { gap: 12px; margin-bottom: 32px; }
+            .mfa-input { width: 40px; height: 48px; font-size: 18px; }
+
+            /* Profile Adjustments */
+            .profile-header { margin-bottom: 16px; }
+            .profile-title { font-size: 20px; }
+            .profile-gap { gap: 12px; }
+            .profile-card { padding: 12px; }
+            .profile-logo { width: 90px; height: 90px; }
+          }
+
           @media (max-width: 1024px) {
             .login-left-panel { display: none !important; }
-            .login-right-panel { flex: 1 !important; padding: 40px !important; }
+            .login-right-panel { flex: 1 !important; padding: 40px 32px; justify-content: flex-start; padding-top: 60px; }
+            .role-card { height: 160px; padding: 0 32px; } 
+            .role-title { font-size: 22px; }
+            .role-desc { font-size: 14px; }
+            .role-img-container { width: 200px; height: 180px; right: -10px; }
           }
         `}
       </style>
