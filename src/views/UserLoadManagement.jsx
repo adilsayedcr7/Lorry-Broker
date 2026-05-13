@@ -345,7 +345,7 @@ const UserLoadManagement = ({ userRole }) => {
 
         {/* Right Side Map for Available Loads */}
         {!isCompany && activeTab === 'Available' && (
-          <div style={{ flex: '0 0 450px', backgroundColor: '#E5E7EB', position: 'relative' }}>
+          <div style={{ flex: 1, backgroundColor: '#E5E7EB', position: 'relative' }}>
             <MapContainer 
               center={[10.5, 76.5]} // Center around Kerala
               zoom={7} 
