@@ -32,7 +32,7 @@ const AssignDriverModal = ({ isOpen, onClose, onAssign, loadDetails }) => {
   const modalContent = (
     <div style={{
       position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-      backgroundColor: 'rgba(15, 23, 42, 0.6)', backdropFilter: 'blur(4px)',
+      backgroundColor: 'rgba(15, 23, 42, 0.65)', backdropFilter: 'blur(12px)',
       display: 'flex', justifyContent: 'center', alignItems: 'center',
       zIndex: 10000, animation: 'modalFadeIn 0.2s ease-out'
     }}>

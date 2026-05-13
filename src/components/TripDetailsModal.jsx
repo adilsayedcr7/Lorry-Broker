@@ -1,0 +1,99 @@
+import React from 'react';
+import { X } from 'lucide-react';
+
+const TripDetailsModal = ({ isOpen, onClose, trip }) => {
+  if (!isOpen || !trip) return null;
+
+  return (
+    <>
+      <div 
+        onClick={onClose}
+        style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.4)', zIndex: 1000, transition: 'opacity 0.3s' }}
+      />
+      <div 
+        style={{ 
+          position: 'fixed', top: 0, right: 0, bottom: 0, width: '100%', maxWidth: '400px', 
+          backgroundColor: 'var(--bg-color)', zIndex: 1001, boxShadow: '-4px 0 24px rgba(0,0,0,0.1)',
+          display: 'flex', flexDirection: 'column', transform: isOpen ? 'translateX(0)' : 'translateX(100%)',
+          transition: 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
+        }}
+      >
+        {/* Header */}
+        <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: 'white' }}>
+          <h2 style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {trip.route}
+          </h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: '600', color: trip.status === 'Completed' ? '#10B981' : trip.status === 'Cancelled' ? '#EF4444' : trip.status === 'Active' ? '#3B82F6' : '#F59E0B' }}>
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'currentColor' }} /> {trip.status}
+            </span>
+            <button onClick={onClose} style={{ background: 'var(--bg-color)', border: 'none', padding: '8px', borderRadius: '50%', cursor: 'pointer', display: 'flex' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--border-light)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'}>
+              <X size={18} color="var(--text-muted)" />
+            </button>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div style={{ flex: 1, overflowY: 'auto', padding: '24px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+          
+          <div style={{ backgroundColor: 'white', borderRadius: '12px', border: '1px solid var(--border-light)', padding: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>Trip ID</div>
+              <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>{trip.id}</div>
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>Fare</div>
+              <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--semantic-success-text)' }}>₹{trip.price.toLocaleString('en-IN')}</div>
+            </div>
+          </div>
+
+          <div>
+            <h3 style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '16px', letterSpacing: '0.5px' }}>Request Timeline</h3>
+            
+            <div style={{ position: 'relative', paddingLeft: '24px' }}>
+              {/* Vertical line connecting nodes */}
+              <div style={{ position: 'absolute', left: '7px', top: '10px', bottom: '20px', width: '2px', backgroundColor: 'var(--border-medium)', zIndex: 0 }} />
+
+              {/* Node 1: Requested */}
+              <div style={{ position: 'relative', marginBottom: '32px', zIndex: 1 }}>
+                <div style={{ position: 'absolute', left: '-24px', top: '4px', width: '16px', height: '16px', borderRadius: '50%', backgroundColor: 'white', border: '3px solid #F59E0B', zIndex: 2 }} />
+                <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>Request Sent</div>
+                <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '4px' }}>You sent a request for this trip.</div>
+              </div>
+
+              {/* Node 2: Accepted */}
+              <div style={{ position: 'relative', marginBottom: '32px', zIndex: 1, opacity: trip.status === 'Cancelled' ? 0.4 : 1 }}>
+                <div style={{ position: 'absolute', left: '-24px', top: '4px', width: '16px', height: '16px', borderRadius: '50%', backgroundColor: 'white', border: `3px solid ${trip.status !== 'Requested' ? '#10B981' : 'var(--border-medium)'}`, zIndex: 2 }} />
+                <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>Request Accepted</div>
+                <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '4px' }}>
+                  {trip.status !== 'Requested' ? `Company ${trip.transporter} accepted your request.` : 'Waiting for company to accept.'}
+                </div>
+              </div>
+
+              {/* Node 3: Trip Starts */}
+              <div style={{ position: 'relative', marginBottom: '32px', zIndex: 1, opacity: trip.status === 'Cancelled' ? 0.4 : 1 }}>
+                <div style={{ position: 'absolute', left: '-24px', top: '4px', width: '16px', height: '16px', borderRadius: '50%', backgroundColor: 'white', border: `3px solid ${trip.status === 'Active' || trip.status === 'Completed' ? '#3B82F6' : 'var(--border-medium)'}`, zIndex: 2 }} />
+                <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>Trip Starts</div>
+                <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '4px' }}>
+                  {trip.status === 'Active' || trip.status === 'Completed' ? `Pickup completed.` : 'Pending pickup.'}
+                </div>
+              </div>
+
+              {/* Node 4: Delivery */}
+              <div style={{ position: 'relative', zIndex: 1, opacity: trip.status === 'Cancelled' ? 0.4 : 1 }}>
+                <div style={{ position: 'absolute', left: '-24px', top: '4px', width: '16px', height: '16px', borderRadius: '50%', backgroundColor: 'white', border: `3px solid ${trip.status === 'Completed' ? '#10B981' : 'var(--border-medium)'}`, zIndex: 2 }} />
+                <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>Delivery</div>
+                <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '4px' }}>
+                  {trip.status === 'Completed' ? `Trip completed successfully.` : 'Pending delivery drop.'}
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default TripDetailsModal;

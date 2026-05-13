@@ -33,9 +33,9 @@ const LoadDetailDrawer = ({ load, onClose }) => {
         onClick={onClose}
         style={{ 
           position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, 
-          backgroundColor: 'rgba(15, 23, 42, 0.4)', // Sleeker slate-tinted dark background
-          backdropFilter: 'blur(8px)', // Modern premium look
-          WebkitBackdropFilter: 'blur(8px)',
+          backgroundColor: 'rgba(15, 23, 42, 0.65)', // Sleeker slate-tinted dark background
+          backdropFilter: 'blur(12px)', // Modern premium look
+          WebkitBackdropFilter: 'blur(12px)',
           zIndex: 9998, 
           animation: 'fadeIn 0.2s ease-out forwards' 
         }} 

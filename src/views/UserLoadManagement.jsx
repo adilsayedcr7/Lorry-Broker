@@ -1,11 +1,111 @@
-import React, { useState } from 'react';
-import { Package, Truck, Navigation, Search, Filter, Plus, Edit3, Copy, Trash2, CheckCircle2 } from 'lucide-react';
-import PostLoadPanel from '../components/PostLoadPanel';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { Package, Navigation, Filter, Plus, Edit3, Copy, Trash2, CheckCircle2, MapPin, Clock, Truck } from 'lucide-react';
 import AssignDriverModal from '../components/AssignDriverModal';
+import LoadDetailsModal from '../components/LoadDetailsModal';
+import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+
+// Fix for default marker icon in leaflet
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
+  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
+  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
+});
+
+const createPinIcon = (color, label) => {
+  return new L.divIcon({
+    html: `<div style="width: 28px; height: 28px; background-color: ${color}; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 8px rgba(0,0,0,0.3); border: 2px solid white; color: white; font-size: 12px; font-weight: bold;">
+             ${label}
+           </div>`,
+    className: 'custom-pin',
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+  });
+};
+
+const FROM_ICON = createPinIcon('#3B82F6', 'P');
+const TO_ICON = createPinIcon('#10B981', 'D');
 
 // Load data — populated from backend. Empty for fresh accounts.
-const INITIAL_LOADS = [];
+const INITIAL_LOADS = [
+  { 
+    id: 'L-1001', 
+    origin: 'Kochi', 
+    destination: 'Trivandrum', 
+    price: 12500, 
+    containerType: 'Flatbed', 
+    containerSize: '20', 
+    weight: '4', 
+    status: 'Active',
+    isMine: false,
+    originCoord: [10.0159, 76.2299],
+    destCoord: [8.5241, 76.9366]
+  },
+  { 
+    id: 'L-1002', 
+    origin: 'Kozhikode', 
+    destination: 'Thrissur', 
+    price: 18000, 
+    containerType: 'Container', 
+    containerSize: '20', 
+    weight: '5', 
+    status: 'Active',
+    isMine: false,
+    originCoord: [11.2588, 75.7804],
+    destCoord: [10.5276, 76.2144]
+  },
+  { 
+    id: 'L-1003', 
+    origin: 'Palakkad', 
+    destination: 'Ernakulam', 
+    price: 9500, 
+    containerType: 'Refrigerated', 
+    containerSize: '14', 
+    weight: '3', 
+    status: 'Active',
+    isMine: false,
+    originCoord: [10.7867, 76.6548],
+    destCoord: [9.9816, 76.2999]
+  },
+  { 
+    id: 'L-1004', 
+    origin: 'Kollam', 
+    destination: 'Kottayam', 
+    price: 15200, 
+    containerType: 'Flatbed', 
+    containerSize: '20', 
+    weight: '4.5', 
+    status: 'Active',
+    isMine: false,
+    originCoord: [8.8932, 76.6141],
+    destCoord: [9.5916, 76.5222]
+  }
+];
 
+// MapBoundsUpdater to adjust view based on active load or all loads
+const MapBoundsUpdater = ({ activeLoad, loads }) => {
+  const map = useMap();
+  useEffect(() => {
+    if (activeLoad && activeLoad.originCoord && activeLoad.destCoord) {
+      const bounds = L.latLngBounds([activeLoad.originCoord, activeLoad.destCoord]);
+      map.fitBounds(bounds, { padding: [50, 50], maxZoom: 10 });
+    } else if (loads.length > 0) {
+      const coords = loads.map(l => l.originCoord).filter(Boolean);
+      if (coords.length > 0) {
+        const bounds = L.latLngBounds(coords);
+        map.fitBounds(bounds, { padding: [50, 50], maxZoom: 8 });
+      } else {
+        map.setView([10.5, 76.5], 7);
+      }
+    } else {
+      map.setView([10.5, 76.5], 7);
+    }
+  }, [activeLoad, loads, map]);
+  return null;
+};
 
 // Define transporter capability for mock filtering
 const TRANSPORTER_CAPABILITY = {
@@ -13,17 +113,31 @@ const TRANSPORTER_CAPABILITY = {
 };
 
 const UserLoadManagement = ({ userRole }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
   const isCompany = userRole === 'company';
   
   // States
   const [activeTab, setActiveTab] = useState(isCompany ? 'Active' : 'Available');
   const [loads, setLoads] = useState(INITIAL_LOADS);
   
-  // Panel/Modal states
-  const [isPostPanelOpen, setIsPostPanelOpen] = useState(false);
-  const [loadToEdit, setLoadToEdit] = useState(null);
+  // Modal states
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
   const [loadToAssign, setLoadToAssign] = useState(null);
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const [selectedLoad, setSelectedLoad] = useState(null);
+  
+  // Map interaction state
+  const [activeMapLoadId, setActiveMapLoadId] = useState(null);
+
+  // Handle incoming new/edited loads from UserPostLoadView
+  useEffect(() => {
+    if (location.state?.newLoad) {
+      handleSaveLoad(location.state.newLoad);
+      // Clear state to prevent re-adding on refresh
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location.state]);
 
   // Filter loads based on role and tab
   const getFilteredLoads = () => {
@@ -31,8 +145,9 @@ const UserLoadManagement = ({ userRole }) => {
       return loads.filter(l => l.status === activeTab);
     } else {
       if (activeTab === 'Available') {
-        // Filter out loads that exceed transporter capability and hide own loads
-        return loads.filter(l => l.status === 'Active' && !l.isMine && parseInt(l.weight) <= TRANSPORTER_CAPABILITY.maxWeightTons);
+        // Transporters can see all active loads within their capability.
+        // Their own loads are included and will be highlighted in the UI.
+        return loads.filter(l => l.status === 'Active' && parseInt(l.weight) <= TRANSPORTER_CAPABILITY.maxWeightTons);
       }
       if (['Active', 'Draft', 'Cancelled'].includes(activeTab)) {
         return loads.filter(l => l.status === activeTab && l.isMine);
@@ -42,6 +157,7 @@ const UserLoadManagement = ({ userRole }) => {
   };
 
   const filteredLoads = getFilteredLoads();
+  const activeMapLoad = activeMapLoadId ? filteredLoads.find(l => l.id === activeMapLoadId) : null;
 
   // --- Actions ---
   const handleSaveLoad = (loadData) => {
@@ -56,17 +172,24 @@ const UserLoadManagement = ({ userRole }) => {
     }
   };
 
-  const handleDuplicateLoad = (load) => {
-    const duplicate = { ...load, id: `LOD-${Math.floor(Math.random() * 90000) + 10000}`, status: 'Draft', date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }), isMine: true };
-    setLoads([duplicate, ...loads]);
-    setActiveTab('Draft');
+  const handleDuplicateLoad = (load, e) => {
+    if (e) e.stopPropagation();
+    const duplicateData = { ...load, id: '' }; // ID will be generated in PostLoadView
+    navigate('/user/post-load', { state: { loadData: duplicateData } });
   };
 
-  const handleCancelLoad = (id) => {
+  const handleCancelLoad = (id, e) => {
+    if (e) e.stopPropagation();
     setLoads(loads.map(l => l.id === id ? { ...l, status: 'Cancelled' } : l));
   };
 
   // --- Transporter Actions ---
+  const handleViewDetails = (load, e) => {
+    if (e) e.stopPropagation();
+    setSelectedLoad(load);
+    setIsDetailsOpen(true);
+  };
+
   const handleAcceptLoad = (load) => {
     setLoadToAssign(load);
     setIsAssignModalOpen(true);
@@ -75,6 +198,10 @@ const UserLoadManagement = ({ userRole }) => {
   const handleAssignDriver = (loadId, driverId, vehicleId) => {
     setLoads(loads.map(l => l.id === loadId ? { ...l, status: 'Assigned', driverId, vehicleId } : l));
     setActiveTab('Assigned');
+  };
+  
+  const handleCardClick = (loadId) => {
+    setActiveMapLoadId(prev => prev === loadId ? null : loadId);
   };
 
   // UI Helpers
@@ -102,24 +229,13 @@ const UserLoadManagement = ({ userRole }) => {
           </p>
         </div>
         
-        <button onClick={() => { setLoadToEdit(null); setIsPostPanelOpen(true); }} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 20px', backgroundColor: 'var(--primary-blue)', color: 'white', borderRadius: '10px', border: 'none', fontSize: '14px', fontWeight: '600', cursor: 'pointer', transition: 'transform 0.2s', boxShadow: '0 4px 12px rgba(62,99,221,0.2)' }} onMouseOver={e=>e.currentTarget.style.transform='translateY(-1px)'} onMouseOut={e=>e.currentTarget.style.transform='none'}>
+        <button onClick={() => navigate('/user/post-load')} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 20px', backgroundColor: 'var(--primary-blue)', color: 'white', borderRadius: '10px', border: 'none', fontSize: '14px', fontWeight: '600', cursor: 'pointer', transition: 'transform 0.2s', boxShadow: '0 4px 12px rgba(62,99,221,0.2)' }} onMouseOver={e=>e.currentTarget.style.transform='translateY(-1px)'} onMouseOut={e=>e.currentTarget.style.transform='none'}>
           <Plus size={18} /> Post New Load
         </button>
       </div>
 
-      {/* Tabs & Filters */}
-      <div style={{ padding: '16px 32px', backgroundColor: 'var(--card-bg)', borderBottom: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ display: 'flex', gap: '24px' }}>
-          {(isCompany ? ['Active', 'Draft', 'Completed', 'Cancelled'] : ['Available', 'Active', 'Draft', 'Assigned', 'Completed', 'Cancelled']).map(tab => (
-            <button 
-              key={tab} 
-              onClick={() => setActiveTab(tab)}
-              style={{ background: 'none', border: 'none', padding: '8px 0', fontSize: '14px', fontWeight: '600', color: activeTab === tab ? 'var(--primary-blue)' : 'var(--text-muted)', borderBottom: activeTab === tab ? '2px solid var(--primary-blue)' : '2px solid transparent', cursor: 'pointer', transition: 'all 0.2s' }}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
+      {/* Filters */}
+      <div style={{ padding: '16px 32px', backgroundColor: 'var(--card-bg)', borderBottom: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
         
         {!isCompany && activeTab === 'Available' && (
           <div style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: 'var(--bg-color)', padding: '6px 12px', borderRadius: '20px' }}>
@@ -128,82 +244,152 @@ const UserLoadManagement = ({ userRole }) => {
         )}
       </div>
 
-      {/* Load List */}
-      <div style={{ flex: 1, padding: '32px', overflowY: 'auto' }}>
+      {/* Layout split wrapper */}
+      <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
+        
+        {/* Load List Side */}
+        <div style={{ flex: 1, padding: '32px', overflowY: 'auto', borderRight: !isCompany && activeTab === 'Available' ? '1px solid var(--border-medium)' : 'none' }}>
         {filteredLoads.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '60px', color: 'var(--text-lighter)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px' }}>
             <Package size={48} opacity={0.5} />
             <div style={{ fontSize: '16px', fontWeight: '500' }}>No loads found in {activeTab}.</div>
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '20px' }}>
-            {filteredLoads.map(load => (
-              <div key={load.id} style={{ backgroundColor: 'var(--card-bg)', borderRadius: '16px', border: '1px solid var(--border-medium)', padding: '24px', boxShadow: 'var(--shadow-sm)', transition: 'box-shadow 0.2s, transform 0.2s' }} onMouseOver={e=>{e.currentTarget.style.boxShadow='var(--shadow-md)'; e.currentTarget.style.transform='translateY(-2px)';}} onMouseOut={e=>{e.currentTarget.style.boxShadow='var(--shadow-sm)'; e.currentTarget.style.transform='none';}}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '24px' }}>
+            {filteredLoads.map(load => {
+              const isOwnPost = !isCompany && activeTab === 'Available' && load.isMine;
+              const isActiveMapLoad = activeMapLoadId === load.id;
+              
+              return (
+              <div 
+                key={load.id} 
+                onClick={() => handleCardClick(load.id)}
+                style={{ backgroundColor: isOwnPost ? 'var(--primary-light)' : 'var(--card-bg)', borderRadius: '16px', border: isActiveMapLoad ? '2px solid var(--primary-blue)' : (isOwnPost ? '2px solid var(--primary-blue)' : '1px solid var(--border-medium)'), padding: '24px', boxShadow: isActiveMapLoad ? '0 0 0 4px rgba(59, 130, 246, 0.1)' : 'var(--shadow-sm)', cursor: 'pointer', transition: 'box-shadow 0.2s, transform 0.2s' }} 
+                onMouseOver={e=>{if(!isActiveMapLoad) {e.currentTarget.style.boxShadow='var(--shadow-md)'; e.currentTarget.style.transform='translateY(-2px)';}}} 
+                onMouseOut={e=>{if(!isActiveMapLoad) {e.currentTarget.style.boxShadow='var(--shadow-sm)'; e.currentTarget.style.transform='none';}}}
+              >
                 
+                {isOwnPost && (
+                  <div style={{ fontSize: '11px', fontWeight: '800', color: 'var(--primary-blue)', textTransform: 'uppercase', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <CheckCircle2 size={14} /> Your Posting
+                  </div>
+                )}
+                
+                {/* Redesigned Card Content */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
-                  <div>
-                    <div style={{ fontSize: '12px', color: 'var(--text-lighter)', marginBottom: '4px' }}>{load.date}</div>
-                    <div style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      {load.id} <Badge text={load.status} />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div style={{ width: '28px', height: '28px', borderRadius: '50%', backgroundColor: 'var(--primary-blue)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: '700' }}>
+                      {load.origin.charAt(0)}
+                    </div>
+                    <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      {load.origin} <span style={{ color: 'var(--text-lighter)' }}>→</span> {load.destination}
                     </div>
                   </div>
-                  <div style={{ fontSize: '18px', fontWeight: '800', color: 'var(--primary-blue)' }}>
-                    ₹{load.price.toLocaleString('en-IN')}
+                  <div style={{ textAlign: 'right' }}>
+                    <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-main)' }}>
+                      ₹{load.price.toLocaleString('en-IN')}
+                    </div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Fixed fare</div>
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px', padding: '16px', backgroundColor: 'var(--bg-color)', borderRadius: '12px' }}>
-                  <Navigation size={18} color="var(--primary-blue)" />
-                  <div>
-                    <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>{load.origin} <span style={{ color: 'var(--text-lighter)', margin: '0 4px' }}>→</span> {load.destination}</div>
-                    <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{load.weight} Tons • {load.containerSize}ft {load.containerType}</div>
-                  </div>
+                <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: '12px', fontWeight: '600', padding: '4px 10px', borderRadius: '20px', backgroundColor: 'var(--primary-light)', color: 'var(--primary-blue)' }}>
+                    {load.containerType} · 2 hrs left
+                  </span>
+                  <span style={{ fontSize: '12px', fontWeight: '600', padding: '4px 10px', borderRadius: '20px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-light)', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <MapPin size={12} /> 148 km
+                  </span>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', fontSize: '13px', color: 'var(--text-muted)', marginBottom: '24px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><Truck size={14} /> {load.containerSize}ft · {load.weight}T</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><Clock size={14} /> ~3 hrs</div>
                 </div>
 
                 {isCompany || load.isMine ? (
                   // Company / Creator Actions
                   <div style={{ display: 'flex', gap: '8px', borderTop: '1px solid var(--border-light)', paddingTop: '16px' }}>
                     {(load.status === 'Draft' || load.status === 'Active') && (
-                      <button onClick={() => { setLoadToEdit(load); setIsPostPanelOpen(true); }} style={actionBtnStyle}><Edit3 size={14}/> Edit</button>
+                      <button onClick={(e) => { e.stopPropagation(); navigate('/user/post-load', { state: { loadData: load, isEdit: true } }); }} style={actionBtnStyle}><Edit3 size={14}/> Edit</button>
                     )}
-                    <button onClick={() => handleDuplicateLoad(load)} style={actionBtnStyle}><Copy size={14}/> Duplicate</button>
+                    <button onClick={(e) => handleDuplicateLoad(load, e)} style={actionBtnStyle}><Copy size={14}/> Duplicate</button>
                     {(load.status === 'Active' || load.status === 'Draft') && (
-                      <button onClick={() => handleCancelLoad(load.id)} style={{...actionBtnStyle, color: 'var(--semantic-error-text)', borderColor: 'var(--semantic-error-border)', backgroundColor: 'var(--semantic-error-bg)'}}><Trash2 size={14}/> Cancel</button>
+                      <button onClick={(e) => handleCancelLoad(load.id, e)} style={{...actionBtnStyle, color: 'var(--semantic-error-text)', borderColor: 'var(--semantic-error-border)', backgroundColor: 'var(--semantic-error-bg)'}}><Trash2 size={14}/> Cancel</button>
                     )}
                   </div>
                 ) : (
                   // Transporter Accept Actions
-                  <div style={{ display: 'flex', gap: '8px', borderTop: '1px solid var(--border-light)', paddingTop: '16px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-light)', paddingTop: '16px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)' }}>
+                      <div style={{ width: '24px', height: '24px', borderRadius: '4px', backgroundColor: '#E5E7EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px' }}>RI</div>
+                      Reliance Ind.
+                    </div>
                     {load.status === 'Active' && activeTab === 'Available' ? (
-                      <button onClick={() => handleAcceptLoad(load)} style={{ flex: 1, padding: '10px', borderRadius: '8px', border: 'none', backgroundColor: 'var(--primary-blue)', color: 'white', fontSize: '13px', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
-                        <CheckCircle2 size={16}/> Accept & Assign
+                      <button onClick={(e) => handleViewDetails(load, e)} style={{ padding: '8px 16px', borderRadius: '20px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', fontSize: '13px', fontWeight: '600', cursor: 'pointer', transition: 'all 0.2s' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--border-light)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'}>
+                        View Details
                       </button>
                     ) : (
                       <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                        {load.status === 'Assigned' && `Assigned to: ${load.driverId} (${load.vehicleId})`}
+                        {load.status === 'Assigned' && `Assigned to: ${load.driverId}`}
                       </div>
                     )}
                   </div>
                 )}
 
               </div>
-            ))}
+            )})}
+          </div>
+        )}
+        </div>
+
+        {/* Right Side Map for Available Loads */}
+        {!isCompany && activeTab === 'Available' && (
+          <div style={{ flex: '0 0 450px', backgroundColor: '#E5E7EB', position: 'relative' }}>
+            <MapContainer 
+              center={[10.5, 76.5]} // Center around Kerala
+              zoom={7} 
+              style={{ width: '100%', height: '100%', zIndex: 0 }} 
+              zoomControl={false}
+            >
+              <TileLayer url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png" />
+              
+              <MapBoundsUpdater activeLoad={activeMapLoad} loads={filteredLoads} />
+              
+              {/* Render pins */}
+              {activeMapLoad ? (
+                <>
+                  <Marker position={activeMapLoad.originCoord} icon={FROM_ICON} />
+                  <Marker position={activeMapLoad.destCoord} icon={TO_ICON} />
+                </>
+              ) : (
+                filteredLoads.map((load, idx) => {
+                  if (!load.originCoord) return null;
+                  return <Marker key={load.id} position={load.originCoord} icon={createPinIcon('#F59E0B', idx + 1)} />;
+                })
+              )}
+            </MapContainer>
+            
+            {/* Overlay Gradient for Soft Edge */}
+            <div style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: '20px', background: 'linear-gradient(to right, rgba(0,0,0,0.05), transparent)', pointerEvents: 'none', zIndex: 10 }} />
           </div>
         )}
       </div>
 
-      <PostLoadPanel 
-        isOpen={isPostPanelOpen} 
-        onClose={() => setIsPostPanelOpen(false)} 
-        onSave={handleSaveLoad} 
-        loadToEdit={loadToEdit} 
-      />
+
 
       <AssignDriverModal 
         isOpen={isAssignModalOpen}
         onClose={() => setIsAssignModalOpen(false)}
         onAssign={handleAssignDriver}
         loadDetails={loadToAssign}
+      />
+
+      <LoadDetailsModal 
+        isOpen={isDetailsOpen}
+        onClose={() => setIsDetailsOpen(false)}
+        load={selectedLoad}
+        onAccept={handleAcceptLoad}
       />
     </div>
   );
@@ -212,3 +398,4 @@ const UserLoadManagement = ({ userRole }) => {
 const actionBtnStyle = { flex: 1, padding: '8px', borderRadius: '8px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--card-bg)', color: 'var(--text-muted)', fontSize: '12px', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', transition: 'all 0.2s' };
 
 export default UserLoadManagement;
+

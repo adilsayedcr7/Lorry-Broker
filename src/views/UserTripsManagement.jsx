@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Search, MapPin, Truck, Navigation, Clock, Package, AlertCircle } from 'lucide-react';
+import TripDetailsModal from '../components/TripDetailsModal';
 
 const INITIAL_TRIPS = [
   { id: 'TRP-9021', route: 'Mumbai → Delhi', status: 'Active', date: 'Oct 12, 2025', price: 45000, transporter: 'Express Logistics' },
@@ -9,12 +10,14 @@ const INITIAL_TRIPS = [
 
 const UserTripsManagement = ({ userRole }) => {
   const isCompany = userRole === 'company';
-  const [activeTab, setActiveTab] = useState('All Trips');
+  const [activeTab, setActiveTab] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [timeFilter, setTimeFilter] = useState('Last 3 Months');
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const [selectedTrip, setSelectedTrip] = useState(null);
 
   const filteredTrips = INITIAL_TRIPS.filter(trip => {
-    if (activeTab !== 'All Trips' && trip.status !== activeTab) return false;
+    if (activeTab !== 'All' && trip.status !== activeTab) return false;
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
       if (!trip.id.toLowerCase().includes(q) && !trip.route.toLowerCase().includes(q)) return false;
@@ -23,12 +26,18 @@ const UserTripsManagement = ({ userRole }) => {
   });
 
   const Badge = ({ text }) => {
-    let bg = '#F1F5F9', color = '#64748B';
-    if (text === 'Active') { bg = '#EFF6FF'; color = '#2563EB'; }
-    if (text === 'Completed') { bg = '#F0FDF4'; color = '#16A34A'; }
-    if (text === 'Cancelled') { bg = '#FEF2F2'; color = '#DC2626'; }
+    let bg = '#F1F5F9', color = '#64748B', dotColor = '#94A3B8';
+    if (text === 'Active') { bg = '#EFF6FF'; color = '#2563EB'; dotColor = '#3B82F6'; }
+    if (text === 'Completed') { bg = '#ECFDF5'; color = '#059669'; dotColor = '#10B981'; }
+    if (text === 'Cancelled') { bg = '#FEF2F2'; color = '#DC2626'; dotColor = '#EF4444'; }
+    if (text === 'Requested') { bg = '#FFFBEB'; color = '#D97706'; dotColor = '#F59E0B'; }
+    if (text === 'Accepted') { bg = '#ECFDF5'; color = '#059669'; dotColor = '#10B981'; }
     
-    return <span style={{ fontSize: '11px', fontWeight: '700', padding: '3px 10px', borderRadius: '20px', backgroundColor: bg, color: color }}>{text}</span>;
+    return (
+      <span style={{ fontSize: '12px', fontWeight: '600', padding: '4px 12px', borderRadius: '20px', backgroundColor: bg, color: color, display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: dotColor }} /> {text}
+      </span>
+    );
   };
 
   return (
@@ -42,7 +51,7 @@ const UserTripsManagement = ({ userRole }) => {
       {/* Tabs & Filters */}
       <div style={{ padding: '16px 32px', backgroundColor: 'var(--card-bg)', borderBottom: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div style={{ display: 'flex', gap: '24px', overflowX: 'auto' }}>
-          {['All Trips', 'Active', 'Completed', 'Cancelled'].map(tab => (
+          {['All', 'Requested', 'Accepted', 'Active', 'Completed', 'Cancelled'].map(tab => (
             <button 
               key={tab} 
               onClick={() => setActiveTab(tab)}
@@ -75,45 +84,59 @@ const UserTripsManagement = ({ userRole }) => {
             <div style={{ fontSize: '16px', fontWeight: '500' }}>No trips found matching your criteria.</div>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(400px, 1fr))', gap: '20px' }}>
             {filteredTrips.map(trip => (
-              <div key={trip.id} style={{ backgroundColor: 'var(--card-bg)', borderRadius: '12px', border: '1px solid var(--border-medium)', padding: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <span style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)' }}>{trip.id}</span>
-                    <Badge text={trip.status} />
+              <div 
+                key={trip.id} 
+                onClick={() => { setSelectedTrip(trip); setIsDetailsOpen(true); }}
+                style={{ backgroundColor: 'var(--card-bg)', borderRadius: '16px', border: '1px solid var(--border-medium)', padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px', cursor: 'pointer', transition: 'transform 0.2s, box-shadow 0.2s', boxShadow: 'var(--shadow-sm)' }}
+                onMouseOver={e=>{e.currentTarget.style.boxShadow='var(--shadow-md)'; e.currentTarget.style.transform='translateY(-2px)';}} 
+                onMouseOut={e=>{e.currentTarget.style.boxShadow='var(--shadow-sm)'; e.currentTarget.style.transform='none';}}
+              >
+                {/* Header: Route and Badge */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                  <div>
+                    <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      {trip.route}
+                    </div>
+                    <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '4px' }}>
+                      {trip.id}
+                    </div>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-muted)', fontSize: '14px', fontWeight: '500' }}>
-                    <MapPin size={16} color="var(--primary-blue)" /> {trip.route}
+                  <Badge text={trip.status} />
+                </div>
+
+                {/* Details Row */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap', fontSize: '13px', color: 'var(--text-muted)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <Clock size={14} color="var(--text-lighter)" /> Pickup: {trip.date}
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <Truck size={14} color="var(--text-lighter)" /> Cargo Details
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '32px', flexWrap: 'wrap' }}>
-                  <div>
-                    <div style={{ fontSize: '12px', color: 'var(--text-lighter)', marginBottom: '4px' }}>Date</div>
-                    <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <Clock size={14} color="var(--text-muted)" /> {trip.date}
-                    </div>
+                {/* Footer: Price and Subtext */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: '4px' }}>
+                  <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--semantic-success-text)' }}>
+                    ₹{trip.price.toLocaleString('en-IN')}
                   </div>
-                  <div>
-                    <div style={{ fontSize: '12px', color: 'var(--text-lighter)', marginBottom: '4px' }}>{isCompany ? 'Transporter' : 'Company'}</div>
-                    <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <Truck size={14} color="var(--text-muted)" /> {trip.transporter}
-                    </div>
+                  <div style={{ fontSize: '12px', color: 'var(--text-lighter)' }}>
+                    {trip.status === 'Completed' ? 'Settled' : 'Requested recently'}
                   </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '12px', color: 'var(--text-lighter)', marginBottom: '4px' }}>Amount</div>
-                    <div style={{ fontSize: '18px', fontWeight: '800', color: 'var(--primary-blue)' }}>₹{trip.price.toLocaleString('en-IN')}</div>
-                  </div>
-                  <button style={{ padding: '10px 16px', backgroundColor: 'var(--primary-light)', color: 'var(--primary-blue)', border: '1px solid var(--primary-blue)', borderRadius: '8px', fontSize: '13px', fontWeight: '600', cursor: 'pointer', transition: 'all 0.2s' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--primary-blue)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='var(--primary-light)'} onMouseEnter={e=>e.currentTarget.style.color='white'} onMouseLeave={e=>e.currentTarget.style.color='var(--primary-blue)'}>
-                    View Details
-                  </button>
                 </div>
+                
               </div>
             ))}
           </div>
         )}
       </div>
+
+      <TripDetailsModal 
+        isOpen={isDetailsOpen}
+        onClose={() => setIsDetailsOpen(false)}
+        trip={selectedTrip}
+      />
     </div>
   );
 };

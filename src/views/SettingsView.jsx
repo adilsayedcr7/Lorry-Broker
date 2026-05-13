@@ -18,7 +18,7 @@ const SettingsView = ({ userRole }) => {
 
   const userTabs = [
     { id: 'profile', label: 'My Profile', icon: <User size={18} /> },
-    { id: 'companyDetails', label: userRole === 'transporter' ? 'Fleet Details' : 'Company Details', icon: userRole === 'transporter' ? <Truck size={18} /> : <Building size={18} /> },
+    { id: 'companyDetails', label: 'Company Details', icon: <Building size={18} /> },
     { id: 'userNotifications', label: 'Notifications', icon: <Bell size={18} /> },
   ];
 
@@ -436,22 +436,22 @@ const CompanyDetailsTab = ({ userRole }) => {
     <div style={{ padding: '32px', display: 'flex', flexDirection: 'column', gap: '32px' }}>
       <div>
         <h2 style={{ fontSize: 'var(--heading-xl)', fontWeight: '700', color: 'var(--text-main)', marginBottom: '8px' }}>
-          {isTransporter ? 'Fleet Details' : 'Company Details'}
+          Company Details
         </h2>
         <p style={{ fontSize: 'var(--body-md)', color: 'var(--text-muted)' }}>
-          {isTransporter ? 'Manage your fleet registration and vehicle information.' : 'Update your company registration and business information.'}
+          Update your company registration and business information.
         </p>
       </div>
 
       <div style={{ padding: '24px', backgroundColor: 'var(--bg-color)', borderRadius: '12px', border: '1px solid var(--border-medium)' }}>
         <h3 style={{ fontSize: 'var(--heading-md)', fontWeight: '600', color: 'var(--text-main)', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          {isTransporter ? <Truck size={18} color="var(--primary-blue)" /> : <Building size={18} color="var(--primary-blue)" />}
-          {isTransporter ? 'Transport Business Info' : 'Business Information'}
+          <Building size={18} color="var(--primary-blue)" />
+          Business Information
         </h3>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-          <InputGroup label={isTransporter ? 'Fleet Name' : 'Company Name'} defaultValue={isTransporter ? 'Vijay Transport Services' : 'Kumar Logistics Pvt. Ltd.'} icon={<Building size={16} />} />
+          <InputGroup label="Company Name" defaultValue={isTransporter ? 'Vijay Transport Services' : 'Kumar Logistics Pvt. Ltd.'} icon={<Building size={16} />} />
           <InputGroup label="GSTIN" defaultValue="29ABCDE1234F1ZG" icon={<FileText size={16} />} />
-          <InputGroup label={isTransporter ? 'Fleet Registration No.' : 'CIN Number'} defaultValue={isTransporter ? 'KL-14-TF-2024-001' : 'U74999KL2020PTC064321'} icon={<FileText size={16} />} />
+          <InputGroup label="Registration Number" defaultValue={isTransporter ? 'KL-14-TF-2024-001' : 'U74999KL2020PTC064321'} icon={<FileText size={16} />} />
           <InputGroup label="PAN Number" defaultValue="ABCDE1234F" icon={<CreditCard size={16} />} />
         </div>
       </div>
@@ -469,39 +469,7 @@ const CompanyDetailsTab = ({ userRole }) => {
         </div>
       </div>
 
-      {isTransporter && (
-        <div style={{ border: '1px solid var(--border-medium)', borderRadius: '12px', overflow: 'hidden' }}>
-          <div style={{ padding: '16px 20px', backgroundColor: 'var(--bg-color)', borderBottom: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h3 style={{ fontSize: 'var(--heading-md)', fontWeight: '600', color: 'var(--text-main)' }}>Registered Vehicles</h3>
-            <span style={{ fontSize: 'var(--body-sm)', fontWeight: '600', color: 'var(--text-lighter)' }}>3 vehicles</span>
-          </div>
-          <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {[
-              { plate: 'KL 14 AB 1234', type: 'Heavy Duty Trailer (40ft)', capacity: '30 Ton', status: 'Active' },
-              { plate: 'KL 07 CD 5678', type: 'Standard Flatbed (20ft)', capacity: '15 Ton', status: 'Active' },
-              { plate: 'KL 09 EF 9012', type: 'Light Commercial Vehicle', capacity: '3.5 Ton', status: 'Under Maintenance' },
-            ].map((v, i) => (
-              <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', border: '1px solid var(--border-light)', borderRadius: '10px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                  <div style={{ padding: '10px', backgroundColor: 'var(--semantic-success-bg)', color: 'var(--semantic-success-text)', borderRadius: '10px' }}>
-                    <Truck size={20} />
-                  </div>
-                  <div>
-                    <h4 style={{ fontSize: 'var(--body-md)', fontWeight: '600', color: 'var(--text-main)' }}>{v.plate}</h4>
-                    <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)' }}>{v.type} · {v.capacity}</p>
-                  </div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <div style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: v.status === 'Active' ? 'var(--semantic-success-text)' : 'var(--semantic-warning-text)' }} />
-                  <span style={{ fontSize: 'var(--body-sm)', fontWeight: '500', color: v.status === 'Active' ? 'var(--semantic-success-text)' : 'var(--semantic-warning-text)' }}>{v.status}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '16px' }}>
         <button style={{ padding: '10px 24px', backgroundColor: 'transparent', color: 'var(--text-main)', border: '1px solid var(--border-medium)', borderRadius: '10px', fontWeight: '600', fontSize: 'var(--body-md)', cursor: 'pointer' }}>Cancel</button>
         <button style={{ padding: '10px 24px', backgroundColor: 'var(--primary-blue)', color: 'white', border: 'none', borderRadius: '10px', fontWeight: '600', fontSize: 'var(--body-md)', cursor: 'pointer', boxShadow: '0 2px 8px rgba(37,99,235,0.25)' }}>Save Changes</button>
       </div>

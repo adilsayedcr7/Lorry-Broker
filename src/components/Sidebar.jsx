@@ -63,6 +63,7 @@ const Sidebar = ({ userRole = 'admin', activePage, isKycPending }) => {
     { icon: <LayoutGrid {...iconProps} />, id: 'dashboard', path: '/user/dashboard', label: 'Dashboard' },
     { icon: <Truck {...iconProps} />, id: 'userLoads', path: '/user/loads', label: userRole === 'company' ? 'My Posted Loads' : 'Find Loads' },
     { icon: <Building2 {...iconProps} />, id: 'userTrips', path: '/user/trips', label: 'My Trips' },
+    ...(userRole === 'transporter' ? [{ icon: <Truck {...iconProps} />, id: 'userFleet', path: '/user/fleet', label: 'Fleet Details' }] : []),
     { icon: <Wallet {...iconProps} />, id: 'userPayments', path: '/user/payments', label: userRole === 'company' ? 'Escrow & Payments' : 'Payments' },
     { icon: <MessageSquare {...iconProps} />, id: 'userRatings', path: '/user/ratings', label: 'Ratings & Reviews' },
     { icon: <LayoutGrid {...iconProps} />, id: 'userAddressBook', path: '/user/address-book', label: 'Address Book' },

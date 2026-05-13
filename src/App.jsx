@@ -72,6 +72,8 @@ const UserPayments = React.lazy(() => import('./views/UserPayments'));
 const UserAddressBook = React.lazy(() => import('./views/UserAddressBook'));
 const UserRatings = React.lazy(() => import('./views/UserRatings'));
 const UserNotificationView = React.lazy(() => import('./views/UserNotificationView'));
+const UserPostLoadView = React.lazy(() => import('./views/UserPostLoadView'));
+const UserFleetManagement = React.lazy(() => import('./views/UserFleetManagement'));
 
 // --- HELPERS ---
 const ProtectedRoute = ({ isAllowed, redirectPath = '/admin/login', children }) => {
@@ -254,11 +256,12 @@ function App() {
     
     // User Portal
     if (path.includes('/user/dashboard')) return 'dashboard';
-    if (path.includes('/user/loads')) return 'userLoads';
+    if (path.includes('/user/loads') || path.includes('/user/post-load')) return 'userLoads';
     if (path.includes('/user/tickets')) return 'userTickets';
     if (path.includes('/user/trips')) return 'userTrips';
     if (path.includes('/user/payments')) return 'userPayments';
     if (path.includes('/user/address-book')) return 'userAddressBook';
+    if (path.includes('/user/fleet')) return 'userFleet';
     if (path.includes('/user/ratings')) return 'userRatings';
     if (path.includes('/user/notifications')) return 'userNotifications';
     if (path.includes('/user/users-roles')) return 'userRoles';
@@ -415,8 +418,10 @@ function App() {
                 <Route path="tickets/detail" element={<UserTicketDetailView onBack={() => navigate('/user/tickets')} />} />
                 <Route path="raise-ticket" element={<RaiseTicketForm onBack={() => navigate('/user/tickets')} />} />
                 <Route path="loads" element={<UserLoadManagement userRole={userRole} />} />
+                <Route path="post-load" element={<UserPostLoadView />} />
                 <Route path="trips" element={<UserTripsManagement userRole={userRole} />} />
                 <Route path="payments" element={<UserPayments userRole={userRole} />} />
+                <Route path="fleet" element={<UserFleetManagement userRole={userRole} />} />
                 <Route path="address-book" element={<UserAddressBook userRole={userRole} />} />
                 <Route path="ratings" element={<UserRatings userRole={userRole} />} />
                 <Route path="notifications" element={<UserNotificationView userRole={userRole} />} />
