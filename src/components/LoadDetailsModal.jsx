@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, MapPin, Navigation, Package, Clock, ShieldCheck, Star } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, Polyline } from 'react-leaflet';
@@ -26,6 +26,16 @@ const LoadDetailsModal = ({ isOpen, onClose, load, onAccept }) => {
   const toCoord = [18.5204, 73.8567];   // Pune
   const bounds = L.latLngBounds([fromCoord, toCoord]);
 
+  // Theme Detection for Map
+  const [isDark, setIsDark] = useState(document.documentElement.classList.contains('dark'));
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      setIsDark(document.documentElement.classList.contains('dark'));
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+
   const modalContent = (
     <>
       <div 
@@ -48,7 +58,7 @@ const LoadDetailsModal = ({ isOpen, onClose, load, onAccept }) => {
         }}
       >
         {/* Header */}
-        <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: 'white' }}>
+        <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: 'var(--card-bg)' }}>
           <h2 style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
             {load.origin} <Navigation size={16} color="var(--text-lighter)" /> {load.destination}
           </h2>
@@ -61,9 +71,9 @@ const LoadDetailsModal = ({ isOpen, onClose, load, onAccept }) => {
         <div style={{ flex: 1, overflowY: 'auto', padding: '24px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
           
           {/* Mini Map Route */}
-          <div style={{ height: '200px', borderRadius: '16px', overflow: 'hidden', backgroundColor: '#E5E7EB', position: 'relative' }}>
+          <div style={{ height: '200px', borderRadius: '16px', overflow: 'hidden', backgroundColor: 'var(--disabled-bg)', position: 'relative' }}>
             <MapContainer bounds={bounds} boundsOptions={{ padding: [30, 30] }} style={{ width: '100%', height: '100%' }} zoomControl={false} dragging={false} scrollWheelZoom={false}>
-              <TileLayer url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png" />
+              <TileLayer url={isDark ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"} />
               <Polyline positions={[fromCoord, toCoord]} color="#3B82F6" weight={3} dashArray="5, 10" />
               <Marker position={fromCoord} icon={FROM_ICON} />
               <Marker position={toCoord} icon={TO_ICON} />
@@ -71,40 +81,50 @@ const LoadDetailsModal = ({ isOpen, onClose, load, onAccept }) => {
           </div>
 
           {/* Total Fare Card */}
-          <div style={{ backgroundColor: 'var(--primary-blue)', borderRadius: '16px', padding: '24px', color: 'white', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', boxShadow: '0 8px 24px rgba(62,99,221,0.25)' }}>
+          <div style={{ 
+            background: isDark ? 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)' : 'linear-gradient(135deg, #334155 0%, #1e293b 100%)', 
+            borderRadius: '16px', 
+            padding: '24px', 
+            color: 'white', 
+            display: 'flex', 
+            justifyContent: 'space-between', 
+            alignItems: 'flex-start', 
+            boxShadow: '0 8px 32px rgba(0,0,0,0.15)',
+            border: '1px solid rgba(255,255,255,0.08)'
+          }}>
             <div>
-              <div style={{ fontSize: '14px', opacity: 0.8, marginBottom: '4px' }}>Total Fare</div>
-              <div style={{ fontSize: '32px', fontWeight: '800' }}>₹{load.price.toLocaleString('en-IN')}</div>
-              <div style={{ fontSize: '12px', opacity: 0.8, marginTop: '8px' }}>Fixed • No hidden charges</div>
+              <div style={{ fontSize: '14px', opacity: 0.7, marginBottom: '4px', fontWeight: '500' }}>Total Fare</div>
+              <div style={{ fontSize: '32px', fontWeight: '800', letterSpacing: '-0.5px' }}>₹{load.price.toLocaleString('en-IN')}</div>
+              <div style={{ fontSize: '12px', opacity: 0.6, marginTop: '8px' }}>Fixed • No hidden charges</div>
             </div>
-            <div style={{ backgroundColor: 'rgba(255,255,255,0.2)', padding: '6px 12px', borderRadius: '20px', fontSize: '13px', fontWeight: '600' }}>
+            <div style={{ backgroundColor: 'rgba(255,255,255,0.1)', backdropFilter: 'blur(4px)', padding: '6px 12px', borderRadius: '20px', fontSize: '13px', fontWeight: '700', border: '1px solid rgba(255,255,255,0.1)' }}>
               148 km
             </div>
           </div>
 
           {/* Details Grid */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-            <div style={{ padding: '16px', backgroundColor: 'white', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
+            <div style={{ padding: '16px', backgroundColor: 'var(--card-bg)', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
               <div style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-lighter)', textTransform: 'uppercase', marginBottom: '4px' }}>Pickup</div>
               <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>{load.origin}</div>
             </div>
-            <div style={{ padding: '16px', backgroundColor: 'white', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
+            <div style={{ padding: '16px', backgroundColor: 'var(--card-bg)', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
               <div style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-lighter)', textTransform: 'uppercase', marginBottom: '4px' }}>Drop</div>
               <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>{load.destination}</div>
             </div>
-            <div style={{ padding: '16px', backgroundColor: 'white', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
+            <div style={{ padding: '16px', backgroundColor: 'var(--card-bg)', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
               <div style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-lighter)', textTransform: 'uppercase', marginBottom: '4px' }}>Pickup Time</div>
               <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>Today 11:00 AM</div>
             </div>
-            <div style={{ padding: '16px', backgroundColor: 'white', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
+            <div style={{ padding: '16px', backgroundColor: 'var(--card-bg)', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
               <div style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-lighter)', textTransform: 'uppercase', marginBottom: '4px' }}>ETA</div>
               <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>~3 hrs</div>
             </div>
-            <div style={{ padding: '16px', backgroundColor: 'white', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
+            <div style={{ padding: '16px', backgroundColor: 'var(--card-bg)', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
               <div style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-lighter)', textTransform: 'uppercase', marginBottom: '4px' }}>Cargo Type</div>
               <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>{load.containerType} ({load.containerSize}ft)</div>
             </div>
-            <div style={{ padding: '16px', backgroundColor: 'white', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
+            <div style={{ padding: '16px', backgroundColor: 'var(--card-bg)', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
               <div style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-lighter)', textTransform: 'uppercase', marginBottom: '4px' }}>Weight</div>
               <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>{load.weight} Tons</div>
             </div>
@@ -113,7 +133,7 @@ const LoadDetailsModal = ({ isOpen, onClose, load, onAccept }) => {
           {/* Posted By */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-lighter)', textTransform: 'uppercase' }}>Posted By</div>
-            <div style={{ padding: '16px', backgroundColor: 'white', borderRadius: '12px', border: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <div style={{ padding: '16px', backgroundColor: 'var(--card-bg)', borderRadius: '12px', border: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', gap: '16px' }}>
               <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: 'var(--primary-blue)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px', fontWeight: '700' }}>
                 RC
               </div>
@@ -131,7 +151,7 @@ const LoadDetailsModal = ({ isOpen, onClose, load, onAccept }) => {
         </div>
 
         {/* Footer Action */}
-        <div style={{ padding: '24px', backgroundColor: 'white', borderTop: '1px solid var(--border-light)' }}>
+        <div style={{ padding: '24px', backgroundColor: 'var(--card-bg)', borderTop: '1px solid var(--border-light)' }}>
           <button 
             onClick={() => { onAccept(load); onClose(); }}
             style={{ width: '100%', padding: '16px', borderRadius: '12px', border: 'none', backgroundColor: 'var(--primary-blue)', color: 'white', fontSize: '16px', fontWeight: '700', cursor: 'pointer', transition: 'transform 0.2s', boxShadow: '0 4px 12px rgba(62,99,221,0.2)' }}

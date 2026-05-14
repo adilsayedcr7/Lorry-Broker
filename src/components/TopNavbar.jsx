@@ -145,7 +145,7 @@ const TopNavbar = ({ onLogout, userRole = 'admin', isDarkMode, toggleTheme }) =>
             width: '44px',
             height: '44px',
             borderRadius: '50%',
-            backgroundColor: 'var(--bg-color)',
+            backgroundColor: 'var(--icon-bg)',
             border: '1px solid var(--border-medium)',
             display: 'flex',
             alignItems: 'center',
@@ -228,12 +228,12 @@ const TopNavbar = ({ onLogout, userRole = 'admin', isDarkMode, toggleTheme }) =>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '8px 16px' }}>
                 {MOCK_NOTIFICATIONS.map((notif) => (
                   <div key={notif.id} style={{ 
-                    backgroundColor: notif.read ? 'transparent' : 'var(--primary-light)',
+                    backgroundColor: notif.read ? 'transparent' : 'rgba(62, 99, 221, 0.15)',
                     borderRadius: '12px', padding: '12px 16px', display: 'flex', alignItems: 'flex-start', gap: '12px',
                     border: '1px solid transparent', cursor: 'pointer', transition: 'all 0.2s', position: 'relative'
                   }}
                   onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-color)'; e.currentTarget.style.borderColor = 'var(--border-light)' }}
-                  onMouseOut={(e) => { e.currentTarget.style.backgroundColor = notif.read ? 'transparent' : 'var(--primary-light)'; e.currentTarget.style.borderColor = 'transparent' }}
+                  onMouseOut={(e) => { e.currentTarget.style.backgroundColor = notif.read ? 'transparent' : 'rgba(62, 99, 221, 0.15)'; e.currentTarget.style.borderColor = 'transparent' }}
                   onClick={() => setIsNotifOpen(false)}
                   >
                     {!notif.read && (
@@ -287,7 +287,7 @@ const TopNavbar = ({ onLogout, userRole = 'admin', isDarkMode, toggleTheme }) =>
               width: '36px',
               height: '36px',
               borderRadius: '50%',
-              backgroundColor: 'var(--bg-color)',
+              backgroundColor: 'var(--icon-bg)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',

@@ -41,21 +41,21 @@ const UserTicketListingPage = ({ userRole, onOpenTicket, onRaiseTicket, isKycPen
     return (
       <div style={{ position: 'relative', height: '100%' }}>
         <div style={{
-          backgroundColor: '#fffbeb', border: '1px solid #fef3c7', padding: '20px 32px',
+          backgroundColor: 'var(--semantic-warning-bg)', border: '1px solid var(--border-medium)', padding: '20px 32px',
           borderRadius: '16px', marginBottom: '32px', display: 'flex', alignItems: 'center', gap: '20px',
-          boxShadow: '0 10px 15px -3px rgba(251, 191, 36, 0.1), 0 4px 6px -2px rgba(251, 191, 36, 0.05)', 
+          boxShadow: 'var(--shadow-sm)', 
           zIndex: 10, position: 'relative', animation: 'fadeIn 0.5s ease-out'
         }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: '#fef3c7', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <AlertCircle size={24} color="#d97706" />
+          <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: 'var(--icon-bg-warning)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <AlertCircle size={24} color="var(--semantic-warning-text)" />
           </div>
           <div style={{ flex: 1 }}>
-            <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#92400e', margin: '0 0 6px', letterSpacing: '-0.3px' }}>Action Required: Complete KYC Verification</h3>
-            <p style={{ fontSize: '14px', color: '#b45309', margin: 0, lineHeight: '1.5', opacity: 0.9 }}>
+            <h3 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--semantic-warning-text)', margin: '0 0 6px', letterSpacing: '-0.3px' }}>Action Required: Complete KYC Verification</h3>
+            <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: 0, lineHeight: '1.5', opacity: 0.9 }}>
               To unlock full platform features including load booking and payouts, please complete your mandatory identity verification. Your dashboard is currently in restricted view-only mode.
             </p>
           </div>
-          <button onClick={() => navigate('/user/kyc')} style={{ padding: '12px 24px', backgroundColor: '#d97706', color: 'white', border: 'none', borderRadius: '10px', fontSize: '14px', fontWeight: '700', cursor: 'pointer', pointerEvents: 'auto', boxShadow: '0 4px 12px rgba(217, 119, 6, 0.25)', transition: 'transform 0.2s' }} onMouseOver={e=>e.currentTarget.style.transform='translateY(-1px)'} onMouseOut={e=>e.currentTarget.style.transform='translateY(0)'}>
+          <button onClick={() => navigate('/user/kyc')} style={{ padding: '12px 24px', backgroundColor: 'var(--semantic-warning-text)', color: 'white', border: 'none', borderRadius: '10px', fontSize: '14px', fontWeight: '700', cursor: 'pointer', pointerEvents: 'auto', boxShadow: 'var(--shadow-sm)', transition: 'transform 0.2s' }} onMouseOver={e=>e.currentTarget.style.transform='translateY(-1px)'} onMouseOut={e=>e.currentTarget.style.transform='translateY(0)'}>
             Verify Account
           </button>
         </div>
@@ -86,13 +86,26 @@ const UserTicketListingPage = ({ userRole, onOpenTicket, onRaiseTicket, isKycPen
           style={{
             display: 'flex', alignItems: 'center', gap: '8px',
             padding: '12px 20px', borderRadius: '10px',
-            backgroundColor: 'var(--semantic-info-text)', color: 'white', border: 'none',
+            backgroundColor: 'var(--primary-blue)', 
+            backgroundImage: 'linear-gradient(to bottom, rgba(255,255,255,0.15), transparent)',
+            color: 'white', 
+            border: '1px solid rgba(255,255,255,0.1)',
             fontSize: '14px', fontWeight: '600', cursor: 'pointer',
-            boxShadow: '0 2px 8px rgba(59, 130, 246, 0.25)',
-            transition: 'all 0.2s'
+            boxShadow: '0 4px 12px rgba(37, 99, 235, 0.2), inset 0 1px 0 rgba(255,255,255,0.1)',
+            transition: 'all 0.2s',
+            position: 'relative',
+            overflow: 'hidden'
           }}
-          onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--semantic-info-text)'}
-          onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'var(--semantic-info-text)'}
+          onMouseOver={(e) => {
+            e.currentTarget.style.backgroundColor = 'var(--primary-hover)';
+            e.currentTarget.style.transform = 'translateY(-1px)';
+            e.currentTarget.style.boxShadow = '0 6px 16px rgba(37, 99, 235, 0.3), inset 0 1px 0 rgba(255,255,255,0.2)';
+          }}
+          onMouseOut={(e) => {
+            e.currentTarget.style.backgroundColor = 'var(--primary-blue)';
+            e.currentTarget.style.transform = 'translateY(0)';
+            e.currentTarget.style.boxShadow = '0 4px 12px rgba(37, 99, 235, 0.2), inset 0 1px 0 rgba(255,255,255,0.1)';
+          }}
         >
           <PlusCircle size={16} />
           Raise a Request
@@ -102,10 +115,10 @@ const UserTicketListingPage = ({ userRole, onOpenTicket, onRaiseTicket, isKycPen
       {/* Stats Cards */}
       <div style={{ display: 'flex', gap: 'var(--island-gap)' }}>
         {[
-          { label: 'Total Tickets', value: counts['All'], color: 'var(--semantic-info-text)', bg: 'var(--semantic-info-bg)' },
-          { label: 'Pending', value: counts['Pending'], color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
-          { label: 'In Progress', value: counts['In Progress'], color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
-          { label: 'Resolved', value: counts['Completed'], color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
+          { label: 'Total Tickets', value: counts['All'], color: 'var(--semantic-info-text)', bg: 'var(--icon-bg-primary)' },
+          { label: 'Pending', value: counts['Pending'], color: 'var(--semantic-warning-text)', bg: 'var(--icon-bg-warning)' },
+          { label: 'In Progress', value: counts['In Progress'], color: 'var(--primary-blue)', bg: 'var(--icon-bg-primary)' },
+          { label: 'Resolved', value: counts['Completed'], color: 'var(--semantic-success-text)', bg: 'var(--icon-bg-success)' },
         ].map((stat, i) => (
           <div key={i} style={{
             flex: 1, padding: '20px 24px', borderRadius: 'var(--card-radius)',
@@ -178,11 +191,12 @@ const UserTicketListingPage = ({ userRole, onOpenTicket, onRaiseTicket, isKycPen
         <StandardTable>
           <StandardThead>
             <tr>
-              {['Ticket ID', 'Type', 'Subject', 'Status', 'Date Raised', ''].map((h, i) => (
+              {['Ticket ID', 'Type', 'Subject', 'Status', 'Date Raised'].map((h, i) => (
                 <StandardTh key={i} style={{ color: 'var(--text-lighter)', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                   {h}
                 </StandardTh>
               ))}
+              <StandardTh style={{ width: '48px', textAlign: 'right', paddingRight: '24px' }} />
             </tr>
           </StandardThead>
           <tbody>
@@ -229,8 +243,8 @@ const UserTicketListingPage = ({ userRole, onOpenTicket, onRaiseTicket, isKycPen
                       <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{ticket.date}</span>
                     </div>
                   </StandardTd>
-                  <StandardTd style={{ padding: '16px 20px' }}>
-                    <ChevronRight size={16} color='var(--text-lighter)' />
+                  <StandardTd style={{ padding: '16px 24px 16px 0', textAlign: 'right' }}>
+                    <ChevronRight size={16} color='var(--text-lighter)' style={{ display: 'inline-block' }} />
                   </StandardTd>
                 </StandardTr>
               );

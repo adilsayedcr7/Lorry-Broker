@@ -15,7 +15,7 @@ const StatCard = ({ title, value, icon: Icon, color }) => (
   }}>
     <div style={{
       width: '56px', height: '56px', borderRadius: '16px',
-      backgroundColor: 'var(--bg-color)', display: 'flex', 
+      backgroundColor: 'var(--icon-bg)', display: 'flex', 
       alignItems: 'center', justifyContent: 'center',
       border: '1px solid var(--border-light)', flexShrink: 0
     }}>
@@ -49,7 +49,7 @@ const WidgetContainer = ({ title, children, flex = 1, style = {} }) => (
 
 const EmptyWidget = ({ icon: Icon, message, submessage }) => (
   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: '12px', padding: '20px' }}>
-    <div style={{ width: '48px', height: '48px', borderRadius: '14px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <div style={{ width: '48px', height: '48px', borderRadius: '14px', backgroundColor: 'var(--icon-bg)', border: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <Icon size={22} color="var(--text-lighter)" />
     </div>
     <span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-lighter)' }}>{message}</span>

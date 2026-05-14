@@ -23,11 +23,36 @@ const UserNotificationView = () => {
 
       <div style={{ flex: 1, backgroundColor: 'var(--card-bg)', borderRadius: '16px', border: '1px solid var(--border-medium)', boxShadow: 'var(--shadow-sm)', overflowY: 'auto' }}>
         {MOCK_NOTIFICATIONS.map((notif, idx) => (
-          <div key={notif.id} style={{ padding: '20px 24px', borderBottom: idx < MOCK_NOTIFICATIONS.length - 1 ? '1px solid var(--border-light)' : 'none', display: 'flex', gap: '16px', alignItems: 'flex-start', backgroundColor: notif.read ? 'transparent' : '#F8FAFC', transition: 'background-color 0.2s', cursor: 'pointer' }}>
-            <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: notif.type === 'alert' ? '#FEF2F2' : notif.type === 'payment' ? '#EFF6FF' : notif.type === 'success' ? '#F0FDF4' : 'var(--bg-color)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              {notif.type === 'alert' && <AlertTriangle size={20} color="#DC2626" />}
-              {notif.type === 'payment' && <CreditCard size={20} color="#2563EB" />}
-              {notif.type === 'success' && <CheckCircle2 size={20} color="#16A34A" />}
+          <div key={notif.id} style={{ 
+            padding: '20px 24px', 
+            borderBottom: idx < MOCK_NOTIFICATIONS.length - 1 ? '1px solid var(--border-light)' : 'none', 
+            display: 'flex', 
+            gap: '16px', 
+            alignItems: 'flex-start', 
+            backgroundColor: notif.read ? 'transparent' : 'var(--bg-color)', 
+            transition: 'all 0.2s', 
+            cursor: 'pointer',
+            borderLeft: notif.read ? 'none' : '4px solid var(--primary-blue)'
+          }}
+          onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--border-light)'}
+          onMouseOut={(e) => e.currentTarget.style.backgroundColor = notif.read ? 'transparent' : 'var(--bg-color)'}
+          >
+            <div style={{ 
+              width: '40px', 
+              height: '40px', 
+              borderRadius: '10px', 
+              backgroundColor: notif.type === 'alert' ? 'var(--semantic-error-bg)' : 
+                               notif.type === 'payment' ? 'var(--semantic-info-bg)' : 
+                               notif.type === 'success' ? 'var(--semantic-success-bg)' : 
+                               'var(--bg-color)', 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center', 
+              flexShrink: 0 
+            }}>
+              {notif.type === 'alert' && <AlertTriangle size={20} color="var(--semantic-error-text)" />}
+              {notif.type === 'payment' && <CreditCard size={20} color="var(--semantic-info-text)" />}
+              {notif.type === 'success' && <CheckCircle2 size={20} color="var(--semantic-success-text)" />}
               {notif.type === 'info' && <Info size={20} color="var(--text-muted)" />}
             </div>
             <div style={{ flex: 1 }}>

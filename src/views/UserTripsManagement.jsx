@@ -26,12 +26,11 @@ const UserTripsManagement = ({ userRole }) => {
   });
 
   const Badge = ({ text }) => {
-    let bg = '#F1F5F9', color = '#64748B', dotColor = '#94A3B8';
-    if (text === 'Active') { bg = '#EFF6FF'; color = '#2563EB'; dotColor = '#3B82F6'; }
-    if (text === 'Completed') { bg = '#ECFDF5'; color = '#059669'; dotColor = '#10B981'; }
-    if (text === 'Cancelled') { bg = '#FEF2F2'; color = '#DC2626'; dotColor = '#EF4444'; }
-    if (text === 'Requested') { bg = '#FFFBEB'; color = '#D97706'; dotColor = '#F59E0B'; }
-    if (text === 'Accepted') { bg = '#ECFDF5'; color = '#059669'; dotColor = '#10B981'; }
+    let bg = 'var(--disabled-bg)', color = 'var(--text-muted)', dotColor = 'var(--text-lighter)';
+    if (text === 'Active') { bg = 'var(--semantic-info-bg)'; color = 'var(--semantic-info-text)'; dotColor = 'var(--semantic-info-text)'; }
+    if (text === 'Completed' || text === 'Accepted') { bg = 'var(--semantic-success-bg)'; color = 'var(--semantic-success-text)'; dotColor = 'var(--semantic-success-text)'; }
+    if (text === 'Cancelled') { bg = 'var(--semantic-error-bg)'; color = 'var(--semantic-error-text)'; dotColor = 'var(--semantic-error-text)'; }
+    if (text === 'Requested') { bg = 'var(--semantic-warning-bg)'; color = 'var(--semantic-warning-text)'; dotColor = 'var(--semantic-warning-text)'; }
     
     return (
       <span style={{ fontSize: '12px', fontWeight: '600', padding: '4px 12px', borderRadius: '20px', backgroundColor: bg, color: color, display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -67,12 +66,34 @@ const UserTripsManagement = ({ userRole }) => {
             <Search size={16} color="var(--text-lighter)" />
             <input type="text" placeholder="Search Route or Trip ID..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} style={{ border: 'none', background: 'transparent', outline: 'none', width: '100%', marginLeft: '8px', fontSize: '13px', color: 'var(--text-main)' }} />
           </div>
-          <select value={timeFilter} onChange={e => setTimeFilter(e.target.value)} style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', fontSize: '13px', cursor: 'pointer', outline: 'none' }}>
-            <option value="Last 3 Months">Last 3 Months</option>
-            <option value="Last 6 Months">Last 6 Months</option>
-            <option value="This Year">This Year</option>
-            <option value="All Time">All Time</option>
-          </select>
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+            <select 
+              value={timeFilter} 
+              onChange={e => setTimeFilter(e.target.value)} 
+              style={{ 
+                padding: '8px 36px 8px 12px', 
+                borderRadius: '8px', 
+                border: '1px solid var(--border-medium)', 
+                backgroundColor: 'var(--bg-color)', 
+                color: 'var(--text-main)', 
+                fontSize: '13px', 
+                cursor: 'pointer', 
+                outline: 'none',
+                appearance: 'none',
+                WebkitAppearance: 'none'
+              }}
+            >
+              <option value="Last 3 Months">Last 3 Months</option>
+              <option value="Last 6 Months">Last 6 Months</option>
+              <option value="This Year">This Year</option>
+              <option value="All Time">All Time</option>
+            </select>
+            <div style={{ position: 'absolute', right: '12px', pointerEvents: 'none', display: 'flex', alignItems: 'center', color: 'var(--text-lighter)' }}>
+              <svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M1 1L5 5L9 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </div>
+          </div>
         </div>
       </div>
 

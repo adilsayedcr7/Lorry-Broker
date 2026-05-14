@@ -69,7 +69,6 @@ const Sidebar = ({ userRole = 'admin', activePage, isKycPending }) => {
     { icon: <LayoutGrid {...iconProps} />, id: 'userAddressBook', path: '/user/address-book', label: 'Address Book' },
     { icon: <Ticket {...iconProps} />, id: 'userTickets', path: '/user/tickets', label: 'My Tickets' },
     { icon: <AlertTriangle {...iconProps} />, id: 'userNotifications', path: '/user/notifications', label: 'Notifications' },
-    { icon: <PlusCircle {...iconProps} />, id: 'raiseTicket', path: '/user/raise-ticket', label: 'Raise a Request' },
     { icon: <Users {...iconProps} />, id: 'userRoles', path: '/user/users-roles', label: 'Users & Roles' },
     { icon: <Settings {...iconProps} />, id: 'settings', path: '/user/settings', label: 'Settings' },
   ];

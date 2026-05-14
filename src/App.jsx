@@ -74,6 +74,7 @@ const UserRatings = React.lazy(() => import('./views/UserRatings'));
 const UserNotificationView = React.lazy(() => import('./views/UserNotificationView'));
 const UserPostLoadView = React.lazy(() => import('./views/UserPostLoadView'));
 const UserFleetManagement = React.lazy(() => import('./views/UserFleetManagement'));
+const UserAddVehiclePage = React.lazy(() => import('./views/UserAddVehiclePage'));
 
 // --- HELPERS ---
 const ProtectedRoute = ({ isAllowed, redirectPath = '/admin/login', children }) => {
@@ -414,14 +415,15 @@ function App() {
             <Layout activePage={getSidebarActive()} onNavigate={(path) => navigate(`/user/${path}`)} onLogout={handleLogout} userRole={userRole} isDarkMode={isDarkMode} toggleTheme={toggleTheme} isKycPending={isKycPending} isVehiclePending={isVehiclePending}>
               <Routes>
                 <Route path="dashboard" element={<UserDashboard userRole={userRole} isKycPending={isKycPending} isVehiclePending={isVehiclePending} />} />
-                <Route path="tickets" element={<UserTicketListingPage onOpenTicket={handleOpenUserTicket} />} />
+                <Route path="tickets" element={<UserTicketListingPage onOpenTicket={handleOpenUserTicket} onRaiseTicket={() => navigate('/user/raise-ticket')} isKycPending={isKycPending} />} />
                 <Route path="tickets/detail" element={<UserTicketDetailView onBack={() => navigate('/user/tickets')} />} />
-                <Route path="raise-ticket" element={<RaiseTicketForm onBack={() => navigate('/user/tickets')} />} />
+                 <Route path="raise-ticket" element={<RaiseTicketForm onBack={() => navigate('/user/tickets')} onSubmit={() => navigate('/user/tickets')} />} />
                 <Route path="loads" element={<UserLoadManagement userRole={userRole} />} />
                 <Route path="post-load" element={<UserPostLoadView />} />
                 <Route path="trips" element={<UserTripsManagement userRole={userRole} />} />
                 <Route path="payments" element={<UserPayments userRole={userRole} />} />
                 <Route path="fleet" element={<UserFleetManagement userRole={userRole} />} />
+                <Route path="fleet/add" element={<UserAddVehiclePage />} />
                 <Route path="address-book" element={<UserAddressBook userRole={userRole} />} />
                 <Route path="ratings" element={<UserRatings userRole={userRole} />} />
                 <Route path="notifications" element={<UserNotificationView userRole={userRole} />} />

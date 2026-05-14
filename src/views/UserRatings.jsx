@@ -32,20 +32,20 @@ const UserRatings = ({ userRole }) => {
         <div style={{ flex: 1, padding: '24px', overflowY: 'auto' }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(400px, 1fr))', gap: '20px' }}>
             {reviews.map(rev => (
-              <div key={rev.id} style={{ padding: '24px', border: '1px solid var(--border-light)', borderRadius: '16px', backgroundColor: '#F8FAFC' }}>
+              <div key={rev.id} style={{ padding: '24px', border: '1px solid var(--border-medium)', borderRadius: '16px', backgroundColor: 'var(--card-bg)', boxShadow: 'var(--shadow-sm)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
                   <div>
                     <div style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '4px' }}>{rev.target}</div>
                     <div style={{ display: 'flex', gap: '4px' }}>
                       {[1,2,3,4,5].map(star => (
-                        <Star key={star} size={16} fill={star <= rev.rating ? '#F59E0B' : 'none'} color={star <= rev.rating ? '#F59E0B' : '#CBD5E1'} />
+                        <Star key={star} size={16} fill={star <= rev.rating ? '#F59E0B' : 'none'} color={star <= rev.rating ? '#F59E0B' : 'var(--text-lighter)'} />
                       ))}
                     </div>
                   </div>
                   <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{rev.date}</div>
                 </div>
 
-                <div style={{ padding: '16px', backgroundColor: 'var(--card-bg)', borderRadius: '12px', border: '1px solid var(--border-medium)', marginBottom: '16px' }}>
+                <div style={{ padding: '16px', backgroundColor: 'var(--bg-color)', borderRadius: '12px', border: '1px solid var(--border-light)', marginBottom: '16px' }}>
                   <div style={{ fontSize: '14px', color: 'var(--text-main)', fontStyle: 'italic', display: 'flex', gap: '10px' }}>
                     <MessageSquare size={16} color="var(--primary-blue)" style={{ flexShrink: 0, marginTop: '2px' }} />
                     "{rev.comment}"

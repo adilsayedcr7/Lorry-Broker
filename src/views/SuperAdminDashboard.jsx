@@ -24,21 +24,21 @@ const LOAD_VOLUME_DATA = [
 
 const USER_DISTRIBUTION = [
   { name: 'Transporters (Fleet Owners)', value: 4500, color: 'var(--semantic-info-text)' },
-  { name: 'Drivers', value: 2100, color: '#8b5cf6' },
+  { name: 'Drivers', value: 2100, color: 'var(--accent-purple-text)' },
   { name: 'Companies (Consignors)', value: 1200, color: 'var(--semantic-success-text)' },
 ];
 
 const TICKET_DISTRIBUTION = [
   { name: 'KYC & Compliance', value: 45, color: 'var(--semantic-warning-text)' },
   { name: 'Payment Disputes', value: 30, color: 'var(--semantic-error-text)' },
-  { name: 'Tech / App Bugs', value: 15, color: '#6366f1' },
+  { name: 'Tech / App Bugs', value: 15, color: 'var(--accent-indigo-text)' },
   { name: 'General Queries', value: 10, color: 'var(--text-lighter)' },
 ];
 
 const ALERTS = [
   { id: 1, type: 'kyc', message: '3 new transporter companies await KYC verification.', time: '10 mins ago', color: 'var(--semantic-warning-text)' },
   { id: 2, type: 'settlement', message: 'Settlement failure for Trip #TR-99021 (Amount: ₹45,000).', time: '1 hr ago', color: 'var(--semantic-error-text)' },
-  { id: 3, type: 'latency', message: 'High API latency detected from payment gateway partner.', time: '2 hrs ago', color: '#8b5cf6' },
+  { id: 3, type: 'latency', message: 'High API latency detected from payment gateway partner.', time: '2 hrs ago', color: 'var(--accent-purple-text)' },
   { id: 4, type: 'expired', message: 'Insurance documents for 5 vehicles have expired today.', time: '4 hrs ago', color: 'var(--semantic-warning-text)' },
   { id: 5, type: 'sos', message: 'Driver #D-822 triggered SOS button on Trip #T-990.', time: 'Just now', color: 'var(--semantic-error-text)' },
   { id: 6, type: 'stuck', message: 'Trip #T-882 pending assignment for 6 hours.', time: '3 hrs ago', color: 'var(--semantic-info-text)' },
@@ -49,13 +49,13 @@ const ACTIVITY_FEED = [
   { id: 1, action: 'New Load Posted', detail: 'ABC Logistics posted a 20MT load (Delhi → Mumbai)', time: 'Just now', icon: Truck, color: 'var(--semantic-info-text)', bg: 'var(--semantic-info-bg)' },
   { id: 2, action: 'Trip Completed', detail: 'Ramesh Fleet delivered Load #LD-8821 in Pune.', time: '12 mins ago', icon: FileCheck, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
   { id: 3, action: 'User Disputed', detail: 'Ticket #DIS10002 raised for damage claims.', time: '45 mins ago', icon: AlertTriangle, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
-  { id: 4, action: 'User Onboarded', detail: 'XYZ Transports completed OTP verification.', time: '1 hr ago', icon: Users, color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.15)' },
+  { id: 4, action: 'User Onboarded', detail: 'XYZ Transports completed OTP verification.', time: '1 hr ago', icon: Users, color: 'var(--accent-purple-text)', bg: 'var(--accent-purple-bg)' },
 ];
 
 const TOP_PERFORMERS = [
   { id: 1, name: 'Ramesh Fleet Services', role: 'Transporter', stat: '142 Trips', color: 'var(--semantic-success-text)' },
   { id: 2, name: 'ABC Logistics Pvt Ltd', role: 'Company', stat: '89 Loads', color: 'var(--semantic-info-text)' },
-  { id: 3, name: 'SK Transport Corp', role: 'Driver', stat: '56 Matches', color: '#8b5cf6' },
+  { id: 3, name: 'SK Transport Corp', role: 'Driver', stat: '56 Matches', color: 'var(--accent-purple-text)' },
 ];
 
 const STAT_OPTIONS = [
@@ -65,7 +65,7 @@ const STAT_OPTIONS = [
   { label: 'Open Escalations', value: '18', subtext: 'Needs immediate action', icon: AlertTriangle, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
   { label: 'Total Users', value: '7,800', subtext: 'Registered entities', icon: Users, color: 'var(--primary-blue)', bg: 'var(--primary-light)' },
   { label: 'Failed Transactions', value: '24', subtext: 'Today', icon: XCircle, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
-  { label: 'Platform Revenue', value: '₹1.1L', subtext: 'Commission collected today', icon: Wallet, color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.15)' },
+  { label: 'Platform Revenue', value: '₹1.1L', subtext: 'Commission collected today', icon: Wallet, color: 'var(--accent-purple-text)', bg: 'var(--accent-purple-bg)' },
   { label: 'Total Disputes', value: '42', subtext: 'In last 7 days', icon: AlertTriangle, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
   { label: 'Escrow Fund Releases', value: '18', subtext: 'Pending processing', icon: RefreshCcw, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
   { label: 'Open Support Tickets', value: '124', subtext: 'Across all departments', icon: Headphones, color: 'var(--semantic-info-text)', bg: 'var(--semantic-info-bg)' },
@@ -480,7 +480,7 @@ const SuperAdminDashboard = ({ userRole = 'superadmin', onNavigate }) => {
             <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--text-lighter)' }} dy={10} />
             <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--text-lighter)' }} tickFormatter={(val) => `₹${val/100000}L`} />
             <RechartsTooltip content={<CustomTooltip />} />
-            <Line type="monotone" dataKey="revenue" name="Total GMV" stroke="#8b5cf6" strokeWidth={3} dot={{ r: 4, strokeWidth: 2 }} activeDot={{ r: 6, stroke: 'var(--card-bg)', strokeWidth: 2 }} isAnimationActive={false} />
+            <Line type="monotone" dataKey="revenue" name="Total GMV" stroke="var(--accent-purple-text)" strokeWidth={3} dot={{ r: 4, strokeWidth: 2 }} activeDot={{ r: 6, stroke: 'var(--card-bg)', strokeWidth: 2 }} isAnimationActive={false} />
             <Line type="monotone" dataKey="margin" name="Platform Margin" stroke="var(--semantic-warning-text)" strokeWidth={3} dot={{ r: 4, strokeWidth: 2 }} activeDot={{ r: 6, stroke: 'var(--card-bg)', strokeWidth: 2 }} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>

@@ -488,16 +488,30 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit, isKycPending }) => {
               disabled={!isValid || isSubmitting}
               style={{
                 padding: '14px 24px', borderRadius: '10px',
-                backgroundColor: isValid && !isSubmitting ? 'var(--semantic-info-text)' : 'var(--border-medium)',
+                backgroundColor: isValid && !isSubmitting ? 'var(--primary-blue)' : 'var(--border-medium)',
+                backgroundImage: isValid && !isSubmitting ? 'linear-gradient(to bottom, rgba(255,255,255,0.15), transparent)' : 'none',
                 color: isValid && !isSubmitting ? 'white' : 'var(--text-lighter)',
-                border: 'none', fontSize: '15px', fontWeight: '600',
+                border: isValid && !isSubmitting ? '1px solid rgba(255,255,255,0.1)' : '1px solid transparent',
+                fontSize: '15px', fontWeight: '600',
                 cursor: isValid && !isSubmitting ? 'pointer' : 'not-allowed',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
                 width: '100%', transition: 'all 0.2s',
-                boxShadow: isValid && !isSubmitting ? '0 2px 8px rgba(59, 130, 246, 0.25)' : 'none'
+                boxShadow: isValid && !isSubmitting ? '0 4px 12px rgba(37, 99, 235, 0.2), inset 0 1px 0 rgba(255,255,255,0.1)' : 'none'
               }}
-              onMouseOver={(e) => { if (isValid && !isSubmitting) e.currentTarget.style.backgroundColor = 'var(--semantic-info-text)'; }}
-              onMouseOut={(e) => { if (isValid && !isSubmitting) e.currentTarget.style.backgroundColor = 'var(--semantic-info-text)'; }}
+              onMouseOver={(e) => { 
+                if (isValid && !isSubmitting) {
+                  e.currentTarget.style.backgroundColor = 'var(--primary-hover)';
+                  e.currentTarget.style.transform = 'translateY(-1px)';
+                  e.currentTarget.style.boxShadow = '0 6px 16px rgba(37, 99, 235, 0.3), inset 0 1px 0 rgba(255,255,255,0.2)';
+                }
+              }}
+              onMouseOut={(e) => { 
+                if (isValid && !isSubmitting) {
+                  e.currentTarget.style.backgroundColor = 'var(--primary-blue)';
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.boxShadow = '0 4px 12px rgba(37, 99, 235, 0.2), inset 0 1px 0 rgba(255,255,255,0.1)';
+                }
+              }}
             >
               <Send size={16} />
               {isSubmitting ? 'Submitting...' : 'Submit Request'}

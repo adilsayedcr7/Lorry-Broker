@@ -159,9 +159,10 @@ const NotificationListingPage = () => {
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           <div style={{
             width: '40px', height: '40px', borderRadius: '10px',
-            background: 'linear-gradient(135deg, #3E63DD, #5E81F4)',
+            background: 'var(--primary-blue)',
+            backgroundImage: 'linear-gradient(135deg, var(--primary-blue), var(--primary-hover))',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: '0 2px 8px rgba(62,99,221,0.25)'
+            boxShadow: '0 4px 12px rgba(62,99,221,0.25)'
           }}>
             <Bell size={20} color="white" />
           </div>

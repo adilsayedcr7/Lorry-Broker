@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Truck, Plus, CheckCircle2, AlertCircle, FileText } from 'lucide-react';
-import AddVehicleModal from '../components/AddVehicleModal';
 
 const INITIAL_VEHICLES = [
   { id: 'V-001', plate: 'KL 14 AB 1234', type: 'Heavy Duty Trailer (40ft)', capacity: '30 Ton', status: 'Active', docStatus: 'Verified' },
@@ -9,21 +9,8 @@ const INITIAL_VEHICLES = [
 ];
 
 const UserFleetManagement = ({ userRole }) => {
+  const navigate = useNavigate();
   const [vehicles, setVehicles] = useState(INITIAL_VEHICLES);
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-
-  const handleAddVehicle = () => {
-    // Mock addition
-    const newVehicle = {
-      id: `V-00${vehicles.length + 1}`,
-      plate: 'MH 04 XY 9999',
-      type: 'Container',
-      capacity: '20 Ton',
-      status: 'Pending',
-      docStatus: 'Under Review'
-    };
-    setVehicles([...vehicles, newVehicle]);
-  };
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-color)', borderRadius: 'var(--card-radius)' }}>
@@ -36,8 +23,10 @@ const UserFleetManagement = ({ userRole }) => {
           <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: 0 }}>Manage your registered vehicles, their status, and documentation.</p>
         </div>
         <button 
-          onClick={() => setIsAddModalOpen(true)}
+          onClick={() => navigate('/user/fleet/add')}
           style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 20px', backgroundColor: 'var(--primary-blue)', color: 'white', border: 'none', borderRadius: '10px', fontWeight: '600', fontSize: '14px', cursor: 'pointer', boxShadow: '0 4px 12px rgba(37,99,235,0.2)', transition: 'all 0.2s' }}
+          onMouseOver={e => e.currentTarget.style.transform = 'translateY(-1px)'}
+          onMouseOut={e => e.currentTarget.style.transform = 'none'}
         >
           <Plus size={18} /> Add Vehicle
         </button>
@@ -46,8 +35,8 @@ const UserFleetManagement = ({ userRole }) => {
       {/* Stats Summary */}
       <div style={{ padding: '24px 32px', display: 'flex', gap: '20px', backgroundColor: 'var(--bg-color)' }}>
         <div style={{ flex: 1, backgroundColor: 'var(--card-bg)', borderRadius: '12px', padding: '20px', border: '1px solid var(--border-medium)', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: 'var(--primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Truck size={24} color="var(--primary-blue)" />
+          <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: 'var(--icon-bg-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Truck size={24} color="var(--semantic-info-text)" />
           </div>
           <div>
             <div style={{ fontSize: '24px', fontWeight: '700', color: 'var(--text-main)' }}>{vehicles.length}</div>
@@ -55,7 +44,7 @@ const UserFleetManagement = ({ userRole }) => {
           </div>
         </div>
         <div style={{ flex: 1, backgroundColor: 'var(--card-bg)', borderRadius: '12px', padding: '20px', border: '1px solid var(--border-medium)', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: 'var(--semantic-success-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: 'var(--icon-bg-success)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <CheckCircle2 size={24} color="var(--semantic-success-text)" />
           </div>
           <div>
@@ -64,7 +53,7 @@ const UserFleetManagement = ({ userRole }) => {
           </div>
         </div>
         <div style={{ flex: 1, backgroundColor: 'var(--card-bg)', borderRadius: '12px', padding: '20px', border: '1px solid var(--border-medium)', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: 'var(--semantic-warning-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: 'var(--icon-bg-warning)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <AlertCircle size={24} color="var(--semantic-warning-text)" />
           </div>
           <div>
@@ -83,15 +72,15 @@ const UserFleetManagement = ({ userRole }) => {
               {/* Header */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: 'var(--bg-color)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--border-light)' }}>
-                    <Truck size={20} color="var(--text-muted)" />
+                  <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: 'var(--icon-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--border-light)' }}>
+                    <Truck size={20} color="var(--text-main)" />
                   </div>
                   <div>
                     <div style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-main)' }}>{v.plate}</div>
                     <div style={{ fontSize: '12px', color: 'var(--text-lighter)' }}>ID: {v.id}</div>
                   </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '4px 10px', borderRadius: '20px', backgroundColor: v.status === 'Active' ? 'var(--semantic-success-bg)' : v.status === 'Pending' ? '#FFFBEB' : 'var(--semantic-warning-bg)', color: v.status === 'Active' ? 'var(--semantic-success-text)' : v.status === 'Pending' ? '#D97706' : 'var(--semantic-warning-text)', fontSize: '12px', fontWeight: '600' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '4px 10px', borderRadius: '20px', backgroundColor: v.status === 'Active' ? 'var(--semantic-success-bg)' : v.status === 'Pending' ? 'var(--semantic-warning-bg)' : 'var(--semantic-warning-bg)', color: v.status === 'Active' ? 'var(--semantic-success-text)' : v.status === 'Pending' ? 'var(--semantic-warning-text)' : 'var(--semantic-warning-text)', fontSize: '12px', fontWeight: '600' }}>
                   <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'currentColor' }} /> {v.status}
                 </div>
               </div>
@@ -116,12 +105,6 @@ const UserFleetManagement = ({ userRole }) => {
           ))}
         </div>
       </div>
-
-      <AddVehicleModal 
-        isOpen={isAddModalOpen} 
-        onClose={() => setIsAddModalOpen(false)} 
-        onAdd={handleAddVehicle} 
-      />
     </div>
   );
 };

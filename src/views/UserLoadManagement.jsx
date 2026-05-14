@@ -130,6 +130,16 @@ const UserLoadManagement = ({ userRole }) => {
   // Map interaction state
   const [activeMapLoadId, setActiveMapLoadId] = useState(null);
 
+  // Theme Detection for Map
+  const [isDark, setIsDark] = useState(document.documentElement.classList.contains('dark'));
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      setIsDark(document.documentElement.classList.contains('dark'));
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+
   // Handle incoming new/edited loads from UserPostLoadView
   useEffect(() => {
     if (location.state?.newLoad) {
@@ -206,11 +216,11 @@ const UserLoadManagement = ({ userRole }) => {
 
   // UI Helpers
   const Badge = ({ text, type }) => {
-    let bg = '#F1F5F9', color = '#64748B';
-    if (type === 'success' || text === 'Active' || text === 'Completed') { bg = 'var(--semantic-success-bg)'; color = 'var(--semantic-success-text)'; }
-    if (type === 'warning' || text === 'Draft' || text === 'Assigned') { bg = 'var(--semantic-warning-bg)'; color = 'var(--semantic-warning-text)'; }
-    if (type === 'error' || text === 'Cancelled') { bg = 'var(--semantic-error-bg)'; color = 'var(--semantic-error-text)'; }
-    if (type === 'info' || text === 'quick') { bg = 'var(--primary-light)'; color = 'var(--primary-blue)'; }
+    let bg = 'var(--icon-bg)', color = 'var(--text-muted)';
+    if (type === 'success' || text === 'Active' || text === 'Completed') { bg = 'var(--icon-bg-success)'; color = 'var(--semantic-success-text)'; }
+    if (type === 'warning' || text === 'Draft' || text === 'Assigned') { bg = 'var(--icon-bg-warning)'; color = 'var(--semantic-warning-text)'; }
+    if (type === 'error' || text === 'Cancelled') { bg = 'var(--icon-bg-error)'; color = 'var(--semantic-error-text)'; }
+    if (type === 'info' || text === 'quick') { bg = 'var(--icon-bg-primary)'; color = 'var(--primary-blue)'; }
     
     return <span style={{ fontSize: '11px', fontWeight: '700', padding: '3px 10px', borderRadius: '20px', backgroundColor: bg, color: color }}>{text === 'best_price' ? 'Best Price' : text === 'quick' ? 'Quick dispatch' : text}</span>;
   };
@@ -278,7 +288,7 @@ const UserLoadManagement = ({ userRole }) => {
                 {/* Redesigned Card Content */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <div style={{ width: '28px', height: '28px', borderRadius: '50%', backgroundColor: 'var(--primary-blue)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: '700' }}>
+                    <div style={{ width: '28px', height: '28px', borderRadius: '50%', backgroundColor: 'var(--icon-bg-primary)', color: 'var(--primary-blue)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: '700', border: '1px solid var(--border-light)' }}>
                       {load.origin.charAt(0)}
                     </div>
                     <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -294,7 +304,7 @@ const UserLoadManagement = ({ userRole }) => {
                 </div>
 
                 <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: '12px', fontWeight: '600', padding: '4px 10px', borderRadius: '20px', backgroundColor: 'var(--primary-light)', color: 'var(--primary-blue)' }}>
+                  <span style={{ fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '20px', backgroundColor: 'var(--primary-light)', color: isDark ? '#93c5fd' : 'var(--primary-blue)' }}>
                     {load.containerType} · 2 hrs left
                   </span>
                   <span style={{ fontSize: '12px', fontWeight: '600', padding: '4px 10px', borderRadius: '20px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-light)', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -322,7 +332,7 @@ const UserLoadManagement = ({ userRole }) => {
                   // Transporter Accept Actions
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-light)', paddingTop: '16px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)' }}>
-                      <div style={{ width: '24px', height: '24px', borderRadius: '4px', backgroundColor: '#E5E7EB', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px' }}>RI</div>
+                      <div style={{ width: '24px', height: '24px', borderRadius: '4px', backgroundColor: 'var(--icon-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', border: '1px solid var(--border-light)' }}>RI</div>
                       Reliance Ind.
                     </div>
                     {load.status === 'Active' && activeTab === 'Available' ? (
@@ -352,7 +362,7 @@ const UserLoadManagement = ({ userRole }) => {
               style={{ width: '100%', height: '100%', zIndex: 0 }} 
               zoomControl={false}
             >
-              <TileLayer url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png" />
+              <TileLayer url={isDark ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"} />
               
               <MapBoundsUpdater activeLoad={activeMapLoad} loads={filteredLoads} />
               

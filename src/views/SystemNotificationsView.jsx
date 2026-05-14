@@ -117,7 +117,7 @@ const SystemNotificationsView = ({ userRole }) => {
               <button style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', borderRadius: '8px', backgroundColor: 'transparent', border: '1px solid var(--border-medium)', color: 'var(--text-main)', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}>
                 <Settings2 size={16} /> Logic Rules
               </button>
-              <button style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', borderRadius: '8px', backgroundColor: 'var(--semantic-success-text)', border: 'none', color: '#101010', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}>
+              <button style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', borderRadius: '8px', backgroundColor: 'var(--semantic-success-text)', border: 'none', color: 'white', fontSize: '13px', fontWeight: '700', cursor: 'pointer', boxShadow: '0 4px 12px rgba(5, 150, 105, 0.25)' }}>
                 <Save size={16} /> Save Changes
               </button>
             </div>
@@ -148,7 +148,7 @@ const SystemNotificationsView = ({ userRole }) => {
 
             {/* Smart Tags Panel */}
             <div style={{ backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '12px', padding: '20px' }}>
-              <h4 style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-main)', margin: '0 0 12px 0', display: 'flex', alignItems: 'center', gap: '6px' }}><Zap size={14} color="#f59e0b" /> Available Smart Tags</h4>
+              <h4 style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-main)', margin: '0 0 12px 0', display: 'flex', alignItems: 'center', gap: '6px' }}><Zap size={14} color="var(--semantic-warning-text)" /> Available Smart Tags</h4>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
                 {['{{DRIVER_NAME}}', '{{TRP_ID}}', '{{START_LOC}}', '{{END_LOC}}', '{{VEHICLE_NO}}', '{{DATE}}', '{{COMPANY_NAME}}'].map(tag => (
                   <span key={tag} style={{ backgroundColor: 'var(--card-bg)', border: '1px dashed var(--border-medium)', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontFamily: 'monospace', color: 'var(--primary-blue)', cursor: 'copy' }}>

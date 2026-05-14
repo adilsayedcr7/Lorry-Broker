@@ -20,9 +20,9 @@ export const KycHeaderBadge = ({ stepNumber }) => (
 
 export const KycInputField = ({ label, required, children, optional }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1, minWidth: 0 }}>
-    <label style={{ fontSize: '11px', fontWeight: '600', color: '#6b7280', letterSpacing: '0.2px' }}>
-      {label} {required && <span style={{ color: '#ef4444' }}>*</span>}
-      {optional && <span style={{ color: '#9ca3af', fontWeight: '400', fontStyle: 'italic', marginLeft: '4px' }}>(optional)</span>}
+    <label style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', letterSpacing: '0.2px' }}>
+      {label} {required && <span style={{ color: 'var(--accent-red-text)' }}>*</span>}
+      {optional && <span style={{ color: 'var(--text-lighter)', fontWeight: '400', fontStyle: 'italic', marginLeft: '4px' }}>(optional)</span>}
     </label>
     {children}
   </div>
@@ -37,12 +37,12 @@ export const KycTextInput = ({ value, onChange, placeholder, type = 'text', disa
     disabled={disabled}
     style={{
       width: '100%', padding: '14px 18px', borderRadius: '10px',
-      border: '1px solid #e5e7eb', fontSize: '15px', color: disabled ? '#6b7280' : '#111827',
-      backgroundColor: disabled ? '#f9fafb' : '#ffffff', outline: 'none', transition: 'all 0.2s',
+      border: '1px solid var(--border-medium)', fontSize: '15px', color: disabled ? 'var(--text-muted)' : 'var(--text-main)',
+      backgroundColor: disabled ? 'var(--disabled-bg)' : 'var(--input-bg)', outline: 'none', transition: 'all 0.2s',
       ...style
     }}
-    onFocus={e => !disabled && (e.target.style.borderColor = '#3b82f6', e.target.style.boxShadow = '0 0 0 4px rgba(59, 130, 246, 0.08)')}
-    onBlur={e => !disabled && (e.target.style.borderColor = '#e5e7eb', e.target.style.boxShadow = 'none')}
+    onFocus={e => !disabled && (e.target.style.borderColor = 'var(--primary-blue)', e.target.style.boxShadow = '0 0 0 4px rgba(59, 130, 246, 0.1)')}
+    onBlur={e => !disabled && (e.target.style.borderColor = 'var(--border-medium)', e.target.style.boxShadow = 'none')}
   />
 );
 
@@ -54,13 +54,13 @@ export const KycTextArea = ({ value, onChange, placeholder, disabled = false, st
     disabled={disabled}
     style={{
       width: '100%', padding: '14px 18px', borderRadius: '10px',
-      border: '1px solid #e5e7eb', fontSize: '15px', color: disabled ? '#6b7280' : '#111827',
-      backgroundColor: disabled ? '#f9fafb' : '#ffffff', outline: 'none', transition: 'all 0.2s',
+      border: '1px solid var(--border-medium)', fontSize: '15px', color: disabled ? 'var(--text-muted)' : 'var(--text-main)',
+      backgroundColor: disabled ? 'var(--disabled-bg)' : 'var(--input-bg)', outline: 'none', transition: 'all 0.2s',
       resize: 'none', minHeight: '80px', fontFamily: 'inherit',
       ...style
     }}
-    onFocus={e => !disabled && (e.target.style.borderColor = '#3b82f6', e.target.style.boxShadow = '0 0 0 4px rgba(59, 130, 246, 0.08)')}
-    onBlur={e => !disabled && (e.target.style.borderColor = '#e5e7eb', e.target.style.boxShadow = 'none')}
+    onFocus={e => !disabled && (e.target.style.borderColor = 'var(--primary-blue)', e.target.style.boxShadow = '0 0 0 4px rgba(59, 130, 246, 0.1)')}
+    onBlur={e => !disabled && (e.target.style.borderColor = 'var(--border-medium)', e.target.style.boxShadow = 'none')}
   />
 );
 
@@ -72,17 +72,17 @@ export const KycSelectInput = ({ value, onChange, options, disabled = false }) =
       disabled={disabled}
       style={{
         width: '100%', padding: '14px 18px', borderRadius: '10px',
-        border: '1px solid #e5e7eb', fontSize: '15px', color: value ? '#111827' : '#9ca3af',
-        backgroundColor: disabled ? '#f9fafb' : '#ffffff', outline: 'none', transition: 'all 0.2s',
+        border: '1px solid var(--border-medium)', fontSize: '15px', color: value ? 'var(--text-main)' : 'var(--text-lighter)',
+        backgroundColor: disabled ? 'var(--disabled-bg)' : 'var(--input-bg)', outline: 'none', transition: 'all 0.2s',
         appearance: 'none'
       }}
-      onFocus={e => !disabled && (e.target.style.borderColor = '#3b82f6', e.target.style.boxShadow = '0 0 0 4px rgba(59, 130, 246, 0.08)')}
-      onBlur={e => !disabled && (e.target.style.borderColor = '#e5e7eb', e.target.style.boxShadow = 'none')}
+      onFocus={e => !disabled && (e.target.style.borderColor = 'var(--primary-blue)', e.target.style.boxShadow = '0 0 0 4px rgba(59, 130, 246, 0.1)')}
+      onBlur={e => !disabled && (e.target.style.borderColor = 'var(--border-medium)', e.target.style.boxShadow = 'none')}
     >
       <option value="" disabled hidden>Select City</option>
-      {options.map(opt => <option key={opt} value={opt} style={{ color: '#111827' }}>{opt}</option>)}
+      {options.map(opt => <option key={opt} value={opt} style={{ color: 'var(--text-main)', backgroundColor: 'var(--card-bg)' }}>{opt}</option>)}
     </select>
-    <ChevronDown size={18} color="#9ca3af" style={{ position: 'absolute', right: '16px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
+    <ChevronDown size={18} color="var(--text-lighter)" style={{ position: 'absolute', right: '16px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
   </div>
 );
 
@@ -106,13 +106,13 @@ export const SecondaryButton = ({ onClick, children }) => (
   <button
     onClick={onClick}
     style={{
-      padding: '10px 24px', backgroundColor: '#ffffff', color: '#3b82f6',
-      borderRadius: '8px', border: '1px solid #bfdbfe', fontSize: '14px', fontWeight: '500',
+      padding: '10px 24px', backgroundColor: 'var(--card-bg)', color: 'var(--primary-blue)',
+      borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '14px', fontWeight: '500',
       cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
       minWidth: '100px', transition: 'all 0.2s'
     }}
-    onMouseOver={e => { e.currentTarget.style.backgroundColor = '#eff6ff'; e.currentTarget.style.borderColor = '#93c5fd'; }}
-    onMouseOut={e => { e.currentTarget.style.backgroundColor = '#ffffff'; e.currentTarget.style.borderColor = '#bfdbfe'; }}
+    onMouseOver={e => { e.currentTarget.style.backgroundColor = 'var(--primary-light)'; e.currentTarget.style.borderColor = 'var(--primary-blue)'; }}
+    onMouseOut={e => { e.currentTarget.style.backgroundColor = 'var(--card-bg)'; e.currentTarget.style.borderColor = 'var(--border-medium)'; }}
   >
     {children}
   </button>
@@ -315,26 +315,26 @@ export const KycReviewSubmitStep = ({ onFinalSubmit }) => {
       
       {showModal && (
          <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(17,24,39,0.4)', padding: '24px' }}>
-             <div style={{ width: '100%', maxWidth: '800px', backgroundColor: 'white', borderRadius: '16px', display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)', animation: 'fadeIn 0.2s ease-out' }}>
-                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '24px 32px', borderBottom: '1px solid #e5e7eb' }}>
-                     <h2 style={{ fontSize: '18px', fontWeight: 'bold', margin: 0, color: '#111827' }}>Preview Signup</h2>
-                     <button onClick={() => setShowModal(false)} style={{ border: '1px solid #e5e7eb', background: 'white', cursor: 'pointer', borderRadius: '6px', padding: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X size={16} color="#6b7280" /></button>
+             <div style={{ width: '100%', maxWidth: '800px', backgroundColor: 'var(--card-bg)', borderRadius: '16px', display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)', animation: 'fadeIn 0.2s ease-out', border: '1px solid var(--border-medium)' }}>
+                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '24px 32px', borderBottom: '1px solid var(--border-medium)' }}>
+                     <h2 style={{ fontSize: '18px', fontWeight: 'bold', margin: 0, color: 'var(--text-main)' }}>Preview Signup</h2>
+                     <button onClick={() => setShowModal(false)} style={{ border: '1px solid var(--border-medium)', background: 'var(--card-bg)', cursor: 'pointer', borderRadius: '6px', padding: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X size={16} color="var(--text-muted)" /></button>
                  </div>
-                 <div style={{ padding: '32px', backgroundColor: '#ffffff' }}>
-                     <div style={{ height: '400px', backgroundColor: '#f3f4f6', borderRadius: '12px', border: '1px solid #e5e7eb', marginBottom: '24px' }} />
+                 <div style={{ padding: '32px', backgroundColor: 'var(--card-bg)' }}>
+                     <div style={{ height: '400px', backgroundColor: 'var(--input-bg)', borderRadius: '12px', border: '1px solid var(--border-medium)', marginBottom: '24px' }} />
                      <label style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', cursor: 'pointer' }}>
                          <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} style={{ width: '18px', height: '18px', marginTop: '4px' }} />
-                         <span style={{ fontSize: '13px', color: '#6b7280', lineHeight: '1.6' }}>
-                             I agree to the <strong style={{ color: '#374151' }}>Terms of Service</strong> and <strong style={{ color: '#374151' }}>Privacy Policy</strong> of Kerala Logistics. I declare that the business details are accurate and belong to my organization.
+                         <span style={{ fontSize: '13px', color: 'var(--text-muted)', lineHeight: '1.6' }}>
+                             I agree to the <strong style={{ color: 'var(--text-main)' }}>Terms of Service</strong> and <strong style={{ color: 'var(--text-main)' }}>Privacy Policy</strong> of Kerala Logistics. I declare that the business details are accurate and belong to my organization.
                          </span>
                      </label>
                  </div>
-                 <div style={{ padding: '24px 32px', backgroundColor: '#ffffff', display: 'flex', justifyContent: 'flex-end', gap: '12px', borderTop: '1px solid #e5e7eb' }}>
+                 <div style={{ padding: '24px 32px', backgroundColor: 'var(--card-bg)', display: 'flex', justifyContent: 'flex-end', gap: '12px', borderTop: '1px solid var(--border-medium)' }}>
                      <SecondaryButton onClick={() => setShowModal(false)}>Back</SecondaryButton>
                      <button 
                          onClick={() => { setShowModal(false); onFinalSubmit(); }}
                          disabled={!agreed}
-                         style={{ padding: '10px 24px', backgroundColor: agreed ? '#3b82f6' : '#9ca3af', color: 'white', borderRadius: '8px', fontWeight: '500', cursor: agreed ? 'pointer' : 'not-allowed', border: 'none' }}
+                         style={{ padding: '10px 24px', backgroundColor: agreed ? 'var(--primary-blue)' : 'var(--disabled-bg)', color: agreed ? 'white' : 'var(--text-muted)', borderRadius: '8px', fontWeight: '500', cursor: agreed ? 'pointer' : 'not-allowed', border: 'none' }}
                      >
                          Submit
                      </button>
@@ -394,41 +394,41 @@ export const DocumentDropzone = ({ fieldId, label, acceptedText, state, onUpload
          onClick={() => { if (isIdle) onUpload(fieldId); }}
          style={{
             flex: flex || 'none', height: '80px', borderRadius: '12px',
-            backgroundColor: '#ffffff',
-            border: '1px solid #e5e7eb',
+            backgroundColor: 'var(--input-bg)',
+            border: '1px solid var(--border-medium)',
             display: 'flex', alignItems: 'center', cursor: isIdle ? 'pointer' : 'default',
             position: 'relative', overflow: 'hidden',
-            padding: '0 20px', transition: 'border-color 0.2s', ...((isIdle) && { '&:hover': { borderColor: '#3b82f6' } })
+            padding: '0 20px', transition: 'border-color 0.2s', ...((isIdle) && { '&:hover': { borderColor: 'var(--primary-blue)' } })
          }}
       >
           {isUploading && (
-             <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${state.progress}%`, backgroundColor: '#f1f5f9', zIndex: 0, transition: 'width 0.3s ease' }} />
+             <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${state.progress}%`, backgroundColor: 'var(--disabled-bg)', zIndex: 0, transition: 'width 0.3s ease' }} />
           )}
           
           <div style={{ position: 'relative', zIndex: 1, width: '100%', display: 'flex', alignItems: 'center', justifyContent: isIdle ? 'center' : 'space-between' }}>
               {isIdle && (
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#6b7280', fontWeight: '500', fontSize: '13px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-muted)', fontWeight: '500', fontSize: '13px' }}>
                          <Upload size={14} /> {label}
                       </div>
-                      <span style={{ fontSize: '10px', color: '#9ca3af' }}>{acceptedText}</span>
+                      <span style={{ fontSize: '10px', color: 'var(--text-lighter)' }}>{acceptedText}</span>
                   </div>
               )}
               {!isIdle && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '16px', width: '100%' }}>
-                      <div style={{ width: '40px', height: '40px', backgroundColor: '#f0f4f8', borderRadius: '8px', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                         <FileText size={20} color="#1d4ed8" />
+                      <div style={{ width: '40px', height: '40px', backgroundColor: 'var(--primary-light)', borderRadius: '8px', border: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                         <FileText size={20} color="var(--primary-blue)" />
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-                          <span style={{ fontSize: '13px', fontWeight: '500', color: '#111827' }}>{state.name}</span>
-                          <span style={{ fontSize: '11px', color: '#9ca3af', marginTop: '2px' }}>{state.size} {isUploading && <span style={{ color: '#6b7280' }}>- Uploading File...</span>}</span>
+                          <span style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-main)' }}>{state.name}</span>
+                          <span style={{ fontSize: '11px', color: 'var(--text-lighter)', marginTop: '2px' }}>{state.size} {isUploading && <span style={{ color: 'var(--text-muted)' }}>- Uploading File...</span>}</span>
                       </div>
                       {isUploading && (
-                          <span style={{ fontSize: '13px', fontWeight: '600', color: '#6b7280' }}>{state.progress}%</span>
+                          <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)' }}>{state.progress}%</span>
                       )}
                       {isUploaded && (
                           <button onClick={(e) => { e.stopPropagation(); onDelete(fieldId); }} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '4px' }}>
-                              <Trash2 size={16} color="#ef4444" />
+                              <Trash2 size={16} color="var(--accent-red-text)" />
                           </button>
                       )}
                   </div>
@@ -517,7 +517,6 @@ export const KycDocumentUploadStep = ({ handleNext, handleCancel }) => {
 // ── TRANSPORTER VEHICLE STEPS ──────────────────────────────────────
 
 export const VehicleProfileStep = ({ vehicleData, setVehicleData, vehicleDocs, handleVehicleDocUpload, handleVehicleDocDelete, onCreateProfile, onBack }) => {
-  const [showPayloadModal, setShowPayloadModal] = React.useState(false);
   const [isFetching, setIsFetching] = React.useState(false);
 
   const handleRcBlur = () => {
@@ -535,197 +534,99 @@ export const VehicleProfileStep = ({ vehicleData, setVehicleData, vehicleDocs, h
     }
   };
 
-  const handleCreateProfile = () => {
-    setShowPayloadModal(true);
-  };
-
-  const handleConfirmPayload = () => {
-    setShowPayloadModal(false);
-    onCreateProfile();
-  };
-
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', animation: 'fadeIn 0.3s ease-out' }}>
-      {/* Grid of Inputs */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px 24px' }}>
-        <KycInputField label="Vehicle RC Number" required>
-          <KycTextInput
-            value={vehicleData.rcNumber || ''} placeholder="Enter RC number"
-            onChange={e => setVehicleData({...vehicleData, rcNumber: e.target.value})}
-            onBlur={handleRcBlur}
-          />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '32px', animation: 'fadeIn 0.3s ease-out' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '20px' }}>
+        <KycInputField label="RC Number" required>
+          <KycTextInput value={vehicleData.rcNumber || ''} placeholder="Enter RC" onChange={e => setVehicleData({...vehicleData, rcNumber: e.target.value})} onBlur={handleRcBlur} />
         </KycInputField>
-        <KycInputField label="RC Valid until" required>
-          <div style={{ position: 'relative' }}>
-            <KycTextInput value={vehicleData.rcValidUntil || ''} placeholder="DD/MM/YYYY"
-              onChange={e => setVehicleData({...vehicleData, rcValidUntil: e.target.value})}
-            />
-            <svg style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-          </div>
+        <KycInputField label="RC Valid Until" required>
+          <KycTextInput value={vehicleData.rcValidUntil || ''} placeholder="DD/MM/YYYY" onChange={e => setVehicleData({...vehicleData, rcValidUntil: e.target.value})} />
         </KycInputField>
-        <KycInputField label="Vehicle Model, Make & Year">
-          <KycTextInput value={vehicleData.modelMakeYear || ''} placeholder={isFetching ? 'Fetching from API...' : 'Auto-filled from RC'}
-            disabled={true}
-            style={{ backgroundColor: '#f3f4f6', color: '#6b7280' }}
-          />
+        <KycInputField label="Model/Make">
+          <KycTextInput value={vehicleData.modelMakeYear || ''} placeholder={isFetching ? 'Fetching...' : 'Auto-filled'} disabled style={{ backgroundColor: 'var(--disabled-bg)', color: 'var(--text-muted)' }} />
         </KycInputField>
-        <KycInputField label="Vehicle Payload" required>
-          <div style={{ position: 'relative' }}>
-            <KycTextInput value={vehicleData.payload || ''} placeholder="Enter your Vehicle payload"
-              onChange={e => setVehicleData({...vehicleData, payload: e.target.value})}
-            />
-            <span style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', fontSize: '13px', color: '#9ca3af', pointerEvents: 'none' }}>Kg</span>
-          </div>
+        <KycInputField label="Payload (Kg)" required>
+          <KycTextInput value={vehicleData.payload || ''} placeholder="Weight" onChange={e => setVehicleData({...vehicleData, payload: e.target.value})} />
         </KycInputField>
       </div>
 
-      {/* Uploads Section */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
-        {/* Left: RC Uploads */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <label style={{ fontSize: '11px', fontWeight: '600', color: '#6b7280' }}>Vehicle RC <span style={{ color: '#ef4444' }}>*</span></label>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', flex: 1 }}>
-            <DocumentDropzone fieldId="rcFront" acceptedText="PDF, JPG and PNG" state={vehicleDocs.rcFront} onUpload={handleVehicleDocUpload} onDelete={handleVehicleDocDelete} label="Upload RC front" flex={1} />
-            <DocumentDropzone fieldId="rcBack" acceptedText="PDF, JPG and PNG" state={vehicleDocs.rcBack} onUpload={handleVehicleDocUpload} onDelete={handleVehicleDocDelete} label="Upload RC back" flex={1} />
-          </div>
-        </div>
-
-        {/* Right: Vehicle Image */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <label style={{ fontSize: '11px', fontWeight: '600', color: '#6b7280' }}>Vehicle Image</label>
-          {vehicleData.vehicleImagePreview ? (
-            <div style={{ width: '100%', height: '172px', borderRadius: '12px', overflow: 'hidden', border: '1px solid #e5e7eb' }}>
-              <img src={vehicleData.vehicleImagePreview} alt="Vehicle" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-            </div>
-          ) : (
-            <div
-              onClick={() => {
-                setVehicleData(prev => ({...prev, vehicleImagePreview: 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&q=80&w=400'}));
-              }}
-              style={{ width: '100%', height: '172px', borderRadius: '12px', border: '2px dashed #e5e7eb', backgroundColor: '#f9fafb', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', gap: '8px', transition: 'all 0.2s' }}
-              onMouseOver={e => { e.currentTarget.style.backgroundColor = '#eff6ff'; e.currentTarget.style.borderColor = '#93c5fd'; }}
-              onMouseOut={e => { e.currentTarget.style.backgroundColor = '#f9fafb'; e.currentTarget.style.borderColor = '#e5e7eb'; }}
-            >
-              <ImageIcon size={24} color="#d1d5db" />
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: '500', color: '#6b7280' }}>
-                <Upload size={14} /> Upload
-              </div>
-            </div>
-          )}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <label style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)' }}>Registration Certificate (RC) *</label>
+        <div style={{ display: 'flex', gap: '16px' }}>
+          <DocumentDropzone fieldId="rcFront" label="RC Front" acceptedText="PDF, JPG" state={vehicleDocs.rcFront} onUpload={handleVehicleDocUpload} onDelete={handleVehicleDocDelete} flex={1} />
+          <DocumentDropzone fieldId="rcBack" label="RC Back" acceptedText="PDF, JPG" state={vehicleDocs.rcBack} onUpload={handleVehicleDocUpload} onDelete={handleVehicleDocDelete} flex={1} />
         </div>
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '16px' }}>
-        <SecondaryButton onClick={onBack}>Back</SecondaryButton>
-        <PrimaryButton onClick={handleCreateProfile}>Create Profile</PrimaryButton>
+        <SecondaryButton onClick={onBack}>Cancel</SecondaryButton>
+        <PrimaryButton onClick={onCreateProfile}>Continue to Details</PrimaryButton>
       </div>
-
-      {/* Confirm Vehicle Payload Modal */}
-      {showPayloadModal && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(15, 23, 42, 0.65)', backdropFilter: 'blur(12px)', padding: '24px' }}>
-          <div style={{ width: '100%', maxWidth: '480px', backgroundColor: 'white', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)', animation: 'fadeIn 0.2s ease-out' }}>
-            <div style={{ padding: '32px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px' }}>
-                <div>
-                  <h2 style={{ fontSize: '20px', fontWeight: '600', color: '#111827', margin: '0 0 8px' }}>Confirm Vehicle Payload</h2>
-                  <p style={{ fontSize: '13px', color: '#6b7280', margin: 0 }}>Ensure you have given the correct payload</p>
-                </div>
-                <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <span style={{ color: 'white', fontWeight: 'bold' }}>&#8734;</span>
-                </div>
-              </div>
-
-              <div style={{ marginBottom: '24px' }}>
-                <label style={{ fontSize: '11px', fontWeight: '600', color: '#3b82f6', marginBottom: '8px', display: 'block' }}>Vehicle Payload <span style={{ color: '#ef4444' }}>*</span></label>
-                <div style={{ position: 'relative' }}>
-                  <KycTextInput value={vehicleData.payload || ''} onChange={e => setVehicleData({...vehicleData, payload: e.target.value})} />
-                  <span style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', fontSize: '13px', color: '#9ca3af', pointerEvents: 'none' }}>Kg</span>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
-                <SecondaryButton onClick={() => setShowPayloadModal(false)}>Cancel</SecondaryButton>
-                <PrimaryButton onClick={handleConfirmPayload}>Confirm</PrimaryButton>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
 
 export const VehicleDetailsStep = ({ vehicleDetails, setVehicleDetails, onNext, onBack }) => {
   const fields = [
-    { id: 'insurance', label: 'Vehicle Insurance', numPlaceholder: 'Insurance Number', numKey: 'insuranceNumber', dateKey: 'insuranceValid' },
-    { id: 'fitness', label: 'Vehicle Fitness', numPlaceholder: 'Fitness Number', numKey: 'fitnessNumber', dateKey: 'fitnessValid' },
-    { id: 'permit', label: 'Vehicle Permit', numPlaceholder: 'Permit Number', numKey: 'permitNumber', dateKey: 'permitValid' },
-    { id: 'puc', label: 'PUC Certificate', numPlaceholder: 'Certificate Number', numKey: 'pucNumber', dateKey: 'pucValid' },
-    { id: 'gps', label: 'GPS Certificate', numPlaceholder: 'Certificate Number', numKey: 'gpsNumber', dateKey: 'gpsValid' },
-    { id: 'tax', label: 'Vehicle Tax', numPlaceholder: 'Tax Number', numKey: 'taxNumber', dateKey: 'taxValid' },
+    { id: 'insurance', label: 'Insurance', numPlaceholder: 'Insurance #', numKey: 'insuranceNumber', dateKey: 'insuranceValid' },
+    { id: 'fitness', label: 'Fitness', numPlaceholder: 'Fitness #', numKey: 'fitnessNumber', dateKey: 'fitnessValid' },
+    { id: 'permit', label: 'Permit', numPlaceholder: 'Permit #', numKey: 'permitNumber', dateKey: 'permitValid' },
+    { id: 'puc', label: 'PUC', numPlaceholder: 'PUC #', numKey: 'pucNumber', dateKey: 'pucValid' },
+    { id: 'gps', label: 'GPS', numPlaceholder: 'GPS #', numKey: 'gpsNumber', dateKey: 'gpsValid' },
+    { id: 'tax', label: 'Tax', numPlaceholder: 'Tax #', numKey: 'taxNumber', dateKey: 'taxValid' },
   ];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '28px', animation: 'fadeIn 0.3s ease-out' }}>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', animation: 'fadeIn 0.3s ease-out' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '20px' }}>
         {fields.map(f => (
-          <div key={f.id}>
-            <label style={{ fontSize: '11px', fontWeight: '600', color: '#6b7280', marginBottom: '8px', display: 'block' }}>
-              {f.label} <span style={{ color: '#ef4444' }}>*</span>
-            </label>
-            <div style={{ display: 'flex', gap: '12px' }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <KycTextInput value={vehicleDetails[f.numKey] || ''} placeholder={f.numPlaceholder}
-                  onChange={e => setVehicleDetails({...vehicleDetails, [f.numKey]: e.target.value})}
-                  style={{ padding: '14px 12px', fontSize: '14px' }}
-                />
-              </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <DatePicker value={vehicleDetails[f.dateKey] || ''} placeholder="DD/MM/YYYY"
-                  onChange={val => setVehicleDetails({...vehicleDetails, [f.dateKey]: val})}
-                  style={{ width: '100%' }}
-                  triggerStyle={{ padding: '14px 12px', borderColor: '#e5e7eb', backgroundColor: '#ffffff', minWidth: '0', fontSize: '14px', height: '49px' }}
-                />
-              </div>
+          <div key={f.id} style={{ backgroundColor: 'var(--input-bg)', padding: '16px', borderRadius: '16px', border: '1px solid var(--border-medium)' }}>
+            <label style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '10px', display: 'block' }}>{f.label} *</label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <KycTextInput value={vehicleDetails[f.numKey] || ''} placeholder={f.numPlaceholder} onChange={e => setVehicleDetails({...vehicleDetails, [f.numKey]: e.target.value})} style={{ padding: '10px 14px', fontSize: '13px' }} />
+              <DatePicker value={vehicleDetails[f.dateKey] || ''} placeholder="Valid Until" onChange={val => setVehicleDetails({...vehicleDetails, [f.dateKey]: val})} triggerStyle={{ padding: '10px 14px', height: '42px', fontSize: '13px' }} />
             </div>
           </div>
         ))}
       </div>
-
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '16px' }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '16px', marginTop: '12px' }}>
         <SecondaryButton onClick={onBack}>Back</SecondaryButton>
-        <PrimaryButton onClick={onNext}>Next</PrimaryButton>
+        <PrimaryButton onClick={onNext}>Continue to Documents</PrimaryButton>
       </div>
     </div>
   );
 };
 
-export const VehicleDocUploadStep = ({ vehicleDocFiles, handleVehicleFileUpload, handleVehicleFileDelete, onNext, onBack }) => {
+export const VehicleDocUploadStep = ({ 
+  vehicleDocFiles, handleVehicleFileUpload, handleVehicleFileDelete,
+  onNext, onBack 
+}) => {
   const docFields = [
-    { id: 'vInsurance', label: 'Vehicle Insurance', uploadLabel: 'Upload Insurance' },
-    { id: 'vFitness', label: 'Vehicle Fitness', uploadLabel: 'Upload Fitness' },
-    { id: 'vPermit', label: 'Vehicle Permit', uploadLabel: 'Upload Permit' },
-    { id: 'vPuc', label: 'PUC Certificate', uploadLabel: 'Upload PUC' },
-    { id: 'vGps', label: 'GPS Certificate', uploadLabel: 'Upload GPS Certificate' },
-    { id: 'vTax', label: 'Vehicle Tax', uploadLabel: 'Upload Tax' },
+    { id: 'vInsurance', label: 'Insurance', uploadLabel: 'Insurance' },
+    { id: 'vFitness', label: 'Fitness', uploadLabel: 'Fitness' },
+    { id: 'vPermit', label: 'Permit', uploadLabel: 'Permit' },
+    { id: 'vPuc', label: 'PUC', uploadLabel: 'PUC' },
+    { id: 'vGps', label: 'GPS Certificate', uploadLabel: 'GPS' },
+    { id: 'vTax', label: 'Tax', uploadLabel: 'Tax' },
   ];
 
+
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', animation: 'fadeIn 0.3s ease-out' }}>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', animation: 'fadeIn 0.3s ease-out' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
         {docFields.map(f => (
-          <div key={f.id} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label style={{ fontSize: '11px', fontWeight: '600', color: '#6b7280' }}>
-              {f.label} <span style={{ color: '#ef4444' }}>*</span>
-            </label>
-            <DocumentDropzone fieldId={f.id} acceptedText="PDF, JPG and PNG" state={vehicleDocFiles[f.id]} onUpload={handleVehicleFileUpload} onDelete={handleVehicleFileDelete} label={f.uploadLabel} />
+          <div key={f.id}>
+            <label style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', marginBottom: '8px', display: 'block' }}>{f.label} *</label>
+            <DocumentDropzone fieldId={f.id} acceptedText="PDF, JPG" state={vehicleDocFiles[f.id]} onUpload={handleVehicleFileUpload} onDelete={handleVehicleFileDelete} label={f.uploadLabel} />
           </div>
         ))}
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '16px' }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '16px', marginTop: '12px' }}>
         <SecondaryButton onClick={onBack}>Back</SecondaryButton>
-        <PrimaryButton onClick={onNext}>Next</PrimaryButton>
+        <PrimaryButton onClick={onNext}>Continue to Images</PrimaryButton>
       </div>
     </div>
   );
@@ -733,36 +634,26 @@ export const VehicleDocUploadStep = ({ vehicleDocFiles, handleVehicleFileUpload,
 
 export const VehiclePictureUploadStep = ({ vehicleImages, handleVehicleImageUpload, handleVehicleImageDelete, onNext, onBack }) => {
   const imageFields = [
-    { id: 'front', label: 'Front side', uploadLabel: 'Upload Vehicle Front Side' },
-    { id: 'back', label: 'Back side', uploadLabel: 'Upload Vehicle Back Side' },
-    { id: 'left', label: 'Left side', uploadLabel: 'Upload Vehicle Left Side' },
-    { id: 'right', label: 'Right side', uploadLabel: 'Upload Vehicle Right Side' },
-    { id: 'floor', label: 'Floor', uploadLabel: 'Upload Loading Floor' },
+    { id: 'front', label: 'Front Side' },
+    { id: 'back', label: 'Back Side' },
+    { id: 'left', label: 'Left Side' },
+    { id: 'right', label: 'Right Side' },
+    { id: 'floor', label: 'Loading Floor' },
   ];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', animation: 'fadeIn 0.3s ease-out' }}>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-        {imageFields.slice(0, 4).map(f => (
-          <div key={f.id} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label style={{ fontSize: '11px', fontWeight: '600', color: '#6b7280' }}>
-              {f.label} <span style={{ color: '#ef4444' }}>*</span>
-            </label>
-            <DocumentDropzone fieldId={f.id} acceptedText="PDF, JPG and PNG" state={vehicleImages[f.id]} onUpload={handleVehicleImageUpload} onDelete={handleVehicleImageDelete} label={f.uploadLabel} />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', animation: 'fadeIn 0.3s ease-out' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
+        {imageFields.map(f => (
+          <div key={f.id}>
+            <label style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', marginBottom: '8px', display: 'block' }}>{f.label} *</label>
+            <DocumentDropzone fieldId={f.id} acceptedText="Images only" state={vehicleImages[f.id]} onUpload={handleVehicleImageUpload} onDelete={handleVehicleImageDelete} label={f.label} />
           </div>
         ))}
       </div>
-      {/* Floor — single column */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxWidth: 'calc(50% - 10px)' }}>
-        <label style={{ fontSize: '11px', fontWeight: '600', color: '#6b7280' }}>
-          Floor <span style={{ color: '#ef4444' }}>*</span>
-        </label>
-        <DocumentDropzone fieldId="floor" acceptedText="PDF, JPG and PNG" state={vehicleImages.floor} onUpload={handleVehicleImageUpload} onDelete={handleVehicleImageDelete} label="Upload Loading Floor" />
-      </div>
-
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '16px' }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '16px', marginTop: '12px' }}>
         <SecondaryButton onClick={onBack}>Back</SecondaryButton>
-        <PrimaryButton onClick={onNext}>Next</PrimaryButton>
+        <PrimaryButton onClick={onNext}>Submit Vehicle</PrimaryButton>
       </div>
     </div>
   );

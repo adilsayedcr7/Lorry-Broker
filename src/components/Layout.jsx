@@ -27,7 +27,6 @@ const Layout = ({ children, onLogout, userRole = 'admin', isDarkMode, toggleThem
           display: 'flex',
           flexDirection: 'column',
           gap: 'var(--island-gap)',
-          overflowY: 'auto',
           minHeight: 0
         }}>
           {children}
