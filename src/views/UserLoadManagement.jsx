@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Package, Navigation, Filter, Plus, Edit3, Copy, Trash2, CheckCircle2, MapPin, Clock, Truck } from 'lucide-react';
+import { Package, Navigation, Filter, Plus, Edit3, Copy, Trash2, CheckCircle2, MapPin, Clock, Truck, Users } from 'lucide-react';
 import AssignDriverModal from '../components/AssignDriverModal';
 import LoadDetailsModal from '../components/LoadDetailsModal';
+import LoadRequestsDrawer, { getRequestCount } from '../components/LoadRequestsDrawer';
 import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -40,7 +41,7 @@ const INITIAL_LOADS = [
     containerSize: '20', 
     weight: '4', 
     status: 'Active',
-    isMine: false,
+    isMine: true,
     originCoord: [10.0159, 76.2299],
     destCoord: [8.5241, 76.9366]
   },
@@ -66,7 +67,7 @@ const INITIAL_LOADS = [
     containerSize: '14', 
     weight: '3', 
     status: 'Active',
-    isMine: false,
+    isMine: true,
     originCoord: [10.7867, 76.6548],
     destCoord: [9.9816, 76.2999]
   },
@@ -126,6 +127,10 @@ const UserLoadManagement = ({ userRole }) => {
   const [loadToAssign, setLoadToAssign] = useState(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [selectedLoad, setSelectedLoad] = useState(null);
+  
+  // Requests drawer state
+  const [isRequestsDrawerOpen, setIsRequestsDrawerOpen] = useState(false);
+  const [requestsDrawerLoad, setRequestsDrawerLoad] = useState(null);
   
   // Map interaction state
   const [activeMapLoadId, setActiveMapLoadId] = useState(null);
@@ -208,6 +213,17 @@ const UserLoadManagement = ({ userRole }) => {
   const handleAssignDriver = (loadId, driverId, vehicleId) => {
     setLoads(loads.map(l => l.id === loadId ? { ...l, status: 'Assigned', driverId, vehicleId } : l));
     setActiveTab('Assigned');
+  };
+
+  // --- Requests Drawer ---
+  const handleViewRequests = (load, e) => {
+    if (e) e.stopPropagation();
+    setRequestsDrawerLoad(load);
+    setIsRequestsDrawerOpen(true);
+  };
+
+  const handleAcceptDriverFromDrawer = (loadId, driverName, vehicleType) => {
+    setLoads(loads.map(l => l.id === loadId ? { ...l, status: 'Assigned', driverId: driverName, vehicleId: vehicleType } : l));
   };
   
   const handleCardClick = (loadId) => {
@@ -319,14 +335,44 @@ const UserLoadManagement = ({ userRole }) => {
 
                 {isCompany || load.isMine ? (
                   // Company / Creator Actions
-                  <div style={{ display: 'flex', gap: '8px', borderTop: '1px solid var(--border-light)', paddingTop: '16px' }}>
-                    {(load.status === 'Draft' || load.status === 'Active') && (
-                      <button onClick={(e) => { e.stopPropagation(); navigate('/user/post-load', { state: { loadData: load, isEdit: true } }); }} style={actionBtnStyle}><Edit3 size={14}/> Edit</button>
-                    )}
-                    <button onClick={(e) => handleDuplicateLoad(load, e)} style={actionBtnStyle}><Copy size={14}/> Duplicate</button>
-                    {(load.status === 'Active' || load.status === 'Draft') && (
-                      <button onClick={(e) => handleCancelLoad(load.id, e)} style={{...actionBtnStyle, color: 'var(--semantic-error-text)', borderColor: 'var(--semantic-error-border)', backgroundColor: 'var(--semantic-error-bg)'}}><Trash2 size={14}/> Cancel</button>
-                    )}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', borderTop: '1px solid var(--border-light)', paddingTop: '16px' }}>
+                    {/* Request Badge */}
+                    {load.status === 'Active' && (() => {
+                      const count = getRequestCount(load.id);
+                      return (
+                        <div 
+                          onClick={(e) => handleViewRequests(load, e)}
+                          style={{ 
+                            display: 'flex', justifyContent: 'space-between', alignItems: 'center', 
+                            padding: '10px 14px', borderRadius: '10px', cursor: 'pointer',
+                            backgroundColor: count > 0 ? 'var(--primary-light)' : 'var(--bg-color)',
+                            border: count > 0 ? '1px solid var(--primary-blue)' : '1px solid var(--border-light)',
+                            transition: 'all 0.2s'
+                          }}
+                          onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = 'var(--shadow-sm)'; }}
+                          onMouseOut={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none'; }}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <Users size={15} color={count > 0 ? 'var(--primary-blue)' : 'var(--text-lighter)'} />
+                            <span style={{ fontSize: '13px', fontWeight: '600', color: count > 0 ? 'var(--primary-blue)' : 'var(--text-muted)' }}>
+                              {count > 0 ? `${count} Request${count > 1 ? 's' : ''}` : 'No requests yet'}
+                            </span>
+                          </div>
+                          {count > 0 && (
+                            <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--primary-blue)' }}>View →</span>
+                          )}
+                        </div>
+                      );
+                    })()}
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      {(load.status === 'Draft' || load.status === 'Active') && (
+                        <button onClick={(e) => { e.stopPropagation(); navigate('/user/post-load', { state: { loadData: load, isEdit: true } }); }} style={actionBtnStyle}><Edit3 size={14}/> Edit</button>
+                      )}
+                      <button onClick={(e) => handleDuplicateLoad(load, e)} style={actionBtnStyle}><Copy size={14}/> Duplicate</button>
+                      {(load.status === 'Active' || load.status === 'Draft') && (
+                        <button onClick={(e) => handleCancelLoad(load.id, e)} style={{...actionBtnStyle, color: 'var(--semantic-error-text)', borderColor: 'var(--semantic-error-border)', backgroundColor: 'var(--semantic-error-bg)'}}><Trash2 size={14}/> Cancel</button>
+                      )}
+                    </div>
                   </div>
                 ) : (
                   // Transporter Accept Actions
@@ -400,6 +446,13 @@ const UserLoadManagement = ({ userRole }) => {
         onClose={() => setIsDetailsOpen(false)}
         load={selectedLoad}
         onAccept={handleAcceptLoad}
+      />
+
+      <LoadRequestsDrawer
+        isOpen={isRequestsDrawerOpen}
+        onClose={() => setIsRequestsDrawerOpen(false)}
+        load={requestsDrawerLoad}
+        onAcceptDriver={handleAcceptDriverFromDrawer}
       />
     </div>
   );
