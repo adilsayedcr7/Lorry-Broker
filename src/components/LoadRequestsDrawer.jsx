@@ -198,7 +198,23 @@ const LoadRequestsDrawer = ({ isOpen, onClose, load, onAcceptDriver }) => {
                       <div style={{ padding: '12px 20px', backgroundColor: 'var(--bg-color)', borderTop: '1px solid var(--border-light)', display: 'flex', gap: '8px' }}>
                         <button 
                           onClick={() => handleAccept(req.id)}
-                          style={{ flex: 1, padding: '10px', borderRadius: '10px', border: 'none', backgroundColor: 'var(--semantic-success-text)', color: 'white', fontSize: '13px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', transition: 'all 0.2s' }}
+                          style={{ 
+                            flex: 1, 
+                            padding: '10px', 
+                            borderRadius: '10px', 
+                            border: isDark ? '1px solid rgba(16, 185, 129, 0.3)' : 'none', 
+                            backgroundColor: isDark ? 'rgba(16, 185, 129, 0.15)' : '#10B981', 
+                            color: isDark ? '#34d399' : 'white', 
+                            fontSize: '13px', 
+                            fontWeight: '700', 
+                            cursor: 'pointer', 
+                            display: 'flex', 
+                            alignItems: 'center', 
+                            justify: 'center', 
+                            justifyContent: 'center', 
+                            gap: '6px', 
+                            transition: 'all 0.2s' 
+                          }}
                           onMouseOver={e => e.currentTarget.style.opacity = '0.9'}
                           onMouseOut={e => e.currentTarget.style.opacity = '1'}
                         >
