@@ -388,6 +388,7 @@ const UserLoadManagement = ({ userRole }) => {
                             <span style={{ fontSize: '12px', fontWeight: '600', color: isDark ? '#93c5fd' : 'var(--primary-blue)' }}>View →</span>
                           )}
                         </div>
+                      );
                     })()}
                     <div style={{ display: 'flex', gap: '8px' }}>
                       {(load.status === 'Draft' || load.status === 'Active') && (
