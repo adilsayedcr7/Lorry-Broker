@@ -290,7 +290,23 @@ const UserLoadManagement = ({ userRole }) => {
               <div 
                 key={load.id} 
                 onClick={() => handleCardClick(load.id)}
-                style={{ backgroundColor: isOwnPost ? 'var(--primary-light)' : 'var(--card-bg)', borderRadius: '16px', border: isActiveMapLoad ? '2px solid var(--primary-blue)' : (isOwnPost ? '2px solid var(--primary-blue)' : '1px solid var(--border-medium)'), padding: '24px', boxShadow: isActiveMapLoad ? '0 0 0 4px rgba(59, 130, 246, 0.1)' : 'var(--shadow-sm)', cursor: 'pointer', transition: 'box-shadow 0.2s, transform 0.2s' }} 
+                style={{ 
+                  backgroundColor: isOwnPost 
+                    ? (isDark ? 'rgba(62, 99, 221, 0.08)' : 'var(--primary-light)') 
+                    : 'var(--card-bg)', 
+                  borderRadius: '16px', 
+                  border: isActiveMapLoad 
+                    ? '2px solid var(--primary-blue)' 
+                    : (isOwnPost 
+                        ? (isDark ? '1px solid rgba(62, 99, 221, 0.4)' : '2px solid var(--primary-blue)') 
+                        : '1px solid var(--border-medium)'), 
+                  padding: '24px', 
+                  boxShadow: isActiveMapLoad 
+                    ? '0 0 0 4px rgba(59, 130, 246, 0.1)' 
+                    : 'var(--shadow-sm)', 
+                  cursor: 'pointer', 
+                  transition: 'box-shadow 0.2s, transform 0.2s' 
+                }} 
                 onMouseOver={e=>{if(!isActiveMapLoad) {e.currentTarget.style.boxShadow='var(--shadow-md)'; e.currentTarget.style.transform='translateY(-2px)';}}} 
                 onMouseOut={e=>{if(!isActiveMapLoad) {e.currentTarget.style.boxShadow='var(--shadow-sm)'; e.currentTarget.style.transform='none';}}}
               >
@@ -318,9 +334,15 @@ const UserLoadManagement = ({ userRole }) => {
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Fixed fare</div>
                   </div>
                 </div>
-
                 <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '20px', backgroundColor: 'var(--primary-light)', color: isDark ? '#93c5fd' : 'var(--primary-blue)' }}>
+                  <span style={{ 
+                    fontSize: '12px', 
+                    fontWeight: '700', 
+                    padding: '4px 10px', 
+                    borderRadius: '20px', 
+                    backgroundColor: isDark ? 'rgba(62, 99, 221, 0.15)' : 'var(--primary-light)', 
+                    color: isDark ? '#93c5fd' : 'var(--primary-blue)' 
+                  }}>
                     {load.containerType} · 2 hrs left
                   </span>
                   <span style={{ fontSize: '12px', fontWeight: '600', padding: '4px 10px', borderRadius: '20px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-light)', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -345,24 +367,27 @@ const UserLoadManagement = ({ userRole }) => {
                           style={{ 
                             display: 'flex', justifyContent: 'space-between', alignItems: 'center', 
                             padding: '10px 14px', borderRadius: '10px', cursor: 'pointer',
-                            backgroundColor: count > 0 ? 'var(--primary-light)' : 'var(--bg-color)',
-                            border: count > 0 ? '1px solid var(--primary-blue)' : '1px solid var(--border-light)',
+                            backgroundColor: count > 0 
+                              ? (isDark ? 'rgba(62, 99, 221, 0.12)' : 'var(--primary-light)') 
+                              : 'var(--bg-color)',
+                            border: count > 0 
+                              ? (isDark ? '1px solid rgba(62, 99, 221, 0.4)' : '1px solid var(--primary-blue)') 
+                              : '1px solid var(--border-light)',
                             transition: 'all 0.2s'
                           }}
                           onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = 'var(--shadow-sm)'; }}
                           onMouseOut={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none'; }}
                         >
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <Users size={15} color={count > 0 ? 'var(--primary-blue)' : 'var(--text-lighter)'} />
-                            <span style={{ fontSize: '13px', fontWeight: '600', color: count > 0 ? 'var(--primary-blue)' : 'var(--text-muted)' }}>
+                            <Users size={15} color={count > 0 ? (isDark ? '#93c5fd' : 'var(--primary-blue)') : 'var(--text-lighter)'} />
+                            <span style={{ fontSize: '13px', fontWeight: '600', color: count > 0 ? (isDark ? '#93c5fd' : 'var(--primary-blue)') : 'var(--text-muted)' }}>
                               {count > 0 ? `${count} Request${count > 1 ? 's' : ''}` : 'No requests yet'}
                             </span>
                           </div>
                           {count > 0 && (
-                            <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--primary-blue)' }}>View →</span>
+                            <span style={{ fontSize: '12px', fontWeight: '600', color: isDark ? '#93c5fd' : 'var(--primary-blue)' }}>View →</span>
                           )}
                         </div>
-                      );
                     })()}
                     <div style={{ display: 'flex', gap: '8px' }}>
                       {(load.status === 'Draft' || load.status === 'Active') && (
