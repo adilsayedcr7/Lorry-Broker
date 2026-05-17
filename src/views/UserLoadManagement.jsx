@@ -441,13 +441,59 @@ const UserLoadManagement = ({ userRole }) => {
               {/* Render pins */}
               {activeMapLoad ? (
                 <>
-                  <Marker position={activeMapLoad.originCoord} icon={FROM_ICON} />
-                  <Marker position={activeMapLoad.destCoord} icon={TO_ICON} />
+                  <Marker 
+                    position={activeMapLoad.originCoord} 
+                    icon={FROM_ICON} 
+                    eventHandlers={{
+                      click: () => {
+                        if (isCompany || activeMapLoad.isMine) {
+                          setRequestsDrawerLoad(activeMapLoad);
+                          setIsRequestsDrawerOpen(true);
+                        } else {
+                          setSelectedLoad(activeMapLoad);
+                          setIsDetailsOpen(true);
+                        }
+                      }
+                    }}
+                  />
+                  <Marker 
+                    position={activeMapLoad.destCoord} 
+                    icon={TO_ICON} 
+                    eventHandlers={{
+                      click: () => {
+                        if (isCompany || activeMapLoad.isMine) {
+                          setRequestsDrawerLoad(activeMapLoad);
+                          setIsRequestsDrawerOpen(true);
+                        } else {
+                          setSelectedLoad(activeMapLoad);
+                          setIsDetailsOpen(true);
+                        }
+                      }
+                    }}
+                  />
                 </>
               ) : (
                 filteredLoads.map((load, idx) => {
                   if (!load.originCoord) return null;
-                  return <Marker key={load.id} position={load.originCoord} icon={createPinIcon('#F59E0B', idx + 1)} />;
+                  return (
+                    <Marker 
+                      key={load.id} 
+                      position={load.originCoord} 
+                      icon={createPinIcon('#F59E0B', idx + 1)} 
+                      eventHandlers={{
+                        click: () => {
+                          setActiveMapLoadId(load.id);
+                          if (isCompany || load.isMine) {
+                            setRequestsDrawerLoad(load);
+                            setIsRequestsDrawerOpen(true);
+                          } else {
+                            setSelectedLoad(load);
+                            setIsDetailsOpen(true);
+                          }
+                        }
+                      }}
+                    />
+                  );
                 })
               )}
             </MapContainer>
