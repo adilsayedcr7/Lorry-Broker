@@ -74,29 +74,29 @@ const UserFleetManagement = ({ userRole }) => {
 
       {/* Fleet List */}
       <div style={{ flex: 1, padding: '0 32px 32px 32px', overflowY: 'auto' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(380px, 1fr))', gap: '20px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
           {vehicles.map(v => (
             <div key={v.id} style={{ backgroundColor: 'var(--card-bg)', borderRadius: '16px', border: '1px solid var(--border-medium)', padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px', boxShadow: 'var(--shadow-sm)' }}>
               
               {/* Header */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: 'var(--icon-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--border-light)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: 0 }}>
+                  <div style={{ width: '40px', height: '40px', flexShrink: 0, borderRadius: '10px', backgroundColor: 'var(--icon-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--border-light)' }}>
                     <Truck size={20} color="var(--text-main)" />
                   </div>
-                  <div>
-                    <div style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-main)' }}>{v.plate}</div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div title={v.plate} style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-main)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v.plate}</div>
                     <div style={{ fontSize: '12px', color: 'var(--text-lighter)' }}>ID: {v.id}</div>
                   </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '4px 10px', borderRadius: '20px', backgroundColor: v.status === 'Active' ? 'var(--semantic-success-bg)' : v.status === 'Pending' ? 'var(--semantic-warning-bg)' : 'var(--semantic-warning-bg)', color: v.status === 'Active' ? 'var(--semantic-success-text)' : v.status === 'Pending' ? 'var(--semantic-warning-text)' : 'var(--semantic-warning-text)', fontSize: '12px', fontWeight: '600' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '4px 10px', borderRadius: '20px', backgroundColor: v.status === 'Active' ? 'var(--semantic-success-bg)' : v.status === 'Pending' ? 'var(--semantic-warning-bg)' : 'var(--semantic-warning-bg)', color: v.status === 'Active' ? 'var(--semantic-success-text)' : v.status === 'Pending' ? 'var(--semantic-warning-text)' : 'var(--semantic-warning-text)', fontSize: '12px', fontWeight: '600', flexShrink: 0 }}>
                   <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'currentColor' }} /> {v.status}
                 </div>
               </div>
 
               {/* Details */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>{v.type}</div>
+                <div title={v.type} style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v.type}</div>
                 <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Capacity: {v.capacity}</div>
               </div>
 

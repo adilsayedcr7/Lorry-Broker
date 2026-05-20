@@ -132,7 +132,7 @@ const UserEditVehiclePage = () => {
 
             {/* Form Content */}
             <div style={{ flex: 1, overflowY: 'auto', padding: '32px' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.2fr)', gap: '32px', alignItems: 'start' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '32px', alignItems: 'start' }}>
                     
                     {/* LEFT COLUMN */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -200,18 +200,18 @@ const UserEditVehiclePage = () => {
                                     <div key={f.id} style={{ display: 'flex', gap: '16px', padding: '16px', backgroundColor: 'var(--bg-color)', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
                                         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '12px' }}>
                                             <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>{f.label}</div>
-                                            <div style={{ display: 'flex', gap: '12px' }}>
-                                                <div style={{ flex: 1 }}>
+                                            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                                                <div style={{ flex: 1, minWidth: '150px' }}>
                                                     <label style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px', display: 'block' }}>Document ID</label>
                                                     <KycTextInput value={vehicleDetails[f.numKey]} onChange={e => setVehicleDetails({...vehicleDetails, [f.numKey]: e.target.value})} style={{ padding: '8px 12px', fontSize: '12px', borderRadius: '8px' }} />
                                                 </div>
-                                                <div style={{ width: '140px' }}>
+                                                <div style={{ width: '130px' }}>
                                                     <label style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px', display: 'block' }}>Valid Until</label>
                                                     <DatePicker value={vehicleDetails[f.dateKey]} onChange={val => setVehicleDetails({...vehicleDetails, [f.dateKey]: val})} triggerStyle={{ padding: '8px 12px', height: '34px', fontSize: '12px', borderRadius: '8px' }} />
                                                 </div>
                                             </div>
                                         </div>
-                                        <div style={{ width: '140px' }}>
+                                        <div style={{ width: '180px', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
                                             <DocumentDropzone fieldId={f.id} acceptedText="PDF, JPG" state={vehicleDocFiles[f.id]} onUpload={handleVehicleFileUpload} onDelete={handleVehicleFileDelete} label="Upload" />
                                         </div>
                                     </div>

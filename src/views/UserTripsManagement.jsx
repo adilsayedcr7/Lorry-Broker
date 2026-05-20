@@ -108,7 +108,7 @@ const UserTripsManagement = ({ userRole }) => {
             <div style={{ fontSize: '16px', fontWeight: '500' }}>No trips found matching your criteria.</div>
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(400px, 1fr))', gap: '20px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
             {filteredTrips.map(trip => (
               <div 
                 key={trip.id} 
@@ -118,16 +118,18 @@ const UserTripsManagement = ({ userRole }) => {
                 onMouseOut={e=>{e.currentTarget.style.boxShadow='var(--shadow-sm)'; e.currentTarget.style.transform='none';}}
               >
                 {/* Header: Route and Badge */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                  <div>
-                    <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px' }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div title={trip.route} style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {trip.route}
                     </div>
                     <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '4px' }}>
                       {trip.id}
                     </div>
                   </div>
-                  <Badge text={trip.status} />
+                  <div style={{ flexShrink: 0 }}>
+                    <Badge text={trip.status} />
+                  </div>
                 </div>
 
                 {/* Details Row */}

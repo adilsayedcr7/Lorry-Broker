@@ -281,7 +281,7 @@ const UserLoadManagement = ({ userRole }) => {
             <div style={{ fontSize: '16px', fontWeight: '500' }}>No loads found in {activeTab}.</div>
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '24px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '24px' }}>
             {filteredLoads.map(load => {
               const isOwnPost = !isCompany && activeTab === 'Available' && load.isMine;
               const isActiveMapLoad = activeMapLoadId === load.id;
@@ -319,15 +319,17 @@ const UserLoadManagement = ({ userRole }) => {
                 
                 {/* Redesigned Card Content */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <div style={{ width: '28px', height: '28px', borderRadius: '50%', backgroundColor: 'var(--icon-bg-primary)', color: 'var(--primary-blue)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: '700', border: '1px solid var(--border-light)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, minWidth: 0, marginRight: '16px' }}>
+                    <div style={{ width: '28px', height: '28px', flexShrink: 0, borderRadius: '50%', backgroundColor: 'var(--icon-bg-primary)', color: 'var(--primary-blue)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: '700', border: '1px solid var(--border-light)' }}>
                       {load.origin.charAt(0)}
                     </div>
-                    <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      {load.origin} <span style={{ color: 'var(--text-lighter)' }}>→</span> {load.destination}
+                    <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px', flex: 1, minWidth: 0 }}>
+                      <span title={load.origin} style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{load.origin}</span> 
+                      <span style={{ color: 'var(--text-lighter)', flexShrink: 0 }}>→</span> 
+                      <span title={load.destination} style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{load.destination}</span>
                     </div>
                   </div>
-                  <div style={{ textAlign: 'right' }}>
+                  <div style={{ textAlign: 'right', flexShrink: 0 }}>
                     <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-main)' }}>
                       ₹{load.price.toLocaleString('en-IN')}
                     </div>
