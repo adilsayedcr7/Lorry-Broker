@@ -210,10 +210,10 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit, isKycPending }) => {
         </button>
         <div>
           <h1 style={{ fontSize: '22px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '4px' }}>
-            Raise a Request
+            Raise a Support Request
           </h1>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-            Submit a new support request, dispute, or refund claim
+            Submit a support request, dispute, or refund claim
           </p>
         </div>
       </div>
@@ -241,6 +241,8 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit, isKycPending }) => {
                 <input type="text" value={formattedRole} disabled style={{ ...inputStyle, backgroundColor: 'transparent', border: 'none', padding: 0, fontWeight: '600', color: 'var(--primary-blue)', fontSize: '14px' }} />
               </div>
             </div>
+
+            <div style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Request Type</div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '20px' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -418,7 +420,7 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit, isKycPending }) => {
                     <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="If different from account email" style={inputStyle} onFocus={focusStyle} onBlur={blurStyle} />
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)', gap: '12px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '12px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                       <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>Consignment ID</label>
                       <input type="text" value={consignmentId} onChange={(e) => setConsignmentId(e.target.value)} placeholder="CSG-..." style={inputStyle} onFocus={focusStyle} onBlur={blurStyle} />
@@ -427,18 +429,18 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit, isKycPending }) => {
                       <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>Vehicle ID</label>
                       <input type="text" value={vehicleId} onChange={(e) => setVehicleId(e.target.value)} placeholder="KL-XX-..." style={inputStyle} onFocus={focusStyle} onBlur={blurStyle} />
                     </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                      <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>Driver ID</label>
-                      <input type="text" value={driverId} onChange={(e) => setDriverId(e.target.value)} placeholder="DRV-..." style={inputStyle} onFocus={focusStyle} onBlur={blurStyle} />
-                    </div>
+                  </div>
+                  
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>Driver ID</label>
+                    <input type="text" value={driverId} onChange={(e) => setDriverId(e.target.value)} placeholder="DRV-..." style={inputStyle} onFocus={focusStyle} onBlur={blurStyle} />
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Attachments */}
+            <div style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.5px', marginTop: '8px' }}>Attachments</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)' }}>Attachments</label>
               
               {attachments.length > 0 && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
@@ -446,16 +448,16 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit, isKycPending }) => {
                     <div key={a.id} style={{
                       display: 'flex', alignItems: 'center', gap: '8px',
                       padding: '8px 12px', borderRadius: '8px',
-                      backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)'
+                      backgroundColor: 'var(--primary-light)', border: '1px solid var(--border-light)'
                     }}>
-                      <Paperclip size={14} color='var(--text-muted)' />
-                      <span style={{ fontSize: '12px', fontWeight: '500', color: 'var(--text-muted)' }}>{a.name}</span>
-                      <span style={{ fontSize: '11px', color: 'var(--text-lighter)' }}>({a.size})</span>
+                      <FileText size={14} color='var(--primary-blue)' />
+                      <span style={{ fontSize: '12px', fontWeight: '500', color: 'var(--text-main)' }}>{a.name}</span>
+                      <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{a.size}</span>
                       <button type="button" onClick={() => removeAttachment(a.id)} style={{
-                        background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-lighter)',
-                        display: 'flex', padding: 0
+                        background: 'white', borderRadius: '50%', border: 'none', cursor: 'pointer', color: 'var(--text-muted)',
+                        display: 'flex', padding: '2px', marginLeft: '4px'
                       }}>
-                        <X size={14} />
+                        <X size={12} />
                       </button>
                     </div>
                   ))}
@@ -466,16 +468,16 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit, isKycPending }) => {
                 type="button"
                 onClick={mockAddAttachment}
                 style={{
-                  padding: '10px 16px', borderRadius: '8px',
-                  border: '1px dashed var(--border-dark)', backgroundColor: 'var(--card-bg)',
-                  fontSize: '13px', color: 'var(--text-muted)', cursor: 'pointer',
-                  display: 'flex', alignItems: 'center', gap: '8px',
-                  transition: 'all 0.15s', width: 'fit-content'
+                  padding: '12px 16px', borderRadius: '10px',
+                  border: 'none', backgroundColor: 'var(--primary-light)',
+                  fontSize: '13px', fontWeight: '600', color: 'var(--primary-blue)', cursor: 'pointer',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+                  transition: 'all 0.15s', width: '100%'
                 }}
-                onMouseOver={(e) => { e.currentTarget.style.borderColor = 'var(--semantic-info-border)'; e.currentTarget.style.color = 'var(--semantic-info-text)'; }}
-                onMouseOut={(e) => { e.currentTarget.style.borderColor = 'var(--border-dark)'; e.currentTarget.style.color = 'var(--text-muted)'; }}
+                onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'var(--border-light)'; }}
+                onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'var(--primary-light)'; }}
               >
-                <Paperclip size={14} />
+                <Paperclip size={16} />
                 Add Attachment
               </button>
             </div>
@@ -524,41 +526,43 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit, isKycPending }) => {
           flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', overflowY: 'auto'
         }}>
 
+          <div style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-lighter)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>What Happens Next?</div>
+
           {/* What Happens Next? Timeline */}
           <div style={{
             backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
             boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
             padding: '24px 28px'
           }}>
-            <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Zap size={16} color="var(--semantic-info-text)" />
-              What Happens Next?
+            <h3 style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Clock size={16} />
+              Process timeline
             </h3>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               {[
-                { step: '1', title: 'Ticket Submitted', desc: 'Your request is assigned to a specialist.', active: true },
-                { step: '2', title: 'Verification', desc: 'We review your details and documents.', active: false },
-                { step: '3', title: 'Resolution', desc: 'Expected within 24–48 working hours.', active: false },
+                { step: '1', title: 'Ticket submitted', desc: 'Assigned to a specialist', active: true },
+                { step: '2', title: 'Verification', desc: 'We review your details & documents', active: false },
+                { step: '3', title: 'Resolution', desc: 'Expected within 24–48 working hours', active: false },
               ].map((item, i, arr) => (
                 <div key={i} style={{ display: 'flex', gap: '16px', position: 'relative' }}>
                   {i < arr.length - 1 && (
                     <div style={{
                       position: 'absolute', left: '11px', top: '24px', bottom: '-4px',
-                      width: '2px', backgroundColor: 'var(--border-medium)'
+                      width: '2px', backgroundColor: 'var(--border-light)'
                     }} />
                   )}
                   <div style={{
                     width: '24px', height: '24px', borderRadius: '50%',
-                    backgroundColor: item.active ? 'var(--semantic-info-bg)' : 'var(--bg-color)',
+                    backgroundColor: item.active ? 'var(--primary-blue)' : 'var(--bg-color)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    border: '2px solid' + (item.active ? ' var(--semantic-info-text)' : ' var(--border-medium)'),
+                    border: item.active ? 'none' : '1px solid var(--border-medium)',
                     zIndex: 1
                   }}>
-                    <span style={{ fontSize: '11px', fontWeight: '700', color: item.active ? 'var(--semantic-info-text)' : 'var(--text-lighter)' }}>{item.step}</span>
+                    <span style={{ fontSize: '11px', fontWeight: '700', color: item.active ? 'white' : 'var(--text-muted)' }}>{item.step}</span>
                   </div>
                   <div style={{ paddingBottom: '20px' }}>
-                    <p style={{ fontSize: '13px', fontWeight: '600', color: item.active ? 'var(--text-main)' : 'var(--text-muted)' }}>{item.title}</p>
-                    <p style={{ fontSize: '11px', color: 'var(--text-lighter)', marginTop: '2px' }}>{item.desc}</p>
+                    <p style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-main)' }}>{item.title}</p>
+                    <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>{item.desc}</p>
                   </div>
                 </div>
               ))}
@@ -567,15 +571,15 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit, isKycPending }) => {
 
           {/* Submission Guidelines Checklist */}
           <div style={{
-            backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)',
-            boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)',
+            backgroundColor: 'rgba(59, 130, 246, 0.05)', borderRadius: 'var(--card-radius)',
+            boxShadow: 'var(--shadow-sm)', border: '1px solid rgba(59, 130, 246, 0.1)',
             padding: '24px 28px'
           }}>
-            <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <CheckCircle size={16} color="var(--semantic-success-text)" />
-              Submission Checklist
+            <h3 style={{ fontSize: '13px', fontWeight: '700', color: 'var(--primary-blue)', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <CheckCircle size={16} />
+              Submission checklist
             </h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {[
                 'Mention the relevant Trip ID',
                 'Upload clear, uncropped documents',
@@ -583,15 +587,11 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit, isKycPending }) => {
                 'Describe the exact issue sequence',
                 'Mark urgent issues clearly'
               ].map((text, i) => (
-                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <div style={{
-                    width: '18px', height: '18px', borderRadius: '5px',
-                    backgroundColor: 'var(--semantic-success-bg)', display: 'flex',
-                    alignItems: 'center', justifyContent: 'center'
-                  }}>
-                    <div style={{ width: '4px', height: '8px', borderRight: '2px solid var(--semantic-success-text)', borderBottom: '2px solid var(--semantic-success-text)', transform: 'rotate(45deg) translate(-1px, -1px)' }} />
+                <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                  <div style={{ marginTop: '3px' }}>
+                    <div style={{ width: '4px', height: '8px', borderRight: '2px solid var(--semantic-success-text)', borderBottom: '2px solid var(--semantic-success-text)', transform: 'rotate(45deg)' }} />
                   </div>
-                  <span style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>{text}</span>
+                  <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{text}</span>
                 </div>
               ))}
             </div>
