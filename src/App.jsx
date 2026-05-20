@@ -75,6 +75,7 @@ const UserNotificationView = React.lazy(() => import('./views/UserNotificationVi
 const UserPostLoadView = React.lazy(() => import('./views/UserPostLoadView'));
 const UserFleetManagement = React.lazy(() => import('./views/UserFleetManagement'));
 const UserAddVehiclePage = React.lazy(() => import('./views/UserAddVehiclePage'));
+const UserEditVehiclePage = React.lazy(() => import('./views/UserEditVehiclePage'));
 
 // --- HELPERS ---
 const ProtectedRoute = ({ isAllowed, redirectPath = '/admin/login', children }) => {
@@ -424,6 +425,7 @@ function App() {
                 <Route path="payments" element={<UserPayments userRole={userRole} />} />
                 <Route path="fleet" element={<UserFleetManagement userRole={userRole} />} />
                 <Route path="fleet/add" element={<UserAddVehiclePage />} />
+                <Route path="fleet/edit" element={<UserEditVehiclePage />} />
                 <Route path="address-book" element={<UserAddressBook userRole={userRole} />} />
                 <Route path="ratings" element={<UserRatings userRole={userRole} />} />
                 <Route path="notifications" element={<UserNotificationView userRole={userRole} />} />

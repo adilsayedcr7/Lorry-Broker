@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Truck, Plus, CheckCircle2, AlertCircle, FileText } from 'lucide-react';
+import { Truck, Plus, CheckCircle2, AlertCircle, FileText, MoreVertical, Edit, Eye, PowerOff, Trash2 } from 'lucide-react';
+import ConfirmationModal from '../components/ConfirmationModal';
 
 const INITIAL_VEHICLES = [
   { id: 'V-001', plate: 'KL 14 AB 1234', type: 'Heavy Duty Trailer (40ft)', capacity: '30 Ton', status: 'Active', docStatus: 'Verified' },
@@ -11,6 +12,14 @@ const INITIAL_VEHICLES = [
 const UserFleetManagement = ({ userRole }) => {
   const navigate = useNavigate();
   const [vehicles, setVehicles] = useState(INITIAL_VEHICLES);
+  const [openMenuId, setOpenMenuId] = useState(null);
+  const [confirmModal, setConfirmModal] = useState({ isOpen: false, type: null, vehicleId: null });
+
+  const menuItemStyle = {
+    display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px', width: '100%',
+    border: 'none', background: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '500',
+    color: 'var(--text-main)', textAlign: 'left', transition: 'background 0.2s'
+  };
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-color)', borderRadius: 'var(--card-radius)' }}>
@@ -96,18 +105,52 @@ const UserFleetManagement = ({ userRole }) => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: '600', color: v.docStatus === 'Verified' ? 'var(--semantic-success-text)' : 'var(--semantic-warning-text)' }}>
                   <FileText size={14} /> Docs: {v.docStatus}
                 </div>
-                <button 
-                  onClick={() => navigate('/user/add-vehicle', { state: { vehicleData: v, isEdit: true } })}
-                  style={{ fontSize: '13px', fontWeight: '600', color: 'var(--primary-blue)', background: 'none', border: 'none', cursor: 'pointer' }}
-                >
-                  Manage
-                </button>
+                <div style={{ position: 'relative' }}>
+                  <button 
+                    onClick={() => setOpenMenuId(openMenuId === v.id ? null : v.id)}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '6px', borderRadius: '50%' }}
+                    onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--border-light)'}
+                    onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}
+                  >
+                    <MoreVertical size={16} />
+                  </button>
+                  
+                  {openMenuId === v.id && (
+                    <>
+                      <div onClick={() => setOpenMenuId(null)} style={{ position: 'fixed', inset: 0, zIndex: 5 }} />
+                      <div style={{ position: 'absolute', right: 0, bottom: '100%', marginBottom: '8px', width: '180px', backgroundColor: 'var(--card-bg)', borderRadius: '12px', border: '1px solid var(--border-medium)', boxShadow: 'var(--shadow-md)', overflow: 'hidden', zIndex: 10 }}>
+                        <button onClick={() => { setOpenMenuId(null); navigate('/user/fleet/edit', { state: { vehicleData: v } }); }} style={menuItemStyle} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}><Edit size={14}/> Edit</button>
+                        <button onClick={() => setOpenMenuId(null)} style={menuItemStyle} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}><Eye size={14}/> View Documents</button>
+                        <div style={{ height: '1px', backgroundColor: 'var(--border-light)', margin: '4px 0' }} />
+                        <button onClick={() => { setOpenMenuId(null); setConfirmModal({ isOpen: true, type: 'disable', vehicleId: v.id }); }} style={{...menuItemStyle, color: 'var(--semantic-warning-text)'}} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}><PowerOff size={14}/> Disable</button>
+                        <button onClick={() => { setOpenMenuId(null); setConfirmModal({ isOpen: true, type: 'remove', vehicleId: v.id }); }} style={{...menuItemStyle, color: 'var(--semantic-error-text)'}} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}><Trash2 size={14}/> Remove</button>
+                      </div>
+                    </>
+                  )}
+                </div>
               </div>
 
             </div>
           ))}
         </div>
       </div>
+
+      <ConfirmationModal
+        isOpen={confirmModal.isOpen}
+        onClose={() => setConfirmModal({ isOpen: false, type: null, vehicleId: null })}
+        onConfirm={() => {
+          if (confirmModal.type === 'remove') {
+             setVehicles(prev => prev.filter(v => v.id !== confirmModal.vehicleId));
+          } else if (confirmModal.type === 'disable') {
+             setVehicles(prev => prev.map(v => v.id === confirmModal.vehicleId ? { ...v, status: 'Inactive' } : v));
+          }
+          setConfirmModal({ isOpen: false, type: null, vehicleId: null });
+        }}
+        title={confirmModal.type === 'disable' ? 'Disable Vehicle?' : 'Remove Vehicle?'}
+        message={confirmModal.type === 'disable' ? 'This vehicle will be marked as inactive and no longer available for loads.' : 'Are you sure you want to permanently remove this vehicle from your fleet?'}
+        confirmText={confirmModal.type === 'disable' ? 'Disable' : 'Remove'}
+        isDanger={true}
+      />
     </div>
   );
 };

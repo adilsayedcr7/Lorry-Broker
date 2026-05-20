@@ -1,10 +1,11 @@
 import React from 'react';
-import { X, FileText, Download } from 'lucide-react';
+import { X, FileText, Download, Navigation } from 'lucide-react';
+import { createPortal } from 'react-dom';
 
 const TripDetailsModal = ({ isOpen, onClose, trip }) => {
   if (!isOpen || !trip) return null;
 
-  return (
+  const modalContent = (
     <>
       <div 
         onClick={onClose}
@@ -59,6 +60,10 @@ const TripDetailsModal = ({ isOpen, onClose, trip }) => {
                 <div style={{ position: 'absolute', left: '-24px', top: '4px', width: '16px', height: '16px', borderRadius: '50%', backgroundColor: 'var(--bg-color)', border: '3px solid #F59E0B', zIndex: 2 }} />
                 <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>Request Sent</div>
                 <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '4px' }}>You sent a request for this trip.</div>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '8px', padding: '10px', backgroundColor: 'var(--bg-color)', borderRadius: '6px', border: '1px solid var(--border-light)' }}>
+                  <div><strong>Requested Vehicle:</strong> {trip.type || 'Standard Flatbed (20ft)'}</div>
+                  <div style={{ marginTop: '4px' }}><strong>Offered Fare:</strong> ₹{trip.price.toLocaleString('en-IN')}</div>
+                </div>
               </div>
 
               {/* Node 2: Accepted */}
@@ -68,6 +73,12 @@ const TripDetailsModal = ({ isOpen, onClose, trip }) => {
                 <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '4px' }}>
                   {trip.status !== 'Requested' ? `Company ${trip.transporter || 'Southern Freight'} accepted your request.` : 'Waiting for company to accept.'}
                 </div>
+                {trip.status !== 'Requested' && (
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '8px', padding: '10px', backgroundColor: 'var(--bg-color)', borderRadius: '6px', border: '1px solid var(--border-light)' }}>
+                    <div><strong>Driver:</strong> Ramesh Kumar (+91 9876543210)</div>
+                    <div style={{ marginTop: '4px' }}><strong>Vehicle:</strong> KL 07 CD 5678</div>
+                  </div>
+                )}
               </div>
 
               {/* Node 3: Trip Starts */}
@@ -75,8 +86,24 @@ const TripDetailsModal = ({ isOpen, onClose, trip }) => {
                 <div style={{ position: 'absolute', left: '-24px', top: '4px', width: '16px', height: '16px', borderRadius: '50%', backgroundColor: 'var(--bg-color)', border: `3px solid ${trip.status === 'Active' || trip.status === 'Completed' ? '#3B82F6' : 'var(--border-medium)'}`, zIndex: 2 }} />
                 <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>Trip Starts</div>
                 <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {trip.status === 'Active' || trip.status === 'Completed' ? `Pickup completed.` : 'Pending pickup.'}
+                  {trip.status === 'Active' || trip.status === 'Completed' ? `Pickup completed at origin.` : 'Pending pickup.'}
                 </div>
+                {(trip.status === 'Active' || trip.status === 'Completed') && (
+                  <>
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '8px', marginBottom: '8px' }}>
+                      <strong>Pickup:</strong> Warehouse A, {trip.route?.split('→')[0]?.trim() || 'Origin'}
+                    </div>
+                    {trip.status === 'Active' && (
+                      <button style={{ 
+                        padding: '6px 12px', backgroundColor: 'rgba(59, 130, 246, 0.1)', border: '1px solid rgba(59, 130, 246, 0.2)', 
+                        borderRadius: '6px', fontSize: '12px', fontWeight: '600', color: 'var(--primary-blue)', cursor: 'pointer',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px'
+                      }}>
+                        <Navigation size={14} /> Live Tracking
+                      </button>
+                    )}
+                  </>
+                )}
               </div>
 
               {/* Node 4: Delivery */}
@@ -87,22 +114,27 @@ const TripDetailsModal = ({ isOpen, onClose, trip }) => {
                   {trip.status === 'Completed' ? `Trip completed successfully.` : 'Pending delivery drop.'}
                 </div>
                 {trip.status === 'Completed' && (
-                  <div style={{ backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', borderRadius: '10px', padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <FileText size={14} color="var(--primary-blue)" /> Proof of Delivery (POD)
-                      </span>
-                      <span style={{ fontSize: '11px', color: 'var(--text-lighter)' }}>Verified</span>
+                  <>
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '12px' }}>
+                      <strong>Dropoff:</strong> Warehouse B, {trip.route?.split('→')[1]?.trim() || 'Destination'}
                     </div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Signed by receiver at destination warehouse.</div>
-                    <button style={{ 
-                      marginTop: '4px', padding: '6px 12px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-light)', 
-                      borderRadius: '6px', fontSize: '12px', fontWeight: '600', color: 'var(--primary-blue)', cursor: 'pointer',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px'
-                    }}>
-                      <Download size={14} /> Download POD
-                    </button>
-                  </div>
+                    <div style={{ backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', borderRadius: '10px', padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <FileText size={14} color="var(--primary-blue)" /> Proof of Delivery (POD)
+                        </span>
+                        <span style={{ fontSize: '11px', color: 'var(--text-lighter)' }}>Verified</span>
+                      </div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Signed by receiver at destination warehouse.</div>
+                      <button style={{ 
+                        marginTop: '4px', padding: '6px 12px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-light)', 
+                        borderRadius: '6px', fontSize: '12px', fontWeight: '600', color: 'var(--primary-blue)', cursor: 'pointer',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px'
+                      }}>
+                        <Download size={14} /> Download POD
+                      </button>
+                    </div>
+                  </>
                 )}
               </div>
 
@@ -112,6 +144,8 @@ const TripDetailsModal = ({ isOpen, onClose, trip }) => {
       </div>
     </>
   );
+
+  return createPortal(modalContent, document.body);
 };
 
 export default TripDetailsModal;
