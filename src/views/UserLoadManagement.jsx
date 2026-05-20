@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Package, Navigation, Filter, Plus, Edit3, Copy, Trash2, CheckCircle2, MapPin, Clock, Truck, Users } from 'lucide-react';
 import AssignDriverModal from '../components/AssignDriverModal';
 import LoadDetailsModal from '../components/LoadDetailsModal';
-import LoadRequestsDrawer, { getRequestCount } from '../components/LoadRequestsDrawer';
+import LoadRequestsModal, { getRequestCount } from '../components/LoadRequestsModal';
 import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -526,7 +526,7 @@ const UserLoadManagement = ({ userRole }) => {
         onAccept={handleAcceptLoad}
       />
 
-      <LoadRequestsDrawer
+      <LoadRequestsModal
         isOpen={isRequestsDrawerOpen}
         onClose={() => setIsRequestsDrawerOpen(false)}
         load={requestsDrawerLoad}

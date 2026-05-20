@@ -135,7 +135,7 @@ const UserDashboard = ({ userRole, isKycPending, isVehiclePending }) => {
               <Search size={20} />
               <span style={{ fontSize: '14px', fontWeight: '600' }}>Search Available Loads</span>
             </button>
-            <button onClick={() => navigate('/user/add-vehicle')} style={{ padding: '16px', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', borderRadius: '10px', border: '1px solid var(--border-medium)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '12px', transition: 'all 0.2s', flex: 1 }} onMouseOver={e=>e.currentTarget.style.borderColor='var(--primary-blue)'} onMouseOut={e=>e.currentTarget.style.borderColor='var(--border-medium)'}>
+            <button onClick={() => navigate('/user/fleet/add')} style={{ padding: '16px', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', borderRadius: '10px', border: '1px solid var(--border-medium)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '12px', transition: 'all 0.2s', flex: 1 }} onMouseOver={e=>e.currentTarget.style.borderColor='var(--primary-blue)'} onMouseOut={e=>e.currentTarget.style.borderColor='var(--border-medium)'}>
               <Truck size={20} color="var(--primary-blue)" />
               <span style={{ fontSize: '14px', fontWeight: '600' }}>Add Vehicle to Fleet</span>
             </button>
@@ -240,7 +240,7 @@ const UserDashboard = ({ userRole, isKycPending, isVehiclePending }) => {
           </div>
           
           <button 
-             onClick={() => navigate(isKycPending ? `/user/kyc?role=${userRole}` : '/user/add-vehicle')}
+             onClick={() => navigate(isKycPending ? `/user/kyc?role=${userRole}` : '/user/fleet/add')}
              style={{ width: '100%', padding: '16px', backgroundColor: 'var(--primary-blue)', color: 'white', borderRadius: '30px', fontSize: '16px', fontWeight: '600', border: 'none', cursor: 'pointer', transition: 'opacity 0.2s', boxShadow: '0 4px 14px rgba(59, 130, 246, 0.4)' }}
              onMouseOver={e=>e.currentTarget.style.opacity=0.9} onMouseOut={e=>e.currentTarget.style.opacity=1}
           >
