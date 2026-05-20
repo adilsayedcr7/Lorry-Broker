@@ -1,5 +1,5 @@
 import React from 'react';
-import { X } from 'lucide-react';
+import { X, FileText, Download } from 'lucide-react';
 
 const TripDetailsModal = ({ isOpen, onClose, trip }) => {
   if (!isOpen || !trip) return null;
@@ -8,7 +8,7 @@ const TripDetailsModal = ({ isOpen, onClose, trip }) => {
     <>
       <div 
         onClick={onClose}
-        style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.4)', zIndex: 1000, transition: 'opacity 0.3s' }}
+        style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(15, 23, 42, 0.65)', backdropFilter: 'blur(12px)', zIndex: 1000, transition: 'opacity 0.3s' }}
       />
       <div 
         style={{ 
@@ -66,7 +66,7 @@ const TripDetailsModal = ({ isOpen, onClose, trip }) => {
                 <div style={{ position: 'absolute', left: '-24px', top: '4px', width: '16px', height: '16px', borderRadius: '50%', backgroundColor: 'var(--bg-color)', border: `3px solid ${trip.status !== 'Requested' ? '#10B981' : 'var(--border-medium)'}`, zIndex: 2 }} />
                 <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>Request Accepted</div>
                 <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {trip.status !== 'Requested' ? `Company ${trip.transporter} accepted your request.` : 'Waiting for company to accept.'}
+                  {trip.status !== 'Requested' ? `Company ${trip.transporter || 'Southern Freight'} accepted your request.` : 'Waiting for company to accept.'}
                 </div>
               </div>
 
@@ -83,9 +83,27 @@ const TripDetailsModal = ({ isOpen, onClose, trip }) => {
               <div style={{ position: 'relative', zIndex: 1, opacity: trip.status === 'Cancelled' ? 0.4 : 1 }}>
                 <div style={{ position: 'absolute', left: '-24px', top: '4px', width: '16px', height: '16px', borderRadius: '50%', backgroundColor: 'var(--bg-color)', border: `3px solid ${trip.status === 'Completed' ? '#10B981' : 'var(--border-medium)'}`, zIndex: 2 }} />
                 <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>Delivery</div>
-                <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '4px' }}>
+                <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: trip.status === 'Completed' ? '12px' : '0' }}>
                   {trip.status === 'Completed' ? `Trip completed successfully.` : 'Pending delivery drop.'}
                 </div>
+                {trip.status === 'Completed' && (
+                  <div style={{ backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', borderRadius: '10px', padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <FileText size={14} color="var(--primary-blue)" /> Proof of Delivery (POD)
+                      </span>
+                      <span style={{ fontSize: '11px', color: 'var(--text-lighter)' }}>Verified</span>
+                    </div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Signed by receiver at destination warehouse.</div>
+                    <button style={{ 
+                      marginTop: '4px', padding: '6px 12px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-light)', 
+                      borderRadius: '6px', fontSize: '12px', fontWeight: '600', color: 'var(--primary-blue)', cursor: 'pointer',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px'
+                    }}>
+                      <Download size={14} /> Download POD
+                    </button>
+                  </div>
+                )}
               </div>
 
             </div>
