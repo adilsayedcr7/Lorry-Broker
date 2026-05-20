@@ -305,7 +305,11 @@ const UserLoadManagement = ({ userRole }) => {
                     ? '0 0 0 4px rgba(59, 130, 246, 0.1)' 
                     : 'var(--shadow-sm)', 
                   cursor: 'pointer', 
-                  transition: 'box-shadow 0.2s, transform 0.2s' 
+                  transition: 'box-shadow 0.2s, transform 0.2s',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  height: '100%',
+                  boxSizing: 'border-box'
                 }} 
                 onMouseOver={e=>{if(!isActiveMapLoad) {e.currentTarget.style.boxShadow='var(--shadow-md)'; e.currentTarget.style.transform='translateY(-2px)';}}} 
                 onMouseOut={e=>{if(!isActiveMapLoad) {e.currentTarget.style.boxShadow='var(--shadow-sm)'; e.currentTarget.style.transform='none';}}}
@@ -359,7 +363,7 @@ const UserLoadManagement = ({ userRole }) => {
 
                 {isCompany || load.isMine ? (
                   // Company / Creator Actions
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', borderTop: '1px solid var(--border-light)', paddingTop: '16px' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', borderTop: '1px solid var(--border-light)', paddingTop: '16px', marginTop: 'auto' }}>
                     {/* Request Badge */}
                     {load.status === 'Active' && (() => {
                       const count = getRequestCount(load.id);
@@ -404,7 +408,7 @@ const UserLoadManagement = ({ userRole }) => {
                   </div>
                 ) : (
                   // Transporter Accept Actions
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-light)', paddingTop: '16px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-light)', paddingTop: '16px', marginTop: 'auto' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)' }}>
                       <div style={{ width: '24px', height: '24px', borderRadius: '4px', backgroundColor: 'var(--icon-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', border: '1px solid var(--border-light)' }}>RI</div>
                       Reliance Ind.
