@@ -50,7 +50,10 @@ const UserTripsManagement = ({ userRole }) => {
       {/* Tabs & Filters */}
       <div style={{ padding: '16px 32px', backgroundColor: 'var(--card-bg)', borderBottom: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div style={{ display: 'flex', gap: '24px', overflowX: 'auto' }}>
-          {['All', 'Requested', 'Accepted', 'Active', 'Completed', 'Cancelled'].map(tab => (
+          {(isCompany 
+            ? ['All', 'Untouched', 'Accepted', 'Active', 'Completed', 'Cancelled'] 
+            : ['All', 'Untouched', 'Requested', 'Accepted', 'Active', 'Completed', 'Cancelled']
+          ).map(tab => (
             <button 
               key={tab} 
               onClick={() => setActiveTab(tab)}
@@ -143,7 +146,7 @@ const UserTripsManagement = ({ userRole }) => {
                     ₹{trip.price.toLocaleString('en-IN')}
                   </div>
                   <div style={{ fontSize: '12px', color: 'var(--text-lighter)' }}>
-                    {trip.status === 'Completed' ? 'Settled' : 'Requested recently'}
+                    {trip.status === 'Completed' ? 'Settled' : trip.status === 'Untouched' ? 'No bids yet' : 'Requested recently'}
                   </div>
                 </div>
                 
