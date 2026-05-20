@@ -96,7 +96,10 @@ const UserFleetManagement = ({ userRole }) => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: '600', color: v.docStatus === 'Verified' ? 'var(--semantic-success-text)' : 'var(--semantic-warning-text)' }}>
                   <FileText size={14} /> Docs: {v.docStatus}
                 </div>
-                <button style={{ fontSize: '13px', fontWeight: '600', color: 'var(--primary-blue)', background: 'none', border: 'none', cursor: 'pointer' }}>
+                <button 
+                  onClick={() => navigate('/user/add-vehicle', { state: { vehicleData: v, isEdit: true } })}
+                  style={{ fontSize: '13px', fontWeight: '600', color: 'var(--primary-blue)', background: 'none', border: 'none', cursor: 'pointer' }}
+                >
                   Manage
                 </button>
               </div>

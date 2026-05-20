@@ -135,7 +135,7 @@ const UserDashboard = ({ userRole, isKycPending, isVehiclePending }) => {
               <Search size={20} />
               <span style={{ fontSize: '14px', fontWeight: '600' }}>Search Available Loads</span>
             </button>
-            <button style={{ padding: '16px', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', borderRadius: '10px', border: '1px solid var(--border-medium)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '12px', transition: 'all 0.2s', flex: 1 }} onMouseOver={e=>e.currentTarget.style.borderColor='var(--primary-blue)'} onMouseOut={e=>e.currentTarget.style.borderColor='var(--border-medium)'}>
+            <button onClick={() => navigate('/user/add-vehicle')} style={{ padding: '16px', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', borderRadius: '10px', border: '1px solid var(--border-medium)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '12px', transition: 'all 0.2s', flex: 1 }} onMouseOver={e=>e.currentTarget.style.borderColor='var(--primary-blue)'} onMouseOut={e=>e.currentTarget.style.borderColor='var(--border-medium)'}>
               <Truck size={20} color="var(--primary-blue)" />
               <span style={{ fontSize: '14px', fontWeight: '600' }}>Add Vehicle to Fleet</span>
             </button>
