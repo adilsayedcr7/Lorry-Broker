@@ -186,6 +186,20 @@ const UserEditVehiclePage = () => {
                                 </select>
                             </div>
                         </div>
+
+                        {/* Vehicle Gallery */}
+                        <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: '16px', border: '1px solid var(--border-medium)', padding: '24px' }}>
+                            <SectionHeader icon={<Camera size={17} color="var(--primary-blue)" />} title="Vehicle Gallery" subtitle="Update photos from all angles" />
+                            
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                                {imageFields.map(f => (
+                                    <div key={f.id} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                                        <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-main)' }}>{f.label}</label>
+                                        <DocumentDropzone fieldId={f.id} acceptedText="Images only" state={vehicleImages[f.id]} onUpload={handleVehicleImageUpload} onDelete={handleVehicleImageDelete} label={f.label} />
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
                     </div>
 
                     {/* RIGHT COLUMN */}
@@ -197,37 +211,23 @@ const UserEditVehiclePage = () => {
 
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                                 {specFields.map((f) => (
-                                    <div key={f.id} style={{ display: 'flex', gap: '16px', padding: '16px', backgroundColor: 'var(--bg-color)', borderRadius: '12px', border: '1px solid var(--border-light)' }}>
-                                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                                    <div key={f.id} style={{ display: 'flex', gap: '16px', padding: '16px', backgroundColor: 'var(--bg-color)', borderRadius: '12px', border: '1px solid var(--border-light)', flexWrap: 'wrap' }}>
+                                        <div style={{ flex: 1, minWidth: '220px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
                                             <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>{f.label}</div>
-                                            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                                                <div style={{ flex: 1, minWidth: '150px' }}>
+                                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                                                <div>
                                                     <label style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px', display: 'block' }}>Document ID</label>
-                                                    <KycTextInput value={vehicleDetails[f.numKey]} onChange={e => setVehicleDetails({...vehicleDetails, [f.numKey]: e.target.value})} style={{ padding: '8px 12px', fontSize: '12px', borderRadius: '8px' }} />
+                                                    <KycTextInput value={vehicleDetails[f.numKey]} onChange={e => setVehicleDetails({...vehicleDetails, [f.numKey]: e.target.value})} style={{ padding: '8px 12px', fontSize: '12px', borderRadius: '8px', width: '100%', boxSizing: 'border-box' }} />
                                                 </div>
-                                                <div style={{ width: '130px' }}>
+                                                <div>
                                                     <label style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px', display: 'block' }}>Valid Until</label>
-                                                    <DatePicker value={vehicleDetails[f.dateKey]} onChange={val => setVehicleDetails({...vehicleDetails, [f.dateKey]: val})} triggerStyle={{ padding: '8px 12px', height: '34px', fontSize: '12px', borderRadius: '8px' }} />
+                                                    <DatePicker value={vehicleDetails[f.dateKey]} onChange={val => setVehicleDetails({...vehicleDetails, [f.dateKey]: val})} triggerStyle={{ padding: '8px 12px', height: '34px', fontSize: '12px', borderRadius: '8px', width: '100%', boxSizing: 'border-box' }} />
                                                 </div>
                                             </div>
                                         </div>
-                                        <div style={{ width: '180px', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+                                        <div style={{ flex: 1, minWidth: '160px', maxWidth: '200px', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
                                             <DocumentDropzone fieldId={f.id} acceptedText="PDF, JPG" state={vehicleDocFiles[f.id]} onUpload={handleVehicleFileUpload} onDelete={handleVehicleFileDelete} label="Upload" />
                                         </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* Vehicle Gallery */}
-                        <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: '16px', border: '1px solid var(--border-medium)', padding: '24px' }}>
-                            <SectionHeader icon={<Camera size={17} color="var(--primary-blue)" />} title="Vehicle Gallery" subtitle="Update photos from all angles" />
-                            
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                                {imageFields.map(f => (
-                                    <div key={f.id} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                                        <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-main)' }}>{f.label}</label>
-                                        <DocumentDropzone fieldId={f.id} acceptedText="Images only" state={vehicleImages[f.id]} onUpload={handleVehicleImageUpload} onDelete={handleVehicleImageDelete} label={f.label} />
                                     </div>
                                 ))}
                             </div>
