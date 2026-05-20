@@ -68,10 +68,11 @@ const UserEditVehiclePage = () => {
 
             {/* Form Content */}
             <div style={{ flex: 1, overflowY: 'auto', padding: '32px' }}>
-                <div style={{ maxWidth: '800px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.2fr)', gap: '32px', alignItems: 'start' }}>
                     
-                    {/* Identity - Read Only */}
-                    <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: '16px', border: '1px solid var(--border-medium)', padding: '24px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                        {/* Identity - Read Only */}
+                        <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: '16px', border: '1px solid var(--border-medium)', padding: '24px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
                             <div style={{ width: '32px', height: '32px', borderRadius: '8px', backgroundColor: 'var(--icon-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                 <Truck size={16} color="var(--text-main)" />
@@ -106,7 +107,7 @@ const UserEditVehiclePage = () => {
                             </div>
                             <h3 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)', margin: 0 }}>Operational Status</h3>
                         </div>
-                        <div style={{ width: '50%' }}>
+                        <div style={{ width: '100%' }}>
                             <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', display: 'block', marginBottom: '8px' }}>Current Status</label>
                             <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ ...inputStyle, appearance: 'none', cursor: 'pointer' }}>
                                 <option value="Active">Active (Available for Loads)</option>
@@ -116,7 +117,9 @@ const UserEditVehiclePage = () => {
                             </select>
                         </div>
                     </div>
+                </div>
 
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
                     {/* Compliance & Documents */}
                     <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: '16px', border: '1px solid var(--border-medium)', padding: '24px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
@@ -156,6 +159,7 @@ const UserEditVehiclePage = () => {
                             ))}
                         </div>
                     </div>
+                </div>
 
                 </div>
             </div>
