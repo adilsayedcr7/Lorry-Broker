@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, MapPin, Navigation, Package, Truck, DollarSign, Clock, CheckCircle2, Zap, Save, Search, X, Loader2, Info } from 'lucide-react';
+import { ArrowLeft, MapPin, Navigation, Package, Truck, DollarSign, Clock, CheckCircle2, Zap, Save, Search, X, Loader2, Info, Book, Building2, Map as MapIcon, Home } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { INITIAL_ADDRESSES } from './UserAddressBook';
 
 // Fix for default marker icon in leaflet
 delete L.Icon.Default.prototype._getIconUrl;
@@ -104,6 +105,7 @@ const UserPostLoadView = () => {
   const [isSearchingDestination, setIsSearchingDestination] = useState(false);
   const [skipOriginSearch, setSkipOriginSearch] = useState(false);
   const [skipDestinationSearch, setSkipDestinationSearch] = useState(false);
+  const [isAddressBookOpen, setIsAddressBookOpen] = useState(false);
 
   // Geocoding effects... (kept same logic)
   useEffect(() => {
@@ -227,13 +229,18 @@ const UserPostLoadView = () => {
           
           <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '24px', marginBottom: '24px' }}>
             {/* Routing Card */}
-            <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: '20px', border: '1px solid var(--border-medium)', padding: '24px', boxShadow: 'var(--shadow-sm)' }}>
-              <h2 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div style={{ width: '32px', height: '32px', borderRadius: '8px', backgroundColor: 'var(--icon-bg-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <MapPin size={18} color="var(--primary-blue)" />
-                </div>
-                Routing & Locations
-              </h2>
+            <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: '20px', border: '1px solid var(--border-medium)', padding: '24px', boxShadow: 'var(--shadow-sm)', position: 'relative' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                <h2 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <div style={{ width: '32px', height: '32px', borderRadius: '8px', backgroundColor: 'var(--icon-bg-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <MapPin size={18} color="var(--primary-blue)" />
+                  </div>
+                  Routing & Locations
+                </h2>
+                <button onClick={() => setIsAddressBookOpen(true)} style={{ padding: '6px 12px', borderRadius: '8px', backgroundColor: 'var(--primary-light)', color: 'var(--primary-blue)', border: 'none', fontSize: '12px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', transition: 'all 0.2s' }}>
+                  <Book size={14} /> Address Book
+                </button>
+              </div>
               
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -499,7 +506,85 @@ const UserPostLoadView = () => {
 
       </div>
 
+      {/* Address Book Modal */}
+      {isAddressBookOpen && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+          <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(15, 23, 42, 0.4)', backdropFilter: 'blur(8px)' }} onClick={() => setIsAddressBookOpen(false)} />
+          <div style={{ position: 'relative', width: '100%', maxWidth: '500px', backgroundColor: 'var(--card-bg)', borderRadius: '24px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)', display: 'flex', flexDirection: 'column', maxHeight: '80vh', animation: 'modalFadeIn 0.3s ease-out', overflow: 'hidden' }}>
+            
+            <div style={{ padding: '24px', borderBottom: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h2 style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Book size={20} color="var(--primary-blue)" /> Saved Addresses
+              </h2>
+              <button onClick={() => setIsAddressBookOpen(false)} style={{ background: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '50%', width: '32px', height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--text-muted)' }}><X size={16}/></button>
+            </div>
+            
+            <div style={{ padding: '24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {INITIAL_ADDRESSES.map((addr) => (
+                <div key={addr.id} style={{ padding: '16px', backgroundColor: 'var(--bg-color)', borderRadius: '16px', border: '1px solid var(--border-light)' }}>
+                  
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
+                    <div style={{ padding: '6px', borderRadius: '8px', backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-light)' }}>
+                      {addr.addressMode === 'route' ? <Navigation size={16} color="var(--primary-blue)" /> : <Building2 size={16} color="var(--text-muted)" />}
+                    </div>
+                    <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>{addr.name}</div>
+                  </div>
+
+                  {addr.addressMode === 'route' ? (
+                    <>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px', backgroundColor: 'var(--card-bg)', padding: '12px', borderRadius: '10px', border: '1px solid var(--border-light)' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+                          <div style={{ width: '8px', height: '8px', borderRadius: '50%', border: '2px solid var(--primary-blue)' }} />
+                          <div style={{ width: '2px', height: '12px', backgroundColor: 'var(--border-medium)' }} />
+                          <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'var(--semantic-success-text)' }} />
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
+                          <div style={{ fontSize: '12px', color: 'var(--text-main)', fontWeight: '600' }}>{addr.originAddress}</div>
+                          <div style={{ fontSize: '12px', color: 'var(--text-main)', fontWeight: '600' }}>{addr.destAddress}</div>
+                        </div>
+                      </div>
+                      <button onClick={() => {
+                        setOrigin(addr.originAddress);
+                        setDestination(addr.destAddress);
+                        setIsAddressBookOpen(false);
+                      }} style={{ width: '100%', padding: '10px', borderRadius: '10px', backgroundColor: 'var(--primary-light)', color: 'var(--primary-blue)', border: 'none', fontWeight: '700', fontSize: '13px', cursor: 'pointer' }}>
+                        Use This Route
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '16px', backgroundColor: 'var(--card-bg)', padding: '12px', borderRadius: '10px', border: '1px solid var(--border-light)' }}>
+                        {addr.address}
+                      </div>
+                      <div style={{ display: 'flex', gap: '10px' }}>
+                        <button onClick={() => {
+                          setOrigin(addr.name);
+                          setIsAddressBookOpen(false);
+                        }} style={{ flex: 1, padding: '10px', borderRadius: '10px', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', border: '1px solid var(--border-medium)', fontWeight: '600', fontSize: '13px', cursor: 'pointer' }}>
+                          Set as Origin
+                        </button>
+                        <button onClick={() => {
+                          setDestination(addr.name);
+                          setIsAddressBookOpen(false);
+                        }} style={{ flex: 1, padding: '10px', borderRadius: '10px', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', border: '1px solid var(--border-medium)', fontWeight: '600', fontSize: '13px', cursor: 'pointer' }}>
+                          Set as Destination
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              ))}
+            </div>
+            
+          </div>
+        </div>
+      )}
+
       <style>{`
+        @keyframes modalFadeIn {
+          from { opacity: 0; transform: scale(0.95); }
+          to { opacity: 1; transform: scale(1); }
+        }
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         .custom-pin { transition: all 0.2s; }
         ::-webkit-scrollbar { width: 6px; }
