@@ -145,8 +145,11 @@ const UserAddVehiclePage = () => {
             <div style={{ flex: 1, overflowY: 'auto', padding: '24px 32px 40px' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
 
-                    {/* ═══ ROW 1: Identity + Compliance ═══ */}
+                    {/* ═══ Two-Column Layout for Balance ═══ */}
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '24px', alignItems: 'start' }}>
+
+                        {/* ── Left Column ── */}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
 
                         {/* ── Vehicle Identity ── */}
                         <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: '16px', border: '1px solid var(--border-medium)', padding: '24px', display: 'flex', flexDirection: 'column' }}>
@@ -178,41 +181,6 @@ const UserAddVehiclePage = () => {
                                 </div>
                             </div>
                         </div>
-
-                        {/* ── Compliance & Permits ── */}
-                        <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: '16px', border: '1px solid var(--border-medium)', padding: '24px' }}>
-                            <SectionHeader icon={<Shield size={17} color="var(--primary-blue)" />} title="Compliance & Permits" subtitle="Insurance, fitness, permits & certificates" />
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
-                                {specFields.map(f => (
-                                    <div key={f.id} style={{ backgroundColor: 'var(--bg-color)', padding: '14px', borderRadius: '12px', border: '1px solid var(--border-light)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                            <span style={{ fontSize: '14px', lineHeight: 1 }}>{f.icon}</span>
-                                            <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-main)' }}>{f.label}</span>
-                                        </div>
-                                        <KycTextInput value={vehicleDetails[f.numKey]} placeholder={f.ph} onChange={e => setVehicleDetails({...vehicleDetails, [f.numKey]: e.target.value})} style={{ padding: '9px 12px', fontSize: '12px', borderRadius: '8px' }} />
-                                        <DatePicker value={vehicleDetails[f.dateKey]} placeholder="Valid until" onChange={val => setVehicleDetails({...vehicleDetails, [f.dateKey]: val})} triggerStyle={{ padding: '9px 12px', height: '36px', fontSize: '12px', borderRadius: '8px' }} />
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* ═══ ROW 2: Documents + Photos ═══ */}
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '24px', alignItems: 'start' }}>
-
-                        {/* ── Documents ── */}
-                        <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: '16px', border: '1px solid var(--border-medium)', padding: '24px' }}>
-                            <SectionHeader icon={<FileText size={17} color="var(--primary-blue)" />} title="Supporting Documents" subtitle="Upload compliance certificates" />
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                                {docFields.map(f => (
-                                    <div key={f.id} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                                        <label style={{ fontSize: '10px', fontWeight: '600', color: 'var(--text-muted)' }}>{f.label} *</label>
-                                        <DocumentDropzone fieldId={f.id} acceptedText="PDF, JPG" state={vehicleDocFiles[f.id]} onUpload={handleVehicleFileUpload} onDelete={handleVehicleFileDelete} label={f.ul} />
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
                         {/* ── Vehicle Gallery ── */}
                         <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: '16px', border: '1px solid var(--border-medium)', padding: '24px' }}>
                             <SectionHeader icon={<Camera size={17} color="var(--primary-blue)" />} title="Vehicle Gallery" subtitle="Clear photos from all angles" />
@@ -233,8 +201,42 @@ const UserAddVehiclePage = () => {
                                 </div>
                             </div>
                         </div>
+                        </div>
+
+                        {/* ── Right Column ── */}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                        
+                        {/* ── Compliance & Permits ── */}
+                        <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: '16px', border: '1px solid var(--border-medium)', padding: '24px' }}>
+                            <SectionHeader icon={<Shield size={17} color="var(--primary-blue)" />} title="Compliance & Permits" subtitle="Insurance, fitness, permits & certificates" />
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
+                                {specFields.map(f => (
+                                    <div key={f.id} style={{ backgroundColor: 'var(--bg-color)', padding: '14px', borderRadius: '12px', border: '1px solid var(--border-light)', display: 'flex', flexDirection: 'column', gap: '8px', flex: '1 1 min(100%, 180px)' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                            <span style={{ fontSize: '14px', lineHeight: 1 }}>{f.icon}</span>
+                                            <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-main)' }}>{f.label}</span>
+                                        </div>
+                                        <KycTextInput value={vehicleDetails[f.numKey]} placeholder={f.ph} onChange={e => setVehicleDetails({...vehicleDetails, [f.numKey]: e.target.value})} style={{ padding: '9px 12px', fontSize: '12px', borderRadius: '8px' }} />
+                                        <DatePicker value={vehicleDetails[f.dateKey]} placeholder="Valid until" onChange={val => setVehicleDetails({...vehicleDetails, [f.dateKey]: val})} triggerStyle={{ padding: '9px 12px', height: '36px', fontSize: '12px', borderRadius: '8px' }} />
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* ── Documents ── */}
+                        <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: '16px', border: '1px solid var(--border-medium)', padding: '24px' }}>
+                            <SectionHeader icon={<FileText size={17} color="var(--primary-blue)" />} title="Supporting Documents" subtitle="Upload compliance certificates" />
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                                {docFields.map(f => (
+                                    <div key={f.id} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                        <label style={{ fontSize: '10px', fontWeight: '600', color: 'var(--text-muted)' }}>{f.label} *</label>
+                                        <DocumentDropzone fieldId={f.id} acceptedText="PDF, JPG" state={vehicleDocFiles[f.id]} onUpload={handleVehicleFileUpload} onDelete={handleVehicleFileDelete} label={f.ul} />
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        </div>
                     </div>
-                </div>
             </div>
         </div>
     );
