@@ -14,21 +14,32 @@ const MOCK_CATEGORIES = [
 const INITIAL_USERS = [];
 
 
-const PREDEFINED_TEMPLATES = [
+const COMPANY_TEMPLATES = [
+  { templateId: 'c1', role: 'Logistics Manager', description: 'Can post loads, view bids, and accept drivers.', permissions: ['Post Loads', 'Manage Bids', 'View Analytics', 'Manage Exceptions'] },
+  { templateId: 'c2', role: 'Accountant', description: 'Can view ledgers, process payouts, and manage invoices.', permissions: ['View Wallets', 'Process Payouts', 'Manage Invoices', 'View Analytics'] },
+  { templateId: 'c3', role: 'Company Admin', description: 'Full access to company settings and users.', permissions: ['Manage Users', 'Manage Billing', 'Full Admin Access'] },
+];
+
+const TRANSPORTER_TEMPLATES = [
   { templateId: 't1', role: 'Dispatcher', description: 'Can view trips, assign drivers, and monitor locations.', permissions: ['Manage Trips', 'Assign Drivers', 'View Telematics', 'View Support Tickets'] },
-  { templateId: 't2', role: 'Accountant', description: 'Can view ledgers, process payouts, and manage invoices.', permissions: ['View Wallets', 'Process Payouts', 'Manage Invoices', 'View Analytics'] },
-  { templateId: 't3', role: 'Operations Manager', description: 'Oversees fleet operations and exceptions.', permissions: ['Manage Exceptions', 'View Load Boards', 'Manage KYC', 'Manage Drivers'] },
+  { templateId: 't2', role: 'Fleet Manager', description: 'Oversees vehicles, maintenance, and compliance.', permissions: ['Manage Vehicles', 'View Telematics', 'Manage Compliance', 'Manage Drivers'] },
+  { templateId: 't3', role: 'Transporter Admin', description: 'Full access to transporter settings and operations.', permissions: ['Manage Users', 'Manage Billing', 'Full Admin Access'] },
 ];
 
 const AVAILABLE_PERMISSIONS = [
   'Manage Trips', 'Assign Drivers', 'View Telematics', 'View Support Tickets',
   'View Wallets', 'Process Payouts', 'Manage Invoices', 'View Analytics',
-  'Manage Exceptions', 'View Load Boards', 'Manage KYC', 'Manage Drivers', 'Full Admin Access'
+  'Manage Exceptions', 'View Load Boards', 'Manage KYC', 'Manage Drivers',
+  'Post Loads', 'Manage Bids', 'Manage Vehicles', 'Manage Compliance',
+  'Manage Users', 'Manage Billing', 'Full Admin Access'
 ];
 
 const UserUsersRolesView = ({ userRole }) => {
+  const isCompany = userRole === 'company';
+  const defaultTemplates = isCompany ? COMPANY_TEMPLATES : TRANSPORTER_TEMPLATES;
+
   const [activeCategory, setActiveCategory] = useState('directory');
-  const [roles, setRoles] = useState(PREDEFINED_TEMPLATES.map(t => ({...t, id: t.templateId}))); // Initially populate with templates for demo
+  const [roles, setRoles] = useState(defaultTemplates.map(t => ({...t, id: t.templateId}))); // Initially populate with templates for demo
   
   const [isCreatingRole, setIsCreatingRole] = useState(false);
   const [newRole, setNewRole] = useState({ role: '', description: '', permissions: [] });

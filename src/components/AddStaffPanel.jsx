@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, UserPlus, Server, Lock, ArrowRight, ShieldCheck, Mail, Key } from 'lucide-react';
+import { X, UserPlus, ShieldCheck, Mail, Key } from 'lucide-react';
 
 const AddStaffPanel = ({ isOpen, onClose, availableRoles, onSubmit }) => {
-  const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -18,15 +17,13 @@ const AddStaffPanel = ({ isOpen, onClose, availableRoles, onSubmit }) => {
 
   const selectedRole = availableRoles.find(r => r.id === formData.roleId);
 
-  const handleNext = () => setStep(step + 1);
-  const handleBack = () => setStep(step - 1);
-  
   const handleComplete = () => {
     onSubmit(formData);
     // Reset state for next open
-    setStep(1);
     setFormData({ firstName: '', lastName: '', email: '', phone: '', roleId: '', authMethod: 'email', tempPassword: '' });
   };
+
+  const isFormValid = formData.firstName && formData.email && formData.roleId && (formData.authMethod === 'email' || (formData.authMethod === 'manual' && formData.tempPassword));
 
   const portalContent = (
     <>
@@ -63,7 +60,7 @@ const AddStaffPanel = ({ isOpen, onClose, availableRoles, onSubmit }) => {
                 <UserPlus size={20} color="var(--primary-blue)" />
                 Onboard Staff Member
               </h2>
-              <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>Step {step} of 3: {step === 1 ? 'Identity' : step === 2 ? 'Security Access' : 'Authentication'}</p>
+              <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>Configure identity, role, and authentication</p>
             </div>
             <button onClick={onClose} style={{ backgroundColor: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--text-lighter)', padding: '4px' }}>
               <X size={20} />
@@ -71,166 +68,148 @@ const AddStaffPanel = ({ isOpen, onClose, availableRoles, onSubmit }) => {
           </div>
 
           {/* Scrolling Body */}
-          <div style={{ flex: 1, overflowY: 'auto', padding: '24px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+          <div style={{ flex: 1, overflowY: 'auto', padding: '24px', display: 'flex', flexDirection: 'column', gap: '32px' }}>
             
-            {step === 1 && (
-              <div style={{ animation: 'fadeIn 0.2s', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                <h3 style={{ fontSize: '15px', fontWeight: '600', color: 'var(--text-main)', margin: 0 }}>Employee Profile</h3>
-                
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>First Name</label>
-                    <input type="text" placeholder="John" value={formData.firstName} onChange={e => setFormData({...formData, firstName: e.target.value})} style={{ padding: '12px', borderRadius: '8px', border: '1px solid var(--border-medium)', outline: 'none', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', fontSize: '14px' }} />
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>Last Name</label>
-                    <input type="text" placeholder="Doe" value={formData.lastName} onChange={e => setFormData({...formData, lastName: e.target.value})} style={{ padding: '12px', borderRadius: '8px', border: '1px solid var(--border-medium)', outline: 'none', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', fontSize: '14px' }} />
-                  </div>
-                </div>
-
+            {/* 1. Identity Section */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <h3 style={{ fontSize: '15px', fontWeight: '600', color: 'var(--text-main)', margin: 0, paddingBottom: '8px', borderBottom: '1px solid var(--border-light)' }}>1. Employee Profile</h3>
+              
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>Corporate Email / Login ID</label>
-                  <div style={{ position: 'relative' }}>
-                    <Mail size={16} color="var(--text-lighter)" style={{ position: 'absolute', top: '14px', left: '14px' }} />
-                    <input type="email" placeholder="john.doe@company.com" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} style={{ padding: '12px 12px 12px 40px', borderRadius: '8px', border: '1px solid var(--border-medium)', outline: 'none', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', fontSize: '14px', width: '100%', boxSizing: 'border-box' }} />
-                  </div>
+                  <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>First Name <span style={{color: 'var(--semantic-error-text)'}}>*</span></label>
+                  <input type="text" placeholder="John" value={formData.firstName} onChange={e => setFormData({...formData, firstName: e.target.value})} style={{ padding: '12px', borderRadius: '8px', border: '1px solid var(--border-medium)', outline: 'none', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', fontSize: '14px' }} />
                 </div>
-
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>Phone Number (Optional)</label>
-                  <input type="tel" placeholder="+1 (555) 000-0000" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} style={{ padding: '12px', borderRadius: '8px', border: '1px solid var(--border-medium)', outline: 'none', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', fontSize: '14px' }} />
+                  <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>Last Name</label>
+                  <input type="text" placeholder="Doe" value={formData.lastName} onChange={e => setFormData({...formData, lastName: e.target.value})} style={{ padding: '12px', borderRadius: '8px', border: '1px solid var(--border-medium)', outline: 'none', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', fontSize: '14px' }} />
                 </div>
               </div>
-            )}
 
-            {step === 2 && (
-              <div style={{ animation: 'fadeIn 0.2s', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                   <h3 style={{ fontSize: '15px', fontWeight: '600', color: 'var(--text-main)', margin: 0 }}>Assign Security Role</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>Corporate Email / Login ID <span style={{color: 'var(--semantic-error-text)'}}>*</span></label>
+                <div style={{ position: 'relative' }}>
+                  <Mail size={16} color="var(--text-lighter)" style={{ position: 'absolute', top: '14px', left: '14px' }} />
+                  <input type="email" placeholder="john.doe@company.com" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} style={{ padding: '12px 12px 12px 40px', borderRadius: '8px', border: '1px solid var(--border-medium)', outline: 'none', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', fontSize: '14px', width: '100%', boxSizing: 'border-box' }} />
                 </div>
-                
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  {availableRoles.map(role => (
-                    <div 
-                      key={role.id}
-                      onClick={() => setFormData({...formData, roleId: role.id})}
-                      style={{ 
-                        padding: '16px', borderRadius: '10px', cursor: 'pointer', transition: 'all 0.2s',
-                        border: formData.roleId === role.id ? '2px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-                        backgroundColor: formData.roleId === role.id ? 'var(--primary-light)' : 'var(--bg-color)',
-                        display: 'flex', flexDirection: 'column', gap: '8px'
-                      }}
-                    >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>{role.role}</span>
-                        <div style={{ width: '18px', height: '18px', borderRadius: '50%', border: formData.roleId === role.id ? '5px solid var(--primary-blue)' : '2px solid var(--border-medium)', boxSizing: 'border-box' }} />
-                      </div>
-                      <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>{role.description}</p>
-                    </div>
-                  ))}
-                </div>
-
-                {selectedRole && (
-                  <div style={{ marginTop: '8px', padding: '16px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-light)', borderRadius: '10px' }}>
-                    <h4 style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 12px 0', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <ShieldCheck size={14} color="var(--primary-blue)" /> Access Vectors preview
-                    </h4>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                      {selectedRole.permissions.map((p, idx) => (
-                        <span key={idx} style={{ fontSize: '11px', fontWeight: '500', color: 'var(--text-main)', backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', padding: '4px 8px', borderRadius: '4px' }}>
-                          {p}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
-            )}
 
-            {step === 3 && (
-              <div style={{ animation: 'fadeIn 0.2s', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                <h3 style={{ fontSize: '15px', fontWeight: '600', color: 'var(--text-main)', margin: 0 }}>Method of Authentication</h3>
-                
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>Phone Number (Optional)</label>
+                <input type="tel" placeholder="+1 (555) 000-0000" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} style={{ padding: '12px', borderRadius: '8px', border: '1px solid var(--border-medium)', outline: 'none', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', fontSize: '14px' }} />
+              </div>
+            </div>
+
+            {/* 2. Role Section */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <h3 style={{ fontSize: '15px', fontWeight: '600', color: 'var(--text-main)', margin: 0, paddingBottom: '8px', borderBottom: '1px solid var(--border-light)' }}>2. Assign Security Role <span style={{color: 'var(--semantic-error-text)'}}>*</span></h3>
+              
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {availableRoles.map(role => (
                   <div 
-                    onClick={() => setFormData({...formData, authMethod: 'email'})}
+                    key={role.id}
+                    onClick={() => setFormData({...formData, roleId: role.id})}
                     style={{ 
-                      padding: '16px', borderRadius: '10px', cursor: 'pointer', transition: 'all 0.2s', display: 'flex', gap: '16px', alignItems: 'center',
-                      border: formData.authMethod === 'email' ? '2px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-                      backgroundColor: formData.authMethod === 'email' ? 'var(--primary-light)' : 'var(--bg-color)',
+                      padding: '16px', borderRadius: '10px', cursor: 'pointer', transition: 'all 0.2s',
+                      border: formData.roleId === role.id ? '2px solid var(--primary-blue)' : '1px solid var(--border-medium)',
+                      backgroundColor: formData.roleId === role.id ? 'var(--primary-light)' : 'var(--bg-color)',
+                      display: 'flex', flexDirection: 'column', gap: '8px'
                     }}
                   >
-                    <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                       <Mail size={20} color="var(--primary-blue)" />
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>{role.role}</span>
+                      <div style={{ width: '18px', height: '18px', borderRadius: '50%', border: formData.roleId === role.id ? '5px solid var(--primary-blue)' : '2px solid var(--border-medium)', boxSizing: 'border-box' }} />
                     </div>
-                    <div style={{ flex: 1 }}>
-                       <h4 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', margin: '0 0 4px 0' }}>Send Email Link</h4>
-                       <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>User sets up their own password and 2FA via secure inbox link.</p>
-                    </div>
-                    <div style={{ width: '18px', height: '18px', borderRadius: '50%', border: formData.authMethod === 'email' ? '5px solid var(--primary-blue)' : '2px solid var(--border-medium)', boxSizing: 'border-box' }} />
+                    <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>{role.description}</p>
                   </div>
+                ))}
+              </div>
 
-                  <div 
-                    onClick={() => setFormData({...formData, authMethod: 'manual'})}
-                    style={{ 
-                      padding: '16px', borderRadius: '10px', cursor: 'pointer', transition: 'all 0.2s', display: 'flex', gap: '16px', alignItems: 'center',
-                      border: formData.authMethod === 'manual' ? '2px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-                      backgroundColor: formData.authMethod === 'manual' ? 'var(--primary-light)' : 'var(--bg-color)',
-                    }}
-                  >
-                    <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                       <Key size={20} color="var(--text-main)" />
-                    </div>
-                    <div style={{ flex: 1 }}>
-                       <h4 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', margin: '0 0 4px 0' }}>Set Key Manually</h4>
-                       <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>Provide a highly trusted temporary password valid for 24h.</p>
-                    </div>
-                    <div style={{ width: '18px', height: '18px', borderRadius: '50%', border: formData.authMethod === 'manual' ? '5px solid var(--primary-blue)' : '2px solid var(--border-medium)', boxSizing: 'border-box' }} />
+              {selectedRole && (
+                <div style={{ marginTop: '4px', padding: '16px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-light)', borderRadius: '10px' }}>
+                  <h4 style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 12px 0', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <ShieldCheck size={14} color="var(--primary-blue)" /> Access Vectors preview
+                  </h4>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                    {selectedRole.permissions.map((p, idx) => (
+                      <span key={idx} style={{ fontSize: '11px', fontWeight: '500', color: 'var(--text-main)', backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', padding: '4px 8px', borderRadius: '4px' }}>
+                        {p}
+                      </span>
+                    ))}
                   </div>
                 </div>
+              )}
+            </div>
 
-                {formData.authMethod === 'manual' && (
-                   <div style={{ animation: 'fadeIn 0.2s', display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '8px', padding: '16px', backgroundColor: 'var(--bg-color)', borderRadius: '8px', border: '1px solid var(--border-medium)' }}>
-                     <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>Temporary Admin Password</label>
-                     <input type="text" placeholder="Generate strong string..." value={formData.tempPassword} onChange={e => setFormData({...formData, tempPassword: e.target.value})} style={{ padding: '12px', borderRadius: '8px', border: '1px solid var(--border-medium)', outline: 'none', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', fontSize: '14px' }} />
-                   </div>
-                )}
+            {/* 3. Authentication Section */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <h3 style={{ fontSize: '15px', fontWeight: '600', color: 'var(--text-main)', margin: 0, paddingBottom: '8px', borderBottom: '1px solid var(--border-light)' }}>3. Method of Authentication</h3>
+              
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                <div 
+                  onClick={() => setFormData({...formData, authMethod: 'email'})}
+                  style={{ 
+                    padding: '16px', borderRadius: '10px', cursor: 'pointer', transition: 'all 0.2s', display: 'flex', gap: '16px', alignItems: 'center',
+                    border: formData.authMethod === 'email' ? '2px solid var(--primary-blue)' : '1px solid var(--border-medium)',
+                    backgroundColor: formData.authMethod === 'email' ? 'var(--primary-light)' : 'var(--bg-color)',
+                  }}
+                >
+                  <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                     <Mail size={20} color="var(--primary-blue)" />
+                  </div>
+                  <div style={{ flex: 1 }}>
+                     <h4 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', margin: '0 0 4px 0' }}>Send Email Link</h4>
+                     <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>User sets up their own password and 2FA via secure inbox link.</p>
+                  </div>
+                  <div style={{ width: '18px', height: '18px', borderRadius: '50%', border: formData.authMethod === 'email' ? '5px solid var(--primary-blue)' : '2px solid var(--border-medium)', boxSizing: 'border-box' }} />
+                </div>
+
+                <div 
+                  onClick={() => setFormData({...formData, authMethod: 'manual'})}
+                  style={{ 
+                    padding: '16px', borderRadius: '10px', cursor: 'pointer', transition: 'all 0.2s', display: 'flex', gap: '16px', alignItems: 'center',
+                    border: formData.authMethod === 'manual' ? '2px solid var(--primary-blue)' : '1px solid var(--border-medium)',
+                    backgroundColor: formData.authMethod === 'manual' ? 'var(--primary-light)' : 'var(--bg-color)',
+                  }}
+                >
+                  <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                     <Key size={20} color="var(--text-main)" />
+                  </div>
+                  <div style={{ flex: 1 }}>
+                     <h4 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)', margin: '0 0 4px 0' }}>Set Key Manually</h4>
+                     <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>Provide a highly trusted temporary password valid for 24h.</p>
+                  </div>
+                  <div style={{ width: '18px', height: '18px', borderRadius: '50%', border: formData.authMethod === 'manual' ? '5px solid var(--primary-blue)' : '2px solid var(--border-medium)', boxSizing: 'border-box' }} />
+                </div>
               </div>
-            )}
 
+              {formData.authMethod === 'manual' && (
+                 <div style={{ animation: 'fadeIn 0.2s', display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '4px', padding: '16px', backgroundColor: 'var(--bg-color)', borderRadius: '8px', border: '1px solid var(--border-medium)' }}>
+                   <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)' }}>Temporary Admin Password <span style={{color: 'var(--semantic-error-text)'}}>*</span></label>
+                   <input type="text" placeholder="Generate strong string..." value={formData.tempPassword} onChange={e => setFormData({...formData, tempPassword: e.target.value})} style={{ padding: '12px', borderRadius: '8px', border: '1px solid var(--border-medium)', outline: 'none', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', fontSize: '14px' }} />
+                 </div>
+              )}
+            </div>
+            
           </div>
 
           {/* Footer Actions */}
-          <div style={{ padding: '24px', borderTop: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', backgroundColor: 'var(--bg-color)' }}>
-             {step > 1 ? (
-               <button onClick={handleBack} style={{ padding: '12px 20px', borderRadius: '8px', backgroundColor: 'transparent', border: '1px solid var(--border-medium)', color: 'var(--text-main)', fontWeight: '600', cursor: 'pointer' }}>Back</button>
-             ) : <div />}
-             
-             {step < 3 ? (
-               <button 
-                 onClick={handleNext} 
-                 disabled={step === 1 ? !formData.firstName || !formData.email : !formData.roleId}
-                 style={{ 
-                   padding: '12px 24px', borderRadius: '8px', border: 'none', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px',
-                   backgroundColor: (step === 1 ? (!formData.firstName || !formData.email) : !formData.roleId) ? 'var(--border-medium)' : 'var(--primary-blue)',
-                   color: (step === 1 ? (!formData.firstName || !formData.email) : !formData.roleId) ? 'var(--text-muted)' : 'white'
-                 }}
-               >
-                 Next Phase <ArrowRight size={16} />
-               </button>
-             ) : (
-               <button 
-                 onClick={handleComplete} 
-                 disabled={formData.authMethod === 'manual' && !formData.tempPassword}
-                 style={{ 
-                   padding: '12px 24px', borderRadius: '8px', border: 'none', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px',
-                   backgroundColor: (formData.authMethod === 'manual' && !formData.tempPassword) ? 'var(--border-medium)' : 'var(--semantic-success-text)',
-                   color: (formData.authMethod === 'manual' && !formData.tempPassword) ? 'var(--text-muted)' : 'white'
-                 }}
-               >
-                 Deploy Profile <ShieldCheck size={16} />
-               </button>
-             )}
+          <div style={{ padding: '24px', borderTop: '1px solid var(--border-light)', display: 'flex', justifyContent: 'flex-end', backgroundColor: 'var(--bg-color)' }}>
+            <div style={{ display: 'flex', gap: '12px', width: '100%' }}>
+              <button onClick={onClose} style={{ flex: 1, padding: '12px', borderRadius: '8px', backgroundColor: 'transparent', border: '1px solid var(--border-medium)', color: 'var(--text-main)', fontWeight: '600', cursor: 'pointer' }}>
+                Cancel
+              </button>
+              <button 
+                onClick={handleComplete} 
+                disabled={!isFormValid}
+                style={{ 
+                  flex: 2, padding: '12px', borderRadius: '8px', border: 'none', fontWeight: '600', cursor: isFormValid ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+                  backgroundColor: isFormValid ? 'var(--semantic-success-text)' : 'var(--border-medium)',
+                  color: isFormValid ? 'white' : 'var(--text-muted)'
+                }}
+              >
+                Deploy Profile <ShieldCheck size={16} />
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -241,3 +220,4 @@ const AddStaffPanel = ({ isOpen, onClose, availableRoles, onSubmit }) => {
 };
 
 export default AddStaffPanel;
+

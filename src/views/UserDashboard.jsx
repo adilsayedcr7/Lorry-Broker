@@ -63,21 +63,32 @@ const UserDashboard = ({ userRole, isKycPending, isVehiclePending }) => {
   const isTransporter = userRole === 'transporter';
   const navigate = useNavigate();
 
-  // --- COMPANY: Zero-state KPIs ---
+  // --- COMPANY: Mock KPIs ---
   const COMPANY_KPIS = [
-    { title: 'Active Shipments', value: '0', icon: Package, color: 'var(--primary-blue)' },
-    { title: 'Monthly Spend', value: '₹0', icon: IndianRupee, color: 'var(--semantic-error-text)' },
-    { title: 'Avg ETA Deviation', value: '—', icon: Clock, color: 'var(--semantic-warning-text)' },
-    { title: 'Pending Invoices', value: '0', icon: FileText, color: 'var(--text-lighter)' },
+    { title: 'Active Shipments', value: '12', icon: Package, color: 'var(--primary-blue)' },
+    { title: 'Monthly Spend', value: '₹1,45,000', icon: IndianRupee, color: 'var(--semantic-error-text)' },
+    { title: 'Avg ETA Deviation', value: '+15 min', icon: Clock, color: 'var(--semantic-warning-text)' },
+    { title: 'Pending Invoices', value: '3', icon: FileText, color: 'var(--text-lighter)' },
   ];
 
-  // --- TRANSPORTER: Zero-state KPIs ---
+  // --- TRANSPORTER: Mock KPIs ---
   const TRANSPORTER_KPIS = [
-    { title: 'Fleet Availability', value: '0 / 0', icon: Truck, color: 'var(--primary-blue)' },
-    { title: 'Revenue per KM', value: '—', icon: TrendingUp, color: 'var(--semantic-success-text)' },
-    { title: 'Driver Compliance', value: '—', icon: ShieldCheck, color: 'var(--semantic-warning-text)' },
-    { title: 'Pending Settlement', value: '₹0', icon: Wallet, color: 'var(--text-lighter)' },
+    { title: 'Fleet Availability', value: '8 / 12', icon: Truck, color: 'var(--primary-blue)' },
+    { title: 'Avg Revenue / KM', value: '₹42.50', icon: TrendingUp, color: 'var(--semantic-success-text)' },
+    { title: 'Driver Compliance', value: '95%', icon: ShieldCheck, color: 'var(--semantic-warning-text)' },
+    { title: 'Pending Settlement', value: '₹45,500', icon: Wallet, color: 'var(--text-lighter)' },
   ];
+
+  const renderMockChart = (height, color) => (
+    <div style={{ display: 'flex', alignItems: 'flex-end', gap: '8px', height: '100%', paddingTop: '20px' }}>
+      {[40, 70, 45, 90, 65, 80].map((h, i) => (
+        <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+          <div style={{ width: '100%', height: `${h}%`, backgroundColor: color, borderRadius: '4px 4px 0 0', opacity: i === 5 ? 1 : 0.6 }} />
+          <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>{['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'][i]}</span>
+        </div>
+      ))}
+    </div>
+  );
 
   const renderCompanyView = () => (
     <>
@@ -88,7 +99,26 @@ const UserDashboard = ({ userRole, isKycPending, isVehiclePending }) => {
 
       <div style={{ display: 'flex', gap: 'var(--island-gap)', flexWrap: 'wrap', minHeight: '280px' }}>
         <WidgetContainer title="Live Shipments" flex="2 1 400px">
-          <EmptyWidget icon={Navigation} message="No active shipments" submessage="Post your first load to start tracking shipments here." />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {[
+              { id: 'TRP-5001', route: 'Mumbai → Delhi', status: 'In Transit', eta: 'Tomorrow, 2:00 PM', progress: 70 },
+              { id: 'TRP-5002', route: 'Bangalore → Chennai', status: 'Delayed', eta: 'Today, 8:00 PM', progress: 45 },
+              { id: 'TRP-5003', route: 'Kochi → Trivandrum', status: 'Loading', eta: 'May 25, 10:00 AM', progress: 10 }
+            ].map((shipment, idx) => (
+              <div key={idx} style={{ display: 'flex', flexDirection: 'column', gap: '12px', paddingBottom: '16px', borderBottom: idx < 2 ? '1px solid var(--border-light)' : 'none' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                    <span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>{shipment.route}</span>
+                    <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>ID: {shipment.id} • ETA: {shipment.eta}</span>
+                  </div>
+                  <span style={{ fontSize: '11px', fontWeight: '600', padding: '4px 10px', borderRadius: '12px', backgroundColor: shipment.status === 'Delayed' ? 'var(--semantic-error-bg)' : 'var(--primary-light)', color: shipment.status === 'Delayed' ? 'var(--semantic-error-text)' : 'var(--primary-blue)' }}>{shipment.status}</span>
+                </div>
+                <div style={{ width: '100%', height: '6px', backgroundColor: 'var(--border-light)', borderRadius: '3px', overflow: 'hidden' }}>
+                  <div style={{ width: `${shipment.progress}%`, height: '100%', backgroundColor: shipment.status === 'Delayed' ? 'var(--semantic-error-text)' : 'var(--primary-blue)' }} />
+                </div>
+              </div>
+            ))}
+          </div>
         </WidgetContainer>
 
         <WidgetContainer title="Quick Actions" flex="1 1 300px">
@@ -105,13 +135,29 @@ const UserDashboard = ({ userRole, isKycPending, isVehiclePending }) => {
         </WidgetContainer>
       </div>
 
-      {/* Empty charts row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--island-gap)', alignItems: 'stretch' }}>
         <WidgetContainer title="Logistics Spend (6 Months)" style={{ minHeight: '260px' }}>
-          <EmptyWidget icon={IndianRupee} message="No spend data yet" submessage="Your logistics spending trends will appear here once you complete shipments." />
+          {renderMockChart('100%', 'var(--semantic-error-text)')}
         </WidgetContainer>
-        <WidgetContainer title="Invoicing Status" style={{ minHeight: '260px' }}>
-          <EmptyWidget icon={FileText} message="No invoices yet" submessage="Invoice breakdowns will appear after your first completed shipment." />
+        <WidgetContainer title="Recent Invoices" style={{ minHeight: '260px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {[
+              { id: 'INV-2026-001', amount: '₹45,000', status: 'Pending', date: 'May 20, 2026' },
+              { id: 'INV-2026-002', amount: '₹12,500', status: 'Paid', date: 'May 15, 2026' },
+              { id: 'INV-2026-003', amount: '₹8,200', status: 'Paid', date: 'May 10, 2026' }
+            ].map((inv, idx) => (
+              <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '12px', borderBottom: idx < 2 ? '1px solid var(--border-light)' : 'none' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>{inv.id}</span>
+                  <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{inv.date}</span>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
+                  <span style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>{inv.amount}</span>
+                  <span style={{ fontSize: '11px', fontWeight: '600', color: inv.status === 'Paid' ? 'var(--semantic-success-text)' : 'var(--semantic-warning-text)' }}>{inv.status}</span>
+                </div>
+              </div>
+            ))}
+          </div>
         </WidgetContainer>
       </div>
     </>
@@ -126,7 +172,29 @@ const UserDashboard = ({ userRole, isKycPending, isVehiclePending }) => {
 
       <div style={{ display: 'flex', gap: 'var(--island-gap)', flexWrap: 'wrap', minHeight: '280px' }}>
         <WidgetContainer title="Recent Payouts & Settlements" flex="2 1 400px">
-          <EmptyWidget icon={Wallet} message="No payouts yet" submessage="Your payout history will appear here once you complete your first trip." />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {[
+              { id: 'TXN-8091', trip: 'TRP-5001', amount: '₹12,000', status: 'Cleared', date: 'May 21, 2026' },
+              { id: 'TXN-8092', trip: 'TRP-4099', amount: '₹8,500', status: 'Pending', date: 'May 19, 2026' },
+              { id: 'TXN-8093', trip: 'TRP-4088', amount: '₹22,000', status: 'Cleared', date: 'May 15, 2026' }
+            ].map((txn, idx) => (
+              <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '16px', borderBottom: idx < 2 ? '1px solid var(--border-light)' : 'none' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div style={{ width: '36px', height: '36px', borderRadius: '8px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Wallet size={16} color="var(--text-muted)" />
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                    <span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>Trip Advance: {txn.trip}</span>
+                    <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{txn.date} • {txn.id}</span>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
+                  <span style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-main)' }}>{txn.amount}</span>
+                  <span style={{ fontSize: '11px', fontWeight: '600', padding: '2px 8px', borderRadius: '12px', backgroundColor: txn.status === 'Cleared' ? 'var(--semantic-success-bg)' : 'var(--semantic-warning-bg)', color: txn.status === 'Cleared' ? 'var(--semantic-success-text)' : 'var(--semantic-warning-text)' }}>{txn.status}</span>
+                </div>
+              </div>
+            ))}
+          </div>
         </WidgetContainer>
 
         <WidgetContainer title="Quick Actions" flex="1 1 300px">
@@ -143,13 +211,29 @@ const UserDashboard = ({ userRole, isKycPending, isVehiclePending }) => {
         </WidgetContainer>
       </div>
 
-      {/* Empty charts row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--island-gap)', alignItems: 'stretch' }}>
         <WidgetContainer title="Revenue Trends (6 Months)" style={{ minHeight: '260px' }}>
-          <EmptyWidget icon={TrendingUp} message="No revenue data yet" submessage="Your earnings trends will appear here once you complete trips." />
+          {renderMockChart('100%', 'var(--semantic-success-text)')}
         </WidgetContainer>
         <WidgetContainer title="Fleet Pulse" style={{ minHeight: '260px' }}>
-          <EmptyWidget icon={Truck} message="No vehicles registered" submessage="Add vehicles to your fleet to see utilization metrics here." />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {[
+              { plate: 'KL-01-AB-1234', type: 'Open Truck', status: 'On Trip' },
+              { plate: 'KL-07-CD-5678', type: 'Container', status: 'Available' },
+              { plate: 'KL-11-EF-9012', type: 'Trailer', status: 'Maintenance' }
+            ].map((v, idx) => (
+              <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: v.status === 'On Trip' ? 'var(--primary-blue)' : v.status === 'Available' ? 'var(--semantic-success-text)' : 'var(--semantic-error-text)' }} />
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-main)' }}>{v.plate}</span>
+                    <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{v.type}</span>
+                  </div>
+                </div>
+                <span style={{ fontSize: '12px', fontWeight: '500', color: 'var(--text-muted)' }}>{v.status}</span>
+              </div>
+            ))}
+          </div>
         </WidgetContainer>
       </div>
     </>

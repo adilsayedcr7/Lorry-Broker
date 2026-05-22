@@ -121,6 +121,15 @@ const UserLoadManagement = ({ userRole }) => {
   // States
   const [activeTab, setActiveTab] = useState(isCompany ? 'Active' : 'Available');
   const [loads, setLoads] = useState(INITIAL_LOADS);
+  const [requestedLoadIds, setRequestedLoadIds] = useState(() => {
+    const saved = localStorage.getItem('lorry_trips');
+    if (saved) {
+      const trips = JSON.parse(saved);
+      return trips.map(t => t.id);
+    }
+    return [];
+  });
+  const [notification, setNotification] = useState(null);
   
   // Modal states
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
@@ -206,8 +215,37 @@ const UserLoadManagement = ({ userRole }) => {
   };
 
   const handleAcceptLoad = (load) => {
-    setLoadToAssign(load);
-    setIsAssignModalOpen(true);
+    const savedTrips = localStorage.getItem('lorry_trips');
+    let trips = savedTrips ? JSON.parse(savedTrips) : [
+      { id: 'TRP-9021', route: 'Mumbai → Delhi', status: 'Active', date: 'Oct 12, 2025', price: 45000, transporter: 'Express Logistics', driverId: 'DRV-001', driverName: 'Suresh Kumar', vehicleId: 'KA-01-AB-1234' },
+      { id: 'TRP-8842', route: 'Bangalore → Chennai', status: 'Completed', date: 'Sep 28, 2025', price: 18000, transporter: 'Southern Freight', driverId: 'DRV-002', driverName: 'Ramesh Patel', vehicleId: 'MH-12-CD-5678' },
+      { id: 'TRP-8710', route: 'Pune → Kochi', status: 'Cancelled', date: 'Sep 15, 2025', price: 32000, transporter: 'National Carriers', driverId: null, vehicleId: null },
+      { id: 'TRP-5021', route: 'Kochi → Trivandrum', status: 'Accepted', date: 'Oct 20, 2025', price: 12500, transporter: 'Reliance Ind.', driverId: null, vehicleId: null }
+    ];
+
+    if (!trips.some(t => t.id === load.id)) {
+      trips.push({
+        id: load.id,
+        route: `${load.origin} → ${load.destination}`,
+        status: 'Requested',
+        date: new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
+        price: load.price,
+        transporter: 'Reliance Ind.',
+        driverId: null,
+        vehicleId: null
+      });
+      localStorage.setItem('lorry_trips', JSON.stringify(trips));
+      setRequestedLoadIds(prev => [...prev, load.id]);
+    }
+
+    setNotification({
+      title: 'Request Submitted!',
+      message: `Your request for ${load.origin} → ${load.destination} has been sent. Track status in My Trips.`
+    });
+
+    setTimeout(() => {
+      setNotification(null);
+    }, 5000);
   };
 
   const handleAssignDriver = (loadId, driverId, vehicleId) => {
@@ -224,6 +262,22 @@ const UserLoadManagement = ({ userRole }) => {
 
   const handleAcceptDriverFromDrawer = (loadId, driverName, vehicleType) => {
     setLoads(loads.map(l => l.id === loadId ? { ...l, status: 'Assigned', driverId: driverName, vehicleId: vehicleType } : l));
+    
+    // Update trip status in localStorage to 'Accepted' so transporter can assign a driver
+    const savedTrips = localStorage.getItem('lorry_trips');
+    if (savedTrips) {
+      const trips = JSON.parse(savedTrips);
+      const updated = trips.map(t => {
+        if (t.id === loadId && t.status === 'Requested') {
+          return {
+            ...t,
+            status: 'Accepted'
+          };
+        }
+        return t;
+      });
+      localStorage.setItem('lorry_trips', JSON.stringify(updated));
+    }
   };
   
   const handleCardClick = (loadId) => {
@@ -315,11 +369,15 @@ const UserLoadManagement = ({ userRole }) => {
                 onMouseOut={e=>{if(!isActiveMapLoad) {e.currentTarget.style.boxShadow='var(--shadow-sm)'; e.currentTarget.style.transform='none';}}}
               >
                 
-                {isOwnPost && (
+                {isOwnPost ? (
                   <div style={{ fontSize: '11px', fontWeight: '800', color: 'var(--primary-blue)', textTransform: 'uppercase', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <CheckCircle2 size={14} /> Your Posting
                   </div>
-                )}
+                ) : requestedLoadIds.includes(load.id) ? (
+                  <div style={{ fontSize: '11px', fontWeight: '800', color: 'var(--semantic-warning-text)', textTransform: 'uppercase', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <Clock size={14} /> Request Pending Approval
+                  </div>
+                ) : null}
                 
                 {/* Redesigned Card Content */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
@@ -524,6 +582,7 @@ const UserLoadManagement = ({ userRole }) => {
         onClose={() => setIsDetailsOpen(false)}
         load={selectedLoad}
         onAccept={handleAcceptLoad}
+        isRequested={selectedLoad && requestedLoadIds.includes(selectedLoad.id)}
       />
 
       <LoadRequestsModal
@@ -532,6 +591,24 @@ const UserLoadManagement = ({ userRole }) => {
         load={requestsDrawerLoad}
         onAcceptDriver={handleAcceptDriverFromDrawer}
       />
+
+      {notification && (
+        <div style={{
+          position: 'fixed', bottom: '24px', right: '24px',
+          backgroundColor: 'var(--card-bg)', border: '1px solid var(--semantic-success-border)',
+          borderRadius: '12px', padding: '16px 20px', zIndex: 99999,
+          boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
+          display: 'flex', flexDirection: 'column', gap: '4px', maxWidth: '360px',
+          animation: 'slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--semantic-success-text)', fontWeight: '700', fontSize: '14px' }}>
+            <CheckCircle2 size={16} /> {notification.title}
+          </div>
+          <div style={{ color: 'var(--text-muted)', fontSize: '13px', lineHeight: '1.4' }}>
+            {notification.message}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

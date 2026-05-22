@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Star, ShieldCheck, Truck, MapPin, Clock, MessageSquare, CheckCircle2, XCircle, Navigation, Award, AlertTriangle, FileText, Smartphone } from 'lucide-react';
+import { X, Star, ShieldCheck, Truck, MapPin, Clock, MessageSquare, CheckCircle2, XCircle, Navigation, Award, AlertTriangle, FileText, Smartphone, Users } from 'lucide-react';
 
 // Mock driver request data — keyed by load ID
 const MOCK_REQUESTS = {
@@ -20,7 +20,14 @@ const MOCK_REQUESTS = {
 };
 
 export const getRequestCount = (loadId) => {
-  return (MOCK_REQUESTS[loadId] || []).filter(r => r.status === 'pending').length;
+  const mockCount = (MOCK_REQUESTS[loadId] || []).filter(r => r.status === 'pending').length;
+  let dynamicCount = 0;
+  const savedTrips = localStorage.getItem('lorry_trips');
+  if (savedTrips) {
+    const trips = JSON.parse(savedTrips);
+    dynamicCount = trips.filter(t => t.id === loadId && t.status === 'Requested').length;
+  }
+  return mockCount + dynamicCount;
 };
 
 const LoadRequestsModal = ({ isOpen, onClose, load, onAcceptDriver }) => {
@@ -35,7 +42,42 @@ const LoadRequestsModal = ({ isOpen, onClose, load, onAcceptDriver }) => {
 
   useEffect(() => {
     if (load) {
-      setRequests(MOCK_REQUESTS[load.id] || []);
+      const mockList = MOCK_REQUESTS[load.id] || [];
+      const savedTrips = localStorage.getItem('lorry_trips');
+      const dynamicReqs = [];
+      if (savedTrips) {
+        const trips = JSON.parse(savedTrips);
+        trips.forEach(t => {
+          if (t.id === load.id && t.status === 'Requested') {
+            dynamicReqs.push({
+              id: `R-dyn-${t.id}`,
+              driverName: t.transporter || 'RoadKing Logistics',
+              role: 'Transporter',
+              company: t.transporter || 'RoadKing Logistics',
+              avatar: (t.transporter || 'RoadKing').substring(0, 2).toUpperCase(),
+              phone: '+91 98450 12345',
+              rating: 4.8,
+              trips: 320,
+              kycVerified: true,
+              insuranceValid: true,
+              gpsEnabled: true,
+              vehicleType: 'Tata 407 (Flatbed)',
+              capacity: '4T',
+              bidAmount: t.price || load.price,
+              bidType: 'accepted_price',
+              requestedAt: 'Just now',
+              status: 'pending'
+            });
+          }
+        });
+      }
+      const combined = [...mockList];
+      dynamicReqs.forEach(dyn => {
+        if (!combined.some(c => c.driverName === dyn.driverName)) {
+          combined.push(dyn);
+        }
+      });
+      setRequests(combined);
     }
   }, [load]);
 

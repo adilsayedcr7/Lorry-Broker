@@ -1,12 +1,7 @@
 import React, { useState } from 'react';
 import { Search, MapPin, Truck, Navigation, Clock, Package, AlertCircle } from 'lucide-react';
 import TripDetailsModal from '../components/TripDetailsModal';
-
-const INITIAL_TRIPS = [
-  { id: 'TRP-9021', route: 'Mumbai → Delhi', status: 'Active', date: 'Oct 12, 2025', price: 45000, transporter: 'Express Logistics' },
-  { id: 'TRP-8842', route: 'Bangalore → Chennai', status: 'Completed', date: 'Sep 28, 2025', price: 18000, transporter: 'Southern Freight' },
-  { id: 'TRP-8710', route: 'Pune → Kochi', status: 'Cancelled', date: 'Sep 15, 2025', price: 32000, transporter: 'National Carriers' }
-];
+import AssignDriverModal from '../components/AssignDriverModal';
 
 const UserTripsManagement = ({ userRole }) => {
   const isCompany = userRole === 'company';
@@ -16,7 +11,49 @@ const UserTripsManagement = ({ userRole }) => {
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [selectedTrip, setSelectedTrip] = useState(null);
 
-  const filteredTrips = INITIAL_TRIPS.filter(trip => {
+  // Assign driver modal states
+  const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
+  const [tripToAssign, setTripToAssign] = useState(null);
+
+  const [trips, setTrips] = useState(() => {
+    const saved = localStorage.getItem('lorry_trips');
+    if (saved) return JSON.parse(saved);
+    const initial = [
+      { id: 'TRP-9021', route: 'Mumbai → Delhi', status: 'Active', date: 'Oct 12, 2025', price: 45000, transporter: 'Express Logistics', driverId: 'DRV-001', driverName: 'Suresh Kumar', vehicleId: 'KA-01-AB-1234' },
+      { id: 'TRP-8842', route: 'Bangalore → Chennai', status: 'Completed', date: 'Sep 28, 2025', price: 18000, transporter: 'Southern Freight', driverId: 'DRV-002', driverName: 'Ramesh Patel', vehicleId: 'MH-12-CD-5678' },
+      { id: 'TRP-8710', route: 'Pune → Kochi', status: 'Cancelled', date: 'Sep 15, 2025', price: 32000, transporter: 'National Carriers', driverId: null, vehicleId: null },
+      { id: 'TRP-5021', route: 'Kochi → Trivandrum', status: 'Accepted', date: 'Oct 20, 2025', price: 12500, transporter: 'Reliance Ind.', driverId: null, vehicleId: null }
+    ];
+    localStorage.setItem('lorry_trips', JSON.stringify(initial));
+    return initial;
+  });
+
+  const handleAssignDriver = (tripId, driverId, vehicleId) => {
+    const driverNames = {
+      'DRV-001': 'Suresh Kumar',
+      'DRV-002': 'Ramesh Patel',
+      'DRV-003': 'Vikram Singh'
+    };
+    const driverName = driverNames[driverId] || driverId;
+
+    const updated = trips.map(t => {
+      if (t.id === tripId) {
+        return {
+          ...t,
+          status: 'Active',
+          driverId,
+          driverName,
+          vehicleId
+        };
+      }
+      return t;
+    });
+
+    setTrips(updated);
+    localStorage.setItem('lorry_trips', JSON.stringify(updated));
+  };
+
+  const filteredTrips = trips.filter(trip => {
     if (activeTab !== 'All' && trip.status !== activeTab) return false;
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
@@ -138,7 +175,7 @@ const UserTripsManagement = ({ userRole }) => {
                     <Clock size={14} color="var(--text-lighter)" /> Pickup: {trip.date}
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <Truck size={14} color="var(--text-lighter)" /> Cargo Details
+                    <Truck size={14} color="var(--text-lighter)" /> {trip.driverName ? `Driver: ${trip.driverName}` : 'No Driver Assigned'}
                   </div>
                 </div>
 
@@ -151,6 +188,34 @@ const UserTripsManagement = ({ userRole }) => {
                     {trip.status === 'Completed' ? 'Settled' : trip.status === 'Untouched' ? 'No bids yet' : 'Requested recently'}
                   </div>
                 </div>
+
+                {trip.status === 'Accepted' && !trip.driverId && !isCompany && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setTripToAssign(trip);
+                      setIsAssignModalOpen(true);
+                    }}
+                    style={{
+                      width: '100%',
+                      padding: '12px',
+                      borderRadius: '10px',
+                      border: 'none',
+                      backgroundColor: 'var(--primary-blue)',
+                      color: 'white',
+                      fontSize: '13px',
+                      fontWeight: '700',
+                      cursor: 'pointer',
+                      marginTop: '8px',
+                      transition: 'all 0.2s',
+                      boxShadow: '0 4px 10px rgba(62,99,221,0.2)'
+                    }}
+                    onMouseOver={e=>e.currentTarget.style.transform='translateY(-1px)'}
+                    onMouseOut={e=>e.currentTarget.style.transform='none'}
+                  >
+                    Assign Driver & Vehicle
+                  </button>
+                )}
                 
               </div>
             ))}
@@ -162,6 +227,23 @@ const UserTripsManagement = ({ userRole }) => {
         isOpen={isDetailsOpen}
         onClose={() => setIsDetailsOpen(false)}
         trip={selectedTrip}
+      />
+
+      <AssignDriverModal
+        isOpen={isAssignModalOpen}
+        onClose={() => {
+          setIsAssignModalOpen(false);
+          setTripToAssign(null);
+        }}
+        onAssign={handleAssignDriver}
+        loadDetails={tripToAssign ? {
+          id: tripToAssign.id,
+          origin: tripToAssign.route.split('→')[0].trim(),
+          destination: tripToAssign.route.split('→')[1].trim(),
+          containerSize: '20',
+          containerType: 'Flatbed',
+          weight: '4'
+        } : null}
       />
     </div>
   );

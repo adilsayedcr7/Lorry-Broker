@@ -12,6 +12,10 @@ TRUNCATE TABLE
   drivers, transporters, companies, admin_users 
 RESTART IDENTITY CASCADE;
 
+-- Ensure check constraint on trips.status is up to date before inserting seed data
+ALTER TABLE trips DROP CONSTRAINT IF EXISTS trips_status_check;
+ALTER TABLE trips ADD CONSTRAINT trips_status_check CHECK (status IN ('Active','Completed','Cancelled','Stuck / Delayed','Payment Pending','Unassigned','Requested','Accepted'));
+
 -- ============================================================
 -- 1. ADMIN USERS (Platform Logins with Passwords)
 -- ============================================================
@@ -96,7 +100,11 @@ VALUES
   ('TRP-500009', 'LOD-800010', 'd6000000-0000-0000-0000-000000000006', '33333333-3333-3333-3333-333333333333', '10000000-1000-1000-1000-100000000001', 'Active', 36000, 'In Escrow', NOW() - INTERVAL '2 days', NULL, FALSE, TRUE, FALSE, FALSE, 11.0510, 76.0711, '52 km/h', '2 hrs 10 mins', '2 mins ago'),
   ('TRP-500010', 'LOD-800005', 'd1000000-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', '10000000-1000-1000-1000-100000000001', 'Completed', 52000, 'Paid', NOW() - INTERVAL '25 days', NOW() - INTERVAL '22 days', FALSE, FALSE, FALSE, FALSE, NULL, NULL, '0 km/h', 'Delivered', 'N/A'),
   ('TRP-500011', 'LOD-800003', 'd7000000-0000-0000-0000-000000000007', '55555555-5555-5555-5555-555555555555', '40000000-4000-4000-4000-400000000004', 'Stuck / Delayed', 80000, 'In Escrow', NOW() - INTERVAL '8 days', NULL, FALSE, FALSE, TRUE, TRUE, 9.5916, 76.5222, '0 km/h', 'Unknown', '2 hrs ago'),
-  ('TRP-500012', 'LOD-800002', 'd1000000-0000-0000-0000-000000000001', '88888888-8888-8888-8888-888888888888', '20000000-2000-2000-2000-200000000002', 'Completed', 140000, 'Paid', NOW() - INTERVAL '40 days', NOW() - INTERVAL '37 days', FALSE, FALSE, FALSE, FALSE, NULL, NULL, '0 km/h', 'Delivered', 'N/A');
+  ('TRP-500012', 'LOD-800002', 'd1000000-0000-0000-0000-000000000001', '88888888-8888-8888-8888-888888888888', '20000000-2000-2000-2000-200000000002', 'Completed', 140000, 'Paid', NOW() - INTERVAL '40 days', NOW() - INTERVAL '37 days', FALSE, FALSE, FALSE, FALSE, NULL, NULL, '0 km/h', 'Delivered', 'N/A'),
+  ('TRP-500013', 'LOD-800008', NULL, '11111111-1111-1111-1111-111111111111', '10000000-1000-1000-1000-100000000001', 'Requested', 17500, 'Pending', NULL, NULL, FALSE, FALSE, FALSE, FALSE, NULL, NULL, '0 km/h', 'N/A', 'N/A'),
+  ('TRP-500014', 'LOD-800008', 'd2000000-0000-0000-0000-000000000002', NULL, '10000000-1000-1000-1000-100000000001', 'Requested', 18000, 'Pending', NULL, NULL, FALSE, FALSE, FALSE, FALSE, NULL, NULL, '0 km/h', 'N/A', 'N/A'),
+  ('TRP-500015', 'LOD-800008', NULL, '22222222-2222-2222-2222-222222222222', '10000000-1000-1000-1000-100000000001', 'Requested', 19000, 'Pending', NULL, NULL, FALSE, FALSE, FALSE, FALSE, NULL, NULL, '0 km/h', 'N/A', 'N/A'),
+  ('TRP-500016', 'LOD-800002', NULL, '11111111-1111-1111-1111-111111111111', '20000000-2000-2000-2000-200000000002', 'Accepted', 145000, 'Pending', NULL, NULL, FALSE, FALSE, FALSE, FALSE, NULL, NULL, '0 km/h', 'N/A', 'N/A');
 
 -- ============================================================
 -- 7. TRANSACTIONS

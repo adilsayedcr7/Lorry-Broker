@@ -18,7 +18,7 @@ const createPinIcon = (color, label) => {
 const FROM_ICON = createPinIcon('#3B82F6', 'P');
 const TO_ICON = createPinIcon('#10B981', 'D');
 
-const LoadDetailsModal = ({ isOpen, onClose, load, onAccept }) => {
+const LoadDetailsModal = ({ isOpen, onClose, load, onAccept, isRequested }) => {
   if (!isOpen || !load) return null;
 
   // Mock coordinates for demo
@@ -153,12 +153,20 @@ const LoadDetailsModal = ({ isOpen, onClose, load, onAccept }) => {
         {/* Footer Action */}
         <div style={{ padding: '24px', backgroundColor: 'var(--card-bg)', borderTop: '1px solid var(--border-light)' }}>
           <button 
+            disabled={isRequested}
             onClick={() => { onAccept(load); onClose(); }}
-            style={{ width: '100%', padding: '16px', borderRadius: '12px', border: 'none', backgroundColor: 'var(--primary-blue)', color: 'white', fontSize: '16px', fontWeight: '700', cursor: 'pointer', transition: 'transform 0.2s', boxShadow: '0 4px 12px rgba(62,99,221,0.2)' }}
-            onMouseOver={e=>e.currentTarget.style.transform='translateY(-2px)'} 
-            onMouseOut={e=>e.currentTarget.style.transform='none'}
+            style={{ 
+              width: '100%', padding: '16px', borderRadius: '12px', border: 'none', 
+              backgroundColor: isRequested ? 'var(--border-medium)' : 'var(--primary-blue)', 
+              color: isRequested ? 'var(--text-muted)' : 'white', fontSize: '16px', fontWeight: '700', 
+              cursor: isRequested ? 'not-allowed' : 'pointer', 
+              transition: 'transform 0.2s', 
+              boxShadow: isRequested ? 'none' : '0 4px 12px rgba(62,99,221,0.2)' 
+            }}
+            onMouseOver={e=> !isRequested && (e.currentTarget.style.transform='translateY(-2px)')} 
+            onMouseOut={e=> !isRequested && (e.currentTarget.style.transform='none')}
           >
-            Request This Load
+            {isRequested ? 'Request Pending Approval' : 'Request This Load'}
           </button>
         </div>
 

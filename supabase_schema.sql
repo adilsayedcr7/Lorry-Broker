@@ -125,7 +125,7 @@ CREATE TABLE trips (
   driver_id UUID REFERENCES drivers(id) ON DELETE SET NULL,
   transporter_id UUID REFERENCES transporters(id) ON DELETE SET NULL,
   company_id UUID REFERENCES companies(id) ON DELETE SET NULL,
-  status TEXT DEFAULT 'Active' CHECK (status IN ('Active','Completed','Cancelled','Stuck / Delayed','Payment Pending','Unassigned')),
+  status TEXT DEFAULT 'Active' CHECK (status IN ('Active','Completed','Cancelled','Stuck / Delayed','Payment Pending','Unassigned','Requested','Accepted')),
   amount DECIMAL(15,2),
   payment_status TEXT DEFAULT 'Pending' CHECK (payment_status IN ('Paid','Pending','In Escrow','Failed')),
   start_date TIMESTAMP WITH TIME ZONE DEFAULT NOW(),

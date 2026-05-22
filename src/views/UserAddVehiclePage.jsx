@@ -235,11 +235,12 @@ const UserAddVehiclePage = () => {
                                 ))}
                             </div>
                         </div>
-                        </div>
                     </div>
+                </div>
             </div>
         </div>
-    );
+    </div>
+);
 };
 
 export default UserAddVehiclePage;
