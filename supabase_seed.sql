@@ -166,7 +166,19 @@ VALUES
   ('DIS00000001', 'd3000000-0000-0000-0000-000000000003', 'driver', 'Dispute', 'Dispute regarding trip penalty at Kozhikode', 'Open', 'High', 'TRP-500003', NULL, 'Operations', 'Ops Team Lead', NOW() - INTERVAL '4 days', NOW() - INTERVAL '3 days'),
   ('REF00000001', '10000000-1000-1000-1000-100000000001', 'company', 'Refund Request', 'Refund request for overcharged multi-stop delivery at Kochi', 'Pending', 'Medium', 'TRP-500004', 480, 'Finance', 'Arjun Nair', NOW() - INTERVAL '12 days', NOW() - INTERVAL '11 days'),
   ('INC00000001', '88888888-8888-8888-8888-888888888888', 'transporter', 'Support', 'SOS activated on TRP-500006 near Kannur', 'Open', 'Critical', 'TRP-500006', 265000, 'Operations', 'Ops Team Lead', NOW() - INTERVAL '5 hours', NOW() - INTERVAL '4 hours'),
-  ('REL00000001', '11111111-1111-1111-1111-111111111111', 'transporter', 'Fund Release', 'Urgent: Release advance for stuck trip TRP-500003 (Thrissur→Kozhikode)', 'Pending', 'Critical', 'TRP-500003', 41400, 'Finance', 'Ravi Menon', NOW() - INTERVAL '4 days', NOW() - INTERVAL '2 hours');
+  ('REL00000001', '11111111-1111-1111-1111-111111111111', 'transporter', 'Fund Release', 'Urgent: Release advance for stuck trip TRP-500003 (Thrissur→Kozhikode)', 'Pending', 'Critical', 'TRP-500003', 41400, 'Finance', 'Ravi Menon', NOW() - INTERVAL '4 days', NOW() - INTERVAL '2 hours'),
+  
+  -- Company Reliance Retail Ltd Mock Tickets
+  ('TCK-CON-001', '10000000-1000-1000-1000-100000000001', 'company', 'Billing', 'GST Invoice mismatch for April 2026', 'Open', 'Medium', NULL, NULL, 'Finance', 'Unassigned', NOW() - INTERVAL '3 days', NOW() - INTERVAL '3 days'),
+  ('TCK-CON-002', '10000000-1000-1000-1000-100000000001', 'company', 'Technical', 'API Webhook latency during load posting', 'Resolved', 'Low', NULL, NULL, 'Engineering', 'Alok Kumar', NOW() - INTERVAL '8 days', NOW() - INTERVAL '7 days'),
+  ('TCK-CON-003', '10000000-1000-1000-1000-100000000001', 'company', 'Dispute', 'Dispute regarding cargo damage on trip TRP-500004', 'Open', 'High', 'TRP-500004', NULL, 'Operations', 'Ops Team Lead', NOW() - INTERVAL '5 days', NOW() - INTERVAL '5 days'),
+  ('TCK-CON-004', '10000000-1000-1000-1000-100000000001', 'company', 'Billing', 'Overcharge on trip TRP-500010 due to toll miscalculation', 'Pending', 'Low', 'TRP-500010', 150.00, 'Finance', 'Arjun Nair', NOW() - INTERVAL '10 days', NOW() - INTERVAL '9 days'),
+
+  -- Transporter RoadKing Logistics Mock Tickets
+  ('TCK-TON-001', '11111111-1111-1111-1111-111111111111', 'transporter', 'General Support', 'Requesting access credentials for sub-operator role', 'Open', 'Low', NULL, NULL, 'Support', 'Unassigned', NOW() - INTERVAL '2 days', NOW() - INTERVAL '2 days'),
+  ('TCK-TON-002', '11111111-1111-1111-1111-111111111111', 'transporter', 'Support', 'Delay in toll reimbursement for trip TRP-500003', 'Open', 'Medium', 'TRP-500003', 1200.00, 'Finance', 'Ravi Menon', NOW() - INTERVAL '4 days', NOW() - INTERVAL '4 days'),
+  ('TCK-TON-003', '11111111-1111-1111-1111-111111111111', 'transporter', 'Technical', 'Unable to upload DL document inside Driver Onboarding flow', 'Resolved', 'Medium', NULL, NULL, 'Support', 'Neha S.', NOW() - INTERVAL '7 days', NOW() - INTERVAL '6 days'),
+  ('TCK-TON-004', '11111111-1111-1111-1111-111111111111', 'transporter', 'Billing', 'Commission charge discrepancy on trip TRP-500005', 'Closed', 'Low', 'TRP-500005', 350.00, 'Finance', 'Arjun Nair', NOW() - INTERVAL '14 days', NOW() - INTERVAL '12 days');
 
 -- ============================================================
 -- 11. REVIEWS & 12. REWARDS
