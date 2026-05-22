@@ -74,6 +74,7 @@ const UserRatings = React.lazy(() => import('./views/UserRatings'));
 const UserNotificationView = React.lazy(() => import('./views/UserNotificationView'));
 const UserPostLoadView = React.lazy(() => import('./views/UserPostLoadView'));
 const UserFleetManagement = React.lazy(() => import('./views/UserFleetManagement'));
+const UserDriverManagement = React.lazy(() => import('./views/UserDriverManagement'));
 const UserAddVehiclePage = React.lazy(() => import('./views/UserAddVehiclePage'));
 const UserEditVehiclePage = React.lazy(() => import('./views/UserEditVehiclePage'));
 
@@ -264,6 +265,7 @@ function App() {
     if (path.includes('/user/payments')) return 'userPayments';
     if (path.includes('/user/address-book')) return 'userAddressBook';
     if (path.includes('/user/fleet')) return 'userFleet';
+    if (path.includes('/user/drivers')) return 'userDrivers';
     if (path.includes('/user/ratings')) return 'userRatings';
     if (path.includes('/user/notifications')) return 'userNotifications';
     if (path.includes('/user/users-roles')) return 'userRoles';
@@ -424,6 +426,7 @@ function App() {
                 <Route path="trips" element={<UserTripsManagement userRole={userRole} />} />
                 <Route path="payments" element={<UserPayments userRole={userRole} />} />
                 <Route path="fleet" element={<UserFleetManagement userRole={userRole} />} />
+                <Route path="drivers" element={<UserDriverManagement userRole={userRole} />} />
                 <Route path="fleet/add" element={<UserAddVehiclePage />} />
                 <Route path="fleet/edit" element={<UserEditVehiclePage />} />
                 <Route path="address-book" element={<UserAddressBook userRole={userRole} />} />

@@ -41,7 +41,8 @@ const Sidebar = ({ userRole = 'admin', activePage, isKycPending }) => {
       analytics: ['analytics', 'reports', 'exports'],
       admin: ['roles', 'audit', 'policies'],
       invoices: ['invoices-list', 'gst-reconciliation'],
-      system: ['system-notifications', 'system-data']
+      system: ['system-notifications', 'system-data'],
+      userFleetParent: ['fleet', 'drivers', 'userFleet', 'userDrivers']
     };
     for (const [parent, children] of Object.entries(parentMap)) {
       if (
@@ -63,7 +64,13 @@ const Sidebar = ({ userRole = 'admin', activePage, isKycPending }) => {
     { icon: <LayoutGrid {...iconProps} />, id: 'dashboard', path: '/user/dashboard', label: 'Dashboard' },
     { icon: <Truck {...iconProps} />, id: 'userLoads', path: '/user/loads', label: userRole === 'company' ? 'My Posted Loads' : 'Find Loads' },
     { icon: <Building2 {...iconProps} />, id: 'userTrips', path: '/user/trips', label: 'My Trips' },
-    ...(userRole === 'transporter' ? [{ icon: <Truck {...iconProps} />, id: 'userFleet', path: '/user/fleet', label: 'Fleet Details' }] : []),
+    ...(userRole === 'transporter' ? [{ 
+      icon: <Truck {...iconProps} />, id: 'userFleetParent', label: 'Fleet Details', hasChild: true,
+      children: [
+        { id: 'userFleet', path: '/user/fleet', label: 'Vehicles' },
+        { id: 'userDrivers', path: '/user/drivers', label: 'Drivers' }
+      ]
+    }] : []),
     { icon: <Wallet {...iconProps} />, id: 'userPayments', path: '/user/payments', label: userRole === 'company' ? 'Escrow & Payments' : 'Payments' },
     { icon: <MessageSquare {...iconProps} />, id: 'userRatings', path: '/user/ratings', label: 'Ratings & Reviews' },
     { icon: <LayoutGrid {...iconProps} />, id: 'userAddressBook', path: '/user/address-book', label: 'Address Book' },
