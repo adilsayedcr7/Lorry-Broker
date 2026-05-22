@@ -65,6 +65,7 @@ const TemplateListingPage = React.lazy(() => import('./views/TemplateListingPage
 const DashboardListingPage = React.lazy(() => import('./views/DashboardListingPage'));
 const TermsOfServicePage = React.lazy(() => import('./views/TermsOfServicePage'));
 const PrivacyPolicyPage = React.lazy(() => import('./views/PrivacyPolicyPage'));
+const UserUsersView = React.lazy(() => import('./views/UserUsersView'));
 const UserLoadManagement = React.lazy(() => import('./views/UserLoadManagement'));
 const UserTripsManagement = React.lazy(() => import('./views/UserTripsManagement'));
 const UserPayments = React.lazy(() => import('./views/UserPayments'));
@@ -431,6 +432,7 @@ function App() {
                 <Route path="address-book" element={<UserAddressBook userRole={userRole} />} />
                 <Route path="ratings" element={<UserRatings userRole={userRole} />} />
                 <Route path="notifications" element={<UserNotificationView userRole={userRole} />} />
+                <Route path="users" element={<UserUsersView userRole={userRole} />} />
                 <Route path="settings" element={<SettingsView userRole={userRole} />} />
                 <Route path="*" element={<Navigate to="/user/dashboard" replace />} />
               </Routes>
