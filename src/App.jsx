@@ -418,9 +418,9 @@ function App() {
             <Layout activePage={getSidebarActive()} onNavigate={(path) => navigate(`/user/${path}`)} onLogout={handleLogout} userRole={userRole} isDarkMode={isDarkMode} toggleTheme={toggleTheme} isKycPending={isKycPending} isVehiclePending={isVehiclePending}>
               <Routes>
                 <Route path="dashboard" element={<UserDashboard userRole={userRole} isKycPending={isKycPending} isVehiclePending={isVehiclePending} />} />
-                <Route path="tickets" element={<UserTicketListingPage onOpenTicket={handleOpenUserTicket} onRaiseTicket={() => navigate('/user/raise-ticket')} isKycPending={isKycPending} />} />
-                <Route path="tickets/detail" element={<UserTicketDetailView onBack={() => navigate('/user/tickets')} />} />
-                 <Route path="raise-ticket" element={<RaiseTicketForm onBack={() => navigate('/user/tickets')} onSubmit={() => navigate('/user/tickets')} />} />
+                <Route path="tickets" element={<UserTicketListingPage onOpenTicket={handleOpenUserTicket} onRaiseTicket={() => navigate('/user/raise-ticket')} isKycPending={isKycPending} userRole={userRole} />} />
+                <Route path="tickets/detail" element={<UserTicketDetailView ticket={selectedTicket} onBack={() => navigate('/user/tickets')} />} />
+                <Route path="raise-ticket" element={<RaiseTicketForm userRole={userRole} onBack={() => navigate('/user/tickets')} onSubmit={() => navigate('/user/tickets')} />} />
                 <Route path="loads" element={<UserLoadManagement userRole={userRole} />} />
                 <Route path="post-load" element={<UserPostLoadView />} />
                 <Route path="trips" element={<UserTripsManagement userRole={userRole} />} />

@@ -1,11 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ListingTableLayout, StandardTable, StandardThead, StandardTh, StandardTr, StandardTd } from '../components/StandardTableLayout';
 import { Ticket, Search, Filter, PlusCircle, Clock, CheckCircle, XCircle, AlertCircle, ChevronRight, Calendar } from 'lucide-react';
-
-// Tickets data — populated from backend. Empty for fresh accounts.
-const MOCK_USER_TICKETS = [];
-
+import { supabase } from '../lib/supabaseClient';
 
 const STATUS_CONFIG = {
   pending: { label: 'Pending', color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)', icon: Clock },
@@ -20,22 +17,79 @@ const UserTicketListingPage = ({ userRole, onOpenTicket, onRaiseTicket, isKycPen
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [tickets, setTickets] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Determine entity info
+  const entityType = userRole || 'company';
+  const entityId = entityType === 'company' 
+    ? '10000000-1000-1000-1000-100000000001' 
+    : '11111111-1111-1111-1111-111111111111';
+
+  useEffect(() => {
+    const fetchTickets = async () => {
+      setIsLoading(true);
+      try {
+        const { data, error } = await supabase
+          .from('tickets')
+          .select('*')
+          .eq('entity_type', entityType)
+          .eq('entity_id', entityId)
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+        
+        // Map status and date format
+        const mapped = (data || []).map(t => {
+          const statusLower = (t.status || 'Open').toLowerCase();
+          let frontendStatus = 'pending';
+          if (statusLower === 'open' || statusLower === 'pending') frontendStatus = 'pending';
+          else if (statusLower === 'hold') frontendStatus = 'in_progress';
+          else if (statusLower === 'resolved' || statusLower === 'closed') frontendStatus = 'completed';
+          else frontendStatus = 'rejected';
+
+          return {
+            id: t.id,
+            type: t.type,
+            subject: t.subject,
+            status: frontendStatus,
+            date: t.created_at ? new Date(t.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—',
+            priority: t.priority,
+            tripId: t.trip_id,
+            amount: t.amount,
+            assignedGroup: t.assigned_group,
+            assignedTo: t.assigned_to,
+            rawStatus: t.status,
+            createdAt: t.created_at,
+          };
+        });
+
+        setTickets(mapped);
+      } catch (err) {
+        console.error('Error loading tickets:', err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchTickets();
+  }, [entityType, entityId]);
 
   const tabKeyMap = { 'All': null, 'Pending': 'pending', 'In Progress': 'in_progress', 'Completed': 'completed', 'Rejected': 'rejected' };
 
-  const filteredTickets = useMemo(() => MOCK_USER_TICKETS.filter(t => {
+  const filteredTickets = useMemo(() => tickets.filter(t => {
     const matchesTab = !tabKeyMap[activeTab] || t.status === tabKeyMap[activeTab];
     const matchesSearch = !searchQuery || t.subject.toLowerCase().includes(searchQuery.toLowerCase()) || t.id.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesTab && matchesSearch;
-  }), [activeTab, searchQuery]);
+  }), [activeTab, searchQuery, tickets]);
 
   const counts = useMemo(() => ({
-    'All': MOCK_USER_TICKETS.length,
-    'Pending': MOCK_USER_TICKETS.filter(t => t.status === 'pending').length,
-    'In Progress': MOCK_USER_TICKETS.filter(t => t.status === 'in_progress').length,
-    'Completed': MOCK_USER_TICKETS.filter(t => t.status === 'completed').length,
-    'Rejected': MOCK_USER_TICKETS.filter(t => t.status === 'rejected').length,
-  }), []);
+    'All': tickets.length,
+    'Pending': tickets.filter(t => t.status === 'pending').length,
+    'In Progress': tickets.filter(t => t.status === 'in_progress').length,
+    'Completed': tickets.filter(t => t.status === 'completed').length,
+    'Rejected': tickets.filter(t => t.status === 'rejected').length,
+  }), [tickets]);
 
   if (isKycPending) {
     return (
@@ -59,6 +113,16 @@ const UserTicketListingPage = ({ userRole, onOpenTicket, onRaiseTicket, isKycPen
             Verify Account
           </button>
         </div>
+      </div>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', minHeight: '300px', gap: '12px' }}>
+        <Clock size={36} color="var(--primary-blue)" style={{ animation: 'spin 2s linear infinite' }} />
+        <p style={{ color: 'var(--text-muted)', fontSize: '15px', fontWeight: '500' }}>Loading your support tickets...</p>
+        <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
       </div>
     );
   }

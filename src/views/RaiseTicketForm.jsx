@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Send, Paperclip, X, CheckCircle, Clock, FileText, AlertTriangle, HelpCircle, Shield, Zap, ChevronRight, AlertCircle as AlertCircleIcon } from 'lucide-react';
+import { supabase } from '../lib/supabaseClient';
 
 const CATEGORIES = [
   { id: 'dispute', label: 'Dispute' },
@@ -100,7 +101,7 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit, isKycPending }) => {
     formattedRole = 'Driver';
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!category || !subCategory || !subject.trim() || !description.trim()) return;
     if (isRelatedToTrip && !tripId.trim()) return;
@@ -108,13 +109,58 @@ const RaiseTicketForm = ({ userRole, onBack, onSubmit, isKycPending }) => {
     if (requiresRefundDetails && (!transactionId.trim() || !paymentReferenceId.trim())) return;
 
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      const categoryPrefixMap = {
+        'dispute': 'DIS',
+        'refund': 'REF',
+        'support': 'INC',
+        'fund': 'REL'
+      };
+      const prefix = categoryPrefixMap[category] || 'TCK';
+      const randNum = Math.floor(10000000 + Math.random() * 90000000);
+      const newTicketId = `${prefix}${randNum}`;
+
+      let dbType = 'Support';
+      if (category === 'dispute') dbType = 'Dispute';
+      else if (category === 'refund') dbType = 'Refund Request';
+      else if (category === 'fund') dbType = 'Fund Release';
+
+      const entityType = userRole || 'company';
+      const entityId = entityType === 'company' 
+        ? '10000000-1000-1000-1000-100000000001' 
+        : '11111111-1111-1111-1111-111111111111';
+
+      const amountVal = requiresAmount && amountDisputed ? parseFloat(amountDisputed) : null;
+      const tripIdVal = isRelatedToTrip && tripId ? tripId.trim() : null;
+
+      const { error } = await supabase
+        .from('tickets')
+        .insert({
+          id: newTicketId,
+          entity_id: entityId,
+          entity_type: entityType,
+          type: dbType,
+          subject: subject.trim(),
+          status: 'Open',
+          priority: 'Medium',
+          trip_id: tripIdVal,
+          amount: amountVal,
+          assigned_group: 'Support',
+          assigned_to: 'Unassigned',
+        });
+
+      if (error) throw error;
+
       setIsSubmitted(true);
       setTimeout(() => {
         onSubmit && onSubmit();
       }, 2000);
-    }, 1500);
+    } catch (err) {
+      console.error('Error submitting ticket:', err);
+      alert('Failed to submit ticket. Please check console or try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const isValid = 
