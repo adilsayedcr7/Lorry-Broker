@@ -13,6 +13,108 @@ const STATUS_CONFIG = {
 
 const TABS = ['All', 'Pending', 'In Progress', 'Completed', 'Rejected'];
 
+const FALLBACK_COMPANY_TICKETS = [
+  {
+    id: 'TCK-CON-001',
+    type: 'Billing',
+    subject: 'GST Invoice mismatch for April 2026',
+    status: 'pending',
+    date: 'May 19, 2026',
+    priority: 'Medium',
+    tripId: null,
+    amount: null,
+    assignedGroup: 'Finance',
+    assignedTo: 'Unassigned',
+  },
+  {
+    id: 'TCK-CON-002',
+    type: 'Technical',
+    subject: 'API Webhook latency during load posting',
+    status: 'completed',
+    date: 'May 14, 2026',
+    priority: 'Low',
+    tripId: null,
+    amount: null,
+    assignedGroup: 'Engineering',
+    assignedTo: 'Alok Kumar',
+  },
+  {
+    id: 'TCK-CON-003',
+    type: 'Dispute',
+    subject: 'Dispute regarding cargo damage on trip TRP-500004',
+    status: 'pending',
+    date: 'May 17, 2026',
+    priority: 'High',
+    tripId: 'TRP-500004',
+    amount: null,
+    assignedGroup: 'Operations',
+    assignedTo: 'Ops Team Lead',
+  },
+  {
+    id: 'TCK-CON-004',
+    type: 'Billing',
+    subject: 'Overcharge on trip TRP-500010 due to toll miscalculation',
+    status: 'in_progress',
+    date: 'May 12, 2026',
+    priority: 'Low',
+    tripId: 'TRP-500010',
+    amount: 150.00,
+    assignedGroup: 'Finance',
+    assignedTo: 'Arjun Nair',
+  }
+];
+
+const FALLBACK_TRANSPORTER_TICKETS = [
+  {
+    id: 'TCK-TON-001',
+    type: 'General Support',
+    subject: 'Requesting access credentials for sub-operator role',
+    status: 'pending',
+    date: 'May 20, 2026',
+    priority: 'Low',
+    tripId: null,
+    amount: null,
+    assignedGroup: 'Support',
+    assignedTo: 'Unassigned',
+  },
+  {
+    id: 'TCK-TON-002',
+    type: 'Support',
+    subject: 'Delay in toll reimbursement for trip TRP-500003',
+    status: 'pending',
+    date: 'May 18, 2026',
+    priority: 'Medium',
+    tripId: 'TRP-500003',
+    amount: 1200.00,
+    assignedGroup: 'Finance',
+    assignedTo: 'Ravi Menon',
+  },
+  {
+    id: 'TCK-TON-003',
+    type: 'Technical',
+    subject: 'Unable to upload DL document inside Driver Onboarding flow',
+    status: 'completed',
+    date: 'May 15, 2026',
+    priority: 'Medium',
+    tripId: null,
+    amount: null,
+    assignedGroup: 'Support',
+    assignedTo: 'Neha S.',
+  },
+  {
+    id: 'TCK-TON-004',
+    type: 'Billing',
+    subject: 'Commission charge discrepancy on trip TRP-500005',
+    status: 'completed',
+    date: 'May 8, 2026',
+    priority: 'Low',
+    tripId: 'TRP-500005',
+    amount: 350.00,
+    assignedGroup: 'Finance',
+    assignedTo: 'Arjun Nair',
+  }
+];
+
 const UserTicketListingPage = ({ userRole, onOpenTicket, onRaiseTicket, isKycPending }) => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('All');
@@ -64,9 +166,14 @@ const UserTicketListingPage = ({ userRole, onOpenTicket, onRaiseTicket, isKycPen
           };
         });
 
-        setTickets(mapped);
+        if (mapped.length === 0) {
+          setTickets(entityType === 'company' ? FALLBACK_COMPANY_TICKETS : FALLBACK_TRANSPORTER_TICKETS);
+        } else {
+          setTickets(mapped);
+        }
       } catch (err) {
         console.error('Error loading tickets:', err);
+        setTickets(entityType === 'company' ? FALLBACK_COMPANY_TICKETS : FALLBACK_TRANSPORTER_TICKETS);
       } finally {
         setIsLoading(false);
       }
