@@ -15,15 +15,13 @@ const AddStaffPanel = ({ isOpen, onClose, availableRoles, onSubmit }) => {
 
   if (!isOpen) return null;
 
-  const selectedRole = availableRoles.find(r => r.id === formData.roleId);
-
   const handleComplete = () => {
     onSubmit(formData);
     // Reset state for next open
     setFormData({ firstName: '', lastName: '', email: '', phone: '', roleId: '', authMethod: 'email', tempPassword: '' });
   };
 
-  const isFormValid = formData.firstName && formData.email && formData.roleId && (formData.authMethod === 'email' || (formData.authMethod === 'manual' && formData.tempPassword));
+  const isFormValid = formData.firstName && formData.email && (formData.authMethod === 'email' || (formData.authMethod === 'manual' && formData.tempPassword));
 
   const portalContent = (
     <>
@@ -60,7 +58,7 @@ const AddStaffPanel = ({ isOpen, onClose, availableRoles, onSubmit }) => {
                 <UserPlus size={20} color="var(--primary-blue)" />
                 Onboard Staff Member
               </h2>
-              <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>Configure identity, role, and authentication</p>
+              <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>Configure identity and authentication</p>
             </div>
             <button onClick={onClose} style={{ backgroundColor: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--text-lighter)', padding: '4px' }}>
               <X size={20} />
@@ -99,50 +97,9 @@ const AddStaffPanel = ({ isOpen, onClose, availableRoles, onSubmit }) => {
               </div>
             </div>
 
-            {/* 2. Role Section */}
+            {/* 2. Authentication Section */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <h3 style={{ fontSize: '15px', fontWeight: '600', color: 'var(--text-main)', margin: 0, paddingBottom: '8px', borderBottom: '1px solid var(--border-light)' }}>2. Assign Security Role <span style={{color: 'var(--semantic-error-text)'}}>*</span></h3>
-              
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {availableRoles.map(role => (
-                  <div 
-                    key={role.id}
-                    onClick={() => setFormData({...formData, roleId: role.id})}
-                    style={{ 
-                      padding: '16px', borderRadius: '10px', cursor: 'pointer', transition: 'all 0.2s',
-                      border: formData.roleId === role.id ? '2px solid var(--primary-blue)' : '1px solid var(--border-medium)',
-                      backgroundColor: formData.roleId === role.id ? 'var(--primary-light)' : 'var(--bg-color)',
-                      display: 'flex', flexDirection: 'column', gap: '8px'
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-main)' }}>{role.role}</span>
-                      <div style={{ width: '18px', height: '18px', borderRadius: '50%', border: formData.roleId === role.id ? '5px solid var(--primary-blue)' : '2px solid var(--border-medium)', boxSizing: 'border-box' }} />
-                    </div>
-                    <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>{role.description}</p>
-                  </div>
-                ))}
-              </div>
-
-              {selectedRole && (
-                <div style={{ marginTop: '4px', padding: '16px', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-light)', borderRadius: '10px' }}>
-                  <h4 style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 12px 0', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <ShieldCheck size={14} color="var(--primary-blue)" /> Access Vectors preview
-                  </h4>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                    {selectedRole.permissions.map((p, idx) => (
-                      <span key={idx} style={{ fontSize: '11px', fontWeight: '500', color: 'var(--text-main)', backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', padding: '4px 8px', borderRadius: '4px' }}>
-                        {p}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* 3. Authentication Section */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <h3 style={{ fontSize: '15px', fontWeight: '600', color: 'var(--text-main)', margin: 0, paddingBottom: '8px', borderBottom: '1px solid var(--border-light)' }}>3. Method of Authentication</h3>
+              <h3 style={{ fontSize: '15px', fontWeight: '600', color: 'var(--text-main)', margin: 0, paddingBottom: '8px', borderBottom: '1px solid var(--border-light)' }}>2. Method of Authentication</h3>
               
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 <div 
