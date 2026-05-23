@@ -313,6 +313,9 @@ BEGIN
         SELECT COUNT(*) INTO missing_trips FROM trips WHERE company_id = c.id;
         IF c.total_trips > missing_trips THEN
             missing_trips := c.total_trips - missing_trips;
+            IF missing_trips > 10 THEN
+                missing_trips := 10;
+            END IF;
             FOR i IN 1..missing_trips LOOP
                 new_load_id := 'LOD-C' || substr(replace(c.id::text, '-', ''), 1, 4) || '-' || i;
                 new_trip_id := 'TRP-C' || substr(replace(c.id::text, '-', ''), 1, 4) || '-' || i;
@@ -333,6 +336,9 @@ BEGIN
         SELECT COUNT(*) INTO missing_trips FROM trips WHERE transporter_id = t.id;
         IF t.total_trips > missing_trips THEN
             missing_trips := t.total_trips - missing_trips;
+            IF missing_trips > 10 THEN
+                missing_trips := 10;
+            END IF;
             FOR i IN 1..missing_trips LOOP
                 new_load_id := 'LOD-T' || substr(replace(t.id::text, '-', ''), 1, 4) || '-' || i;
                 new_trip_id := 'TRP-T' || substr(replace(t.id::text, '-', ''), 1, 4) || '-' || i;
@@ -353,6 +359,9 @@ BEGIN
         SELECT COUNT(*) INTO missing_trips FROM trips WHERE driver_id = d.id;
         IF d.total_trips > missing_trips THEN
             missing_trips := d.total_trips - missing_trips;
+            IF missing_trips > 10 THEN
+                missing_trips := 10;
+            END IF;
             FOR i IN 1..missing_trips LOOP
                 new_load_id := 'LOD-D' || substr(replace(d.id::text, '-', ''), 1, 4) || '-' || i;
                 new_trip_id := 'TRP-D' || substr(replace(d.id::text, '-', ''), 1, 4) || '-' || i;
@@ -373,6 +382,9 @@ BEGIN
         SELECT COUNT(*) INTO missing_vehicles FROM vehicles WHERE transporter_id = t.id;
         IF t.fleet_size > missing_vehicles THEN
             missing_vehicles := t.fleet_size - missing_vehicles;
+            IF missing_vehicles > 5 THEN
+                missing_vehicles := 5;
+            END IF;
             FOR i IN 1..missing_vehicles LOOP
                 INSERT INTO vehicles (transporter_id, reg_no, make, model, type, status, rc_expiry, insurance_expiry)
                 VALUES (t.id, 'KL-99-A' || substr(replace(t.id::text, '-', ''), 1, 2) || '-' || LPAD(i::text, 4, '0'), 'Auto-Gen', 'Truck', 'Container', 'Idle', NOW() + INTERVAL '1 year', NOW() + INTERVAL '1 year')
