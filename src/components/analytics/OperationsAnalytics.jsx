@@ -40,7 +40,7 @@ export const OperationsAnalytics = ({ dateRange, compare }) => {
     fetchMetrics();
   }, []);
 
-  const STAT_OPTIONS = ['Total Active Trips', 'Trips Completed', 'Trips Cancelled', 'Cancellation Rate', 'On-Time Delivery Rate', 'Avg Trip Duration'];
+  const STAT_OPTIONS = ['Total Active Trips', 'Trips Completed', 'Trips Cancelled', 'Cancellation Rate', 'On-Time Delivery Rate', 'Avg Trip Duration', 'Orphan / Unassigned', 'SOS Alerts'];
 
   const [stats, setStats] = useState([
     { label: 'Total Active Trips', value: '0 Live', icon: '🚚' },
@@ -69,6 +69,7 @@ export const OperationsAnalytics = ({ dateRange, compare }) => {
       const newStats = [...prev];
       let newValue = 0;
       let newIcon = '📊';
+      let newColor = 'var(--text-main)';
       
       if (newLabel === 'Total Active Trips') { newValue = (metrics?.totalActiveTrips || 0) + ' Live'; newIcon = '🚚'; }
       if (newLabel === 'Trips Completed') { newValue = metrics?.completedTrips || 0; newIcon = '✅'; }
@@ -76,8 +77,10 @@ export const OperationsAnalytics = ({ dateRange, compare }) => {
       if (newLabel === 'Cancellation Rate') { newValue = (metrics?.cancellationRate || 0) + '%'; newIcon = '📉'; }
       if (newLabel === 'On-Time Delivery Rate') { newValue = '94.2%'; newIcon = '⏱️'; }
       if (newLabel === 'Avg Trip Duration') { newValue = '38 hrs'; newIcon = '⏳'; }
+      if (newLabel === 'Orphan / Unassigned') { newValue = (metrics?.unassignedLoads || 0) + ' Loads'; newIcon = '⚠️'; newColor = 'var(--semantic-error-text)'; }
+      if (newLabel === 'SOS Alerts') { newValue = (metrics?.sosAlerts || 0) + ' Active'; newIcon = '🚨'; newColor = 'var(--semantic-error-text)'; }
 
-      newStats[index] = { ...newStats[index], label: newLabel, value: newValue, icon: newIcon };
+      newStats[index] = { ...newStats[index], label: newLabel, value: newValue, icon: newIcon, color: newColor };
       return newStats;
     });
   };
@@ -92,6 +95,7 @@ export const OperationsAnalytics = ({ dateRange, compare }) => {
             label={stat.label} 
             value={loading ? '...' : stat.value} 
             icon={stat.icon}
+            color={stat.color || 'var(--text-main)'}
             options={STAT_OPTIONS}
             onChangeLabel={(newLabel) => handleStatChange(idx, newLabel)} 
             activeStats={stats.map(s => s.label)}
