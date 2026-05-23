@@ -432,7 +432,7 @@ const FinanceWalletsView = ({ userRole }) => {
             <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', padding: '24px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Escrow Balance</span>
-                <div style={{ padding: '8px', backgroundColor: 'var(--bg-color)', borderRadius: '8px' }}><Wallet size={18} color="var(--primary-blue)" /></div>
+                <div style={{ padding: '8px', backgroundColor: 'var(--primary-light)', borderRadius: '8px' }}><Wallet size={18} color="var(--primary-blue)" /></div>
               </div>
               <div style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-main)' }}>₹{fmt(kpiStats.totalEscrow)}</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: 'var(--semantic-success-text)' }}><ArrowUpRight size={14} /> Aggregated across all ledgers</div>
@@ -441,7 +441,7 @@ const FinanceWalletsView = ({ userRole }) => {
             <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', padding: '24px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Currently In Transit</span>
-                <div style={{ padding: '8px', backgroundColor: 'var(--bg-color)', borderRadius: '8px' }}><Truck size={18} color="#f59e0b" /></div>
+                <div style={{ padding: '8px', backgroundColor: 'var(--semantic-warning-bg)', borderRadius: '8px' }}><Truck size={18} color="var(--semantic-warning-text)" /></div>
               </div>
               <div style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-main)' }}>₹{fmt(kpiStats.totalInTransit)}</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: 'var(--text-muted)' }}>Locked against active trips</div>
@@ -450,7 +450,7 @@ const FinanceWalletsView = ({ userRole }) => {
             <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', padding: '24px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Pending Payouts</span>
-                <div style={{ padding: '8px', backgroundColor: 'var(--bg-color)', borderRadius: '8px' }}><CreditCard size={18} color="var(--secondary-purple)" /></div>
+                <div style={{ padding: '8px', backgroundColor: 'rgba(139, 92, 246, 0.1)', borderRadius: '8px' }}><CreditCard size={18} color="var(--secondary-purple)" /></div>
               </div>
               <div style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-main)' }}>₹{fmt(kpiStats.totalPendingPayouts)}</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: 'var(--semantic-error-text)' }}>Transfers pending clearance</div>

@@ -68,7 +68,7 @@ const PricingEngineDrawer = ({ isOpen, onClose, state, setState }) => {
            
            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <label style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}><Map size={16} color="var(--text-muted)" /> Regional Matrix</label>
-              <select style={{ backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', color: 'var(--text-main)', padding: '12px', borderRadius: '8px', fontSize: '14px', outline: 'none' }} value={state.region} onChange={e => setState({...state, region: e.target.value})}>
+              <select style={{ color: 'var(--text-main)', backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', color: 'var(--text-main)', padding: '12px', borderRadius: '8px', fontSize: '14px', outline: 'none' }} value={state.region} onChange={e => setState({...state, region: e.target.value})}>
                 <option>North-South Corridor</option>
                 <option>East-West Corridor</option>
                 <option>Golden Quadrilateral</option>
@@ -298,17 +298,17 @@ const FinanceTransactionsView = () => {
   const renderSubKPIs = () => {
     if (activeTab === 'Failed / Reversed') {
        return (
-         <div style={{ backgroundColor: '#fef2f2', borderRadius: 'var(--card-radius)', border: '1px solid #fecaca', padding: '24px' }}>
-            <p style={{ fontSize: '13px', fontWeight: '700', color: '#b91c1c', margin: '0 0 8px 0', textTransform: 'uppercase' }}>Filtered: Failed Total</p>
-            <div style={{ fontSize: '28px', fontWeight: '800', color: '#7f1d1d' }}>₹15,000</div>
+         <div style={{ backgroundColor: 'var(--semantic-error-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', padding: '24px' }}>
+            <p style={{ fontSize: '13px', fontWeight: '700', color: 'var(--semantic-error-text)', margin: '0 0 8px 0', textTransform: 'uppercase' }}>Filtered: Failed Total</p>
+            <div style={{ fontSize: '28px', fontWeight: '800', color: 'var(--semantic-error-text)' }}>₹15,000</div>
          </div>
        );
     }
     if (activeTab === 'Escrow Holds') {
        return (
-         <div style={{ backgroundColor: '#fffbeb', borderRadius: 'var(--card-radius)', border: '1px solid #fde68a', padding: '24px' }}>
-            <p style={{ fontSize: '13px', fontWeight: '700', color: '#b45309', margin: '0 0 8px 0', textTransform: 'uppercase' }}>Filtered: Escrow Volume</p>
-            <div style={{ fontSize: '28px', fontWeight: '800', color: '#92400e' }}>₹65,000</div>
+         <div style={{ backgroundColor: 'var(--semantic-warning-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', padding: '24px' }}>
+            <p style={{ fontSize: '13px', fontWeight: '700', color: 'var(--semantic-warning-text)', margin: '0 0 8px 0', textTransform: 'uppercase' }}>Filtered: Escrow Volume</p>
+            <div style={{ fontSize: '28px', fontWeight: '800', color: 'var(--semantic-warning-text)' }}>₹65,000</div>
          </div>
        );
     }
@@ -344,11 +344,11 @@ const FinanceTransactionsView = () => {
           <p style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-muted)', margin: '0 0 8px 0', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Txn Count</p>
           <div style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-main)' }}>1,432</div>
         </div>
-        <div style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', borderRadius: 'var(--card-radius)', padding: '24px', display: 'flex', gap: '16px', alignItems: 'center' }}>
-          <div style={{ padding: '12px', backgroundColor: '#fee2e2', borderRadius: '12px' }}><AlertTriangle size={24} color="#b91c1c"/></div>
+        <div style={{ backgroundColor: 'var(--semantic-error-bg)', border: '1px solid var(--semantic-error-bg)', borderRadius: 'var(--card-radius)', padding: '24px', display: 'flex', gap: '16px', alignItems: 'center' }}>
+          <div style={{ padding: '12px', backgroundColor: 'var(--card-bg)', borderRadius: '12px' }}><AlertTriangle size={24} color="var(--semantic-error-text)"/></div>
           <div>
-            <p style={{ fontSize: '13px', fontWeight: '700', color: '#c2410c', margin: '0 0 4px 0', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Action Required</p>
-            <div style={{ fontSize: '22px', fontWeight: '800', color: '#9a3412', display: 'flex', alignItems: 'baseline', gap: '8px' }}>
+            <p style={{ fontSize: '13px', fontWeight: '700', color: 'var(--semantic-error-text)', margin: '0 0 4px 0', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Action Required</p>
+            <div style={{ fontSize: '22px', fontWeight: '800', color: 'var(--semantic-error-text)', display: 'flex', alignItems: 'baseline', gap: '8px' }}>
               4 Failed/On-Hold
             </div>
           </div>

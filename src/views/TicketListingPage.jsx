@@ -195,7 +195,7 @@ const TicketListingPage = ({ onOpenTicket, onStatDrillDown }) => {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', flex: 1, minHeight: 0, height: '100%' }}>
       
       {/* Page Header */}
       <div style={{
@@ -415,8 +415,8 @@ const TicketListingPage = ({ onOpenTicket, onStatDrillDown }) => {
                         )}
                         <span style={{
                           fontSize: '10px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.4px',
-                          color: ticket.entityType === 'Transporter' ? '#7c3aed' : ticket.entityType === 'Company' ? 'var(--primary-blue)' : ticket.entityType === 'Driver' ? 'var(--semantic-success-text)' : 'var(--text-muted)',
-                          backgroundColor: ticket.entityType === 'Transporter' ? '#ede9fe' : ticket.entityType === 'Company' ? 'var(--primary-light)' : ticket.entityType === 'Driver' ? 'var(--semantic-success-bg)' : 'var(--bg-color)',
+                          color: ticket.entityType === 'Transporter' ? 'var(--accent-purple-text)' : ticket.entityType === 'Company' ? 'var(--primary-blue)' : ticket.entityType === 'Driver' ? 'var(--semantic-success-text)' : 'var(--text-muted)',
+                          backgroundColor: ticket.entityType === 'Transporter' ? 'var(--accent-purple-bg)' : ticket.entityType === 'Company' ? 'var(--primary-light)' : ticket.entityType === 'Driver' ? 'var(--semantic-success-bg)' : 'var(--bg-color)',
                           padding: '2px 6px', borderRadius: '4px', alignSelf: 'flex-start', marginTop: '2px'
                         }}>
                           {ticket.entityType}

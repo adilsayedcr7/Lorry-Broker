@@ -235,7 +235,7 @@ const UserTicketListingPage = ({ userRole, onOpenTicket, onRaiseTicket, isKycPen
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', flex: 1 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', flex: 1, minHeight: 0, height: '100%' }}>
       
       {/* Header */}
       <div style={{

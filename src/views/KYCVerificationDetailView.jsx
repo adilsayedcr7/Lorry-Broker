@@ -85,7 +85,7 @@ const KYCVerificationDetailView = ({ onBack }) => {
              <div style={{ height: '30px', width: '1px', backgroundColor: 'var(--border-medium)' }} />
              <div style={{ textAlign: 'right' }}>
                 <p style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', margin: '0 0 4px' }}>Assigned Reviewer</p>
-                <select style={{ padding: '6px 12px', border: '1px solid var(--border-medium)', borderRadius: '6px', fontSize: '12px', fontWeight: '600', color: 'var(--text-main)', background: 'var(--bg-color)', outline: 'none' }}>
+                <select style={{ color: 'var(--text-main)', padding: '6px 12px', border: '1px solid var(--border-medium)', borderRadius: '6px', fontSize: '12px', fontWeight: '600', color: 'var(--text-main)', background: 'var(--bg-color)', outline: 'none' }}>
                    <option>Admin - Priya</option>
                    <option>Unassigned</option>
                 </select>

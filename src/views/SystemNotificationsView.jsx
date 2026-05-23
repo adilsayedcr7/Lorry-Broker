@@ -163,7 +163,7 @@ const SystemNotificationsView = ({ userRole }) => {
               <div style={{ backgroundColor: 'var(--bg-color)', border: '1px solid var(--border-medium)', borderRadius: '12px', padding: '20px' }}>
                 <h4 style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-main)', margin: '0 0 12px 0', display: 'flex', alignItems: 'center', gap: '6px' }}><Settings2 size={14} /> Trigger Condition</h4>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-                  <select style={{ flex: 1, minWidth: '240px', backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', borderRadius: '8px', padding: '10px 14px', color: 'var(--text-main)', fontSize: '13px', outline: 'none' }}>
+                  <select style={{ color: 'var(--text-main)', flex: 1, minWidth: '240px', backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', borderRadius: '8px', padding: '10px 14px', color: 'var(--text-main)', fontSize: '13px', outline: 'none' }}>
                     <option>When Trip State Changes to "Confirmed"</option>
                     <option>When Driver Reaches Geofence (10km)</option>
                     <option>On New Broadcast Matching Driver Route</option>

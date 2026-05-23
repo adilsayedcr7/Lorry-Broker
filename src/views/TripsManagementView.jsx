@@ -6,12 +6,12 @@ import * as tripService from '../services/tripService';
 /* ===== CONSTANTS ===== */
 const STATUSES = ['Active', 'Completed', 'Cancelled', 'Stuck / Delayed', 'Payment Pending', 'Unassigned'];
 const STATUS_COLORS = {
-  'Active': { dot: '#2563EB', bg: '#EFF6FF', text: '#2563EB', border: '#BFDBFE' },
-  'Completed': { dot: '#16A34A', bg: '#F0FDF4', text: '#16A34A', border: '#BBF7D0' },
-  'Cancelled': { dot: '#DC2626', bg: '#FEF2F2', text: '#DC2626', border: '#FECACA' },
-  'Stuck / Delayed': { dot: '#D97706', bg: '#FFFBEB', text: '#D97706', border: '#FDE68A' },
-  'Payment Pending': { dot: '#EA580C', bg: '#FFF7ED', text: '#EA580C', border: '#FDBA74' },
-  'Unassigned': { dot: '#7C3AED', bg: '#F5F3FF', text: '#7C3AED', border: '#DDD6FE' },
+  'Active': { dot: 'var(--semantic-info-text)', bg: 'var(--semantic-info-bg)', text: 'var(--semantic-info-text)', border: 'transparent' },
+  'Completed': { dot: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)', text: 'var(--semantic-success-text)', border: 'transparent' },
+  'Cancelled': { dot: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)', text: 'var(--semantic-error-text)', border: 'transparent' },
+  'Stuck / Delayed': { dot: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)', text: 'var(--semantic-warning-text)', border: 'transparent' },
+  'Payment Pending': { dot: '#EA580C', bg: 'rgba(234, 88, 12, 0.15)', text: '#EA580C', border: 'transparent' },
+  'Unassigned': { dot: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.15)', text: '#8b5cf6', border: 'transparent' },
 };
 const PAY_STATUSES = ['Paid', 'Pending', 'In Escrow', 'Failed'];
 const PAY_COLORS = { Paid:'#16A34A', Pending:'#D97706', 'In Escrow':'#2563EB', Failed:'#DC2626' };

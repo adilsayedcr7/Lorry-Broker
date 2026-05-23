@@ -186,11 +186,11 @@ const ExceptionsControlsView = ({ onOpenTrip }) => {
                 </td>
                 <td style={{ padding: '16px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'flex-start' }}>
-                    <span style={{ padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '600', backgroundColor: row.status === 'Resolved' ? 'var(--semantic-success-bg)' : 'var(--semantic-warning-bg)', color: row.status === 'Resolved' ? 'var(--semantic-success-text)' : '#a16207' }}>
+                    <span style={{ padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '600', backgroundColor: row.status === 'Resolved' ? 'var(--semantic-success-bg)' : 'var(--semantic-warning-bg)', color: row.status === 'Resolved' ? 'var(--semantic-success-text)' : 'var(--semantic-warning-text)' }}>
                       {row.status}
                     </span>
                     {row.adminOverride && (
-                      <div title={row.overrideReason} style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: '600', color: '#b91c1c', backgroundColor: '#fef2f2', padding: '2px 6px', borderRadius: '4px', border: '1px solid #fecaca' }}>
+                      <div title={row.overrideReason} style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: '600', color: 'var(--semantic-error-text)', backgroundColor: 'var(--semantic-error-bg)', padding: '2px 6px', borderRadius: '4px', border: '1px solid transparent' }}>
                         <ShieldAlert size={12}/> Admin Override ({row.overrideAuthorisedBy})
                       </div>
                     )}
@@ -283,13 +283,13 @@ const ExceptionsControlsView = ({ onOpenTrip }) => {
       const filtered = sos.filter(s => s.tripId.includes(searchQuery) || s.id.includes(searchQuery));
       return (
         <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '1200px' }}>
-          <thead style={{ backgroundColor: '#fef2f2', borderBottom: '1px solid #fecaca' }}>
+          <thead style={{ backgroundColor: 'var(--semantic-error-bg)', borderBottom: '1px solid var(--border-medium)' }}>
             <tr>
-              <th style={{ padding: '16px', textAlign: 'left', fontSize: '11px', color: '#991b1b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Incident & Scope</th>
-              <th style={{ padding: '16px', textAlign: 'left', fontSize: '11px', color: '#991b1b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Driver & Location</th>
-              <th style={{ padding: '16px', textAlign: 'left', fontSize: '11px', color: '#991b1b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Status & SLA</th>
-              <th style={{ padding: '16px', textAlign: 'left', fontSize: '11px', color: '#991b1b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Resolution Details</th>
-              <th style={{ padding: '16px', textAlign: 'right', fontSize: '11px', color: '#991b1b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Actions</th>
+              <th style={{ padding: '16px', textAlign: 'left', fontSize: '11px', color: 'var(--semantic-error-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Incident & Scope</th>
+              <th style={{ padding: '16px', textAlign: 'left', fontSize: '11px', color: 'var(--semantic-error-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Driver & Location</th>
+              <th style={{ padding: '16px', textAlign: 'left', fontSize: '11px', color: 'var(--semantic-error-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Status & SLA</th>
+              <th style={{ padding: '16px', textAlign: 'left', fontSize: '11px', color: 'var(--semantic-error-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Resolution Details</th>
+              <th style={{ padding: '16px', textAlign: 'right', fontSize: '11px', color: 'var(--semantic-error-text)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -304,7 +304,7 @@ const ExceptionsControlsView = ({ onOpenTrip }) => {
                     >{row.tripId}</span>
                     <div style={{ display: 'flex', gap: '4px', marginTop: '4px' }}>
                       <span style={{ padding: '2px 6px', borderRadius: '4px', fontSize: '10px', fontWeight: '700', backgroundColor: 'var(--bg-color)', color: 'var(--text-muted)' }}>{row.type}</span>
-                      {row.isEscalated && <span style={{ padding: '2px 6px', borderRadius: '4px', fontSize: '10px', fontWeight: '700', backgroundColor: '#fef2f2', color: '#b91c1c', border: '1px solid #fca5a5' }}>Escalated</span>}
+                      {row.isEscalated && <span style={{ padding: '2px 6px', borderRadius: '4px', fontSize: '10px', fontWeight: '700', backgroundColor: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)', border: '1px solid transparent' }}>Escalated</span>}
                     </div>
                   </div>
                 </td>

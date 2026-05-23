@@ -212,7 +212,7 @@ const LoadRequestsModal = ({ isOpen, onClose, load, onAcceptDriver }) => {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                       <div>
                         <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-                          {req.bidType === 'custom_bid' ? 'Counter Offer' : 'Agreed Fare'}
+                          {req.bidType === 'custom_bid' ? 'Proposed Fare' : 'Standard Fare'}
                         </div>
                         <div style={{ fontSize: '24px', fontWeight: '800', color: req.bidType === 'custom_bid' ? 'var(--semantic-warning-text)' : 'var(--text-main)' }}>
                           ₹{req.bidAmount.toLocaleString('en-IN')}
@@ -225,12 +225,12 @@ const LoadRequestsModal = ({ isOpen, onClose, load, onAcceptDriver }) => {
 
                     <div style={{ display: 'flex', gap: '12px' }}>
                       <button onClick={() => handleAccept(req.id)} style={{ flex: 1, padding: '12px', backgroundColor: 'var(--primary-blue)', color: 'white', border: 'none', borderRadius: '10px', fontSize: '14px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', transition: 'all 0.2s', boxShadow: '0 4px 12px rgba(59,130,246,0.3)' }} onMouseOver={e=>e.currentTarget.style.transform='translateY(-1px)'} onMouseOut={e=>e.currentTarget.style.transform='none'}>
-                        <CheckCircle2 size={18} /> Accept Bid
+                        <CheckCircle2 size={18} /> Accept Request
                       </button>
                       <button onClick={() => {}} style={{ padding: '12px', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', border: '1px solid var(--border-medium)', borderRadius: '10px', fontSize: '14px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--border-light)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='var(--card-bg)'} title="Message Applicant">
                         <MessageSquare size={18} />
                       </button>
-                      <button onClick={() => handleReject(req.id)} style={{ padding: '12px', backgroundColor: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)', border: '1px solid var(--semantic-error-border)', borderRadius: '10px', fontSize: '14px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='#fee2e2'} onMouseOut={e=>e.currentTarget.style.backgroundColor='var(--semantic-error-bg)'} title="Decline Bid">
+                      <button onClick={() => handleReject(req.id)} style={{ padding: '12px', backgroundColor: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)', border: '1px solid var(--semantic-error-border)', borderRadius: '10px', fontSize: '14px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='#fee2e2'} onMouseOut={e=>e.currentTarget.style.backgroundColor='var(--semantic-error-bg)'} title="Decline Request">
                         <X size={18} />
                       </button>
                     </div>

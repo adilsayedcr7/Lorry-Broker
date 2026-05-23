@@ -154,12 +154,29 @@ button {
   transition: all 0.2s ease;
 }
 
+button:focus {
+  outline: none;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--primary-blue);
+  outline-offset: 2px;
+}
+
 button:disabled {
   cursor: not-allowed;
 }
 
 input, textarea, select {
   font-family: inherit;
+  background-color: var(--input-bg);
+  color: var(--text-main);
+  outline: none;
+}
+
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid var(--primary-blue);
+  outline-offset: 1px;
 }
 
 /* Modern Checkbox styling */

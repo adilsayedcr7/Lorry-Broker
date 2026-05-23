@@ -9,7 +9,7 @@ import { getLiveTrips } from '../services/tripService';
 const MARKER_STATES = {
   SOS: { color: 'var(--semantic-error-text)', ring: 'var(--semantic-error-bg)', label: 'SOS Raised' },
   IDLE: { color: 'var(--semantic-warning-text)', ring: 'var(--semantic-warning-bg)', label: 'Idle' },
-  DELAYED: { color: '#8b5cf6', ring: '#ddd6fe', label: 'Delayed (>2hrs)' },
+  DELAYED: { color: '#8b5cf6', ring: 'rgba(139, 92, 246, 0.15)', label: 'Delayed (>2hrs)' },
   EN_ROUTE: { color: 'var(--semantic-success-text)', ring: 'var(--semantic-success-bg)', label: 'En-route' },
   AWAITING: { color: 'var(--text-muted)', ring: 'var(--border-medium)', label: 'Awaiting Trip' },
 };

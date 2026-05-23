@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Pickaxe, ShieldAlert, Clock, Coins, TrendingUp, TrendingDown, Map as MapIcon, DownloadCloud, AlertTriangle, Route } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Line, ComposedChart, Legend, PieChart, Pie, Cell } from 'recharts';
 import { getOperationsMetrics } from '../../services/analyticsService';
+import EditableStatCard from '../EditableStatCard';
 
 const LOAD_DEMAND_DATA = [
   { day: 'Mon', demand: 1200, supply: 900 },
@@ -39,51 +40,63 @@ export const OperationsAnalytics = ({ dateRange, compare }) => {
     fetchMetrics();
   }, []);
 
-  const StatCard = ({ title, value, trend, trendUp, icon, suffix = '', alert = false, isLoading }) => (
-    <div style={{
-      backgroundColor: alert ? 'var(--semantic-error-bg)' : 'var(--card-bg)', 
-      borderRadius: 'var(--card-radius)', padding: '24px',
-      border: `1px solid ${alert ? 'var(--semantic-error-border)' : 'var(--border-medium)'}`, 
-      boxShadow: 'var(--shadow-sm)',
-      display: 'flex', flexDirection: 'column', gap: '12px',
-      minHeight: '140px'
-    }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h3 style={{ fontSize: '13px', fontWeight: '600', color: alert ? 'var(--semantic-error-text)' : 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-          {title}
-        </h3>
-        <div style={{ color: alert ? 'var(--semantic-error-text)' : 'var(--text-lighter)' }}>{icon}</div>
-      </div>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-        <span style={{ fontSize: '28px', fontWeight: '700', color: alert ? 'var(--semantic-error-text)' : 'var(--text-main)' }}>
-          {isLoading ? '...' : value}<span style={{ fontSize: '16px', fontWeight: '500', color: alert ? 'var(--semantic-error-text)' : 'var(--text-muted)' }}>{suffix}</span>
-        </span>
-      </div>
-      {trend && !isLoading && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          {trendUp ? <TrendingUp size={14} color="var(--semantic-success-text)" /> : <TrendingDown size={14} color="var(--semantic-error-text)" />}
-          <span style={{ fontSize: '12px', fontWeight: '600', color: trendUp ? 'var(--semantic-success-text)' : 'var(--semantic-error-text)' }}>
-            {trend}
-          </span>
-          <span style={{ fontSize: '12px', color: alert ? 'rgba(220, 38, 38, 0.7)' : 'var(--text-muted)' }}>vs previous</span>
-        </div>
-      )}
-    </div>
-  );
+  const STAT_OPTIONS = ['Total Active Trips', 'Trips Completed', 'Trips Cancelled', 'Cancellation Rate', 'On-Time Delivery Rate', 'Avg Trip Duration'];
+
+  const [stats, setStats] = useState([
+    { label: 'Total Active Trips', value: '0 Live', icon: '🚚' },
+    { label: 'Trips Completed', value: 0, icon: '✅' },
+    { label: 'Trips Cancelled', value: 0, icon: '❌' },
+    { label: 'Cancellation Rate', value: '0%', icon: '📉' },
+    { label: 'On-Time Delivery Rate', value: '94.2%', icon: '⏱️' },
+    { label: 'Avg Trip Duration', value: '38 hrs', icon: '⏳' },
+  ]);
+
+  useEffect(() => {
+    if (metrics) {
+      setStats([
+        { label: 'Total Active Trips', value: (metrics.totalActiveTrips || 0) + ' Live', icon: '🚚' },
+        { label: 'Trips Completed', value: metrics.completedTrips || 0, icon: '✅' },
+        { label: 'Trips Cancelled', value: metrics.cancelledTrips || 0, icon: '❌' },
+        { label: 'Cancellation Rate', value: (metrics.cancellationRate || 0) + '%', icon: '📉' },
+        { label: 'On-Time Delivery Rate', value: '94.2%', icon: '⏱️' },
+        { label: 'Avg Trip Duration', value: '38 hrs', icon: '⏳' },
+      ]);
+    }
+  }, [metrics]);
+
+  const handleStatChange = (index, newLabel) => {
+    setStats(prev => {
+      const newStats = [...prev];
+      let newValue = 0;
+      let newIcon = '📊';
+      
+      if (newLabel === 'Total Active Trips') { newValue = (metrics?.totalActiveTrips || 0) + ' Live'; newIcon = '🚚'; }
+      if (newLabel === 'Trips Completed') { newValue = metrics?.completedTrips || 0; newIcon = '✅'; }
+      if (newLabel === 'Trips Cancelled') { newValue = metrics?.cancelledTrips || 0; newIcon = '❌'; }
+      if (newLabel === 'Cancellation Rate') { newValue = (metrics?.cancellationRate || 0) + '%'; newIcon = '📉'; }
+      if (newLabel === 'On-Time Delivery Rate') { newValue = '94.2%'; newIcon = '⏱️'; }
+      if (newLabel === 'Avg Trip Duration') { newValue = '38 hrs'; newIcon = '⏳'; }
+
+      newStats[index] = { ...newStats[index], label: newLabel, value: newValue, icon: newIcon };
+      return newStats;
+    });
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)' }}>
-      {/* 8 KPI Cards Grid */}
+      {/* 6 KPI Cards Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 'var(--island-gap)' }}>
-        <StatCard title="Total Active Trips" value={metrics?.totalActiveTrips || 0} suffix=" Live" icon={<Route size={18} />} trend="+5.2%" trendUp={true} isLoading={loading} />
-        <StatCard title="Trips Completed" value={metrics?.completedTrips || 0} icon={<Pickaxe size={18} />} trend="+12.4%" trendUp={true} isLoading={loading} />
-        <StatCard title="Trips Cancelled" value={metrics?.cancelledTrips || 0} icon={<ShieldAlert size={18} />} trend="-2.1%" trendUp={true} isLoading={loading} />
-        <StatCard title="Cancellation Rate" value={metrics?.cancellationRate || 0} suffix="%" icon={<TrendingDown size={18} />} trend="-0.4%" trendUp={true} alert={false} isLoading={loading} />
-        
-        <StatCard title="On-Time Delivery Rate" value="94.2" suffix="%" icon={<Clock size={18} />} trend="+2.4%" trendUp={true} isLoading={loading} />
-        <StatCard title="Avg Trip Duration" value="38" suffix=" hrs" icon={<Clock size={18} />} trend="-1.5 hrs" trendUp={true} isLoading={loading} />
-        <StatCard title="Orphan / Unassigned" value={metrics?.unassignedLoads || 0} suffix=" Loads" icon={<AlertTriangle size={18} />} alert={true} isLoading={loading} />
-        <StatCard title="SOS Alerts" value={metrics?.sosAlerts || 0} suffix=" Active" icon={<ShieldAlert size={18} />} alert={true} isLoading={loading} />
+        {stats.map((stat, idx) => (
+          <EditableStatCard 
+            key={idx} 
+            label={stat.label} 
+            value={loading ? '...' : stat.value} 
+            icon={stat.icon}
+            options={STAT_OPTIONS}
+            onChangeLabel={(newLabel) => handleStatChange(idx, newLabel)} 
+            activeStats={stats.map(s => s.label)}
+          />
+        ))}
       </div>
 
       {/* Primary Chart Row */}

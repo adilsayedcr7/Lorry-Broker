@@ -301,19 +301,19 @@ const ModerationView = () => {
 
           {activeTab === 'flagged' && (
               <>
-                <select style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '12px', outline: 'none', backgroundColor: 'var(--card-bg)' }}><option>All Flag Source Types</option></select>
-                <select style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '12px', outline: 'none', backgroundColor: 'var(--card-bg)' }}><option>All Flag Reason Categories</option></select>
+                <select style={{ color: 'var(--text-main)', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '12px', outline: 'none', backgroundColor: 'var(--card-bg)' }}><option>All Flag Source Types</option></select>
+                <select style={{ color: 'var(--text-main)', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '12px', outline: 'none', backgroundColor: 'var(--card-bg)' }}><option>All Flag Reason Categories</option></select>
                 <button style={{ padding: '8px 16px', borderRadius: '8px', border: 'none', backgroundColor: 'var(--semantic-success-bg)', fontSize: '12px', fontWeight: '600', color: 'var(--semantic-success-text)', cursor: 'pointer' }}>Bulk Dismiss Selected</button>
               </>
           )}
 
           {activeTab === 'blacklist' && (
               <>
-                <select style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '12px', outline: 'none', backgroundColor: 'var(--card-bg)' }}><option>Entity-Level Blacklists</option></select>
+                <select style={{ color: 'var(--text-main)', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '12px', outline: 'none', backgroundColor: 'var(--card-bg)' }}><option>Entity-Level Blacklists</option></select>
               </>
           )}
 
-          <button style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '12px', backgroundColor: 'var(--card-bg)', cursor: 'pointer' }}>
+          <button style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '12px', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', cursor: 'pointer' }}>
              <Filter size={14}/> Reset
           </button>
         </div>

@@ -22,7 +22,7 @@ export const getComplianceRequests = async (type = 'KYC') => {
     mobile: entity.contactPhone || entity.phone || 'N/A',
     contactPerson: entity.contactPerson || entity.name,
     kycStatus: entity.kycStatus || 'Pending',
-    bankStatus: entity.bank_verification_status || 'Pending Review',
+    bankStatus: entity.bank_verification_status || 'Pending',
     docStatus: entity.document_status || 'Pending',
     dateApplied: entity.createdDate.toLocaleDateString(),
     lastActive: entity.lastActiveOn.toLocaleDateString(),

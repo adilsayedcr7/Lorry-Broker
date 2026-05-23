@@ -138,7 +138,7 @@ const RefundDetailDrawer = ({ item, onClose }) => {
                  <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: 'var(--text-main)', lineHeight: '1.5' }}>{item.reason}</p>
                </div>
                {item.isGst && (
-                 <div style={{ backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0', padding: '10px 16px', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '8px', color: '#166534', fontSize: '12px', fontWeight: '600' }}>
+                 <div style={{ backgroundColor: 'var(--semantic-success-bg)', border: '1px solid transparent', padding: '10px 16px', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--semantic-success-text)', fontSize: '12px', fontWeight: '600' }}>
                    <FileText size={14} /> GST Applied. {item.creditNote ? `Credit Note Issue Pending (${item.creditNote})` : 'Tax credit note required upon approval.'}
                  </div>
                )}
@@ -275,11 +275,11 @@ const FinanceRefundsView = () => {
 
       {/* KPI Stats Row — live from DB */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'var(--island-gap)', flexShrink: 0 }}>
-        <div style={{ backgroundColor: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 'var(--card-radius)', padding: '24px', position: 'relative', overflow: 'hidden' }}>
-          <div style={{ position: 'absolute', right: '20px', top: '24px', opacity: 0.1 }}><AlertCircle size={40} color="#ea580c" /></div>
-          <p style={{ fontSize: '13px', fontWeight: '700', color: '#c2410c', margin: '0 0 8px 0', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Pending Request Backlog</p>
-          <div style={{ fontSize: '28px', fontWeight: '800', color: '#9a3412', display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-            <span>₹{fmt(stats.totalAmountRequested)}</span> <span style={{ fontSize: '14px', color: '#b45309', fontWeight: '600' }}>({stats.pending} Request{stats.pending !== 1 ? 's' : ''})</span>
+        <div style={{ backgroundColor: 'var(--semantic-warning-bg)', border: '1px solid var(--border-medium)', borderRadius: 'var(--card-radius)', padding: '24px', position: 'relative', overflow: 'hidden' }}>
+          <div style={{ position: 'absolute', right: '20px', top: '24px', opacity: 0.1 }}><AlertCircle size={40} color="var(--semantic-warning-text)" /></div>
+          <p style={{ fontSize: '13px', fontWeight: '700', color: 'var(--semantic-warning-text)', margin: '0 0 8px 0', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Pending Request Backlog</p>
+          <div style={{ fontSize: '28px', fontWeight: '800', color: 'var(--semantic-warning-text)', display: 'flex', alignItems: 'baseline', gap: '8px' }}>
+            <span>₹{fmt(stats.totalAmountRequested)}</span> <span style={{ fontSize: '14px', color: 'var(--semantic-warning-text)', fontWeight: '600', opacity: 0.8 }}>({stats.pending} Request{stats.pending !== 1 ? 's' : ''})</span>
           </div>
         </div>
         <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', border: '1px solid var(--border-medium)', padding: '24px', position: 'relative', overflow: 'hidden' }}>
@@ -395,8 +395,8 @@ const FinanceRefundsView = () => {
                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', alignItems: 'flex-start' }}>
                         <span style={{ 
                           padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px',
-                          backgroundColor: refund.status === 'Completed' || refund.status === 'Approved' ? 'var(--semantic-success-bg)' : refund.status === 'Rejected' ? 'var(--semantic-error-bg)' : refund.status === 'Pending Review' ? '#fffbeb' : 'var(--primary-light)',
-                          color: refund.status === 'Completed' || refund.status === 'Approved' ? 'var(--semantic-success-text)' : refund.status === 'Rejected' ? 'var(--semantic-error-text)' : refund.status === 'Pending Review' ? '#d97706' : 'var(--primary-blue)'
+                           backgroundColor: refund.status === 'Completed' || refund.status === 'Approved' ? 'var(--semantic-success-bg)' : refund.status === 'Rejected' ? 'var(--semantic-error-bg)' : refund.status === 'Pending Review' ? 'var(--semantic-warning-bg)' : 'var(--primary-light)',
+                          color: refund.status === 'Completed' || refund.status === 'Approved' ? 'var(--semantic-success-text)' : refund.status === 'Rejected' ? 'var(--semantic-error-text)' : refund.status === 'Pending Review' ? 'var(--semantic-warning-text)' : 'var(--primary-blue)'
                         }}>
                            {refund.status}
                         </span>

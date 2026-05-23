@@ -156,20 +156,20 @@ const RatingsManagementView = () => {
 
           <div style={{ height: '24px', width: '1px', backgroundColor: 'var(--border-medium)' }} />
 
-          <select style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '12px', outline: 'none', backgroundColor: 'var(--card-bg)' }}>
+          <select style={{ color: 'var(--text-main)', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '12px', outline: 'none', backgroundColor: 'var(--card-bg)' }}>
              <option>All Star Ratings</option>
              <option>★ 1-2 Stars (Negative)</option>
              <option>★ 4-5 Stars (Positive)</option>
           </select>
-          <select style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '12px', outline: 'none', backgroundColor: 'var(--card-bg)' }}>
+          <select style={{ color: 'var(--text-main)', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '12px', outline: 'none', backgroundColor: 'var(--card-bg)' }}>
              <option>Moderation: All</option>
              <option>Flagged / Hidden Only</option>
           </select>
-          <select style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '12px', outline: 'none', backgroundColor: 'var(--card-bg)' }}>
+          <select style={{ color: 'var(--text-main)', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '12px', outline: 'none', backgroundColor: 'var(--card-bg)' }}>
              <option>With Written Feedback Only</option>
           </select>
           
-          <button style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '12px', backgroundColor: 'var(--card-bg)', cursor: 'pointer' }}>
+          <button style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '12px', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', cursor: 'pointer' }}>
              <Filter size={14}/> Reset
           </button>
         </div>

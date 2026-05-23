@@ -20,7 +20,7 @@ const getBadgeStyle = (status) => {
     case 'Expired': return { bg: 'var(--semantic-error-bg)', color: 'var(--semantic-error-text)' };
     case 'Expiring < 7 Days': return { bg: 'var(--semantic-warning-bg)', color: 'var(--semantic-warning-text)' };
     case 'Expiring < 30 Days': return { bg: 'var(--semantic-info-bg)', color: 'var(--semantic-info-text)' };
-    case 'Manual Override': return { bg: '#F3E8FF', color: '#7E22CE' }; // Custom Purple
+    case 'Manual Override': return { bg: 'var(--accent-purple-bg)', color: 'var(--accent-purple-text)' }; // Semantic Purple
     default: return { bg: 'var(--bg-color)', color: 'var(--text-muted)' };
   }
 };
@@ -114,7 +114,7 @@ const DocumentControlView = () => {
             { label: 'Total Expired', val: kpis.totalExpired, color: 'var(--semantic-error-text)', bg: 'var(--semantic-error-bg)' },
             { label: 'Expiring < 7D', val: kpis.exp7, color: 'var(--semantic-warning-text)', bg: 'var(--semantic-warning-bg)' },
             { label: 'Expiring < 30D', val: kpis.exp30, color: 'var(--semantic-info-text)', bg: 'var(--semantic-info-bg)' },
-            { label: 'Active Overrides', val: kpis.overrides, color: '#7E22CE', bg: '#F3E8FF' },
+            { label: 'Active Overrides', val: kpis.overrides, color: 'var(--accent-purple-text)', bg: 'var(--accent-purple-bg)' },
             { label: '100% Valid Entities', val: kpis.allValid, color: 'var(--semantic-success-text)', bg: 'var(--semantic-success-bg)' },
           ].map((k) => (
              <div key={k.label} style={{ padding: '12px 16px', borderRadius: '12px', backgroundColor: k.bg, border: `1px solid ${k.bg}`, display: 'flex', flexDirection: 'column', gap: '4px', minWidth: '100px' }}>
@@ -202,19 +202,19 @@ const DocumentControlView = () => {
 
           <div style={{ height: '24px', width: '1px', backgroundColor: 'var(--border-medium)' }} />
 
-          <select style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '12px', outline: 'none', backgroundColor: 'var(--card-bg)' }}>
+          <select style={{ color: 'var(--text-main)', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '12px', outline: 'none', backgroundColor: 'var(--card-bg)' }}>
              <option>All Document Types</option>
              <option>RC Book</option>
              <option>Insurance</option>
              <option>PUC</option>
           </select>
 
-          <select style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '12px', outline: 'none', backgroundColor: 'var(--card-bg)' }}>
+          <select style={{ color: 'var(--text-main)', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '12px', outline: 'none', backgroundColor: 'var(--card-bg)' }}>
              <option>Severity: All</option>
              <option>Expired Only</option>
           </select>
           
-          <button style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '12px', backgroundColor: 'var(--bg-color)', cursor: 'pointer' }}>
+          <button style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '12px', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', cursor: 'pointer' }}>
              <Filter size={14}/> Reset
           </button>
         </div>
@@ -281,7 +281,7 @@ const DocumentControlView = () => {
 
                     <td style={{ padding: '16px 24px', textAlign: 'center' }}>
                       <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
-                        <button onClick={() => navigate('/admin/document-control/detail')} style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', backgroundColor: 'var(--primary-light)', fontSize: '12px', fontWeight: '600', color: 'var(--primary-blue)', cursor: 'pointer' }}>
+                        <button onClick={() => navigate('/admin/document-control/detail')} style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--primary-blue)', backgroundColor: 'transparent', fontSize: '12px', fontWeight: '600', color: 'var(--primary-blue)', cursor: 'pointer' }}>
                           View Cards
                         </button>
                       </div>

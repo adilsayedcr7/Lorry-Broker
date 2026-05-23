@@ -75,7 +75,7 @@ const SystemDataManagementView = ({ userRole }) => {
                   <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '16px', backgroundColor: 'var(--bg-color)', padding: '12px 16px', borderRadius: '8px', border: '1px solid var(--border-medium)', flexWrap: 'wrap' }}>
                     <div style={{ flex: 1, fontSize: '13px', fontWeight: '600', color: 'var(--text-main)' }}>{row.db} <span style={{ color: 'var(--semantic-error-text)' }}>*</span></div>
                     <ArrowRightLeft size={14} color="var(--text-muted)" />
-                    <select style={{ flex: 1, backgroundColor: 'var(--card-bg)', border: `1px solid ${row.warning ? 'var(--semantic-error-text)' : 'var(--border-medium)'}`, borderRadius: '6px', padding: '8px 12px', color: row.warning ? 'var(--semantic-error-text)' : 'var(--text-main)', fontSize: '13px', outline: 'none' }}>
+                    <select style={{ color: 'var(--text-main)', flex: 1, backgroundColor: 'var(--card-bg)', border: `1px solid ${row.warning ? 'var(--semantic-error-text)' : 'var(--border-medium)'}`, borderRadius: '6px', padding: '8px 12px', color: row.warning ? 'var(--semantic-error-text)' : 'var(--text-main)', fontSize: '13px', outline: 'none' }}>
                       <option>{row.excel}</option>
                       {row.warning && <option>Address_Line_1</option>}
                     </select>
@@ -120,7 +120,7 @@ const SystemDataManagementView = ({ userRole }) => {
                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>Next run: 02:00 AM</p>
              </div>
            </div>
-           <select style={{ width: '100%', padding: '10px', backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', color: 'var(--text-main)', borderRadius: '8px', fontSize: '13px', outline: 'none', cursor: 'pointer' }}>
+           <select style={{ color: 'var(--text-main)', width: '100%', padding: '10px', backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-medium)', color: 'var(--text-main)', borderRadius: '8px', fontSize: '13px', outline: 'none', cursor: 'pointer' }}>
              <option>Daily at 02:00 AM (UTC)</option>
              <option>Weekly (Sundays)</option>
              <option>Every 12 Hours</option>

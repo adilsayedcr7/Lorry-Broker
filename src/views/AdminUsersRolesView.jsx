@@ -307,15 +307,15 @@ const AdminUsersRolesView = ({ userRole = 'Super Admin' }) => {
                 />
               </div>
               
-              <select style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border-medium)', fontSize: '12px', backgroundColor: 'var(--card-bg)' }}>
+              <select style={{ color: 'var(--text-main)', padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border-medium)', fontSize: '12px', backgroundColor: 'var(--card-bg)' }}>
                 <option>Filter: Role (All)</option><option>Super Admin</option><option>Admin</option><option>Manager</option><option>Finance</option><option>Help Desk</option>
               </select>
 
-              <select style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border-medium)', fontSize: '12px', backgroundColor: 'var(--card-bg)' }}>
+              <select style={{ color: 'var(--text-main)', padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border-medium)', fontSize: '12px', backgroundColor: 'var(--card-bg)' }}>
                 <option>Filter: Status (All)</option><option>Active</option><option>Inactive</option><option>Locked</option>
               </select>
 
-              <select style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border-medium)', fontSize: '12px', backgroundColor: 'var(--card-bg)' }}>
+              <select style={{ color: 'var(--text-main)', padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border-medium)', fontSize: '12px', backgroundColor: 'var(--card-bg)' }}>
                 <option>Password Reset (All)</option><option>Normal</option><option>Forced Pending</option>
               </select>
 

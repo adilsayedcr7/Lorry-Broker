@@ -131,11 +131,11 @@ const ReportsView = ({ userRole }) => {
             />
           </div>
           
-          <select style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border-medium)', fontSize: '12px', backgroundColor: 'var(--card-bg)' }}>
+          <select style={{ color: 'var(--text-main)', padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border-medium)', fontSize: '12px', backgroundColor: 'var(--card-bg)' }}>
              <option>Report Format (All)</option><option>CSV</option><option>Excel</option><option>PDF</option>
           </select>
 
-          <select style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border-medium)', fontSize: '12px', backgroundColor: 'var(--card-bg)' }}>
+          <select style={{ color: 'var(--text-main)', padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border-medium)', fontSize: '12px', backgroundColor: 'var(--card-bg)' }}>
              <option>Status (All)</option><option>Generated</option><option>Generating</option><option>Failed</option>
           </select>
 
