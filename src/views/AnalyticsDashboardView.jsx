@@ -24,7 +24,7 @@ const AnalyticsDashboardView = ({ userRole }) => {
   ];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', paddingBottom: '24px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', paddingBottom: '24px', flex: 1, minHeight: 0, overflowY: 'auto' }}>
       
       {/* Global Header & Controls */}
       <div style={{
