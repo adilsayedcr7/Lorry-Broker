@@ -125,18 +125,207 @@ VALUES
   ('TXN-900012', 'TRP-500008', '44444444-4444-4444-4444-444444444444', NULL, 'Failed / Reversed', 5000, 0, 'Failed', 'NEFT', 'ERR-NEFT-007', 'Admin - System', NULL, 'Reversed due to blacklist flag on trip', 'E099', '{"error":"blacklist_trip"}', NOW() - INTERVAL '28 days');
 
 -- ============================================================
--- 8. INVOICES
+-- 8. INVOICES (comprehensive — all types, GST, reconciliation)
 -- ============================================================
-INSERT INTO invoices (id, trip_id, transporter_id, company_id, amount, platform_fee, status, created_at)
+INSERT INTO invoices (
+  id, type, trip_id, transporter_id, company_id, driver_id,
+  taxable_amount, cgst_rate, cgst_amount, sgst_rate, sgst_amount, igst_rate, igst_amount,
+  total_tax_amount, discount_amount, amount, platform_fee,
+  invoice_date, due_date, invoice_period_start, invoice_period_end,
+  status, service_description, sac_code, hsn_code, place_of_supply,
+  payment_date, payment_method, payment_gateway_ref, linked_transaction_id,
+  commission_rate, trip_gross_amount, net_amount_released,
+  insurance_policy_number, insurance_provider_name, coverage_type, coverage_amount,
+  cargo_category, cargo_declared_value, premium_rate,
+  policy_start_date, policy_end_date, pickup_location, delivery_location,
+  claim_raised, claim_id, claim_status,
+  reconciliation_status, mismatch_reason,
+  created_at
+)
 VALUES
-  ('INV-1001', 'TRP-500004', '11111111-1111-1111-1111-111111111111', '10000000-1000-1000-1000-100000000001', 80000, 4000, 'Paid', NOW() - INTERVAL '12 days'),
-  ('INV-1002', 'TRP-500003', '11111111-1111-1111-1111-111111111111', '40000000-4000-4000-4000-400000000004', 114000, 5700, 'Pending', NOW() - INTERVAL '5 days'),
-  ('INV-1003', 'TRP-500001', '11111111-1111-1111-1111-111111111111', '20000000-2000-2000-2000-200000000002', 138000, 6900, 'Overdue', NOW() - INTERVAL '20 days'),
-  ('INV-1004', 'TRP-500010', '11111111-1111-1111-1111-111111111111', '10000000-1000-1000-1000-100000000001', 52000, 2600, 'Paid', NOW() - INTERVAL '22 days'),
-  ('INV-1005', 'TRP-500007', NULL, '70000000-7000-7000-7000-700000000007', 45000, 2250, 'Pending', NOW() - INTERVAL '1 day'),
-  ('INV-1006', 'TRP-500008', '44444444-4444-4444-4444-444444444444', '30000000-3000-3000-3000-300000000003', 27000, 1350, 'Overdue', NOW() - INTERVAL '28 days'),
-  ('INV-1007', 'TRP-500012', '88888888-8888-8888-8888-888888888888', '20000000-2000-2000-2000-200000000002', 140000, 7000, 'Paid', NOW() - INTERVAL '37 days'),
-  ('INV-1008', 'TRP-500006', '88888888-8888-8888-8888-888888888888', '20000000-2000-2000-2000-200000000002', 265000, 13250, 'Pending', NOW() - INTERVAL '6 hours');
+  -- 1. Trip Service — Paid, Matched
+  ('INV-1001', 'Trip Service', 'TRP-500004', '11111111-1111-1111-1111-111111111111', '10000000-1000-1000-1000-100000000001', NULL,
+   67797, 9, 6102, 9, 6102, 0, 0, 12203, 0, 80000, 4000,
+   NOW() - INTERVAL '12 days', NOW() - INTERVAL '2 days', NOW() - INTERVAL '15 days', NOW() - INTERVAL '12 days',
+   'Paid', 'Full Truck Load — Kochi to Thiruvananthapuram', '996511', NULL, 'Kerala',
+   NOW() - INTERVAL '10 days', 'NEFT', 'HDFC-PAY-44821', 'TXN-900003',
+   5, 80000, 76000,
+   NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL,
+   FALSE, NULL, NULL,
+   'Matched', NULL,
+   NOW() - INTERVAL '12 days'),
+
+  -- 2. Trip Service — Pending, Pending reconciliation
+  ('INV-1002', 'Trip Service', 'TRP-500003', '11111111-1111-1111-1111-111111111111', '40000000-4000-4000-4000-400000000004', NULL,
+   96610, 9, 8695, 9, 8695, 0, 0, 17390, 0, 114000, 5700,
+   NOW() - INTERVAL '5 days', NOW() + INTERVAL '10 days', NOW() - INTERVAL '10 days', NOW() - INTERVAL '5 days',
+   'Pending', 'Refrigerated Cargo — Thrissur to Kozhikode (Pharma)', '996511', NULL, 'Kerala',
+   NULL, NULL, NULL, 'TXN-900004',
+   5, 114000, 108300,
+   NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL,
+   FALSE, NULL, NULL,
+   'Pending', NULL,
+   NOW() - INTERVAL '5 days'),
+
+  -- 3. Trip Service — Overdue, Mismatch
+  ('INV-1003', 'Trip Service', 'TRP-500001', '11111111-1111-1111-1111-111111111111', '20000000-2000-2000-2000-200000000002', NULL,
+   116949, 0, 0, 0, 0, 18, 21051, 21051, 0, 138000, 6900,
+   NOW() - INTERVAL '20 days', NOW() - INTERVAL '5 days', NOW() - INTERVAL '22 days', NOW() - INTERVAL '20 days',
+   'Overdue', 'Container 40ft — Kozhikode to Kochi (Auto Parts)', '996511', NULL, 'Kerala',
+   NULL, NULL, NULL, 'TXN-900001',
+   5, 138000, 131100,
+   NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL,
+   FALSE, NULL, NULL,
+   'Mismatch', 'IGST rate applied instead of CGST+SGST for intra-state supply',
+   NOW() - INTERVAL '20 days'),
+
+  -- 4. Trip Service — Paid, Matched
+  ('INV-1004', 'Trip Service', 'TRP-500010', '11111111-1111-1111-1111-111111111111', '10000000-1000-1000-1000-100000000001', NULL,
+   44068, 9, 3966, 9, 3966, 0, 0, 7932, 0, 52000, 2600,
+   NOW() - INTERVAL '22 days', NOW() - INTERVAL '12 days', NOW() - INTERVAL '25 days', NOW() - INTERVAL '22 days',
+   'Paid', 'Container 20ft — Thiruvananthapuram to Kannur (FMCG)', '996511', NULL, 'Kerala',
+   NOW() - INTERVAL '20 days', 'UPI', 'UPI-REL-9981', NULL,
+   5, 52000, 49400,
+   NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL,
+   FALSE, NULL, NULL,
+   'Matched', NULL,
+   NOW() - INTERVAL '22 days'),
+
+  -- 5. Trip Service — Pending, Missing
+  ('INV-1005', 'Trip Service', 'TRP-500007', NULL, '70000000-7000-7000-7000-700000000007', NULL,
+   38136, 9, 3432, 9, 3432, 0, 0, 6864, 0, 45000, 2250,
+   NOW() - INTERVAL '1 day', NOW() + INTERVAL '14 days', NOW() - INTERVAL '3 days', NOW() - INTERVAL '1 day',
+   'Pending', 'Refrigerated Truck — Kollam to Kochi (Frozen Food)', '996511', NULL, 'Kerala',
+   NULL, NULL, NULL, NULL,
+   5, 45000, 42750,
+   NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL,
+   FALSE, NULL, NULL,
+   'Missing', NULL,
+   NOW() - INTERVAL '1 day'),
+
+  -- 6. Trip Service — Overdue, Mismatch
+  ('INV-1006', 'Trip Service', 'TRP-500008', '44444444-4444-4444-4444-444444444444', '30000000-3000-3000-3000-300000000003', NULL,
+   22881, 9, 2059, 9, 2059, 0, 0, 4119, 0, 27000, 1350,
+   NOW() - INTERVAL '28 days', NOW() - INTERVAL '14 days', NOW() - INTERVAL '30 days', NOW() - INTERVAL '28 days',
+   'Overdue', '14-Wheeler — Alappuzha to Kottayam (Household)', '996511', NULL, 'Kerala',
+   NULL, NULL, NULL, 'TXN-900012',
+   5, 27000, 25650,
+   NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL,
+   FALSE, NULL, NULL,
+   'Mismatch', 'Platform fee deducted twice — ₹1,350 excess charged',
+   NOW() - INTERVAL '28 days'),
+
+  -- 7. Trip Service — Paid, Matched
+  ('INV-1007', 'Trip Service', 'TRP-500012', '88888888-8888-8888-8888-888888888888', '20000000-2000-2000-2000-200000000002', NULL,
+   118644, 9, 10678, 9, 10678, 0, 0, 21356, 0, 140000, 7000,
+   NOW() - INTERVAL '37 days', NOW() - INTERVAL '22 days', NOW() - INTERVAL '40 days', NOW() - INTERVAL '37 days',
+   'Paid', 'Container 40ft — Kozhikode to Kochi (Auto Parts — VRL)', '996511', NULL, 'Kerala',
+   NOW() - INTERVAL '35 days', 'NEFT', 'SBI-PAY-77201', NULL,
+   5, 140000, 133000,
+   NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL,
+   FALSE, NULL, NULL,
+   'Matched', NULL,
+   NOW() - INTERVAL '37 days'),
+
+  -- 8. Trip Service — Pending, Pending reconciliation
+  ('INV-1008', 'Trip Service', 'TRP-500006', '88888888-8888-8888-8888-888888888888', '20000000-2000-2000-2000-200000000002', NULL,
+   224576, 9, 20212, 9, 20212, 0, 0, 40424, 0, 265000, 13250,
+   NOW() - INTERVAL '6 hours', NOW() + INTERVAL '14 days', NOW() - INTERVAL '6 hours', NULL,
+   'Pending', 'Low-Bed Trailer — Kannur to Kozhikode (Industrial Machinery)', '996511', NULL, 'Kerala',
+   NULL, NULL, NULL, 'TXN-900006',
+   5, 265000, 251750,
+   NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL,
+   FALSE, NULL, NULL,
+   'Pending', NULL,
+   NOW() - INTERVAL '6 hours'),
+
+  -- 9. Platform Fee — Paid, Matched
+  ('INV-PF-001', 'Platform Fee', 'TRP-500004', '11111111-1111-1111-1111-111111111111', '10000000-1000-1000-1000-100000000001', NULL,
+   3390, 9, 305, 9, 305, 0, 0, 610, 0, 4000, 4000,
+   NOW() - INTERVAL '12 days', NOW() - INTERVAL '2 days', NOW() - INTERVAL '15 days', NOW() - INTERVAL '12 days',
+   'Paid', 'Platform commission on Trip TRP-500004', '998599', NULL, 'Kerala',
+   NOW() - INTERVAL '10 days', 'Wallet Deduction', 'W-DED-PF-001', 'TXN-900007',
+   5, 80000, 76000,
+   NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL,
+   FALSE, NULL, NULL,
+   'Matched', NULL,
+   NOW() - INTERVAL '12 days'),
+
+  -- 10. Platform Fee — Disputed
+  ('INV-PF-002', 'Platform Fee', 'TRP-500008', '44444444-4444-4444-4444-444444444444', '30000000-3000-3000-3000-300000000003', NULL,
+   1144, 9, 103, 9, 103, 0, 0, 206, 0, 1350, 1350,
+   NOW() - INTERVAL '28 days', NOW() - INTERVAL '14 days', NULL, NULL,
+   'Disputed', 'Platform commission on Trip TRP-500008 — disputed by transporter', '998599', NULL, 'Kerala',
+   NULL, NULL, NULL, NULL,
+   5, 27000, 25650,
+   NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL,
+   FALSE, NULL, NULL,
+   'Mismatch', 'Transporter disputes commission rate — claims 3% agreed, 5% charged',
+   NOW() - INTERVAL '28 days'),
+
+  -- 11. Insurance — Paid, Matched
+  ('INV-INS-001', 'Insurance', 'TRP-500006', '88888888-8888-8888-8888-888888888888', '20000000-2000-2000-2000-200000000002', NULL,
+   4492, 18, 0, 0, 0, 18, 808, 808, 0, 5300, 0,
+   NOW() - INTERVAL '7 hours', NOW() + INTERVAL '30 days', NULL, NULL,
+   'Paid', 'Cargo transit insurance — Industrial Machinery (Kannur–Kozhikode)', '997139', NULL, 'Kerala',
+   NOW() - INTERVAL '7 hours', 'Internal Ledger', 'INS-POL-0112', 'TXN-900011',
+   0, 0, 0,
+   'INS-2026-KL-0112', 'Bajaj Allianz General Insurance', 'All Risk', 500000,
+   'Industrial Machinery', 2800000, 0.19,
+   NOW() - INTERVAL '7 hours', NOW() + INTERVAL '15 days', 'Kannur Port', 'Kozhikode Industrial Estate',
+   FALSE, NULL, NULL,
+   'Matched', NULL,
+   NOW() - INTERVAL '7 hours'),
+
+  -- 12. Insurance — Pending, with claim
+  ('INV-INS-002', 'Insurance', 'TRP-500004', '11111111-1111-1111-1111-111111111111', '10000000-1000-1000-1000-100000000001', NULL,
+   1695, 18, 0, 0, 0, 18, 305, 305, 0, 2000, 0,
+   NOW() - INTERVAL '15 days', NOW() + INTERVAL '30 days', NULL, NULL,
+   'Pending', 'Cargo transit insurance — Consumer Electronics (Kochi–TVM)', '997139', NULL, 'Kerala',
+   NULL, NULL, NULL, NULL,
+   0, 0, 0,
+   'INS-2026-KL-0098', 'ICICI Lombard', 'Named Perils', 200000,
+   'Consumer Electronics', 850000, 0.24,
+   NOW() - INTERVAL '15 days', NOW() + INTERVAL '15 days', 'Kochi Warehouse', 'Thiruvananthapuram Depot',
+   TRUE, 'CLM-2026-0044', 'Under Assessment',
+   'Pending', NULL,
+   NOW() - INTERVAL '15 days'),
+
+  -- 13. Credit Note — Paid, Matched
+  ('INV-CN-001', 'Credit Note', NULL, NULL, '10000000-1000-1000-1000-100000000001', NULL,
+   407, 9, 37, 9, 37, 0, 0, 73, 0, 480, 0,
+   NOW() - INTERVAL '11 days', NULL, NULL, NULL,
+   'Paid', 'Credit note for service fee refund — overcharge on TRP-500004 multi-stop', '998599', NULL, 'Kerala',
+   NOW() - INTERVAL '11 days', 'To Wallet', 'CN-GATEWAY-441', NULL,
+   0, 0, 0,
+   NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL,
+   FALSE, NULL, NULL,
+   'Matched', NULL,
+   NOW() - INTERVAL '11 days'),
+
+  -- 14. Proforma — Draft
+  ('INV-PRO-001', 'Proforma', 'TRP-500009', '33333333-3333-3333-3333-333333333333', '10000000-1000-1000-1000-100000000001', NULL,
+   30508, 9, 2746, 9, 2746, 0, 0, 5492, 0, 36000, 1800,
+   NOW() - INTERVAL '2 days', NOW() + INTERVAL '28 days', NOW() - INTERVAL '2 days', NULL,
+   'Draft', 'Proforma for in-transit load — Malappuram to Thrissur (Agri Produce)', '996511', NULL, 'Kerala',
+   NULL, NULL, NULL, NULL,
+   5, 36000, 34200,
+   NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL,
+   FALSE, NULL, NULL,
+   'Pending', NULL,
+   NOW() - INTERVAL '2 days'),
+
+  -- 15. Trip Service — Cancelled
+  ('INV-CAN-001', 'Trip Service', 'TRP-500005', '22222222-2222-2222-2222-222222222222', '10000000-1000-1000-1000-100000000001', NULL,
+   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+   NOW() - INTERVAL '7 days', NULL, NULL, NULL,
+   'Cancelled', 'Invoice cancelled — trip TRP-500005 was cancelled before pickup', '996511', NULL, 'Kerala',
+   NULL, NULL, NULL, NULL,
+   0, 0, 0,
+   NULL, NULL, NULL, 0, NULL, 0, 0, NULL, NULL, NULL, NULL,
+   FALSE, NULL, NULL,
+   'Missing', NULL,
+   NOW() - INTERVAL '7 days');
 
 -- ============================================================
 -- 9. DISPUTES
@@ -290,7 +479,83 @@ VALUES
   ('SOS-773', 'SOS', 'TRP-500011', 'Resolved', 'Medium', 'Driver', NULL, NULL, NULL, NULL, NULL, 0, NULL, FALSE, NULL, NULL, FALSE, 0, NULL, NULL, NULL, NULL, NULL, 0, 'Ram Babu Yadav', '+91 66554 33221', 'KL-08-XP-0011', 'Rest Stop, Kottayam–Kochi Hwy', 'Engine overheating near Kottayam', 25, 'Admin - Rajesh', 'Mechanic arranged. Vehicle swap initiated.', 'Admin - Rajesh', NOW() - INTERVAL '7 days', FALSE, NULL, TRUE, NOW() - INTERVAL '8 days');
 
 -- ============================================================
--- 19. PL/pgSQL AUTO-FILLER FOR RELATIONAL INTEGRITY
+-- 19. KYC DOCUMENTS (all entity types, statuses, doc types)
+-- ============================================================
+INSERT INTO kyc_documents (entity_id, entity_type, doc_type, id_number, expiry_date, status, file_url, verified_at, verified_by, created_at)
+VALUES
+  -- Companies
+  ('10000000-1000-1000-1000-100000000001', 'company', 'GST Certificate', '32AABCU9603R1ZM', NULL, 'Approved', '/docs/reliance_gst.pdf', NOW() - INTERVAL '380 days', 'Priya Patel', NOW() - INTERVAL '400 days'),
+  ('10000000-1000-1000-1000-100000000001', 'company', 'PAN Card', 'AABCU9603R', NULL, 'Approved', '/docs/reliance_pan.pdf', NOW() - INTERVAL '380 days', 'Priya Patel', NOW() - INTERVAL '400 days'),
+  ('10000000-1000-1000-1000-100000000001', 'company', 'Trade License', 'TL-KL-2024-11847', '2027-03-31', 'Approved', '/docs/reliance_trade.pdf', NOW() - INTERVAL '380 days', 'Priya Patel', NOW() - INTERVAL '400 days'),
+  ('20000000-2000-2000-2000-200000000002', 'company', 'GST Certificate', '32AADCT1234R1ZN', NULL, 'Pending', '/docs/tata_gst.pdf', NULL, NULL, NOW() - INTERVAL '30 days'),
+  ('20000000-2000-2000-2000-200000000002', 'company', 'PAN Card', 'AADCT1234R', NULL, 'Pending', '/docs/tata_pan.pdf', NULL, NULL, NOW() - INTERVAL '30 days'),
+  ('40000000-4000-4000-4000-400000000004', 'company', 'GST Certificate', '32AAHCM9876R1ZP', NULL, 'Approved', '/docs/medcore_gst.pdf', NOW() - INTERVAL '180 days', 'Sarah Khan', NOW() - INTERVAL '200 days'),
+  ('60000000-6000-6000-6000-600000000006', 'company', 'GST Certificate', '32AAKCS5432R1ZQ', NULL, 'Rejected', '/docs/shellcon_gst.pdf', NOW() - INTERVAL '240 days', 'Priya Patel', NOW() - INTERVAL '250 days'),
+
+  -- Transporters
+  ('11111111-1111-1111-1111-111111111111', 'transporter', 'GST Certificate', '32AAFCR1234R1ZR', NULL, 'Approved', '/docs/roadking_gst.pdf', NOW() - INTERVAL '190 days', 'Sarah Khan', NOW() - INTERVAL '200 days'),
+  ('11111111-1111-1111-1111-111111111111', 'transporter', 'Fleet Insurance', 'FI-KL-2026-RK-045', '2027-06-30', 'Approved', '/docs/roadking_fleet_ins.pdf', NOW() - INTERVAL '190 days', 'Sarah Khan', NOW() - INTERVAL '200 days'),
+  ('22222222-2222-2222-2222-222222222222', 'transporter', 'GST Certificate', '32AAGCS5678R1ZS', NULL, 'Pending', '/docs/sunrise_gst.pdf', NULL, NULL, NOW() - INTERVAL '10 days'),
+  ('33333333-3333-3333-3333-333333333333', 'transporter', 'Bank Verification Letter', 'BVL-KL-2026-KFL', NULL, 'Pending', '/docs/kfreight_bank.pdf', NULL, NULL, NOW() - INTERVAL '85 days'),
+  ('55555555-5555-5555-5555-555555555555', 'transporter', 'Fleet Insurance', 'FI-KL-2023-WG-018', '2024-01-15', 'Rejected', '/docs/westernghats_fleet_ins.pdf', NOW() - INTERVAL '140 days', 'Priya Patel', NOW() - INTERVAL '150 days'),
+  ('66666666-6666-6666-6666-666666666666', 'transporter', 'PAN Card', 'AAHCP6666R', NULL, 'Rejected', '/docs/phantom_pan_blurry.pdf', NOW() - INTERVAL '290 days', 'Priya Patel', NOW() - INTERVAL '300 days'),
+
+  -- Drivers
+  ('d1000000-0000-0000-0000-000000000001', 'driver', 'Driving License', 'KL-07-DL-2021-55123', '2028-05-15', 'Approved', '/docs/amit_dl.pdf', NOW() - INTERVAL '290 days', 'Priya Patel', NOW() - INTERVAL '300 days'),
+  ('d1000000-0000-0000-0000-000000000001', 'driver', 'Aadhar Card', 'XXXX-XXXX-1234', NULL, 'Approved', '/docs/amit_aadhar.pdf', NOW() - INTERVAL '290 days', 'Priya Patel', NOW() - INTERVAL '300 days'),
+  ('d3000000-0000-0000-0000-000000000003', 'driver', 'Driving License', 'KL-04-DL-2019-78200', '2025-11-30', 'Approved', '/docs/rajesh_dl.pdf', NOW() - INTERVAL '195 days', 'Priya Patel', NOW() - INTERVAL '200 days'),
+  ('d4000000-0000-0000-0000-000000000004', 'driver', 'Aadhar Card', 'XXXX-XXXX-5678', NULL, 'Rejected', '/docs/irfan_aadhar_unclear.pdf', NOW() - INTERVAL '140 days', 'Priya Patel', NOW() - INTERVAL '150 days'),
+  ('d7000000-0000-0000-0000-000000000007', 'driver', 'Driving License', 'KL-08-DL-2018-99100', '2025-06-01', 'Rejected', '/docs/rambabu_dl_expired.pdf', NOW() - INTERVAL '390 days', 'Sarah Khan', NOW() - INTERVAL '400 days'),
+  ('d8000000-0000-0000-0000-000000000008', 'driver', 'Driving License', 'KL-16-DL-2024-12340', '2030-02-28', 'Pending', '/docs/sanjay_dl.pdf', NULL, NULL, NOW() - INTERVAL '2 days'),
+  ('d8000000-0000-0000-0000-000000000008', 'driver', 'Aadhar Card', 'XXXX-XXXX-9012', NULL, 'Pending', '/docs/sanjay_aadhar.pdf', NULL, NULL, NOW() - INTERVAL '2 days');
+
+-- ============================================================
+-- 20. ADDITIONAL TICKETS (fill missing types & scenarios)
+-- ============================================================
+INSERT INTO tickets (id, entity_id, entity_type, type, subject, status, priority, trip_id, amount, assigned_group, assigned_to, created_at, updated_at)
+VALUES
+  -- KYC Issue (missing type)
+  ('KYC00000001', '55555555-5555-5555-5555-555555555555', 'transporter', 'KYC Issue', 'KYC documents expired — fleet insurance lapsed since Jan 2024', 'Open', 'High', NULL, NULL, 'Compliance', 'Priya Patel', NOW() - INTERVAL '2 days', NOW() - INTERVAL '1 day'),
+  ('KYC00000002', 'd7000000-0000-0000-0000-000000000007', 'driver', 'KYC Issue', 'Driving license expired — needs renewal before trip assignment', 'Pending', 'Critical', NULL, NULL, 'Compliance', 'Priya Patel', NOW() - INTERVAL '1 day', NOW()),
+
+  -- Driver entity tickets (broader coverage)
+  ('DRV-TCK-001', 'd1000000-0000-0000-0000-000000000001', 'driver', 'Technical', 'Unable to update bank details in driver app', 'Open', 'Medium', NULL, NULL, 'Support', 'Unassigned', NOW() - INTERVAL '1 day', NOW() - INTERVAL '1 day'),
+  ('DRV-TCK-002', 'd5000000-0000-0000-0000-000000000005', 'driver', 'Billing', 'Trip payout TRP-500007 shows incorrect amount', 'Open', 'Medium', 'TRP-500007', 13500, 'Finance', 'Ravi Menon', NOW() - INTERVAL '2 days', NOW() - INTERVAL '2 days'),
+  ('DRV-TCK-003', 'd3000000-0000-0000-0000-000000000003', 'driver', 'General Support', 'Request for trip reassignment after vehicle breakdown', 'Closed', 'Low', 'TRP-500003', NULL, 'Operations', 'Ops Team Lead', NOW() - INTERVAL '5 days', NOW() - INTERVAL '4 days'),
+
+  -- Additional company tickets for variety
+  ('TCK-CON-005', '40000000-4000-4000-4000-400000000004', 'company', 'Support', 'Account suspended — requesting reinstatement review', 'Pending', 'Critical', NULL, NULL, 'Compliance', 'Sarah Khan', NOW() - INTERVAL '4 days', NOW() - INTERVAL '3 days'),
+  ('TCK-CON-006', '70000000-7000-7000-7000-700000000007', 'company', 'Technical', 'GPS tracking not updating for trip TRP-500007', 'Resolved', 'Medium', 'TRP-500007', NULL, 'Engineering', 'Alok Kumar', NOW() - INTERVAL '3 days', NOW() - INTERVAL '2 days'),
+
+  -- Additional transporter tickets
+  ('TCK-TON-005', '88888888-8888-8888-8888-888888888888', 'transporter', 'Fund Release', 'Pending settlement for TRP-500006 — SOS resolved, request payout', 'Open', 'Critical', 'TRP-500006', 265000, 'Finance', 'Ravi Menon', NOW() - INTERVAL '5 hours', NOW() - INTERVAL '4 hours'),
+  ('TCK-TON-006', '33333333-3333-3333-3333-333333333333', 'transporter', 'Refund Request', 'Refund for dry run charge on cancelled load LOD-800006', 'Pending', 'Medium', NULL, 2500, 'Finance', 'Arjun Nair', NOW() - INTERVAL '3 days', NOW() - INTERVAL '2 days');
+
+-- ============================================================
+-- 21. ADDITIONAL REVIEWS (broader rating spectrum)
+-- ============================================================
+INSERT INTO reviews (trip_id, reviewer_id, reviewee_id, rating, comment, status, created_at)
+VALUES
+  ('TRP-500012', '20000000-2000-2000-2000-200000000002', 'd1000000-0000-0000-0000-000000000001', 5, 'Driver Amit delivered industrial machinery to Kochi with extreme care. Zero damage. Outstanding performance.', 'Active', NOW() - INTERVAL '38 days'),
+  ('TRP-500009', '10000000-1000-1000-1000-100000000001', 'd6000000-0000-0000-0000-000000000006', 4, 'Prakash Nair handled the Malappuram to Thrissur run efficiently. Minor delay at Ponnani toll but communicated well.', 'Active', NOW() - INTERVAL '2 days'),
+  ('TRP-500007', '70000000-7000-7000-7000-700000000007', 'd5000000-0000-0000-0000-000000000005', 5, 'Sunil delivered frozen goods from Kollam perfectly. Temperature maintained throughout. Excellent driver.', 'Active', NOW() - INTERVAL '1 day'),
+  ('TRP-500006', '20000000-2000-2000-2000-200000000002', 'd8000000-0000-0000-0000-000000000008', 2, 'SOS triggered during trip — driver panicked and was unresponsive to admin calls for 30 minutes.', 'Flagged', NOW() - INTERVAL '5 hours'),
+  ('TRP-500003', '40000000-4000-4000-4000-400000000004', '33333333-3333-3333-3333-333333333333', 1, 'Kerala Freight Lines vehicle broke down after 50km. No replacement offered for 24 hours. Pharmaceuticals were temperature-sensitive.', 'Active', NOW() - INTERVAL '4 days');
+
+-- ============================================================
+-- 22. ADDITIONAL REWARDS (diverse event scenarios)
+-- ============================================================
+INSERT INTO rewards (entity_id, entity_type, event, points, type, created_at)
+VALUES
+  ('d5000000-0000-0000-0000-000000000005', 'driver', 'Perfect Delivery Score (5 consecutive 5-star)', 300, 'Credit', NOW() - INTERVAL '10 days'),
+  ('70000000-7000-7000-7000-700000000007', 'company', 'Cold Chain Excellence Award Q1 2026', 500, 'Credit', NOW() - INTERVAL '15 days'),
+  ('22222222-2222-2222-2222-222222222222', 'transporter', 'Late Cancellation Penalty', 150, 'Debit', NOW() - INTERVAL '7 days'),
+  ('d3000000-0000-0000-0000-000000000003', 'driver', 'Safety Violation — DL Expired', 200, 'Debit', NOW() - INTERVAL '3 days'),
+  ('88888888-8888-8888-8888-888888888888', 'transporter', 'Enterprise Partner Tier Upgrade', 1000, 'Credit', NOW() - INTERVAL '20 days'),
+  ('10000000-1000-1000-1000-100000000001', 'company', 'Early Payment Bonus — 3 invoices settled before due', 150, 'Credit', NOW() - INTERVAL '5 days');
+
+-- ============================================================
+-- 23. PL/pgSQL AUTO-FILLER FOR RELATIONAL INTEGRITY
 -- Dynamically generates missing trips, loads, vehicles and reviews to strictly
 -- align physical database rows with the hardcoded aggregate numbers (e.g. 320 total_trips)
 -- ============================================================
