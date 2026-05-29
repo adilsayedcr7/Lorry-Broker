@@ -183,7 +183,7 @@ const AccountUsersTab = ({d,roles}) => {
       setLoading(true);
       try {
         const data = await personnelService.getPersonnelByEntity('company', d.id);
-        setUsers(data);
+        setUsers(data && data.length > 0 ? data : companyUsers);
       } catch (err) {
         console.error('Error fetching company personnel:', err);
       } finally {
@@ -454,7 +454,7 @@ const FinanceTab = ({ d, roles }) => {
       setLoading(true);
       try {
         const data = await transactionService.getInvoicesByEntity('company', d.id);
-        setInvoices(data);
+        setInvoices(data && data.length > 0 ? data : mockInvoices);
       } catch (err) {
         console.error('Error fetching company invoices:', err);
       } finally {
@@ -578,6 +578,22 @@ const InvoicesTab = ({ d, roles }) => {
   const filtered = mockInvoices.filter(inv => !search || inv.id.toLowerCase().includes(search.toLowerCase()) || inv.tripId.toLowerCase().includes(search.toLowerCase()));
   const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const paginated = filtered.slice((page-1)*PER_PAGE, page*PER_PAGE);
+
+  const handleViewDoc = (inv) => {
+    window.open('https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', '_blank');
+  };
+  const handleDownloadDoc = (inv) => {
+    const link = document.createElement('a');
+    link.href = 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf';
+    link.download = `${inv.id}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+  const handleRegenerate = (inv) => {
+    alert(`Invoice ${inv.id} regenerated successfully.`);
+  };
+
   return (
     <>
       <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'14px 28px', borderBottom:'1px solid var(--border-light)', flexWrap:'wrap', gap:'12px' }}>
@@ -593,7 +609,7 @@ const InvoicesTab = ({ d, roles }) => {
             <tr key={inv.id} style={{ transition:'background 0.1s' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>
               <Td style={{fontWeight:'600'}}>{inv.id}</Td><Td>{inv.date}</Td><Td><TripLink id={inv.tripId}/></Td><Td>{inv.amount}</Td><Td>{inv.gst}</Td>
               <Td style={{fontWeight:'700'}}>₹{(amt+gst).toLocaleString('en-IN')}</Td><Td><Badge status={inv.status}/></Td>
-              <Td><div style={{display:'flex',gap:'6px'}}><SmallBtn icon={<Download size={12}/>} label="PDF" primary/>{roles.isAdminOrAbove && <SmallBtn icon={<FileText size={12}/>} label="Regenerate"/>}</div></Td>
+              <Td><div style={{display:'flex',gap:'6px'}}><SmallBtn icon={<Eye size={12}/>} label="View" primary onClick={() => handleViewDoc(inv)}/><SmallBtn icon={<Download size={12}/>} label="PDF" onClick={() => handleDownloadDoc(inv)}/>{roles.isAdminOrAbove && <SmallBtn icon={<FileText size={12}/>} label="Regenerate" onClick={() => handleRegenerate(inv)}/>}</div></Td>
             </tr>);
           })}</tbody>
         </table>
@@ -671,7 +687,7 @@ const ReviewsTab = ({ d, roles }) => {
       setLoading(true);
       try {
         const data = await reviewService.getReviewsByEntity(d.id);
-        setReviews(data);
+        setReviews(data && data.length > 0 ? data : mockReviews);
       } catch (err) {
         console.error('Error fetching company reviews:', err);
       } finally {
@@ -726,7 +742,10 @@ const ReviewsTab = ({ d, roles }) => {
                 <Td><div style={{display:'flex',gap:'1px'}}>{[1,2,3,4,5].map(s=><Star key={s} size={13} color="#F59E0B" fill={s<=r.rating?'#F59E0B':'none'}/>)}</div></Td>
                 <Td style={{maxWidth:'220px',overflow:'hidden',textOverflow:'ellipsis',color:'var(--text-muted)'}}>{r.comment}</Td>
                 <Td>{r.date}</Td><Td><Badge status={r.status}/></Td>
-                {roles.isManagerOrAbove && <Td><div style={{display:'flex',gap:'6px'}}><SmallBtn icon={r.status==='Hidden'?<Eye size={12}/>:<EyeOff size={12}/>} label={r.status==='Hidden'?'Show':'Hide'}/></div></Td>}
+                {roles.isManagerOrAbove && <Td><div style={{display:'flex',gap:'6px'}}><SmallBtn icon={r.status==='Hidden'?<Eye size={12}/>:<EyeOff size={12}/>} label={r.status==='Hidden'?'Show':'Hide'} onClick={() => {
+                  const updatedReviews = reviews.map(rev => rev === r ? { ...rev, status: rev.status === 'Hidden' ? 'Active' : 'Hidden' } : rev);
+                  setReviews(updatedReviews);
+                }}/></div></Td>}
               </tr>
             ))}
           </tbody>
@@ -741,6 +760,9 @@ const ReviewsTab = ({ d, roles }) => {
 const NotesTab = ({ d, roles }) => {
   const [notes, setNotes] = useState(initNotes);
   const [newNote, setNewNote] = useState('');
+  const [editingNoteId, setEditingNoteId] = useState(null);
+  const [editNoteText, setEditNoteText] = useState('');
+
   if (!roles.isManagerOrAbove) return <div style={{ padding:'60px', textAlign:'center' }}><AlertTriangle size={24} color="var(--text-lighter)" style={{marginBottom:'12px'}}/><div style={{ fontSize:'14px', color:'var(--text-lighter)' }}>You do not have permission to view admin notes.</div></div>;
   return (
     <div style={{ padding:'24px 28px', display:'flex', flexDirection:'column', gap:'16px' }}>
@@ -765,10 +787,36 @@ const NotesTab = ({ d, roles }) => {
                 </div>
               </div>
               {(roles.isSuperAdmin || note.addedBy === (roles.userRole==='superadmin'?'Super Admin':'Admin')) && (
-                <div style={{ display:'flex', gap:'6px' }}><SmallBtn icon={<Edit3 size={12}/>} label="Edit"/><SmallBtn icon={<Trash2 size={12}/>} label="Delete" danger/></div>
+                <div style={{ display:'flex', gap:'6px' }}>
+                  {editingNoteId === note.id ? (
+                    <>
+                      <SmallBtn label="Save" primary onClick={() => {
+                        setNotes(notes.map(n => n.id === note.id ? { ...n, text: editNoteText } : n));
+                        setEditingNoteId(null);
+                      }}/>
+                      <SmallBtn label="Cancel" onClick={() => setEditingNoteId(null)}/>
+                    </>
+                  ) : (
+                    <>
+                      <SmallBtn icon={<Edit3 size={12}/>} label="Edit" onClick={() => { setEditingNoteId(note.id); setEditNoteText(note.text); }}/>
+                      <SmallBtn icon={<Trash2 size={12}/>} label="Delete" danger onClick={() => setNotes(notes.filter(n => n.id !== note.id))}/>
+                    </>
+                  )}
+                </div>
               )}
             </div>
-            <p style={{ fontSize:'13px', color:'var(--text-muted)', margin:0, lineHeight:'1.6', paddingLeft:'38px' }}>{note.text}</p>
+            {editingNoteId === note.id ? (
+              <div style={{ paddingLeft:'38px' }}>
+                <textarea 
+                  value={editNoteText} 
+                  onChange={e => setEditNoteText(e.target.value)} 
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--primary-blue)', fontSize: '13px', color: 'var(--text-main)', backgroundColor: 'var(--bg-color)', minHeight: '60px', outline: 'none', resize: 'vertical' }}
+                  autoFocus
+                />
+              </div>
+            ) : (
+              <p style={{ fontSize:'13px', color:'var(--text-muted)', margin:0, lineHeight:'1.6', paddingLeft:'38px' }}>{note.text}</p>
+            )}
           </div>
         ))}
       </div>
@@ -788,7 +836,7 @@ const TicketsTab = ({ d, roles }) => {
       setLoading(true);
       try {
         const data = await supportService.getTicketsByEntity('company', d.id);
-        setTickets(data);
+        setTickets(data && data.length > 0 ? data : mockTickets);
       } catch (err) {
         console.error('Error fetching company tickets:', err);
       } finally {
@@ -818,7 +866,7 @@ const TicketsTab = ({ d, roles }) => {
               <tr><td colSpan="8" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>No live tickets found for this company.</td></tr>
             ) : paginated.map(t => (
               <tr key={t.id} style={{ transition:'background 0.1s' }} onMouseOver={e=>e.currentTarget.style.backgroundColor='var(--bg-color)'} onMouseOut={e=>e.currentTarget.style.backgroundColor='transparent'}>
-                <Td style={{fontWeight:'600',color:'var(--primary-blue)'}}>{t.id}</Td><Td>{t.type}</Td><Td style={{maxWidth:'200px',overflow:'hidden',textOverflow:'ellipsis'}}>{t.subject}</Td>
+                <Td><span style={{fontWeight:'600',color:'var(--primary-blue)',cursor:'pointer'}} onClick={() => roles.onOpenTicket && roles.onOpenTicket({ id: t.id, name: t.subject, type: t.type })}>{t.id}</span></Td><Td>{t.type}</Td><Td style={{maxWidth:'200px',overflow:'hidden',textOverflow:'ellipsis'}}>{t.subject}</Td>
                 <Td><Badge status={t.status}/></Td><Td><Badge status={t.priority}/></Td><Td style={{fontSize:'12px'}}>{t.created}</Td>
                 {roles.isFinanceVisible && <><Td>{t.tripId?<TripLink id={t.tripId}/>:<span style={{color:'var(--text-lighter)'}}>—</span>}</Td><Td style={{fontWeight:t.amount?'600':'400',color:t.amount?'var(--text-main)':'var(--text-lighter)'}}>{t.amount||'—'}</Td></>}
               </tr>

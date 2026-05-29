@@ -87,6 +87,7 @@ const UserPostLoadView = () => {
   const [fromCoord, setFromCoord] = useState([19.0760, 72.8777]); // Default Mumbai
   const [toCoord, setToCoord] = useState([28.7041, 77.1025]);   // Default Delhi
   const [activePinType, setActivePinType] = useState(null); // 'from' | 'to' | null
+  const [showTruckImage, setShowTruckImage] = useState(false);
   
   // Theme Detection for Map
   const [isDark, setIsDark] = useState(document.documentElement.classList.contains('dark'));
@@ -251,7 +252,10 @@ const UserPostLoadView = () => {
                       type="text" 
                       placeholder="Search origin city..." 
                       value={origin}
-                      onChange={(e) => setOrigin(e.target.value)}
+                      onChange={(e) => {
+                        setOrigin(e.target.value);
+                        setShowTruckImage(false);
+                      }}
                       style={{ width: '100%', padding: '14px 14px 14px 42px', borderRadius: '12px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', fontSize: '14px', outline: 'none', transition: 'border-color 0.2s' }}
                     />
                     {isSearchingOrigin && <Loader2 size={16} color="var(--primary-blue)" style={{ position: 'absolute', right: '14px', top: '14px', animation: 'spin 1s linear infinite' }} />}
@@ -272,7 +276,10 @@ const UserPostLoadView = () => {
                     )}
                   </div>
                   <button 
-                    onClick={() => setActivePinType(activePinType === 'from' ? null : 'from')} 
+                    onClick={() => {
+                      setActivePinType(activePinType === 'from' ? null : 'from');
+                      setShowTruckImage(false);
+                    }} 
                     style={{ width: '100%', padding: '10px', borderRadius: '10px', border: activePinType === 'from' ? '2px solid #3B82F6' : '1px solid var(--border-medium)', backgroundColor: activePinType === 'from' ? 'var(--primary-light)' : 'var(--card-bg)', color: activePinType === 'from' ? '#3B82F6' : 'var(--text-muted)', fontSize: '12px', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', transition: 'all 0.2s' }}
                   >
                     <MapPin size={14} /> {activePinType === 'from' ? 'Click Map to Pin' : 'Select on Map'}
@@ -287,7 +294,10 @@ const UserPostLoadView = () => {
                       type="text" 
                       placeholder="Search destination city..." 
                       value={destination}
-                      onChange={(e) => setDestination(e.target.value)}
+                      onChange={(e) => {
+                        setDestination(e.target.value);
+                        setShowTruckImage(false);
+                      }}
                       style={{ width: '100%', padding: '14px 14px 14px 42px', borderRadius: '12px', border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-color)', color: 'var(--text-main)', fontSize: '14px', outline: 'none', transition: 'border-color 0.2s' }}
                     />
                     {isSearchingDestination && <Loader2 size={16} color="var(--primary-blue)" style={{ position: 'absolute', right: '14px', top: '14px', animation: 'spin 1s linear infinite' }} />}
@@ -308,7 +318,10 @@ const UserPostLoadView = () => {
                     )}
                   </div>
                   <button 
-                    onClick={() => setActivePinType(activePinType === 'to' ? null : 'to')} 
+                    onClick={() => {
+                      setActivePinType(activePinType === 'to' ? null : 'to');
+                      setShowTruckImage(false);
+                    }} 
                     style={{ width: '100%', padding: '10px', borderRadius: '10px', border: activePinType === 'to' ? '2px solid #10B981' : '1px solid var(--border-medium)', backgroundColor: activePinType === 'to' ? 'var(--semantic-success-bg)' : 'var(--card-bg)', color: activePinType === 'to' ? '#10B981' : 'var(--text-muted)', fontSize: '12px', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', transition: 'all 0.2s' }}
                   >
                     <MapPin size={14} /> {activePinType === 'to' ? 'Click Map to Pin' : 'Select on Map'}
@@ -360,7 +373,10 @@ const UserPostLoadView = () => {
                   <label style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', marginBottom: '10px', display: 'block' }}>Body Type</label>
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                     {['Open', 'Closed', 'Flatbed', 'Refrigerated'].map((type) => (
-                      <button key={type} onClick={() => setContainerType(type)} style={{ padding: '8px 12px', borderRadius: '10px', border: containerType === type ? '2px solid var(--primary-blue)' : '1px solid var(--border-medium)', backgroundColor: containerType === type ? 'var(--primary-light)' : 'var(--card-bg)', color: containerType === type ? (isDark ? '#93c5fd' : 'var(--primary-blue)') : 'var(--text-main)', fontSize: '12px', fontWeight: '700', cursor: 'pointer', transition: 'all 0.2s' }}>
+                      <button key={type} onClick={() => {
+                        setContainerType(type);
+                        setShowTruckImage(true);
+                      }} style={{ padding: '8px 12px', borderRadius: '10px', border: containerType === type ? '2px solid var(--primary-blue)' : '1px solid var(--border-medium)', backgroundColor: containerType === type ? 'var(--primary-light)' : 'var(--card-bg)', color: containerType === type ? (isDark ? '#93c5fd' : 'var(--primary-blue)') : 'var(--text-main)', fontSize: '12px', fontWeight: '700', cursor: 'pointer', transition: 'all 0.2s' }}>
                         {type}
                       </button>
                     ))}
@@ -435,21 +451,33 @@ const UserPostLoadView = () => {
         {/* Right Side: Map & Summary (Fixed height area) */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '24px' }}>
           
-          {/* Map Section */}
+          {/* Map Section or Truck Image */}
           <div style={{ flex: 1.2, backgroundColor: 'var(--card-bg)', borderRadius: '24px', border: '1px solid var(--border-medium)', overflow: 'hidden', boxShadow: 'var(--shadow-md)', position: 'relative', minHeight: '350px' }}>
-            <MapContainer center={[24.0, 75.0]} zoom={4} style={{ width: '100%', height: '100%' }} zoomControl={false}>
-              <TileLayer url={isDark ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"} />
-              <MapInteraction activePinType={activePinType} setFromCoord={setFromCoord} setToCoord={setToCoord} />
-              <MapUpdater fromCoord={fromCoord} toCoord={toCoord} />
-              <Marker position={fromCoord} icon={FROM_ICON} />
-              <Marker position={toCoord} icon={TO_ICON} />
-            </MapContainer>
+            {showTruckImage ? (
+              <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: isDark ? '#0f172a' : '#f8fafc' }}>
+                <img 
+                  src={`/assets/trucks/${containerType.toLowerCase()}.png`} 
+                  alt={`${containerType} Truck`} 
+                  style={{ maxWidth: '80%', maxHeight: '80%', objectFit: 'contain', animation: 'modalFadeIn 0.5s ease-out' }} 
+                />
+              </div>
+            ) : (
+              <MapContainer center={[24.0, 75.0]} zoom={4} style={{ width: '100%', height: '100%' }} zoomControl={false}>
+                <TileLayer url={isDark ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"} />
+                <MapInteraction activePinType={activePinType} setFromCoord={setFromCoord} setToCoord={setToCoord} />
+                <MapUpdater fromCoord={fromCoord} toCoord={toCoord} />
+                <Marker position={fromCoord} icon={FROM_ICON} />
+                <Marker position={toCoord} icon={TO_ICON} />
+              </MapContainer>
+            )}
             
             {/* Map Overlay Tip */}
-            <div style={{ position: 'absolute', bottom: '20px', left: '20px', right: '20px', backgroundColor: 'var(--card-bg)', opacity: 0.95, backdropFilter: 'blur(8px)', padding: '12px 16px', borderRadius: '12px', fontSize: '12px', fontWeight: '600', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px', zIndex: 1000, boxShadow: '0 4px 12px rgba(0,0,0,0.2)' }}>
-              <Info size={14} color="var(--primary-blue)" />
-              {activePinType ? `Now clicking on the map will set the ${activePinType} location.` : 'Use the "Select on Map" buttons to pin exact locations.'}
-            </div>
+            {!showTruckImage && (
+              <div style={{ position: 'absolute', bottom: '20px', left: '20px', right: '20px', backgroundColor: 'var(--card-bg)', opacity: 0.95, backdropFilter: 'blur(8px)', padding: '12px 16px', borderRadius: '12px', fontSize: '12px', fontWeight: '600', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px', zIndex: 1000, boxShadow: '0 4px 12px rgba(0,0,0,0.2)' }}>
+                <Info size={14} color="var(--primary-blue)" />
+                {activePinType ? `Now clicking on the map will set the ${activePinType} location.` : 'Use the "Select on Map" buttons to pin exact locations.'}
+              </div>
+            )}
           </div>
 
           {/* Pricing Summary */}
@@ -546,6 +574,7 @@ const UserPostLoadView = () => {
                       <button onClick={() => {
                         setOrigin(addr.originAddress);
                         setDestination(addr.destAddress);
+                        setShowTruckImage(false);
                         setIsAddressBookOpen(false);
                       }} style={{ width: '100%', padding: '10px', borderRadius: '10px', backgroundColor: 'var(--primary-light)', color: 'var(--primary-blue)', border: 'none', fontWeight: '700', fontSize: '13px', cursor: 'pointer' }}>
                         Use This Route
@@ -559,12 +588,14 @@ const UserPostLoadView = () => {
                       <div style={{ display: 'flex', gap: '10px' }}>
                         <button onClick={() => {
                           setOrigin(addr.name);
+                          setShowTruckImage(false);
                           setIsAddressBookOpen(false);
                         }} style={{ flex: 1, padding: '10px', borderRadius: '10px', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', border: '1px solid var(--border-medium)', fontWeight: '600', fontSize: '13px', cursor: 'pointer' }}>
                           Set as Origin
                         </button>
                         <button onClick={() => {
                           setDestination(addr.name);
+                          setShowTruckImage(false);
                           setIsAddressBookOpen(false);
                         }} style={{ flex: 1, padding: '10px', borderRadius: '10px', backgroundColor: 'var(--card-bg)', color: 'var(--text-main)', border: '1px solid var(--border-medium)', fontWeight: '600', fontSize: '13px', cursor: 'pointer' }}>
                           Set as Destination

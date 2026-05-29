@@ -736,11 +736,11 @@ const SuperAdminDashboard = ({ userRole = 'superadmin', onNavigate }) => {
         </div>
       </div>
       {renderGraphsBlock()}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--island-gap)', alignItems: 'stretch' }}>
-        <div style={{ gridColumn: 'span auto' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--island-gap)', alignItems: 'stretch' }}>
+        <div style={{ flex: '2 1 600px' }}>
           {renderPiesBlock({ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' })}
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)' }}>
+        <div style={{ flex: '1 1 300px', display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)' }}>
           {renderTopPerformersWidget()}
         </div>
       </div>
