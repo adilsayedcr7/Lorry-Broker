@@ -63,6 +63,7 @@ const SystemNotificationsView = React.lazy(() => import('./views/SystemNotificat
 const SystemDataManagementView = React.lazy(() => import('./views/SystemDataManagementView'));
 const TemplateListingPage = React.lazy(() => import('./views/TemplateListingPage'));
 const DashboardListingPage = React.lazy(() => import('./views/DashboardListingPage'));
+const EntityCreationView = React.lazy(() => import('./views/EntityCreationView'));
 const TermsOfServicePage = React.lazy(() => import('./views/TermsOfServicePage'));
 const PrivacyPolicyPage = React.lazy(() => import('./views/PrivacyPolicyPage'));
 const UserUsersView = React.lazy(() => import('./views/UserUsersView'));
@@ -344,6 +345,7 @@ function App() {
                 } />
                 <Route path="tickets/subset" element={<TemplateListingPage subsetLabel={statDrillDownContext} onBack={() => navigate('/admin/tickets')} onOpenTicket={handleOpenTicket} />} />
                 <Route path="dashboard-details" element={<DashboardListingPage subsetLabel={dashboardDrillDownContext} onBack={() => navigate('/admin/dashboard')} />} />
+                <Route path="entities/create" element={<EntityCreationView onBack={() => navigate(-1)} />} />
                 <Route path="companies" element={<CompanyListingPage onOpenCompany={handleOpenEntity} userRole={userRole} />} />
                 <Route path="transporters" element={<TransporterListingPage onOpenTransporter={handleOpenEntity} />} />
                 <Route path="drivers" element={<DriverListingPage onOpenDriver={handleOpenEntity} onOpenTransporter={handleOpenEntity} />} />

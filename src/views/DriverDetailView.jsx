@@ -14,10 +14,10 @@ const DriverDetailView = ({ entityData, onBack, userRole = 'superadmin', onOpenT
   const accountStatus = d.status || 'Active';
   const bankVerification = 'Verified';
   const tabs = ['Trip History', 'Contact Details', 'KYC Documents', 'Vehicle Mapping', 'Bank Account', 'Rewards & Incentives', 'Ratings & Reviews', 'Tickets', 'Wallet'];
-  const roles = { isSuperAdmin, isAdminOrAbove, isManagerOrAbove, isFinanceVisible, isHelpdeskOrAbove, userRole };
+  const roles = { isSuperAdmin, isAdminOrAbove, isManagerOrAbove, isFinanceVisible, isHelpdeskOrAbove, userRole, onOpenTicket };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflowY: 'auto', paddingBottom: '24px' }}>
       {/* PROFILE HEADER */}
       <div style={{ backgroundColor: 'var(--card-bg)', borderRadius: 'var(--card-radius)', padding: '20px 28px', boxShadow: 'var(--shadow-sm)', border: '1px solid var(--border-medium)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '20px', flexWrap: 'wrap', position: 'sticky', top: 0, zIndex: 10 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>

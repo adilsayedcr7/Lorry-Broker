@@ -354,6 +354,20 @@ const KYCDetailsTab = ({ d }) => {
     { name:'PAN Document', uploadDate:'15 Dec 2025', size:'120 KB', onlineVerification:'PAN Verification', verified:true, expiry:'Expired', expiryColor:'var(--semantic-error-text)', expiryBg:'var(--semantic-error-bg)', expiryBd:'var(--semantic-error-border)' },
     { name:'DigiLocker Extract', uploadDate:'15 Dec 2025', size:'98 KB', onlineVerification:'DigiLocker', verified:true, expiry:'Valid', expiryColor:'var(--semantic-success-text)', expiryBg:'var(--semantic-success-bg)', expiryBd:'var(--semantic-success-border)' },
   ];
+
+  const handleViewDoc = (doc) => {
+    window.open('https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', '_blank');
+  };
+
+  const handleDownloadDoc = (doc) => {
+    const link = document.createElement('a');
+    link.href = 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf';
+    link.download = `${doc.name.replace(/\s+/g, '_')}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <div style={{ padding:'24px 28px', display:'flex', flexDirection:'column', gap:'28px' }}>
       {/* KYC Overview */}
@@ -414,8 +428,8 @@ const KYCDetailsTab = ({ d }) => {
                   </Td>
                   <Td>
                     <div style={{display:'flex',gap:'8px'}}>
-                      <SmallBtn icon={<Eye size={12}/>} label="View" primary/>
-                      <SmallBtn icon={<Download size={12}/>} label="Download"/>
+                      <SmallBtn icon={<Eye size={12}/>} label="View" primary onClick={() => handleViewDoc(doc)} />
+                      <SmallBtn icon={<Download size={12}/>} label="Download" onClick={() => handleDownloadDoc(doc)} />
                     </div>
                   </Td>
                 </tr>
@@ -635,7 +649,7 @@ const DisputesTab = ({ d, roles }) => {
                 <Td style={{maxWidth:'200px',overflow:'hidden',textOverflow:'ellipsis',color:'var(--text-muted)'}}>{dp.description}</Td>
                 <Td>{dp.raisedOn}</Td><Td><Badge status={dp.status}/></Td>
                 <Td style={{maxWidth:'160px',overflow:'hidden',textOverflow:'ellipsis',color:'var(--text-muted)'}}>{dp.resolution}</Td>
-                <Td>{dp.hasEvidence?<SmallBtn icon={<Eye size={12}/>} label="View" primary/>:<span style={{color:'var(--text-lighter)'}}>—</span>}</Td>
+                <Td>{dp.hasEvidence?<SmallBtn icon={<Eye size={12}/>} label="View" primary onClick={() => roles.onOpenTicket && roles.onOpenTicket({ id: dp.id, name: dp.category, type: 'Dispute' })}/>:<span style={{color:'var(--text-lighter)'}}>—</span>}</Td>
               </tr>
             ))}
           </tbody>

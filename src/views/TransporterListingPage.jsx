@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ListingTableLayout, TopFilterBar, PaginationStrip, StandardTable, StandardThead, StandardTh, StandardTr, StandardTd, SortableHeader } from '../components/StandardTableLayout';
 import { Plus, Filter, Search, ChevronDown, Edit3, Trash2, ArrowUpDown, ArrowUp, ArrowDown, X, Truck, Star } from 'lucide-react';
 import EditableStatCard from '../components/EditableStatCard';
@@ -27,6 +28,7 @@ const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov
 const FLEET_RANGES = ['All', '1-10', '11-25', '26-50', '50+'];
 
 const TransporterListingPage = ({ onOpenTransporter }) => {
+  const navigate = useNavigate();
   const [transporters, setTransporters] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
@@ -161,7 +163,9 @@ const TransporterListingPage = ({ onOpenTransporter }) => {
             <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', marginTop: '2px' }}>Manage logistics partners, review fleet metrics, and oversee compliance.</p>
           </div>
         </div>
-        <button style={{
+        <button 
+          onClick={() => navigate('/admin/entities/create?type=transporter')}
+          style={{
           display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 20px',
           backgroundColor: 'var(--primary-blue)', color: 'var(--card-bg)', borderRadius: '10px',
           fontWeight: '600', fontSize: 'var(--body-md)', boxShadow: '0 2px 8px rgba(37,99,235,0.25)',

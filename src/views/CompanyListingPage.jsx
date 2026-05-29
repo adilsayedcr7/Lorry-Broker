@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Building2, Plus, Star, X, ChevronDown, Edit3 } from 'lucide-react';
 import { ListingTableLayout, TopFilterBar, PaginationStrip, StandardTable, StandardThead, StandardTh, StandardTr, StandardTd, SortableHeader } from '../components/StandardTableLayout';
 import EditableStatCard from '../components/EditableStatCard';
@@ -36,6 +37,7 @@ const QUICK_FILTERS = [
 const BUSINESS_TYPES = ['Logistics', 'Manufacturing', 'FMCG', 'Retail', 'E-Commerce', 'Pharmaceuticals', 'Agriculture', 'Construction'];
 
 const CompanyListingPage = ({ onOpenCompany, userRole = 'superadmin' }) => {
+  const navigate = useNavigate();
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
@@ -187,7 +189,9 @@ const CompanyListingPage = ({ onOpenCompany, userRole = 'superadmin' }) => {
           </div>
         </div>
         {canAddCompany && (
-          <button style={{
+          <button 
+            onClick={() => navigate('/admin/entities/create?type=company')}
+            style={{
             display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 20px',
             backgroundColor: 'var(--primary-blue)', color: 'var(--card-bg)', borderRadius: '10px',
             fontWeight: '600', fontSize: 'var(--body-md)', boxShadow: '0 2px 8px rgba(37,99,235,0.25)',

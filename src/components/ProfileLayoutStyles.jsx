@@ -3,7 +3,7 @@ import { Loader2, Eye, EyeOff, Building2, Truck, ArrowLeft, Upload, ImageIcon, C
 import loginHero1 from '../assets/login-hero-1.png';
 
 // Shared reusable sub-components
-const InputField = ({ label, required, children }) => (
+export const InputField = ({ label, required, children }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
     <label style={{ fontSize: '12px', fontWeight: '600', color: '#3b82f6' }}>
       {label} {required && <span style={{ color: '#ef4444' }}>*</span>}
@@ -12,7 +12,7 @@ const InputField = ({ label, required, children }) => (
   </div>
 );
 
-const TextInput = ({ value, onChange, placeholder, type = 'text', onFocus, onBlur, ...rest }) => (
+export const TextInput = ({ value, onChange, placeholder, type = 'text', onFocus, onBlur, ...rest }) => (
   <input
     type={type} placeholder={placeholder} value={value} onChange={onChange}
     style={{
@@ -26,7 +26,7 @@ const TextInput = ({ value, onChange, placeholder, type = 'text', onFocus, onBlu
   />
 );
 
-const PasswordInput = ({ value, onChange, placeholder, show, onToggle }) => (
+export const PasswordInput = ({ value, onChange, placeholder, show, onToggle }) => (
   <div style={{ position: 'relative' }}>
     <input
       required type={show ? 'text' : 'password'} placeholder={placeholder}
@@ -45,7 +45,7 @@ const PasswordInput = ({ value, onChange, placeholder, show, onToggle }) => (
   </div>
 );
 
-const LogoUpload = ({ role, compact = false, onLogoChange, logoPreview }) => {
+export const LogoUpload = ({ role, compact = false, onLogoChange, logoPreview }) => {
   const fileInputRef = React.useRef(null);
   const handleClick = () => fileInputRef.current?.click();
   const handleFileChange = (e) => {
@@ -89,7 +89,7 @@ const LogoUpload = ({ role, compact = false, onLogoChange, logoPreview }) => {
   );
 };
 
-const PasswordCheckPills = ({ password }) => {
+export const PasswordCheckPills = ({ password }) => {
   const checks = [
     { label: 'Minimum 8 characters', met: password.length >= 8 },
     { label: '1 Uppercase', met: /[A-Z]/.test(password) },

@@ -783,7 +783,7 @@ const SuperAdminDashboard = ({ userRole = 'superadmin', onNavigate }) => {
 
   return (
     <div style={{ 
-      flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', minWidth: 0, height: '100%' 
+      flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--island-gap)', minWidth: 0, minHeight: 0, overflowY: 'auto', paddingBottom: '24px' 
     }}>
       
       {/* Header */}

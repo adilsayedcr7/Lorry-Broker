@@ -19,10 +19,10 @@ const TransporterDetailView = ({ entityData, onBack, userRole = 'superadmin', on
 
   const tabs = ['Trip History', 'Account Users', 'KYC Details', 'Vehicles', 'Drivers', 'Earnings & Finance', 'Address Book', 'Disputes', 'Reviews', 'Network', 'Tickets', 'Rewards'];
 
-  const roles = { isSuperAdmin, isAdminOrAbove, isManagerOrAbove, isFinanceVisible, isHelpdeskOrAbove, userRole };
+  const roles = { isSuperAdmin, isAdminOrAbove, isManagerOrAbove, isFinanceVisible, isHelpdeskOrAbove, userRole, onOpenTicket };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflowY: 'auto', paddingBottom: '24px' }}>
 
       {/* ===== PROFILE HEADER ===== */}
       <div style={{

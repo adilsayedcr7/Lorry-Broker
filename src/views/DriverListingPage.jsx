@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { User, Plus, Star, X, ChevronDown, Edit3, Trash2 } from 'lucide-react';
 import { ListingTableLayout, TopFilterBar, PaginationStrip, StandardTable, StandardThead, StandardTh, StandardTr, StandardTd, SortableHeader } from '../components/StandardTableLayout';
 import EditableStatCard from '../components/EditableStatCard';
@@ -26,6 +27,7 @@ const KYC_BADGE = {
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
 const DriverListingPage = ({ onOpenDriver, onOpenTransporter }) => {
+  const navigate = useNavigate();
   const [drivers, setDrivers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
@@ -135,7 +137,9 @@ const DriverListingPage = ({ onOpenDriver, onOpenTransporter }) => {
           <div><h1 style={{ fontSize: 'var(--heading-xl)', fontWeight: '700', color: 'var(--text-main)', lineHeight: '1.2' }}>All Drivers</h1>
             <p style={{ fontSize: 'var(--body-sm)', color: 'var(--text-muted)', marginTop: '2px' }}>Manage registered drivers, review KYC, and oversee compliance.</p></div>
         </div>
-        <button style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 20px', backgroundColor: 'var(--primary-blue)', color: 'var(--card-bg)', borderRadius: '10px', fontWeight: '600', fontSize: 'var(--body-md)', boxShadow: '0 2px 8px rgba(37,99,235,0.25)', transition: 'all 0.2s', cursor: 'pointer', border: 'none' }}
+        <button 
+          onClick={() => navigate('/admin/entities/create?type=driver')}
+          style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 20px', backgroundColor: 'var(--primary-blue)', color: 'var(--card-bg)', borderRadius: '10px', fontWeight: '600', fontSize: 'var(--body-md)', boxShadow: '0 2px 8px rgba(37,99,235,0.25)', transition: 'all 0.2s', cursor: 'pointer', border: 'none' }}
           onMouseOver={e => e.currentTarget.style.backgroundColor = 'var(--primary-hover)'} onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--primary-blue)'}>
           Add new Driver <Plus size={16} />
         </button>
